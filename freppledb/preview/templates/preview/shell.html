@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preview - Vue Shell</title>
+    {% load static %}
+    <link href="{% static 'css/font-awesome.min.css' %}" rel="stylesheet">
+    <link href="{% static 'css/ui.jqgrid.min.css' %}" rel="stylesheet">
+    <script src="/data/jsi18n/"></script>
+    <script src="{% static 'js/jquery-3.6.0.min.js' %}"></script>
+    <script src="{% static 'js/jquery-ui.min.js' %}"></script>
+    <script src="{% static 'js/moment-with-locales.min.js' %}"></script>
+    <script src="{% static 'js/typeahead.bundle.min.js' %}"></script>
+    <script src="{% static 'js/i18n/grid.locale-en.js' %}"></script>
+    <script src="{% static 'js/jquery.jqgrid.min.js' %}"></script>
+    <script src="{% static 'js/frepple.min.js' %}"></script>
+    <script src="{% static 'js/Sortable.min.js' %}"></script>
+    <script>
+      // Globals that frepple.js expects on every original page.
+      // NB: prefix is an empty string (not "/") on original pages; keep it
+      // that way so url_prefix + "/inbox/" stays same-origin.
+      var url_prefix = '{{ request.prefix|escapejs }}';
+      var database = '{{ request.database|default:"default"|escapejs }}';
+    </script>
+    <script src="{% static 'js/d3.min.js' %}"></script>
+    <script src="{% static 'js/bootstrap.min.js' %}"></script>
+</head>
+<body>
+    <div id="preview-app"></div>
+
+    <script>
+        window.__NAV_DATA__ = {{ menu_json|json }};
+        window.__PREVIEW_DATA__ = {
+            language: "{{ LANGUAGE_CODE|default:'en' }}",
+            version: "{{ VERSION|default:'1.0' }}",
+            theme: "{{ theme }}",
+            base: "{{ shell_base }}",
+            user: {
+                scenarios: {{ user_scenarios|json }},
+                scenario: {{ current_scenario|json }},
+                is_staff: {{ user_is_staff|yesno:"true,false" }},
+                messages: {{ user_messages|default:0 }},
+                first_name: "{{ user_first_name|escapejs }}",
+                username: "{{ user_username|escapejs }}",
+                avatar: "{{ user_avatar_url|escapejs }}"
+            },
+            breadcrumbs: {{ breadcrumbs_data|json }}
+        };
+    </script>
+    <script type="module" src="/static/preview/main.js"></script>
+</body>
+</html>

@@ -383,7 +383,11 @@ rect.opplan {
         setVisibleByMode(mode.startsWith('calendar') ? 'calendar' : mode);
 
         grid.saveColumnConfiguration(function () {
-          location.reload();
+          if (window.__previewNav && window.__FRAGMENT_ORIGIN__) {
+            window.__previewNav(window.__FRAGMENT_ORIGIN__ + '?' + new URLSearchParams({mode: 'calendarmonth'}).toString());
+          } else {
+            location.reload();
+          }
         });
       });
     });
@@ -398,7 +402,11 @@ rect.opplan {
         setVisibleByMode(mode.startsWith('calendar') ? 'calendar' : mode);
 
         grid.saveColumnConfiguration(function () {
-          location.reload();
+          if (window.__previewNav && window.__FRAGMENT_ORIGIN__) {
+            window.__previewNav(window.__FRAGMENT_ORIGIN__ + '?' + new URLSearchParams({mode: 'calendarweek'}).toString());
+          } else {
+            location.reload();
+          }
         });
       });
     });
@@ -413,7 +421,11 @@ rect.opplan {
         setVisibleByMode(mode.startsWith('calendar') ? 'calendar' : mode);
 
         grid.saveColumnConfiguration(function () {
-          location.reload();
+          if (window.__previewNav && window.__FRAGMENT_ORIGIN__) {
+            window.__previewNav(window.__FRAGMENT_ORIGIN__ + '?' + new URLSearchParams({mode: 'calendarday'}).toString());
+          } else {
+            location.reload();
+          }
         });
       });
     });
@@ -430,7 +442,11 @@ rect.opplan {
         setVisibleByMode(mode);
 
         grid.saveColumnConfiguration(function() {
-          location.reload();
+          if (window.__previewNav && window.__FRAGMENT_ORIGIN__) {
+            window.__previewNav(window.__FRAGMENT_ORIGIN__ + '?' + new URLSearchParams({mode: 'gantt'}).toString());
+          } else {
+            location.reload();
+          }
         });
       });
     });

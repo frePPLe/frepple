@@ -16,11 +16,19 @@ drifts, instead of silently serving a broken page.
 """
 
 import re
+from functools import wraps
 
+from django.core.cache import cache
+from django.db import DEFAULT_DB_ALIAS
 from django.http import HttpResponse, JsonResponse
 from django.test import Client
 from django.urls import resolve, Resolver404
 from lxml import html as lxml_html
+
+from .signals import menu_changed_key
+
+# Response header advertising a stale menu to the shell (see signals.py).
+MENU_HEADER = "X-Menu-Changed"
 
 # Script/style sources already loaded by the Vue shell (shell.html loads
 # these globally, and the theme CSS is lazy-loaded per user theme).
@@ -217,6 +225,26 @@ def _login_redirected(response):
     return response.status_code in (301, 302, 303) and "login" in location
 
 
+def menu_changed_header(view):
+    """Advertise a menu change to the shell on every fragment response.
+
+    Reads (and clears) the per-database staleness flag set by the menu
+    signals. The flag lookup is an O(1) cache read - the expensive menu
+    recompute only happens client-side, after the shell sees the header.
+    """
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        response = view(request, *args, **kwargs)
+        db = getattr(request, "database", DEFAULT_DB_ALIAS)
+        if cache.get(menu_changed_key(db)):
+            cache.delete(menu_changed_key(db))
+            response[MENU_HEADER] = "1"
+        return response
+
+    return wrapper
+
+
+@menu_changed_header
 def content_fragment(request, path, require_grid_urls=False):
     """Sub-request the original page and return its content-only fragment."""
     challenge = _anonymous_challenge(request)
@@ -241,6 +269,7 @@ def content_fragment(request, path, require_grid_urls=False):
     return HttpResponse(strip_chrome(page_html, full_path, require_grid_urls))
 
 
+@menu_changed_header
 def generic_fragment(request, backend_path):
     """
     Fragment for an arbitrary backend path (generic in-shell navigation).

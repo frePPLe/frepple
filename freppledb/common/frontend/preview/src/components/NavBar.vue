@@ -190,7 +190,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { breadcrumbs, setBreadcrumbs } from '../store'
 import { BASE, PREFIX, mirrorUrlFor, menuNav } from '../shellNet'
@@ -220,7 +220,25 @@ onMounted(() => {
       loadThemeCSS(theme.value)
     }
   }
+  // Refresh the menu when a fragment response advertises a data change
+  // (X-Menu-Changed header -> preview-menu-changed event).
+  document.addEventListener('preview-menu-changed', refreshMenu)
 })
+
+onUnmounted(() => {
+  document.removeEventListener('preview-menu-changed', refreshMenu)
+})
+
+async function refreshMenu() {
+  try {
+    const resp = await fetch(`${BASE}/fragments/menu-data/`, { credentials: 'same-origin' })
+    if (resp.ok) {
+      menu.value = await resp.json()
+    }
+  } catch (e) {
+    console.warn('Failed to refresh the menu:', e)
+  }
+}
 
 function loadThemeCSS(themeName) {
   const cssPath = `/static/css/${themeName}/bootstrap.min.css`

@@ -83,6 +83,11 @@ export async function loadFragment(fetchUrl, container, notFoundHtml = null) {
       '<div class="alert alert-danger">Failed to load preview content</div>';
     return false;
   }
+  // Check for the menu-staleness header on every fragment response so
+  // the flag set by the backend is consumed even if this fragment fails.
+  if (response.headers.get('X-Menu-Changed') === '1') {
+    document.dispatchEvent(new Event('preview-menu-changed'));
+  }
   if (response.status === 401) {
     let login = loginUrl();
     try {

@@ -41,33 +41,6 @@
               </div>
             </div>
           </div>
-
-          <!-- Mobile search -->
-          <form class="navbar-form me-start mt-3 mb-3" role="search">
-            <div class="form-group" style="width: 12em">
-              <input class="form-control typeahead search-input" type="text" placeholder="&#xf002; Search">
-            </div>
-          </form>
-
-          <!-- Scenario selector -->
-          <ul v-if="user.scenarios && user.scenarios.length > 1" class="nav navbar-nav ms-auto" style="width: 200px;">
-            <li class="navbar-item dropdown">
-              <a href="#" class="dropdown-toggle form-control pe-3" data-bs-toggle="dropdown"
-                 role="button" aria-haspopup="true" aria-expanded="false" id="database" :name="user.scenario.name">
-                <span data-bs-toggle="tooltip" data-bs-delay='{"show":2000, "hide":4000}' data-bs-placement="left" data-bs-html="true">
-                  {{ user.scenario.description }}
-                </span>
-              </a>
-              <ul class="dropdown-menu dropdown-menu-end">
-                <li v-for="sc in user.scenarios" :key="sc.name">
-                  <a class="dropdown-item" :data-database="sc.name" @click="selectDatabase(sc.name)">
-                    {{ sc.tag }}
-                    <span v-if="sc.help_url" @click.stop="openHelp(sc.help_url)" style="float:right" class="fa fa-question-circle"></span>
-                  </a>
-                </li>
-              </ul>
-            </li>
-          </ul>
         </div>
 
         <!-- Main menu groups -->
@@ -159,31 +132,32 @@
               <li v-for="(crumb, idx) in breadcrumbs" :key="idx"
                   :class="{'breadcrumb-item': true, 'active': idx === breadcrumbs.length - 1}"
                   :aria-current="idx === breadcrumbs.length - 1 ? 'page' : undefined">
-                {{ crumb.title }}
+                <router-link v-if="idx < breadcrumbs.length - 1" :to="crumb.url">{{ crumb.title }}</router-link>
+                <template v-else>{{ crumb.title }}</template>
               </li>
             </ol>
           </div>
-
-          <!-- Scenario selector in breadcrumbs -->
-          <ul v-if="user.scenarios && user.scenarios.length > 1" class="nav navbar-nav ms-auto" style="width: 200px;">
-            <li class="navbar-item dropdown">
-              <a href="#" class="dropdown-toggle form-control pe-3" data-bs-toggle="dropdown"
-                 role="button" aria-haspopup="true" aria-expanded="false" id="database" :name="user.scenario.name">
-                <span data-bs-toggle="tooltip" data-bs-delay='{"show":2000, "hide":4000}' data-bs-placement="left" data-bs-html="true">
-                  {{ user.scenario.tag }}
-                </span>
-              </a>
-              <ul class="dropdown-menu dropdown-menu-end">
-                <li v-for="sc in user.scenarios" :key="sc.name">
-                  <a class="dropdown-item" :data-database="sc.name" @click="selectDatabase(sc.name)">
-                    {{ sc.tag }}
-                    <span v-if="sc.help_url" @click.stop="openHelp(sc.help_url)" style="float:right" class="fa fa-question-circle"></span>
-                  </a>
-                </li>
-              </ul>
-            </li>
-          </ul>
         </div>
+
+        <!-- Scenario selector in breadcrumbs -->
+        <ul v-if="user.scenarios && user.scenarios.length > 1" class="nav navbar-nav ms-auto">
+          <li class="navbar-item dropdown">
+            <a href="#" class="dropdown-toggle form-control pe-3" data-bs-toggle="dropdown"
+               role="button" aria-haspopup="true" aria-expanded="false" id="database" :name="user.scenario.name">
+              <span data-bs-toggle="tooltip" data-bs-delay='{"show":2000, "hide":4000}' data-bs-placement="left" data-bs-html="true">
+                {{ user.scenario.tag }}
+              </span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li v-for="sc in user.scenarios" :key="sc.name">
+                <a class="dropdown-item" :data-database="sc.name" @click="selectDatabase(sc.name)">
+                  {{ sc.tag }}
+                  <span v-if="sc.help_url" @click.stop="openHelp(sc.help_url)" style="float:right" class="fa fa-question-circle"></span>
+                </a>
+              </li>
+            </ul>
+          </li>
+        </ul>
       </div>
     </nav>
   </div>
@@ -192,11 +166,10 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { breadcrumbs, setBreadcrumbs } from '../store'
+import { breadcrumbs, menu, setMenu } from '../store'
 import { BASE, PREFIX, mirrorUrlFor, menuNav } from '../shellNet'
 
 const route = useRoute()
-const menu = ref([])
 const user = ref({
   scenarios: [],
   scenario: {},
@@ -209,12 +182,8 @@ const user = ref({
 const theme = ref('earth')
 
 onMounted(() => {
-  menu.value = window.__NAV_DATA__ || []
   if (window.__PREVIEW_DATA__) {
     user.value = window.__PREVIEW_DATA__.user || user.value
-    if (window.__PREVIEW_DATA__.breadcrumbs?.length) {
-      setBreadcrumbs(window.__PREVIEW_DATA__.breadcrumbs)
-    }
     if (window.__PREVIEW_DATA__.theme) {
       theme.value = window.__PREVIEW_DATA__.theme
       loadThemeCSS(theme.value)
@@ -233,7 +202,7 @@ async function refreshMenu() {
   try {
     const resp = await fetch(`${BASE}/fragments/menu-data/`, { credentials: 'same-origin' })
     if (resp.ok) {
-      menu.value = await resp.json()
+      setMenu(await resp.json())
     }
   } catch (e) {
     console.warn('Failed to refresh the menu:', e)

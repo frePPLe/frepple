@@ -3,8 +3,8 @@ import DashboardContent from './components/DashboardContent.vue'
 import InventoryDetailContent from './components/InventoryDetailContent.vue'
 import ForecastEditorContent from './components/ForecastEditorContent.vue'
 import GenericContent from './components/GenericContent.vue'
-import { setBreadcrumbs } from './store'
-import { BASE } from './shellNet'
+import { pushCrumb, labelForOrigin } from './store'
+import { BASE, PREFIX, backendForShell } from './shellNet'
 
 const routes = [
   { path: '/', component: DashboardContent, meta: { crumb: 'Dashboard' } },
@@ -30,7 +30,14 @@ function titleFor(route) {
 }
 
 router.afterEach((to) => {
-  setBreadcrumbs([{ title: titleFor(to), url: to.fullPath }])
+  // Backend origin rendered by this route (identity for generic pages).
+  const origin = PREFIX + backendForShell(to.path)
+  if (origin === PREFIX + '/') {
+    // Dashboard root: Home stays implicit as the first crumb.
+    return
+  }
+  const title = labelForOrigin(origin) || titleFor(to)
+  pushCrumb(title, to.fullPath)
 })
 
 export default router

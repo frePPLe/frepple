@@ -52,6 +52,23 @@ export function currentOrigin() {
   return PREFIX + backendForShell(sub);
 }
 
+// Fragment-owned timers (e.g. dashboard widget 5s refresh) must be
+// torn down when the shell navigates away, otherwise the global
+// interval keeps firing against the next page's DOM.
+let activeFragmentIntervals = [];
+let activeFragmentTimeouts = [];
+
+function clearFragmentTimers() {
+  for (const id of activeFragmentIntervals) {
+    try { clearInterval(id); } catch (e) { /* ignore */ }
+  }
+  for (const id of activeFragmentTimeouts) {
+    try { clearTimeout(id); } catch (e) { /* ignore */ }
+  }
+  activeFragmentIntervals = [];
+  activeFragmentTimeouts = [];
+}
+
 /** Fragment endpoint URL fetching `backendPath` (absolute, e.g. "/buffer/"). */
 export function fragmentUrlForBackend(backendPath, search = '') {
   if (backendPath === '/') return `${BASE}/fragments/dashboard/${search}`;
@@ -74,6 +91,10 @@ function loginUrl() {
  * 409 -> non-HTML target (exports/downloads), native navigation (page stays).
  */
 export async function loadFragment(fetchUrl, container, notFoundHtml = null) {
+  // Tear down timers from the previous fragment immediately on
+  // navigation start so leaked intervals don't hit the next page.
+  clearFragmentTimers();
+
   let response;
   try {
     response = await fetch(fetchUrl, { credentials: 'same-origin' });
@@ -123,6 +144,13 @@ export async function loadFragment(fetchUrl, container, notFoundHtml = null) {
   container.innerHTML = html;
   const { executeScripts } = await import('./utils/ScriptRunner');
   await executeScripts(container);
+  // Adopt timers created by this fragment so the next navigation clears them.
+  try {
+    const { consumeTrackedTimers } = await import('./utils/ScriptRunner');
+    const tracked = consumeTrackedTimers();
+    activeFragmentIntervals = tracked.intervals || [];
+    activeFragmentTimeouts = tracked.timeouts || [];
+  } catch (e) { /* ignore */ }
   attachLegacyBridgeForFragment(container);
   await bootstrapAngularApps(container);
   // Late upgrade pass: module bundles mount asynchronously after their

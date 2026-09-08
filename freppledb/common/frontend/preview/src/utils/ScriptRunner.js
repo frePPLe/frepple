@@ -31,6 +31,21 @@
  */
 let appEntryCounter = 0;
 
+// Fragment timer tracking: intervals/timeouts created by fragment scripts
+// must be torn down when the shell navigates away, otherwise the
+// dashboard's 5s widget refresh (and similar page timers) leak onto the
+// next page (global jQuery selectors + global #grid id).
+const trackedIntervalIds = new Set();
+const trackedTimeoutIds = new Set();
+
+export function consumeTrackedTimers() {
+  const intervals = [...trackedIntervalIds];
+  const timeouts = [...trackedTimeoutIds];
+  trackedIntervalIds.clear();
+  trackedTimeoutIds.clear();
+  return { intervals, timeouts };
+}
+
 export function isAppEntry(src) {
   return /(^|\/)main\.js($|[?#])/.test(src);
 }
@@ -48,7 +63,59 @@ export async function executeScripts(container) {
 
   const deferredModules = []
   const deferredEntries = []
+
+  // Patch global timers so fragment-owned setInterval/setTimeout are
+  // tracked and can be cleared on the next navigation. Keep the
+  // patch active until all deferred fragment work finished (jQuery
+  // ready callbacks and deferred app entries may create timers too).
+  const origSetInterval = window.setInterval.bind(window)
+  const origSetTimeout = window.setTimeout.bind(window)
+  const origClearInterval = window.clearInterval.bind(window)
+  const origClearTimeout = window.clearTimeout.bind(window)
+
+  function patchedSetInterval(handler, timeout, ...args) {
+    const id = origSetInterval(handler, timeout, ...args)
+    trackedIntervalIds.add(id)
+    return id
+  }
+  function patchedSetTimeout(handler, timeout, ...args) {
+    // Wrap callback so the id auto-removes after firing (otherwise
+    // expired timeouts would accumulate and be pointlessly cleared).
+    let id
+    const wrapped = (...cbArgs) => {
+      trackedTimeoutIds.delete(id)
+      if (typeof handler === 'function') return handler(...cbArgs)
+      // string handler (rare, eval-style)
+      return Function(handler)(...cbArgs)
+    }
+    id = origSetTimeout(wrapped, timeout, ...args)
+    trackedTimeoutIds.add(id)
+    return id
+  }
+  function patchedClearInterval(id) {
+    trackedIntervalIds.delete(id)
+    return origClearInterval(id)
+  }
+  function patchedClearTimeout(id) {
+    trackedTimeoutIds.delete(id)
+    return origClearTimeout(id)
+  }
+
   document.addEventListener = patchedAddEventListener
+  window.setInterval = patchedSetInterval
+  window.setTimeout = patchedSetTimeout
+  window.clearInterval = patchedClearInterval
+  window.clearTimeout = patchedClearTimeout
+  // also patch globalThis for completeness (same object in browsers)
+  try {
+    if (globalThis !== window) {
+      globalThis.setInterval = patchedSetInterval
+      globalThis.setTimeout = patchedSetTimeout
+      globalThis.clearInterval = patchedClearInterval
+      globalThis.clearTimeout = patchedClearTimeout
+    }
+  } catch (e) { /* ignore */ }
+
   try {
     const scripts = Array.from(container.querySelectorAll('script'))
     for (const script of scripts) {
@@ -99,6 +166,8 @@ export async function executeScripts(container) {
       }
     }
   } finally {
+    // Keep timer patches alive until deferred work below finished;
+    // document listener restored now (deferredReady already queued).
     document.addEventListener = origAddEventListener
   }
 
@@ -131,6 +200,20 @@ export async function executeScripts(container) {
       console.error('Module load error:', src, error)
     }
   }
+
+  // Restore global timer functions after all fragment work finished.
+  window.setInterval = origSetInterval
+  window.setTimeout = origSetTimeout
+  window.clearInterval = origClearInterval
+  window.clearTimeout = origClearTimeout
+  try {
+    if (globalThis !== window) {
+      globalThis.setInterval = origSetInterval
+      globalThis.setTimeout = origSetTimeout
+      globalThis.clearInterval = origClearInterval
+      globalThis.clearTimeout = origClearTimeout
+    }
+  } catch (e) { /* ignore */ }
 }
 
 /** Load a deferred classic app entry (re-evaluated per navigation). */

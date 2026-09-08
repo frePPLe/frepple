@@ -71,6 +71,17 @@ function clearFragmentTimers() {
 
 /** Fragment endpoint URL fetching `backendPath` (absolute, e.g. "/buffer/"). */
 export function fragmentUrlForBackend(backendPath, search = '') {
+  // Defensive: callers may (incorrectly) pass a prefixed path such as
+  // "/scenario1/execute/" while BASE already contains PREFIX. Strip a
+  // leading PREFIX once so the result is always BASE + "/fragments" +
+  // unprefixed path, i.e. idempotent for both prefixed and unprefixed
+  // callers. No cross-scenario handling — that stays per current BASE.
+  if (PREFIX && backendPath.startsWith(PREFIX + '/')) {
+    backendPath = backendPath.slice(PREFIX.length);
+    if (!backendPath.startsWith('/')) backendPath = '/' + backendPath;
+  } else if (PREFIX && backendPath === PREFIX) {
+    backendPath = '/';
+  }
   if (backendPath === '/') return `${BASE}/fragments/dashboard/${search}`;
   if (backendPath === '/data/input/operationplanmaterial/') {
     return `${BASE}/fragments/inventory-detail/${search}`;
@@ -265,14 +276,13 @@ export function mirrorUrlFor(backendUrl, newWindow) {
 /** Menu/form navigation handler: in-shell or new tab. */
 export function menuNav(backendUrl, newWindow) {
   if (!backendUrl) return;
+  // backendUrl is already correctly prefixed by backendUrlFor (NavBar.vue)
+  // when item.prefix is true, and unprefixed when false (default DB).
   if (newWindow || /^(https?:)?\/\//.test(backendUrl)) {
-    const absolute = /^(https?:)?\/\//.test(backendUrl)
-      ? backendUrl
-      : PREFIX + backendUrl;
-    window.open(absolute, '_blank');
+    window.open(backendUrl, '_blank');
     return;
   }
-  previewNav(PREFIX + backendUrl);
+  previewNav(backendUrl);
 }
 
 /**

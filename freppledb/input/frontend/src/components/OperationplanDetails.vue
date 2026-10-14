@@ -22,7 +22,6 @@
  */
 
 <script setup lang="js">
-/* global widget */
 import { computed, ref, nextTick, onMounted, onUnmounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useOperationplansStore } from '@input/stores/operationplansStore.js';
@@ -39,11 +38,10 @@ import UpstreamCard from '@input/components/UpstreamCard.vue';
 import SupplyInformationCard from '@input/components/SupplyInformationCard.vue';
 import MultipleOperationplansCard from '@input/components/MultipleOperationplansCard.vue';
 import KanbanBoard from '@input/components/KanbanBoard.vue';
-import { savePreference } from '@common/services/preferenceService.js';
 import InfoDialog from '@common/components/InfoDialog.vue';
 import ErrorDialog from '@common/components/ErrorDialog.vue';
 import { useLegacyBridge } from '@input/composables/useLegacyBridge.js';
-import { appConfig } from '@input/config.js';
+import { getPreference, setPreferences } from '@input/services/preferences.js';
 
 const { t: ttt } = useI18n({
   useScope: 'global',
@@ -121,52 +119,53 @@ const confirmDelete = async () => {
   }
 };
 
-// const database = computed(() => window.database);
-const preferences = computed(() => window.preferences || {});
+// Bumping the version changes every column's key, so Vue discards the rendered panel and mounts
+// it again rather than trying to move nodes Sortable already moved.
+const widgetsVersion = ref(0);
 
 const collapsedState = ref({});
 
-const buildWidgets = (saved, collapsed) => {
-  const defaults = [
-    {
-      name: 'column1',
-      cols: [
-        { width: 6, widgets: [['operationplan', { collapsed: false }], ['inventorygraph', { collapsed: false }]] },
-      ],
-    },
-    {
-      name: 'column2',
-      cols: [
-        {
-          width: 6,
-          widgets: [
-            ['multipleGanttOperationplans', { collapsed: false }],
-            ['supplyposition', { collapsed: false }],
-            ['inventorydata', { collapsed: false }],
-            ['operationproblems', { collapsed: false }],
-            ['operationresources', { collapsed: false }],
-            ['operationflowplans', { collapsed: false }],
-            ['operationdemandpegging', { collapsed: false }],
-          ],
-        },
-      ],
-    },
-    {
-      name: 'column3',
-      cols: [
-        {
-          width: 12,
-          widgets: [
-            ['networkstatus', { collapsed: false }],
-            ['downstreamoperationplans', { collapsed: false }],
-            ['upstreamoperationplans', { collapsed: false }],
-          ],
-        },
-      ],
-    },
-  ];
+const defaultWidgets = () => [
+  {
+    name: 'column1',
+    cols: [
+      { width: 6, widgets: [['operationplan', { collapsed: false }], ['inventorygraph', { collapsed: false }]] },
+    ],
+  },
+  {
+    name: 'column2',
+    cols: [
+      {
+        width: 6,
+        widgets: [
+          ['multipleGanttOperationplans', { collapsed: false }],
+          ['supplyposition', { collapsed: false }],
+          ['inventorydata', { collapsed: false }],
+          ['operationproblems', { collapsed: false }],
+          ['operationresources', { collapsed: false }],
+          ['operationflowplans', { collapsed: false }],
+          ['operationdemandpegging', { collapsed: false }],
+        ],
+      },
+    ],
+  },
+  {
+    name: 'column3',
+    cols: [
+      {
+        width: 12,
+        widgets: [
+          ['networkstatus', { collapsed: false }],
+          ['downstreamoperationplans', { collapsed: false }],
+          ['upstreamoperationplans', { collapsed: false }],
+        ],
+      },
+    ],
+  },
+];
 
-  const source = (saved && saved.length > 0) ? saved : defaults;
+const buildWidgets = (saved, collapsed) => {
+  const source = (saved && saved.length > 0) ? saved : defaultWidgets();
   const result = source.map((col) => ({
     ...col,
     cols: col.cols.map((row) => ({
@@ -178,17 +177,13 @@ const buildWidgets = (saved, collapsed) => {
     })),
   }));
 
-  // Save defaults to server on first load (only if not already saved)
-  if (!preferences.value.widgets) {
-    if (!window.preferences) window.preferences = {};
-    window.preferences.widgets = defaults;
-    nextTick(() => savePreference('widgets', defaults));
-  }
-
   return result;
 };
 
-const displayWidgets = computed(() => buildWidgets(preferences.value.widgets, collapsedState.value));
+const displayWidgets = computed(() => {
+  void widgetsVersion.value;
+  return buildWidgets(getPreference('widgets'), collapsedState.value);
+});
 
 const isKanbanMode = computed(() => store.isKanbanMode);
 
@@ -319,16 +314,23 @@ function shouldShowWidget(widgetName) {
   }
   if (widgetName === 'operationresources') {
     if (store.operationplan?.loadplans?.length > 0) return true;
-    if (store.selectedOperationplans?.length > 0) {
-      const msl = store.multiSelectLoadplans;
-      if (msl && Object.keys(msl).length > 0) {
-        return Object.values(msl).some(lp => lp.length > 0);
+    // Multi-select: stay hidden until the async fetch confirms at least one resource to avoid flashing on screen
+    if (store.selectedOperationplans?.length > 1) {
+      for (const opplan of store.selectedOperationplans) {
+        const ref =
+          typeof opplan === 'string' ? opplan : opplan?.reference || opplan?.opplanerationplan__reference;
+        const ldplan = (ref && store.multiSelectLoadplans?.[ref]) || opplan?.loadplans;
+        if (ldplan?.length > 0) return true;
+        const resField = opplan?.resource || opplan?.resources;
+        if (
+          Array.isArray(resField) &&
+          resField.some((i) => Array.isArray(i) && i.length >= 2 && String(i[0]))
+        )
+          return true;
       }
-      if (store.selectedOperationplans.some(op => {
-        if (typeof op === 'string') return false;
-        return Array.isArray(op.loadplans) && op.loadplans.length > 0;
-      })) return true;
+      return false;
     }
+    return false;
   }
   if (!store.operationplan || store.operationplan.id === '-1') return false;
 
@@ -376,6 +378,173 @@ const confirmERPExport = async () => {
     showExportDialog.value = false;
   }
 };
+
+// Widget reordering.
+//
+// Sortable moves the DOM itself, which Vue never observes, so after a drop the
+// rendered tree no longer matches the layout. Left to patch against that
+// mismatch, Vue mounts the widget into its new column and never takes it out of
+// the old one - leaving two copies of it.
+//
+// So a drop does two things: store the layout Sortable produced, then bump
+// widgetsVersion. The version is part of every column's key below, so the bump
+// makes Vue throw the whole panel away and rebuild it from the stored layout
+// rather than diff it. That leaves the DOM and the vdom in agreement, which is
+// what lets an ordinary later re-render - a collapse toggle, say - patch
+// correctly instead of duplicating.
+function widgetLayoutWithState(base) {
+  const collapsed = collapsedState.value || {};
+  return (base || []).map((col) => ({
+    ...col,
+    cols: (col.cols || []).map((row) => ({
+      ...row,
+      widgets: (row.widgets || []).map(([name, cfg]) => [
+        name,
+        { ...(cfg || {}), collapsed: collapsed[name] ?? (cfg || {}).collapsed ?? false },
+      ]),
+    })),
+  }));
+}
+
+function widgetLayout() {
+  return widgetLayoutWithState(getPreference('widgets') || defaultWidgets());
+}
+
+// The layout with the DOM's widget order applied, for right after a drag.
+//
+// Only the rendered widgets can be reordered and only they appear in
+// getConfig(), so anything not on screen is appended to the column the document
+// already had it in. That is what keeps a drag from dropping it.
+function widgetLayoutFromDom() {
+  const stored = getPreference('widgets') || [];
+  if (typeof widget === 'undefined' || typeof widget.getConfig !== 'function') {
+    return widgetLayout();
+  }
+  const live = widget.getConfig();
+  if (!live || !live.length) return widgetLayout();
+
+  const byName = {};
+  for (const col of stored) {
+    for (const [name, cfg] of col.cols?.[0]?.widgets || []) byName[name] = cfg;
+  }
+  const rendered = new Set();
+  for (const col of live) {
+    for (const [name] of col.cols?.[0]?.widgets || []) rendered.add(name);
+  }
+
+  return widgetLayoutWithState(
+    live.map((col) => {
+      const widgets = (col.cols?.[0]?.widgets || [])
+        .filter(([name]) => byName[name])
+        .map(([name]) => [name, byName[name]]);
+      const original = stored.find((c) => c.name === col.name);
+      for (const [name, cfg] of original?.cols?.[0]?.widgets || []) {
+        if (!rendered.has(name)) widgets.push([name, cfg]);
+      }
+      return { ...col, cols: [{ ...(col.cols?.[0] || {}), widgets }] };
+    })
+  );
+}
+
+const widgetSortables = new WeakMap();
+
+function onWidgetDragEnd(evt) {
+  try {
+    const next = evt && widgetLayoutFromDom();
+    if (!next) return;
+    setPreferences({ widgets: next });
+    widgetsVersion.value++;
+    // The bump above replaces every .widget-list node, orphaning the
+    // Sortable instances bound to the old nodes. Re-attach to the fresh
+    // nodes once Vue has re-rendered, or the next drag is impossible.
+    nextTick(() => {
+      try {
+        initWidgetDrag();
+      } catch (err) {
+        console.warn('Failed to re-init widgets after reorder', err);
+      }
+    });
+  } catch (err) {
+    console.warn('Failed to persist widget reorder', err);
+  }
+}
+
+// Owns the Sortable instances for the widget columns. Mirrors the kanban
+// board: destroy before create, so repeated calls (mount, favorite restore)
+// cannot stack handlers on the same column.
+function initWidgetDrag() {
+  if (typeof window.Sortable === 'undefined') return;
+  document.querySelectorAll('.widget-list').forEach((el) => {
+    const prev = widgetSortables.get(el);
+    if (prev && typeof prev.destroy === 'function') {
+      try {
+        prev.destroy();
+      } catch {
+        /* best effort: a stale instance is harmless, a missing one is not fatal */
+      }
+    }
+    try {
+      widgetSortables.set(
+        el,
+        window.Sortable.create(el, {
+          group: 'widgets',
+          draggable: '.widget',
+          handle: '.widget-handle',
+          animation: 100,
+          onEnd: onWidgetDragEnd
+        })
+      );
+    } catch (err) {
+      console.warn('Failed to make widget column sortable', err);
+    }
+  });
+}
+
+function destroyWidgetDrag() {
+  if (typeof document === 'undefined') return;
+  document.querySelectorAll('.widget-list').forEach((el) => {
+    const inst = widgetSortables.get(el);
+    if (inst && typeof inst.destroy === 'function') {
+      try {
+        inst.destroy();
+      } catch {
+        /* best effort: teardown only, never block unmount */
+      }
+    }
+    widgetSortables.delete(el);
+  });
+}
+
+// Widget DOM work for a favorite restore. Invoked by useLegacyBridge's
+// single favorite-apply handler so it shares the same unsaved-changes
+// gating as columns/grouping/filter.
+//
+// The bridge calls this *before* it persists the favorite's own patch, so the
+// restored layout has to be written here rather than left to the bridge.
+function applyRestoredWidgets(restored) {
+  if (!restored || !restored.length) return;
+  // Sync collapsed flags so buildWidgets renders them immediately
+  const nextCollapsed = { ...collapsedState.value };
+  for (const col of restored) {
+    for (const row of col.cols || []) {
+      for (const [name, cfg] of row.widgets || []) {
+        if (cfg && typeof cfg.collapsed !== 'undefined') nextCollapsed[name] = cfg.collapsed;
+      }
+    }
+  }
+  collapsedState.value = nextCollapsed;
+  // Write before bumping the version: displayWidgets reads the layout from the
+  // document, so the restore has to be in place by the time it recomputes.
+  setPreferences({ widgets: restored });
+  widgetsVersion.value++;
+  nextTick(() => {
+    try {
+      initWidgetDrag();
+    } catch (err) {
+      console.warn('Failed to re-init widgets after favorite restore', err);
+    }
+  });
+}
 
 const bridge = useLegacyBridge(store, {
   onTriggerSave: () => {
@@ -430,13 +599,46 @@ const bridge = useLegacyBridge(store, {
       }
     }
   },
+  onApplyFavoriteWidgets: (restored) => applyRestoredWidgets(restored),
 });
 
 const widgetToggleHandler = (e) => {
   const detail = e?.detail || {};
   if (!detail.widget) return;
   collapsedState.value = { ...collapsedState.value, [detail.widget]: detail.state };
-  nextTick(() => savePreference('widgets', widget.getConfig()));
+  nextTick(() => {
+    setPreferences({ widgets: widgetLayout() });
+  });
+};
+
+// Django extraPreference() dispatches this synchronously and reads the
+// mutated detail. Vue owns columns + widgets + filter; the template's
+// extraPreference() falls back to the persisted document when Vue isn't
+// mounted yet.
+const collectPreferencesHandler = (e) => {
+  const preferencesData = e?.detail;
+  if (!preferencesData) return;
+  try {
+    if (store.kanbancolumns) preferencesData.columns = [...store.kanbancolumns];
+  } catch (err) {
+    console.warn('Failed to collect kanban columns for preferences', err);
+  }
+  try {
+    preferencesData.widgets = widgetLayout();
+  } catch (err) {
+    console.warn('Failed to collect widgets for preferences', err);
+  }
+  try {
+    // In table mode jqGrid postData is authoritative and read directly by
+    // saveColumnConfiguration; only provide the filter when the grid is
+    // hidden (kanban/gantt/calendar) and its postData is stale.
+    if (store.mode && store.mode !== 'table') {
+      const f = store.currentFilter || window.thefilter || window.initialfilter;
+      if (f) preferencesData.filter = typeof f === 'string' ? f : JSON.stringify(f);
+    }
+  } catch (err) {
+    console.warn('Failed to collect filter for preferences', err);
+  }
 };
 
 onMounted(() => {
@@ -445,16 +647,23 @@ onMounted(() => {
   appElement.value = rootEl;
 
   rootEl.addEventListener('widget-toggle', widgetToggleHandler);
+  rootEl.addEventListener('collect-preferences', collectPreferencesHandler);
 
-  widget.init(() => {
-    savePreference('widgets', widget.getConfig());
-  });
+  // Persist the default layout on first load (only if not already saved).
+  // No re-render: displayWidgets already falls back to defaultWidgets().
+  if (!getPreference('widgets')?.length) {
+    setPreferences({ widgets: defaultWidgets() });
+  }
+
+  initWidgetDrag();
 });
 
 onUnmounted(() => {
   bridge.detach();
+  destroyWidgetDrag();
   if (appElement.value) {
     appElement.value.removeEventListener('widget-toggle', widgetToggleHandler);
+    appElement.value.removeEventListener('collect-preferences', collectPreferencesHandler);
   }
 });
 </script>
@@ -549,14 +758,14 @@ onUnmounted(() => {
     <KanbanBoard v-if="isKanbanMode" />
     <div
       v-for="col in displayWidgets"
-      :key="col.name"
+      :key="widgetsVersion + ':' + col.name"
       class="widget-list col-12"
       :class="'col-lg-' + (col.cols?.[0].width || '6')"
       :data-widget="col.name"
       :data-widget-width="col.cols?.[0].width || '6'"
     >
       <template v-if="col.cols?.[0]">
-        <template v-for="(widget, index) in col.cols[0].widgets || []" :key="index">
+        <template v-for="(widget, index) in col.cols[0].widgets || []" :key="widget[0] || index">
           <div v-if="shouldShowWidget(widget[0])" class="card widget mb-3" :data-widget="widget[0]">
             <component
               :is="getWidgetComponent(widget[0])"

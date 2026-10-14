@@ -105,7 +105,8 @@ tt {
   font-weight: normal;
 }
 
-a {
+a,
+a:visited {
   color: #d21900;
   text-decoration: none;
   outline: none;
@@ -116,7 +117,7 @@ a {
 }
 
 div.body {
-  max-width: 995px;
+  width: 100%;
 }
 
 #site-title {
@@ -229,11 +230,10 @@ div.sphinxsidebar ul ul ul {
 
 div.admonition,
 div.warning {
-  font-size: 0.9em;
   margin: 1em 0 1em 0;
   border: 1px solid #86989B;
   background-color: #f7f7f7;
-  padding: 0;
+  padding: 0 0 1em 0;
 }
 
 div.admonition p,

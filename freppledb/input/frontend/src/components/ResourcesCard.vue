@@ -22,10 +22,9 @@
  */
 
 <script setup lang="js">
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useOperationplansStore } from '@input/stores/operationplansStore.js';
-import { appConfig } from '@input/config.js';
 import { adminEscape, numberFormat } from '@common/utils.js';
 
 const emit = defineEmits(['resource-changed']);
@@ -41,10 +40,6 @@ const props = defineProps({
   widget: {
     type: Array,
     default: () => [],
-  },
-  mode: {
-    type: String,
-    default: '',
   },
 });
 
@@ -102,6 +97,16 @@ const hasLoadplans = computed(() => {
   return loadplans.value.length > 0;
 });
 
+watch(
+  () => [multipleOpplans.value, store.selectedOperationplans],
+  async ([isMulti, selectedOps]) => {
+    if (isMulti && selectedOps && selectedOps.length > 0) {
+      await store.fetchMultiSelectLoadplans(selectedOps);
+    }
+  },
+  { immediate: true }
+);
+
 // Get URL prefix
 const urlPrefix = computed(() => window.url_prefix || '');
 
@@ -131,13 +136,13 @@ function selectAlternateResource(loadplan, newResource) {
 
   // Handle different modes
   if (props.mode && (props.mode.startsWith('calendar') || props.mode === 'kanban')) {
-    // Update calendar or kanban card
-    store.$emit?.(
-      'updateCard',
-      'loadplans',
-      store.operationplan.loadplansOriginal,
-      loadplans.value
-    );
+    const ref =
+      store.operationplan?.reference || store.operationplan?.operationplan__reference;
+    if (ref) {
+      const resources = loadplans.value.map((lp) => [lp.resource?.name, lp.quantity, ref]);
+      store.trackOperationplanChanges(ref, 'resource', resources);
+      window.isDataSaved = false;
+    }
   } else {
     // Update the grid
     updateGrid(currentResource, newResource);
@@ -281,7 +286,6 @@ function markDirty() {
                 </a>
               </div>
             </td>
-
             <td v-if="!multipleOpplans">
               {{ numberFormat(loadplan.quantity || 0) }}
             </td>

@@ -571,6 +571,10 @@ bool SolverCreate::checkOperationLeadTime(OperationPlan* opplan,
       }
 
       opplan->setStart(threshold, false, false);
+      // When the threshold falls in an unavailable calendar period, the
+      // preferEnd=false calculation can move the operationplan before the
+      // threshold. Such a date isn't a valid answer for a lead time check.
+      if (opplan->getStart() < threshold) opplan->setStart(threshold, false, true);
       if (opplan->getEnd() < earliest_date) earliest_date = opplan->getEnd();
       int pos = static_cast<int>(idx.size()) - 1;
       while (pos >= 0) {
@@ -634,9 +638,10 @@ void SolverCreate::solve(const Operation* oper, void* v) {
             oper->getSizeMaximum());
     if (requirement_in_window > data->state->q_qty) {
       data->state->q_qty = requirement_in_window;
-      logger << indentlevel << "Quantity increased to " << data->state->q_qty
-             << " to group requirements within " << oper->getBatchWindow()
-             << "\n";
+      if (getLogLevel() > 1)
+        logger << indentlevel << "Quantity increased to " << data->state->q_qty
+               << " to group requirements within " << oper->getBatchWindow()
+               << "\n";
     }
   }
 
@@ -1131,9 +1136,10 @@ void SolverCreate::solve(const OperationRouting* oper, void* v) {
             oper->getSizeMaximum());
     if (requirement_in_window > data->state->q_qty) {
       data->state->q_qty = requirement_in_window;
-      logger << indentlevel << "Quantity increased to " << data->state->q_qty
-             << " to group requirements within " << oper->getBatchWindow()
-             << "\n";
+      if (getLogLevel() > 1)
+        logger << indentlevel << "Quantity increased to " << data->state->q_qty
+               << " to group requirements within " << oper->getBatchWindow()
+               << "\n";
     }
   }
 

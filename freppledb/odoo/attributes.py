@@ -32,3 +32,9 @@ registerAttribute(
         ("odoo_delta", _("odoo delta"), "duration", False, False),
     ],
 )
+registerAttribute(
+    "freppledb.input.models.ItemDistribution",
+    [
+        ("route_id", _("route id"), "integer", True, False),
+    ],
+)

@@ -1,17 +1,104 @@
 Release notes
 -------------
 
-9.19.0 (Upcoming release)
-=========================
+10.0.0 (Upcoming major release)
+===============================
 
-This release is scheduled for the end of September 2026.
+This release is scheduled for the end of 2026.
 You can already check out a `preview <https://demo-preview.frepple.com>`_.
 
-.. rubric:: Installation
+This release will bring some bigger and backward incompatible changes.
 
-- | Starting from the next major release 10.0 (expected in November-December 2026) frepple will no longer
-    ship the Linux binary packages.
-  | The software will then be available as a container image only.
+- | The software will only be distributed as a container image.
+  | The Ubuntu installer will no longer be available.
+
+- | These container images will be restructured to simplify configuration and
+    align with best practices for containers.
+  | Expect fewer volumes, more configuration parameters and improved monitoring.
+
+- | The emerging next-generation of the planning algorithm is gradually getting
+    in shape. With v10 it will be ready to plan a wide variety of
+    Frepple configurations.
+  | The current solver algorithm will of course still be available.
+
+- | Some long-deprecated features will be removed:
+
+   - | Transfer batching feature of the solver.
+     | This isn't widely used and significantly complicates the solver code.
+
+   - | Suboperation table
+     | Everybody uses the owner field on the operation table name.
+
+   - | Owner field of the supplier table.
+     | It had no functional use, and you can always define a custom attribute if
+       you still want a field with that name.
+
+   - | Status field in the resource detail and inventory detail tables.
+     | Only the status on purchase orders, manufacturing orders and distribution orders matters.
+
+- | We may rename some parameters to be more intuitive.
+
+- | December 31st 2030 is a magical date in Frepple that represents the infinite future.
+  | As that date approaches, we're extending the planning horizon so it's
+    no longer a hard limit.
+
+9.19.0 (2026-10-09)
+===================
+
+.. rubric:: AI
+
+- | Frepple goes AI!
+  | Frepple now ships with a `AI MCP app <apps/mcp_server.html>`_ that allows AI assistants to
+    communicate with frepple. End users can work with the AI assistant in natural language
+    for querying and managing the frepple plan. The AI assistant can interpret questions like
+    "What are the proposed purchase orders for sales order X?"
+    or "Show me the manufacturing orders planned today."
+  | This release introduces a first version. In follow-up releases we expect further
+    improvements to the AI capabilities.
+  | This applies to Enterprise and Cloud Editions only.
+
+.. rubric:: Production planning
+
+- | Bug fix: The capacity report gave confusing results on bucketized resources
+    when confirmed loads are present in zero-sized buckets.
+  | The loading numbers were correct, but not shown in the correct bucket.
+
+- | Bug fix: Non-zero values of the parameter plan.move_approved_early could result in
+    unnecessary lateness when some work orders in a routing manufacturing order
+    are in the confirmed status.
+
+.. rubric:: Odoo integration
+
+- | 18, 19: The frepple connector has been enhanced to support odoo routes.
+    Multi-warehouse odoo setups with routes will now create a correct supply path in
+    frepple.
+  | Inter-warehouse routes are now mapped as item distribution records. Inter-warehouse
+    transfers are mapped as distribution orders. Proposed distribution orders can now be
+    exported to Odoo.
+  | The location field of the item suppliers record is now correctly mapped based on the
+    buy rule(s) defined at product (product category or warehouse) level.
+  | A special thank you goes to the @abdelghanikhattara for his contribution on this topic.
+
+- | 18, 19: Reordering rules were not mapped correctly when you have multiple
+    reordering rules for the same product and warehouse combination. This can
+    happen if you have them defined at different locations within the same
+    warehouse.
+
+- | 18, 19: The purchasing unit of measure was not correctly respected by the connector.
+  | If the purchasing unit of measure was different from the product unit of measure,
+    we used incorrect values for the minimum order quantity and the cost.
+
+.. rubric:: User interface
+
+- | Frepple expects a trailing slash at the end of URLs. We now automatically
+    redirect to the correct URL if the trailing slash at the end of URLs is missing.
+  | As a user you can now use URLs without and with a trailing slash.
+
+- | Bug fix: Custom attributes of type string were limited to 300 characters.
+
+.. rubric:: System integration
+
+- | Bug fix: 9.18 introduced a backward incompatibility in the REST API.
 
 9.18.1 (2026-08-31)
 ===================
@@ -54,7 +141,7 @@ You can already check out a `preview <https://demo-preview.frepple.com>`_.
 - | 17, 18, 19: Possibility to specify a scrap rate at Bill of Material level. A Manufacturing order
     for such a BOM will have a larger production quantity to account for the expected scrap.
 
-.. rubric:: Sytem integration
+.. rubric:: System integration
 
 - | The REST API now supports filtering on the list endpoints.
   | The help page lets you intuitively explore this new feature.

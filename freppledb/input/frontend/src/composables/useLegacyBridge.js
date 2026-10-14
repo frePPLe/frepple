@@ -22,6 +22,7 @@
  */
 
 import { debounce } from '@common/utils.js';
+import { setPreferences } from '@input/services/preferences.js';
 
 /**
  * Bridges Vue Pinia store with legacy jQuery/jqGrid DOM CustomEvents.
@@ -30,7 +31,7 @@ import { debounce } from '@common/utils.js';
  * @param {Object} store  - Pinia operationplans store
  * @param {Object} callbacks - handler callbacks from the component that need local state:
  *   { onTriggerSave, onTriggerCopy, onTriggerDelete, onAttemptModeChange,
- *     onTriggerERPExport }
+ *     onTriggerERPExport, onApplyFavoriteWidgets }
  */
 export function useLegacyBridge(store, callbacks = {}) {
   let registrations = [];
@@ -171,7 +172,7 @@ export function useLegacyBridge(store, callbacks = {}) {
 
     const saveHeightPrefDebounced = debounce(() => {
       try {
-        store.savePreferences();
+        if (store.dataRowHeight != null) setPreferences({ height: store.dataRowHeight });
       } catch (e) {
         console.warn('Failed to save row height preference', e);
       }
@@ -217,6 +218,95 @@ export function useLegacyBridge(store, callbacks = {}) {
 
     const handleERPExport = (e) => callbacks.onTriggerERPExport?.(e);
 
+    const handleFavoriteApply = (e) => {
+      const detail = e?.detail || {};
+      // State owner on Vue pages: the favorite-apply event carries the
+      // favorite object by reference ({ name, fav, widgets }).
+      // Unsaved-changes gating already happened once in the wrapper
+      // dispatcher (attemptModeChange); the store.hasChanges check below is
+      // defense in depth in case window.operationplanChanges and the store
+      // disagree. The whole favorite (filter + columns + grouping + widgets)
+      // applies atomically, like mode switches do.
+      const fav = detail.fav || {};
+      const applyFavorite = () => {
+        const patch = {};
+        if (fav.columns && Array.isArray(fav.columns)) {
+          store.kanbancolumns = fav.columns;
+          window.columns = fav.columns;
+          patch.columns = fav.columns;
+        }
+        if (typeof fav.grouping !== 'undefined') {
+          store.setGrouping(fav.grouping);
+          window.grouping = fav.grouping;
+          if (typeof fav.groupingdir !== 'undefined') {
+            store.groupingdir = fav.groupingdir;
+            window.groupingdir = fav.groupingdir;
+            patch.groupingdir = fav.groupingdir;
+          }
+        }
+        if (fav.widgets) {
+          patch.widgets = fav.widgets;
+          // Widget DOM work (collapsed flags, re-render, widget.init) lives in
+          // the component and is invoked here so it shares the same
+          // unsaved-changes gating as columns/grouping/filter.
+          try {
+            callbacks.onApplyFavoriteWidgets?.(fav.widgets);
+          } catch (cbErr) {
+            console.warn('Failed to apply favorite widgets', cbErr);
+          }
+        }
+        // Persist everything the favorite carried in a single service write.
+        // (store.setGrouping above already persisted grouping on its own.)
+        if (Object.keys(patch).length) setPreferences(patch);
+        // The stock open (running right after this event) owns the jqGrid
+        // side; here we only sync the filter into the store/globals and
+        // re-fetch non-table modes.
+        if (typeof fav.filter !== 'undefined') {
+          applyFavoriteFilter(fav.filter);
+        }
+      };
+      try {
+        if (store.hasChanges) {
+          callbacks.onAttemptModeChange?.({
+            mode: store.mode,
+            modeChangeFunction: applyFavorite,
+          });
+        } else {
+          applyFavorite();
+        }
+      } catch (err) {
+        console.warn('Failed to apply favorite detail prefs', err);
+      }
+    };
+
+    const applyFavoriteFilter = (filter) => {
+      // Syncs the restored filter into the store and the template globals
+      // and re-fetches kanban/calendar data. The jqGrid side (postData,
+      // pills, reload) is owned by the stock favorite.open running right
+      // after this event, so it is deliberately left alone here.
+      try {
+        const fStr = typeof filter === 'string' ? filter : JSON.stringify(filter);
+        let fObj = null;
+        try {
+          fObj = fStr ? JSON.parse(fStr) : null;
+        } catch (parseErr) {
+          console.warn('Failed to parse favorite filter, keeping current filter', parseErr);
+          return;
+        }
+        window.initialfilter = fObj;
+        window.thefilter = fObj;
+        if (typeof store.setCurrentFilter === 'function') store.setCurrentFilter(fObj || '');
+        else store.currentFilter = fObj || '';
+        if (store.mode === 'kanban') {
+          store.loadKanbanData(fObj);
+        } else if (store.mode && store.mode.startsWith('calendar')) {
+          store.loadCalendarData(fObj);
+        }
+      } catch (err) {
+        console.warn('Failed to apply favorite filter', err);
+      }
+    };
+
     // Register all listeners
     on(rootEl, 'singleSelect', handleSingleSelect);
     on(rootEl, 'allSelect', handleAllSelect);
@@ -234,6 +324,7 @@ export function useLegacyBridge(store, callbacks = {}) {
     on(rootEl, 'multipleGanttSelect', handleMultipleGanttSelect);
     on(rootEl, 'saved', handleSaved);
     on(rootEl, 'triggerERPExport', handleERPExport);
+    on(rootEl, 'favorite-apply', handleFavoriteApply);
   }
 
   function detach() {

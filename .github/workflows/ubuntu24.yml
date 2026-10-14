@@ -116,13 +116,7 @@ jobs:
           body: |
             Release notes are available on https://frepple.com/docs/current/release-notes.html
 
-            **docker container**\: Docker pull ghcr.io/frepple/frepple:${{ env.frepple_version }}
-            **ubuntu24-frepple-${{ env.frepple_version }}.deb**\: Installer for Ubuntu 24.04 LTS
-            **frepple-doc-${{ env.frepple_version }}.tgz**\: Documentation
-          files: |
-            ${{github.workspace}}/build/*.deb
-            ${{github.workspace}}/build/frepple-doc-*.tgz
-          make_latest: ${{ endsWith(github.ref, '.0') }}
+            Pull the docker image for this release\: docker pull ghcr.io/frepple/frepple:${{ env.frepple_version }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -213,6 +207,11 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/') && github.repository == 'frePPLe/frepple'
     runs-on: ubuntu-24.04
     steps:
+      - name: Checking out source code
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
       - name: Login to GitHub Container Registry
         uses: docker/login-action@v4
         with:
@@ -220,13 +219,31 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Determine if this is the latest release
+        working-directory: ${{github.workspace}}
+        run: |
+          git -c submodule.recurse=false fetch --tags --force
+          latest=$(git tag --list | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1)
+          if [ "$latest" == "${GITHUB_REF#refs/tags/}" ]; then
+            echo "is_latest_release=true" >> $GITHUB_ENV
+          else
+            echo "is_latest_release=false" >> $GITHUB_ENV
+          fi
+
       - name: Create and push the multi-arch manifest
         run: |
           version=${GITHUB_REF#refs/tags/}
           image=${{ needs.docker.outputs.image }}
-          docker buildx imagetools create \
-            --tag "$image:$version" \
-            --tag "$image:latest" \
-            "$image:$version-amd64" \
-            "$image:$version-arm64"
+          if [ "$is_latest_release" == "true" ]; then
+            docker buildx imagetools create \
+              --tag "$image:$version" \
+              --tag "$image:latest" \
+              "$image:$version-amd64" \
+              "$image:$version-arm64"
+          else
+            docker buildx imagetools create \
+              --tag "$image:$version" \
+              "$image:$version-amd64" \
+              "$image:$version-arm64"
+          fi
           docker buildx imagetools inspect "$image:$version"

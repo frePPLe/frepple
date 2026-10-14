@@ -5,7 +5,7 @@ cmake_minimum_required(VERSION 3.28)
 # The version is defined in 2 places:
 #  - pyproject.toml
 #  - this file, next line
-project(frepple VERSION 9.19.0)
+project(frepple VERSION 10.0.0)
 
 set(PROJECT_EDITION "Community Edition")
 set(PROJECT_BRANCH "community")
@@ -205,6 +205,8 @@ set(CPACK_SOURCE_IGNORE_FILES
   "^${PROJECT_SOURCE_DIR}/bin/frepple$"
   "^${PROJECT_SOURCE_DIR}/bin/libfrepple.*"
   "^${PROJECT_SOURCE_DIR}/bin/.*\\\\.pdb$"
+  "^${PROJECT_SOURCE_DIR}/freppleapps/"
+  "^${PROJECT_SOURCE_DIR}/freppledb/execute/management/commands/frepple_container\\\\.py$"
 )
 
 # Add folders

@@ -17,7 +17,7 @@ FrePPLe implements production planning and scheduling algorithms based on best p
 
 The software can be downloaded in the following formats:
 
-* Ubuntu 24 .deb package on https://github.com/frePPLe/frepple/releases/
+* Ubuntu 24 .deb package on https://github.com/frePPLe/frepple/releases/ (deprecated)
 * Docker container on https://github.com/orgs/frePPLe/packages/container/package/frepple-community
 * Source tarball or zip file from https://github.com/frePPLe/frepple/releases/
 * Documentation zip file from https://github.com/frePPLe/frepple/releases/
@@ -33,5 +33,5 @@ The *Community Edition* is released under the [MIT licence](https://opensource.o
 The *Enterprise Edition* can be purchased from frePPLe bv. It provides additional functionality
 and professional support.
 
-The *Cloud Edition* provides provides the same capabilities as the Enterprise Edition, but is
+The *Cloud Edition* provides the same capabilities as the Enterprise Edition, but is
 hosted as a service in the cloud: fully supported and maintained by frePPLe bv.

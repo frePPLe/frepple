@@ -74,6 +74,7 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
       '@input': fileURLToPath(new URL('./src', import.meta.url)),
       vue: 'vue/dist/vue.esm-bundler.js',
+      '@spa': fileURLToPath(new URL('../../common/frontend/spa/src', import.meta.url)),
       '@common': fileURLToPath(new URL('../../common/frontend/src', import.meta.url)),
       '@translations': fileURLToPath(new URL('src/translations', import.meta.url)),
     },

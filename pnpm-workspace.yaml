@@ -1,5 +1,6 @@
 packages:
   - freppledb/common/frontend
+  - freppledb/common/frontend/spa
   - freppledb/forecast/frontend
   - freppledb/input/frontend
 

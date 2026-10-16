@@ -49,6 +49,8 @@ class OverviewReport(GridPivot):
     """
 
     template = "output/buffer.html"
+    report_type = "pivot"
+    renderer = "buffer"
     title = _("Inventory report")
     new_arg_logic = True
 

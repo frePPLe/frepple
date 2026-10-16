@@ -51,6 +51,8 @@ class OverviewReport(GridPivot):
     """
 
     template = "output/operation.html"
+    report_type = "pivot"
+    renderer = "operation"
     title = _("Manufacturing order summary")
     model = Operation
     permissions = (("view_operation_report", "Can view operation report"),)
@@ -517,6 +519,8 @@ class PurchaseReport(GridPivot):
     """
 
     template = "output/purchase_order_summary.html"
+    report_type = "pivot"
+    renderer = "purchase_order_summary"
     title = _("Purchase order summary")
     model = PurchaseOrder
     permissions = (("view_purchaseorder", "Can view purchase order"),)
@@ -976,6 +980,8 @@ class DistributionReport(GridPivot):
     """
 
     template = "output/distribution_order_summary.html"
+    report_type = "pivot"
+    renderer = "distribution_order_summary"
     title = _("Distribution order summary")
     model = DistributionOrder
     permissions = (("view_distributionorder", "Can view distribution order"),)

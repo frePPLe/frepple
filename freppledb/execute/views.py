@@ -104,6 +104,7 @@ class TaskReport(GridReport):
     """
 
     template = "execute/execute.html"
+    spa_renderer = "execute"
     title = _("Task status")
     basequeryset = (
         Task.objects.all()

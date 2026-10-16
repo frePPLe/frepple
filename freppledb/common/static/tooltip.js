@@ -1,63 +1,63 @@
-const f = { show: 500, hide: 100 };
-function a(t) {
+const w = { show: 500, hide: 100 };
+function d(t) {
   return typeof t == "string" ? { title: t } : { ...t || {} };
 }
-function d(t, n) {
+function p(t, n) {
   return n.title ?? t.getAttribute("data-bs-title") ?? t.getAttribute("title") ?? "";
 }
-function p(t, n) {
+function u(t, n) {
   if (t.hasAttribute("data-bs-delay"))
     try {
       return JSON.parse(t.getAttribute("data-bs-delay"));
     } catch {
     }
-  return n.delay !== void 0 ? n.delay : { ...f };
+  return n.delay !== void 0 ? n.delay : { ...w };
 }
-function u(t, n) {
-  const o = a(n);
+function c(t, n) {
+  const o = d(n);
   return JSON.stringify([
-    d(t, o),
+    p(t, o),
     o.placement ?? t.getAttribute("data-bs-placement") ?? "top",
     o.trigger ?? "hover",
-    p(t, o),
+    u(t, o),
     o.html ?? t.getAttribute("data-bs-html") ?? "false"
   ]);
 }
 function b(t, n) {
-  const o = a(n), i = d(t, o);
+  const o = d(n), i = p(t, o);
   i && t.setAttribute("data-bs-title", i);
   const e = t.getAttribute("data-bs-html");
   return window.bootstrap.Tooltip.getOrCreateInstance(t, {
     container: "body",
     trigger: o.trigger ?? "hover",
     placement: o.placement ?? t.getAttribute("data-bs-placement") ?? "top",
-    delay: p(t, o),
+    delay: u(t, o),
     html: o.html ?? e === "true"
   });
 }
-function w(t) {
+function l(t) {
   return t == null || t === !1 ? !1 : typeof t == "string" ? t !== "" : t.title !== null && t.title !== void 0 && t.title !== "";
 }
-function l(t) {
-  return c(t).some(
+function g(t) {
+  return f(t).some(
     (n) => n.classList.contains("show") || n.getAttribute("aria-expanded") === "true"
   );
 }
-function r(t, n) {
+function s(t, n) {
   var i;
   const o = window.bootstrap.Tooltip.getInstance(t);
-  if (o && o.dispose(), t.removeAttribute("data-bs-original-title"), !w(n)) {
+  if (o && o.dispose(), t.removeAttribute("data-bs-original-title"), !l(n)) {
     t._vTooltipSig = null;
     return;
   }
-  b(t, n), l(t) && ((i = window.bootstrap.Tooltip.getInstance(t)) == null || i.disable()), t._vTooltipSig = u(t, n);
+  b(t, n), g(t) && ((i = window.bootstrap.Tooltip.getInstance(t)) == null || i.disable()), t._vTooltipSig = c(t, n);
 }
-function c(t) {
+function f(t) {
   var n;
   return (n = t.matches) != null && n.call(t, '[data-bs-toggle="dropdown"]') ? [t] : [...t.querySelectorAll('[data-bs-toggle="dropdown"]')];
 }
-function g(t) {
-  const n = c(t);
+function a(t) {
+  const n = f(t);
   if (!n.length)
     return null;
   const o = () => {
@@ -75,18 +75,18 @@ function g(t) {
     });
   };
 }
-function s(t) {
+function r(t) {
   typeof t._vTooltipDropdownCleanup == "function" && (t._vTooltipDropdownCleanup(), t._vTooltipDropdownCleanup = null);
 }
 const h = {
   mounted(t, n) {
-    window.bootstrap && (r(t, n.value), s(t), t._vTooltipDropdownCleanup = g(t));
+    window.bootstrap && (s(t, n.value), r(t), t._vTooltipDropdownCleanup = a(t));
   },
   updated(t, n) {
-    window.bootstrap && u(t, n.value) !== t._vTooltipSig && r(t, n.value);
+    window.bootstrap && (c(t, n.value) !== t._vTooltipSig && s(t, n.value), r(t), t._vTooltipDropdownCleanup = a(t));
   },
   unmounted(t) {
-    if (s(t), !window.bootstrap) return;
+    if (r(t), !window.bootstrap) return;
     const n = window.bootstrap.Tooltip.getInstance(t);
     n && n.dispose(), t._vTooltipSig = null;
   }

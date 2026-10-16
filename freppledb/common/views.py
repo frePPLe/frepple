@@ -168,13 +168,8 @@ class AppsView(View):
     reportkey = "common.apps"
 
     @classmethod
-    @method_decorator(staff_member_required)
-    def get(cls, request, *args, **kwargs):
-        if not request.user.is_superuser:
-            return HttpResponseForbidden("<h1>%s</h1>" % _("Permission denied"))
-        request.prefs = request.user.getPreference(
-            cls.reportkey, database=request.database
-        )
+    def build_app_list(cls):
+        """Metadata of installable/installed extension apps, sorted by summary."""
         apps = {}
         for a in getattr(settings, "INSTALLABLE_APPS", []):
             try:
@@ -210,19 +205,16 @@ class AppsView(View):
                         }
             except Exception:
                 pass
-        return render(
-            request,
-            cls.template,
-            {
-                "title": _("apps"),
-                "edition": "%s %s" % (edition, __version__),
-                "reportkey": cls.reportkey,
-                "apps": sorted(
-                    apps.values(), key=lambda x: x.get("summary", "").lower()
-                ),
-                "superuser": request.user.is_superuser,
-            },
-        )
+        return sorted(apps.values(), key=lambda x: x.get("summary", "").lower())
+
+    @classmethod
+    @method_decorator(staff_member_required)
+    def get(cls, request, *args, **kwargs):
+        if not request.user.is_superuser:
+            return HttpResponseForbidden("<h1>%s</h1>" % _("Permission denied"))
+        # The SPA renders this screen natively; a plain browser navigation is
+        # redirected to the in-shell mirror.
+        return HttpResponseRedirect("%s/spa%s" % (request.prefix or "", request.path))
 
     @classmethod
     @method_decorator(staff_member_required)
@@ -709,6 +701,7 @@ def login(request, extra_context=None):
 class UserList(GridReport):
     title = _("users")
     template = "common/userlist.html"
+    spa_renderer = "userlist"
     basequeryset = User.objects.all().annotate(
         group_dict=RawSQL(
             "select json_agg(json_build_array(auth_group.id::text, auth_group.name)) "
@@ -812,6 +805,7 @@ class ParameterList(GridReport):
 
 class CommentList(GridReport):
     template = "common/commentlist.html"
+    spa_renderer = "commentlist"
     title = _("messages")
     basequeryset = Comment.objects.all()
     model = Comment
@@ -868,6 +862,7 @@ class FollowerList(GridReport):
     model = Follower
     frozenColumns = 0
     template = "common/follower.html"
+    spa_renderer = "follower"
     message_when_empty = Template("""
         <h3>You are not following any objects yet</h3>
         <br>
@@ -1190,6 +1185,13 @@ def inbox(request):
                 response["errors"] += 1
             return JsonResponse(response)
     else:
+        # The SPA renders this screen natively; a plain browser navigation is
+        # redirected to the in-shell mirror.
+        if request.method == "GET":
+            target = "%s/spa%s" % (request.prefix or "", request.path)
+            if request.GET:
+                target += "?%s" % request.GET.urlencode()
+            return HttpResponseRedirect(target)
         # Return inbox page for normal requests
         msgs = (
             Notification.objects.using(request.database)

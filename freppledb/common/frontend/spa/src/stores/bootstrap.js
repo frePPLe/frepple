@@ -1,0 +1,162 @@
+import { defineStore } from 'pinia'
+import { apiFetch, apiPost } from '../api/client'
+import { applyTheme } from '../theme'
+
+/** Max breadcrumb trail length, matching MAX_CRUMBS in common/templatetags.py. */
+const MAX_CRUMBS = 10
+
+function initialBreadcrumbs() {
+  const seed = (window.__SPA__ && window.__SPA__.breadcrumbs) || []
+  return Array.isArray(seed) ? seed : []
+}
+
+/**
+ * Global shell state: user, scenario, theme, language, menu, horizon,
+ * C++ webservice context and the breadcrumb trail.
+ */
+export const useBootstrapStore = defineStore('bootstrap', {
+  state: () => ({
+    base: (window.__SPA__ && window.__SPA__.base) || '/spa',
+    prefix: '',
+    database: 'default',
+    user: {},
+    scenario: { current: {}, available: [] },
+    ui: {},
+    menu: [],
+    menuVersion: (window.__SPA__ && window.__SPA__.menu_version) || 0,
+    webservice: { proxied: true, port: null, token: null, database: null },
+    horizon: { buckets: [], user: {} },
+    unreadMessages: 0,
+    messages: [],
+    breadcrumbs: initialBreadcrumbs(),
+    loaded: false,
+    loading: false,
+    error: null,
+  }),
+
+  getters: {
+    themes: (s) => s.ui.themes || [],
+    theme: (s) => s.ui.theme || 'earth',
+    language: (s) => s.ui.language || 'en',
+    isStaff: (s) => !!(s.user && s.user.is_staff),
+    isAuthenticated: (s) => !!(s.user && s.user.username),
+    scenarios: (s) => (s.scenario && s.scenario.available) || [],
+    currentScenario: (s) => (s.scenario && s.scenario.current) || {},
+    /** Absolute base URL used to reach the frePPLe C++ planning engine. */
+    serviceUrl: (s) =>
+      s.webservice.proxied
+        ? `${s.prefix}/svc/${s.database}/`
+        : `${location.protocol}//${s.webservice.port}/`,
+  },
+
+  actions: {
+    seedFromWindow(w) {
+      if (!w) return
+      if (w.base) {
+        this.base = w.base
+        // base is "<prefix>/spa": derive the scenario prefix so the very
+        // first bootstrap fetch already targets the right scenario.
+        this.prefix = w.base.endsWith('/spa') ? w.base.slice(0, -'/spa'.length) : ''
+      }
+      if (typeof w.menu_version !== 'undefined') this.menuVersion = w.menu_version
+      if (w.version) this.ui = { ...this.ui, version: w.version }
+    },
+
+    apply(data) {
+      this.prefix = data.prefix || ''
+      this.database = data.database || 'default'
+      this.user = data.user || {}
+      this.scenario = data.scenario || { current: {}, available: [] }
+      this.ui = { ...(this.ui || {}), ...(data.ui || {}) }
+      this.menu = data.menu || []
+      this.menuVersion = data.menu_version || 0
+      this.webservice = data.webservice || this.webservice
+      this.horizon = data.horizon || this.horizon
+      this.unreadMessages = data.unread_messages || 0
+      this.messages = data.messages || []
+      applyTheme(this.ui.theme)
+    },
+
+    async load() {
+      this.loading = true
+      this.error = null
+      try {
+        const data = await apiFetch('/spa/api/bootstrap/', {}, this)
+        this.apply(data)
+        this.loaded = true
+        return data
+      } catch (error) {
+        this.error = error
+        throw error
+      } finally {
+        this.loading = false
+      }
+    },
+
+    async refreshMenu() {
+      try {
+        const data = await apiFetch('/spa/api/bootstrap/', {}, this)
+        this.menu = data.menu || this.menu
+        this.menuVersion = data.menu_version || this.menuVersion
+        this.unreadMessages = data.unread_messages ?? this.unreadMessages
+      } catch (error) {
+        console.warn('Failed to refresh the navigation menu', error)
+      }
+    },
+
+    async refreshUnread() {
+      try {
+        const data = await apiFetch('/inbox/', {}, this)
+        if (data && typeof data.unread === 'number') this.unreadMessages = data.unread
+      } catch (error) {
+        /* ignore: badge is best-effort */
+      }
+    },
+
+    setTheme(theme) {
+      this.ui = { ...this.ui, theme }
+      applyTheme(theme)
+    },
+
+    pushCrumb(title, url) {
+      if (!title) return
+      const normalized = title.charAt(0).toUpperCase() + title.slice(1)
+      const crumbs = this.breadcrumbs.slice()
+      const idx = crumbs.findIndex((c) => c.title.toLowerCase() === normalized.toLowerCase())
+      if (idx !== -1) {
+        crumbs.splice(idx, 1)
+        crumbs.push({ title: normalized, url })
+      } else {
+        crumbs.push({ title: normalized, url })
+        while (crumbs.length > MAX_CRUMBS) crumbs.shift()
+      }
+      this.breadcrumbs = crumbs
+    },
+
+    setBreadcrumbs(crumbs) {
+      this.breadcrumbs = Array.isArray(crumbs) ? crumbs : []
+    },
+
+    /**
+     * Persist the time-bucket horizon for the current user (same endpoint
+     * the legacy subtemplate_timebuckets.html posts to).
+     */
+    async saveHorizon(formValues) {
+      const body = new URLSearchParams(formValues).toString()
+      await apiFetch(
+        '/horizon/',
+        {
+          method: 'POST',
+          body,
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        },
+        this,
+      )
+      this.horizon = { ...this.horizon, user: { ...this.horizon.user, ...formValues } }
+    },
+
+    async saveSettings(payload) {
+      return apiPost('/settings/', payload, this)
+    },
+  },
+})

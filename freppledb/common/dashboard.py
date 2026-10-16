@@ -32,6 +32,7 @@ from django.http import (
     HttpResponseForbidden,
     HttpResponseServerError,
 )
+from django.utils.text import capfirst
 
 logger = logging.getLogger(__name__)
 
@@ -103,8 +104,58 @@ class Dashboard:
             return HttpResponseServerError("Server error")
 
     @classmethod
+    def getLayout(cls, request, dashboard=None):
+        """Return (rows, hidden) describing the dashboard for a request.
+
+        ``rows`` is a JSON-serializable list of ``{"rowname", "cols"}`` where
+        each col is ``{"width", "widgets"}`` and each widget an object with its
+        name, title, size, options and (for asynchronous widgets) the URL from
+        which the SPA fetches its body. ``hidden`` maps the remaining
+        registered widget names to their titles, for the "customize" picker.
+
+        This mirrors DashboardNode.render() in common.templatetags but returns
+        data instead of HTML so the Vue cockpit can render it natively.
+        """
+        reg = cls.buildList()
+        if dashboard is None:
+            dashboard = request.user.getPreference(
+                "freppledb.common.cockpit", database=request.database
+            )
+        if not dashboard:
+            dashboard = settings.DEFAULT_DASHBOARD
+        hidden = dict(
+            sorted(
+                {i: j for i, j in reg.items()}.items(),
+                key=lambda k: capfirst(k[1].title),
+            )
+        )
+        rows = []
+        for i in dashboard:
+            cols = []
+            width = 0
+            for j in i["cols"]:
+                widgets = []
+                for k in j["widgets"]:
+                    if k[0] in reg and reg[k[0]].has_permission(
+                        request.user, request.database
+                    ):
+                        w = reg[k[0]](**k[1])
+                        sz = {"xl": 12, "lg": 6, "md": 4, "sm": 3}[w.size]
+                        width += sz
+                        if width > 12:
+                            width = sz
+                            w.linebreak = True
+                        else:
+                            w.linebreak = False
+                        w._options = k[1]
+                        widgets.append(w)
+                        hidden.pop(k[0], None)
+                cols.append({"width": j["width"], "widgets": widgets})
+            rows.append({"rowname": i["rowname"], "cols": cols})
+        return rows, hidden
+
+    @classmethod
     def createWidgetPermissions(cls, app):
-        # Registered all permissions defined by dashboard widgets
         content_type = None
         for widget in cls.buildList().values():
             if widget.__module__.startswith(app):

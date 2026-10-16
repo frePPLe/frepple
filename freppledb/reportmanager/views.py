@@ -38,6 +38,7 @@ from django.http import (
     JsonResponse,
     HttpResponseForbidden,
     HttpResponseNotAllowed,
+    HttpResponseRedirect,
     HttpResponseServerError,
     Http404,
 )
@@ -109,6 +110,7 @@ def getSchema(request):
 
 class ReportList(GridReport):
     template = "reportmanager/reportlist.html"
+    spa_renderer = "reportlist"
     title = _("my reports")
     model = SQLReport
     help_url = "user-interface/report-manager.html"
@@ -673,6 +675,15 @@ class ReportManager(GridReport):
             request.report = None
             if not request.user.has_perm("reportmanager.add_sqlreport"):
                 return HttpResponseForbidden("<h1>%s</h1>" % _("Permission denied"))
+
+        # A plain browser navigation is redirected to the in-shell editor; data
+        # requests (?format=...) and ajax keep going to the report machinery.
+        if not request.GET.get("format") and request.headers.get(
+            "x-requested-with"
+        ) != "XMLHttpRequest":
+            return HttpResponseRedirect(
+                "%s/spa%s" % (request.prefix or "", request.path)
+            )
 
         # restrict the download size
         fmt = request.GET.get("format", None)

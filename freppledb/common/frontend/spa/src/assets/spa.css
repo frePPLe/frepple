@@ -1,0 +1,12 @@
+/*
+ * The frePPLe SPA deliberately inherits all styling from the existing
+ * Bootstrap 5 theme (compiled from frepple.scss) plus the global
+ * frepple.js / jqGrid stylesheets loaded by the shell document.
+ *
+ * Keep this file for SPA-shell-only layout tweaks; report and widget
+ * styling must come from the shared theme classes first.
+ */
+
+#workarea {
+  margin-top: 0.5rem;
+}

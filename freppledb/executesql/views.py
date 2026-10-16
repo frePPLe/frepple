@@ -30,6 +30,7 @@ from django.db import transaction, connections
 from django.http import (
     StreamingHttpResponse,
     HttpResponseNotAllowed,
+    HttpResponseRedirect,
     Http404,
     HttpResponseForbidden,
 )
@@ -56,18 +57,9 @@ class ExecuteSQL(View):
 
     @classmethod
     def get(reportclass, request, *args, **kwargs):
-        request.prefs = request.user.getPreference(
-            reportclass.reportkey, database=request.database
-        )
-        return render(
-            request,
-            reportclass.template,
-            {
-                "title": _("Execute SQL"),
-                "reportkey": reportclass.reportkey,
-                "reportclass": ExecuteSQL,
-            },
-        )
+        # The SPA renders this screen natively; a plain browser navigation is
+        # redirected to the in-shell mirror.
+        return HttpResponseRedirect("%s/spa%s" % (request.prefix or "", request.path))
 
     @method_decorator(staff_member_required)
     @method_decorator(csrf_protect)

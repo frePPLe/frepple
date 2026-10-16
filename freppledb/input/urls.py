@@ -35,12 +35,16 @@ if mode == "WSGI":
     from freppledb.common.api.router import rest_api_router
 
     urlpatterns = [
-        # Overridable card for kanban and calendar views
+        # Overridable card for kanban views
         path(
             "input/kanbancard.html/",
             TemplateView.as_view(template_name="input/kanbancard.html"),
         ),
-        path("input/card.html/", TemplateView.as_view(template_name="input/card.html")),
+        # Calendar event cards for the AngularJS operationplan calendar
+        path(
+            "input/card.html/",
+            TemplateView.as_view(template_name="input/card.html"),
+        ),
         # Model list reports, which override standard admin screens
         path(
             "data/input/buffer/",

@@ -34,9 +34,6 @@ translations_extract() {
   # Extract Vue strings
   translations_extract_vue
 
-  # Extract angular strings
-  npx grunt nggettext_extract
-
   ## Preparation for each language
   for language in $( ls freppledb/locale )
   do
@@ -212,9 +209,6 @@ translations_compile() {
 
   # Compile Vue translations
   translations_compile_vue
-
-  # Compile angular
-  npx grunt nggettext_compile
 
   # Compile django
   ./frepplectl.py compilemessages

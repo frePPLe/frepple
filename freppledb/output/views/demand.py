@@ -50,6 +50,8 @@ class OverviewReportWithoutForecast(GridPivot):
     """
 
     template = "output/demand.html"
+    report_type = "pivot"
+    renderer = "demand"
     title = _("Demand report")
     post_title = _("plan")
     basequeryset = Item.objects.all()
@@ -281,6 +283,8 @@ class OverviewReportWithForecast(GridPivot):
     """
 
     template = "output/demand_forecast.html"
+    report_type = "pivot"
+    renderer = "demand_forecast"
     title = _("Demand report")
     basequeryset = Item.objects.all()
     model = Item

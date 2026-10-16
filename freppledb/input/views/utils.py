@@ -196,6 +196,9 @@ def search(request):
 
 
 class OperationPlanMixin(GridReport):
+    # Renderer hint consumed by the SPA (?format=meta).
+    report_type = "operationplan"
+
     # Hack to allow variable height depending on the detail position
     variableheight = True
 
@@ -296,11 +299,40 @@ class OperationPlanMixin(GridReport):
             request.prefs = {}
             widgets = None
             mode = None
-        reportclass.template = (
-            "input/operationplanreport_angularjs.html"
-            if mode in ["gantt", "calendarday", "calendarweek", "calendarmonth"]
-            else "input/operationplanreport.html"
-        )
+        # Template election for full-page (non-SPA) requests: calendar modes
+        # use the legacy AngularJS template, everything else uses the Vue
+        # template. SPA shell requests (?format=meta) never render a template
+        # and always stay on the native Vue calendar.
+        # Effective mode mirrors GridReport.get: URL, then session, then prefs.
+        # Explicit ?mode=gantt is rejected with Http404("Invalid mode") before
+        # reaching this point.
+        if args and not reportclass.new_arg_logic:
+            effective_mode = "table"
+        else:
+            effective_mode = request.GET.get("mode", None)
+            if not effective_mode:
+                try:
+                    effective_mode = request.session.get("mode", None)
+                except Exception:
+                    effective_mode = None
+            if not effective_mode and prefs:
+                effective_mode = prefs.get("mode", None)
+        if effective_mode in ("calendarday", "calendarweek", "calendarmonth"):
+            reportclass.template = "input/operationplanreport_angularjs.html"
+        else:
+            reportclass.template = "input/operationplanreport.html"
+        # Boot the page in an explicitly requested mode: the templates read
+        # the mode from the preferences, so a ?mode= URL would otherwise be
+        # ignored on first load (only persisted on the next save).
+        url_mode = request.GET.get("mode", None)
+        if url_mode in (
+            "table",
+            "kanban",
+            "calendarday",
+            "calendarweek",
+            "calendarmonth",
+        ):
+            request.prefs["mode"] = url_mode
         if not widgets:
             # Inject the default layout of the widgets
             request.prefs["widgets"] = [
@@ -361,6 +393,7 @@ class PathReport(GridReport):
     """
 
     template = "input/path.html"
+    report_type = "path"
     title = _("supply path")
     filterable = False
     frozenColumns = 0

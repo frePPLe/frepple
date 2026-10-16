@@ -29,7 +29,7 @@ from django.contrib import messages
 from django.db.models import F, Q, DateTimeField, DurationField, FloatField
 from django.db.models.functions import Cast
 from django.db.models.expressions import RawSQL
-from django.http import HttpResponseRedirect
+from django.http import HttpResponseRedirect, JsonResponse
 from django.template import Template
 from django.utils.translation import gettext_lazy as _
 from django.utils.encoding import force_str
@@ -755,8 +755,37 @@ class CalendarDetail(GridReport):
     frozenColumns = 1
     hasTimeBuckets = True
     template = "input/calendardetail.html"
+    report_type = "calendardetail"
     help_url = "user-interface/plan-analysis/calendar-detail.html"
     title = _("calendar buckets")
+
+    @classmethod
+    def _build_events(cls, request, args):
+        """The calendar's value timeline as a list of JSON-safe event tuples."""
+        cal = Calendar.objects.all().using(request.database).get(name=args[0])
+        events = cal.getEvents(request.report_startdate, request.report_enddate)
+        return [
+            (
+                x[0].strftime("%Y-%m-%d %H:%M:%S"),
+                x[1].strftime("%Y-%m-%d %H:%M:%S"),
+                x[2],
+                x[3],
+                x[4],
+                x[5],
+            )
+            for x in events
+        ]
+
+    @classmethod
+    def _min_priority(cls, request, args):
+        cal = Calendar.objects.all().using(request.database).get(name=args[0])
+        minpriority = maxsize
+        for b in cal.getBuckets():
+            if b.priority < minpriority:
+                minpriority = b.priority
+        if minpriority == maxsize:
+            minpriority = 0
+        return minpriority - 1
 
     @classmethod
     def get(cls, request, *args, **kwargs):
@@ -773,6 +802,15 @@ class CalendarDetail(GridReport):
                 f"Unknown calendar {args[0] if args else ''}",
             )
             return HttpResponseRedirect(request.prefix + "/")
+        if request.GET.get("format") == "events":
+            # Timeline refresh for the SPA (after adding/editing buckets).
+            cls.getBuckets(request, args, kwargs)
+            return JsonResponse(
+                {
+                    "events": cls._build_events(request, args),
+                    "minpriority": cls._min_priority(request, args),
+                }
+            )
         return super().get(request, *args, **kwargs)
 
     @classmethod
@@ -786,31 +824,13 @@ class CalendarDetail(GridReport):
         if not args:
             raise Exception("Expecting calendar argument")
         request.session["lasttab"] = "plan"
-        cal = Calendar.objects.all().using(request.database).get(name=args[0])
-        events = cal.getEvents(request.report_startdate, request.report_enddate)
-        minpriority = maxsize
-        for b in cal.getBuckets():
-            if b.priority < minpriority:
-                minpriority = b.priority
-        if minpriority == maxsize:
-            minpriority = 0
         return {
             "active_tab": "plan",
             "title": force_str(Calendar._meta.verbose_name) + " " + args[0],
             "post_title": _("detail"),
             "model": CalendarBucket,
-            "events": [
-                (
-                    x[0].strftime("%Y-%m-%d %H:%M:%S"),
-                    x[1].strftime("%Y-%m-%d %H:%M:%S"),
-                    x[2],
-                    x[3],
-                    x[4],
-                    x[5],
-                )
-                for x in events
-            ],
-            "minpriority": minpriority - 1,
+            "events": reportclass._build_events(request, args),
+            "minpriority": reportclass._min_priority(request, args),
             "calendar": args[0],
         }
 

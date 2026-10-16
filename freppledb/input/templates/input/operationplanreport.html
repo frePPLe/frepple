@@ -89,6 +89,7 @@ rect.opplan {
 
   var urlParams = new URLSearchParams(window.location.search);
   var mode = preferences && preferences.mode || "table";
+  if (mode === "gantt") mode = "table"; // Gantt mode removed; never render it
   var calendarmode = preferences && preferences.calendarmode || "{{reportclass.calendarmode}}";
   var grouping = preferences && preferences.grouping || null;
   var groupingdir = preferences && preferences.groupingdir || "asc";
@@ -104,8 +105,7 @@ rect.opplan {
     [
       jQuery('#gridmode'),
       jQuery('#kanbanmode'),
-      jQuery('#calendarmode'),
-      jQuery('#ganttmode')
+      jQuery('#calendarmode')
     ].forEach(div => div.removeClass('active'));
     jQuery(`#${buttonId}`).addClass('active');
   }
@@ -114,8 +114,7 @@ rect.opplan {
     [
       jQuery('#tablemode'),
       jQuery('#kanban'),
-      jQuery('#calendar'),
-      jQuery('#gantt')
+      jQuery('#calendar')
     ].forEach(div => div.hasClass('d-none') ? div.removeClass('d-none').addClass('d-none') : div.addClass('d-none'));
 
     switch (mode) {
@@ -133,11 +132,6 @@ rect.opplan {
       case 'calendar': {
         preferences.mode = mode;
         jQuery('#calendar').removeClass('d-none');
-        break;
-      }
-      case 'gantt': {
-        preferences.mode = mode;
-        jQuery('#gantt').removeClass('d-none');
         break;
       }
       case 'default': {
@@ -215,9 +209,6 @@ rect.opplan {
   	if (preferences && preferences.mode == "kanban") {
   	  return true;
   	}
-  	else if (preferences && preferences.mode == "gantt") {
-  	  return true;
-  	}
     else if (preferences && preferences.mode && preferences.mode.startsWith("calendar")) {
       return true;
     }
@@ -246,7 +237,7 @@ rect.opplan {
   }
 
   function getDirtyData() {
-  	if (preferences && preferences.mode && (preferences.mode == "kanban" || preferences.mode == "gantt" || preferences.mode.startsWith("calendar"))) {
+  	if (preferences && preferences.mode && (preferences.mode == "kanban" || preferences.mode.startsWith("calendar"))) {
       initialfilter = thefilter;
     }
   	else {
@@ -358,8 +349,8 @@ rect.opplan {
         });
         document.getElementById('app').dispatchEvent(customEvent);
 
-        if (mode === 'table' || mode === 'gantt') {
-          // Traditional table mode or Gantt mode
+        if (mode === 'table') {
+          // Traditional table mode
           $("#actions1 span").text($(this).text());
           $("#actions").val(action);
           grid.runAction(action);
@@ -452,27 +443,6 @@ rect.opplan {
     });
     jQuery('#zoomin').on("click", function() { zoom(0.5); });
     jQuery('#zoomout').on("click", function() { zoom(2); });
-    {% if showGantt %}
-    jQuery("#ganttmode").on('click', function() {
-      attemptModeChange('gantt', function() {
-        mode = "gantt";
-        const event = new CustomEvent("setMode", {
-          detail: { mode: "gantt" }
-        });
-        document.getElementById('app').dispatchEvent(event);
-        setVisibleByMode(mode);
-
-        grid.saveColumnConfiguration(function() {
-          if (window.__previewNav && window.__FRAGMENT_ORIGIN__) {
-            window.__previewNav(window.__FRAGMENT_ORIGIN__ + '?' + new URLSearchParams({mode: 'gantt'}).toString());
-          } else {
-            location.reload();
-          }
-        });
-      });
-    });
-    jQuery("#zoomin, #zoomout").removeClass("d-none");
-    {% endif %}
 
     setActiveButton(mode.startsWith('calendar') ? 'calendarmode' : (mode == "table") ? 'gridmode' : (mode + 'mode'));
     setVisibleByMode(mode.startsWith('calendar') ? 'calendar' : mode);
@@ -588,7 +558,7 @@ rect.opplan {
 {% block actions %}
   <div class="btn-group" role="group">
     <button data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{% trans "display table"|capfirst|force_escape %}"
-      class="btn btn-sm btn-primary{% if preferences.mode != 'kanban' and preferences.mode != 'gantt' and preferences.mode != 'calendarday' and preferences.mode != 'calendarweek' and preferences.mode != 'calendarmonth' or not preferences.mode %} active{% endif %}"
+      class="btn btn-sm btn-primary{% if preferences.mode != 'kanban' and preferences.mode != 'calendarday' and preferences.mode != 'calendarweek' and preferences.mode != 'calendarmonth' or not preferences.mode %} active{% endif %}"
       type="button" id="gridmode" name="mode">
       <span class="fa fa-table fa-lg" style="margin: 2px 0 3px 0;"></span>
     </button>
@@ -609,11 +579,6 @@ rect.opplan {
         <li class="dropdown-item" id="calendarday"><a href="#">{% trans "day"|capfirst %}</a></li>
       </ul>
     </div>
-    {% if showGantt %}
-    <button data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{% trans "display Gantt chart"|capfirst|force_escape %}" class="btn btn-sm btn-primary{% if preferences.mode == 'gantt' %} active{% endif %}" type="button" id="ganttmode" name="mode">
-      <span class="fa fa-align-left fa-lg fa-lg" style="margin: 2px 0 3px 0;"></span>
-    </button>
-    {% endif %}
   </div>
 {% if hasaddperm %}<button class="btn btn-sm btn-primary" onclick="location.href='{{request.prefix}}/data/{{model|app_label}}/{{model|object_name|lower}}/add/{% if is_popup %}?_popup=1{% endif %}'" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{% trans "Create new object"|escape %}" ><span class="fa fa-plus"></span></button>
 {% endif %}{% if hasaddperm and not is_popup and reportclass.canDuplicate %}<button class="btn btn-sm btn-primary"  disabled id="copy_selected" onclick="if (mode === 'kanban') { document.getElementById('app').dispatchEvent(new CustomEvent('triggerCopy')); } else { grid.showCopy(); }" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{% trans 'Copy selected objects'|capfirst|escape %}" ><span class="fa fa-copy"></span></button>
@@ -630,7 +595,7 @@ rect.opplan {
 {% endblock %}
 
 {% block afterPageLoad %}
-displayGrid({% if preferences.mode != "kanban" and preferences.mode != "gantt" and preferences.mode != "calendarday" and preferences.mode != "calendarweek" and preferences.mode != "calendarmonth" %}true{% else %}false{% endif %});
+displayGrid({% if preferences.mode != "kanban" and preferences.mode != "calendarday" and preferences.mode != "calendarweek" and preferences.mode != "calendarmonth" %}true{% else %}false{% endif %});
 {% endblock %}
 
 {% block extra_grid %}
@@ -815,7 +780,6 @@ loadComplete: function(data) {
   <div id="calendar" class="col-md-12">
   </div>
   <div id="kanban" class="row"></div>
-  <div id="gantt" class="row"></div>
 </div>
 <span id="resize-handle" class="fa fa-bars handle" style="display: inline-block"></span>
 </div>

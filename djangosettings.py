@@ -129,7 +129,7 @@ INSTALLED_APPS = (
     "freppledb.execute",
     "freppledb.webservice",
     "freppledb.common",
-    "freppledb.preview",
+    "freppledb.spa",
     "django_filters",
     "rest_framework",
     "django.contrib.admin",

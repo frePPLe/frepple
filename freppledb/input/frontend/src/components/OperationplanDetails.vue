@@ -631,7 +631,7 @@ const collectPreferencesHandler = (e) => {
   try {
     // In table mode jqGrid postData is authoritative and read directly by
     // saveColumnConfiguration; only provide the filter when the grid is
-    // hidden (kanban/gantt/calendar) and its postData is stale.
+    // hidden (kanban/calendar) and its postData is stale.
     if (store.mode && store.mode !== 'table') {
       const f = store.currentFilter || window.thefilter || window.initialfilter;
       if (f) preferencesData.filter = typeof f === 'string' ? f : JSON.stringify(f);

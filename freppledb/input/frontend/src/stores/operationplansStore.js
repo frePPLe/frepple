@@ -32,7 +32,7 @@ import { getPreference, setPreferences } from '@input/services/preferences.js';
 
 /**
  * @typedef {Object} OperationplansState
- * @property {string} mode - Display mode: 'table', 'kanban', 'gantt', or 'calendar*'
+ * @property {string} mode - Display mode: 'table', 'kanban', or 'calendar*'
  * @property {string} calendarmode - Calendar mode: 'day', 'week', or 'month'
  * @property {string} grouping - Grouping configuration
  * @property {string} groupingdir - Grouping direction: 'asc' or 'desc'
@@ -69,7 +69,11 @@ export const useOperationplansStore = defineStore('operationplans', {
 
     editForm: { quantity: null, startdate: '', enddate: '', remark: '' },
 
-    mode: getPreference('mode') ?? window.mode ?? 'table',
+    mode: (() => {
+      const saved = getPreference('mode') ?? window.mode ?? 'table';
+      // The Gantt operationplan mode was removed; never initialize it.
+      return saved === 'gantt' ? 'table' : saved;
+    })(),
     calendarmode: 'month',
     grouping: null,
     groupingdir: 'asc',
@@ -123,7 +127,6 @@ export const useOperationplansStore = defineStore('operationplans', {
   getters: {
     isTableMode: (state) => state.mode === 'table',
     isKanbanMode: (state) => state.mode === 'kanban',
-    isGanttMode: (state) => state.mode === 'gantt',
     isCalendarMode: (state) => state.mode.startsWith('calendar'),
     hasSelected: (state) => state.selectedOperationplans?.length > 0,
     hasChanges(state) {

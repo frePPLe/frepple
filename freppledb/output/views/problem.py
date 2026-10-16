@@ -65,6 +65,7 @@ class Report(GridReport):
     """
 
     template = "output/problem.html"
+    spa_renderer = "problem"
     title = _("Problem report")
     basequeryset = (
         Problem.objects

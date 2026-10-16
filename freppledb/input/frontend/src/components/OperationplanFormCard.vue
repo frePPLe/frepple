@@ -147,7 +147,7 @@ async function splitOperationPlan() {
       "resolveConstraints": 1,
       "operationplans": [{ split: [ref] }]}
     );
-    // Trigger refresh of the gantt chart (or any other component that listens to this event)
+    // Trigger refresh of any component that listens to this event
     emit('opplan-form-changed', [ref]);
     // Reload the bottom panels
     document.getElementById('app').dispatchEvent(

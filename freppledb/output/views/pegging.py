@@ -43,6 +43,8 @@ class ReportByDemand(GridReport):
     """
 
     template = "output/pegging.html"
+    report_type = "pegging"
+    isTreeView = True
     title = _("Demand plan")
     filterable = False
     frozenColumns = 0

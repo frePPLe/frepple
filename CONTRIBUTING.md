@@ -48,4 +48,36 @@
   When you use the cool [Visual Studio Code](https://code.visualstudio.com/) as development environment
   this formatting should happen automatically.
 
+### **Running the tests**
+
+* Backend and contract tests (fast):
+
+  ```
+  ./frepplectl.py test freppledb
+  ```
+
+* End-to-end tests for the single-page application (Playwright + Google Chrome):
+
+  The suite lives in `freppledb/spa/tests/test_playwright_spa.py` and covers
+  the SPA shell, the standard grids, the pivot reports and the operationplan
+  report with its native calendar. It runs against a fresh test database
+  seeded with the `manufacturing_demo` fixture, so no manual data setup is
+  needed.
+
+  Google Chrome and the Python Playwright package must be available:
+
+  ```
+  pip install playwright
+  python -m playwright install chrome --with-deps
+  ```
+
+  Run the suite (the devcontainer has Chrome pre-installed):
+
+  ```
+  ./frepplectl.py test freppledb.spa.tests.test_playwright_spa --keepdb -v 2
+  ```
+
+  The browser runs headless by default. Set `PLAYWRIGHT_HEADFUL=true` to watch
+  the browser (requires a display, e.g. Wayland or Xvfb).
+
 Thanks! :heart: :heart: :heart:

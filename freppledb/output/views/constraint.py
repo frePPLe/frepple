@@ -89,6 +89,7 @@ class BaseReport(GridReport):
     """
 
     template = "output/constraint.html"
+    spa_renderer = "problem"
     title = _("Constraint report")
     basequeryset = Constraint.objects.all()
     permissions = (("view_constraint_report", "Can view constraint report"),)

@@ -82,6 +82,7 @@ from django.db.models.fields.related import RelatedField
 from django.forms.models import modelform_factory
 from django.http import HttpResponse, StreamingHttpResponse, HttpResponseNotFound
 from django.http import Http404, HttpResponseNotAllowed, HttpResponseForbidden
+from django.http import JsonResponse, HttpResponseRedirect
 from django.shortcuts import render
 from django.utils import translation
 from django.utils.dateparse import parse_duration, parse_time
@@ -591,6 +592,45 @@ class EncodedCSVReader:
         return self
 
 
+# Pivot renderers implemented natively by the SPA.
+# KEEP IN SYNC with freppledb/common/frontend/spa/src/charts/pivot/registry.js
+# (a test asserts the two lists match).
+SPA_PIVOT_RENDERERS = frozenset(
+    {
+        "buffer",
+        "resource",
+        "demand",
+        "demand_forecast",
+        "operation",
+        "purchase_order_summary",
+        "distribution_order_summary",
+        "forecast",
+    }
+)
+
+# Non-grid report types the SPA renders natively without a renderer registry
+# (e.g. "pegging", "path", "calendardetail"). Extended as screens are ported.
+SPA_NATIVE_REPORT_TYPES = frozenset({"pegging", "calendardetail", "path"})
+
+
+# Grid formatter renderers implemented natively by the SPA. Reports that
+# override the base grid template only to inject extra cell formatters can
+# set ``spa_renderer`` to one of these ids to become native grids.
+# KEEP IN SYNC with freppledb/common/frontend/spa/src/charts/grid/registry.js
+SPA_GRID_RENDERERS = frozenset(
+    {
+        "problem",
+        "demand",
+        "deliveryorder",
+        "userlist",
+        "commentlist",
+        "follower",
+        "execute",
+        "reportlist",
+    }
+)
+
+
 class GridReport(View):
     """
     The base class for all jqgrid views.
@@ -600,6 +640,20 @@ class GridReport(View):
 
     # Points to template to be used
     template = "admin/base_site_grid.html"
+
+    # Renderer hint consumed by the SPA (?format=meta): "grid", "pivot",
+    # "operationplan", "path", "pegging", "calendardetail", "execute".
+    report_type = "grid"
+
+    # Optional SPA pivot/grid renderer id. Reports that set a renderer for
+    # which the SPA has a native implementation are rendered client-side;
+    # others fall back to the server-rendered page.
+    renderer = None
+
+    # Optional SPA grid-formatter renderer id (see SPA_GRID_RENDERERS). Reports
+    # that override the base grid template solely to add cell formatters set
+    # this to run natively in the SPA.
+    spa_renderer = None
 
     # The title of the report. Used for the window title
     title = ""
@@ -685,6 +739,49 @@ class GridReport(View):
         return "%s.%s" % (cls.__module__, cls.__name__)
 
     @classmethod
+    def spa_report_type(cls):
+        """The report type as exposed to the SPA (?format=meta).
+
+        A report using the plain base grid template is a native "grid";
+        reports that override the template add custom JS behaviour and fall
+        back to the server page ("html") until ported.
+        """
+        report_type = getattr(cls, "report_type", "grid")
+        if report_type == "grid" and cls.template != "admin/base_site_grid.html":
+            if getattr(cls, "spa_renderer", None) in SPA_GRID_RENDERERS:
+                return "grid"
+            return "html"
+        return report_type
+
+    @classmethod
+    def is_spa_native(cls, mode=None):
+        """True when the SPA renders this report natively.
+
+        Mirrors the dispatch predicate in the SPA ReportView (and the meta
+        report_type). Used to redirect legacy HTML visits to the SPA.
+        """
+        report_type = cls.spa_report_type()
+        if report_type == "grid":
+            return True
+        if report_type == "pivot":
+            return getattr(cls, "renderer", None) in SPA_PIVOT_RENDERERS
+        if report_type == "operationplan":
+            # Table and kanban render natively in the SPA, so plain browser
+            # visits redirect to the /spa/ mirror. Calendar modes stay
+            # server-rendered with the legacy AngularJS template on plain
+            # (non-SPA) paths; the SPA shell consumes ?format=meta and
+            # renders its native Vue calendar. Explicit ?mode=gantt requests
+            # are rejected with Http404("Invalid mode") before reaching this
+            # classification.
+            return mode not in (
+                "calendarday",
+                "calendarweek",
+                "calendarmonth",
+                "gantt",
+            )
+        return report_type in SPA_NATIVE_REPORT_TYPES
+
+    @classmethod
     def _localize(cls, value, decimal_separator, excel_duration_in_days=False):
         if callable(value):
             value = value()
@@ -742,6 +839,209 @@ class GridReport(View):
     @classmethod
     def extra_context(cls, request, *args, **kwargs):
         return {}
+
+    @staticmethod
+    def _model_info(model):
+        if not model:
+            return None
+        return {
+            "app_label": model._meta.app_label,
+            "model_name": model._meta.model_name,
+            "verbose_name": force_str(model._meta.verbose_name),
+            "verbose_name_plural": force_str(model._meta.verbose_name_plural),
+        }
+
+    @classmethod
+    def _json_safe(cls, value, depth=0):
+        """Best-effort conversion of report context values to JSON data.
+
+        Unknown objects (classes, querysets, managers, ...) are dropped
+        rather than raising, so the meta endpoint never fails on an
+        app-specific extra_context value.
+        """
+        from django.utils.functional import Promise
+
+        if depth > 12:
+            return None
+        if value is None or isinstance(value, (bool, int, float, str)):
+            return value
+        if isinstance(value, Promise):
+            return force_str(value)
+        if isinstance(value, (datetime, date, time)):
+            return value.isoformat()
+        if isinstance(value, timedelta):
+            return value.total_seconds()
+        if isinstance(value, Decimal):
+            return float(value)
+        if isinstance(value, dict):
+            return {
+                force_str(k): cls._json_safe(v, depth + 1) for k, v in value.items()
+            }
+        if isinstance(value, (list, tuple)):
+            return [cls._json_safe(v, depth + 1) for v in value]
+        return None
+
+    @staticmethod
+    def _pivot_timebuckets(request):
+        """Time-bucket list for the SPA pivot grid (mirrors base_site_gridpivot.html)."""
+        from django.utils.formats import date_format as dj_date_format
+
+        out = []
+        for b in getattr(request, "report_bucketlist", None) or ():
+            out.append(
+                {
+                    "name": b["name"],
+                    "startdate": dj_date_format(
+                        b["startdate"], "DATETIME_FORMAT", use_l10n=False
+                    ),
+                    "enddate": dj_date_format(
+                        b["enddate"], "DATETIME_FORMAT", use_l10n=False
+                    ),
+                    "history": 1 if b.get("history") else 0,
+                    "header": "%s - %s"
+                    % (
+                        dj_date_format(
+                            b["startdate"], "DATE_FORMAT", use_l10n=False
+                        ),
+                        dj_date_format(b["enddate"], "DATE_FORMAT", use_l10n=False),
+                    ),
+                }
+            )
+        return out
+
+    @classmethod
+    def _meta_payload(cls, request, context, args, kwargs):
+        """JSON metadata driving the SPA <FreppleGrid> wrapper.
+
+        Faithfully mirrors the values base_site_grid.html injects into
+        window.* so frepple.js (grid.*, upload.*, favorite.*) keeps working
+        unchanged. Column/cross definitions stay as trusted server-side JS
+        literals exactly like the legacy template.
+        """
+        known = {
+            "reportclass",
+            "title",
+            "post_title",
+            "preferences",
+            "reportkey",
+            "colmodel",
+            "cross_idx",
+            "cross_list",
+            "object_id",
+            "page",
+            "sord",
+            "sidx",
+            "default_sort",
+            "is_popup",
+            "filters",
+            "args",
+            "bucketnames",
+            "model",
+            "scenario_permissions",
+            "hasaddperm",
+            "hasdeleteperm",
+            "haschangeperm",
+            "active_tab",
+            "mode",
+            "actions",
+        }
+        prefs = context.get("preferences") or {}
+        extra = {
+            k: cls._json_safe(v) for k, v in context.items() if k not in known
+        }
+
+        message_html = None
+        if cls.message_when_empty:
+            try:
+                from django.template.loader import render_to_string
+
+                message_html = render_to_string(
+                    cls.message_when_empty, context, request=request
+                )
+            except Exception:
+                message_html = None
+
+        # A report is rendered natively only when its template is the plain
+        # base grid. Reports that override the template add custom JS
+        # behaviour that must be ported before they can run in the SPA, so
+        # they fall back to the server-rendered page for now.
+        report_type = cls.spa_report_type()
+
+        return {
+            "reportkey": context["reportkey"],
+            "report_type": report_type,
+            "renderer": getattr(cls, "renderer", None),
+            "spa_renderer": getattr(cls, "spa_renderer", None),
+            "title": force_str(context.get("title") or ""),
+            "post_title": force_str(context.get("post_title") or ""),
+            "help_url": cls.help_url,
+            "message_when_empty": message_html,
+            "model": cls._model_info(cls.model),
+            "colmodel": context.get("colmodel"),
+            "cross_idx": context.get("cross_idx"),
+            "cross_list": context.get("cross_list"),
+            "default_sort": context.get("default_sort"),
+            "sidx": context.get("sidx"),
+            "sord": context.get("sord"),
+            "page": context.get("page"),
+            "pagesize": getattr(request, "pagesize", settings.DEFAULT_PAGESIZE),
+            "is_popup": bool(context.get("is_popup")),
+            "mode": context.get("mode"),
+            "active_tab": context.get("active_tab"),
+            "object_id": context.get("object_id"),
+            "args": [force_str(a) for a in (context.get("args", args) or ())],
+            "filters": cls._json_safe(context.get("filters")),
+            "preferences": cls._json_safe(prefs),
+            "favorites": cls._json_safe(prefs.get("favorites") or {}),
+            "bucketnames": list(context.get("bucketnames") or []),
+            "scenario_permissions": cls._json_safe(
+                context.get("scenario_permissions") or []
+            ),
+            "timebuckets": cls._pivot_timebuckets(request),
+            "current_date": getattr(request, "current_date", None),
+            "date_style_with_hours": bool(
+                getattr(request, "DATE_STYLE_WITH_HOURS", False)
+            ),
+            "report_startdate": (
+                request.report_startdate.isoformat()
+                if getattr(request, "report_startdate", None)
+                else None
+            ),
+            "report_enddate": (
+                request.report_enddate.isoformat()
+                if getattr(request, "report_enddate", None)
+                else None
+            ),
+            "report": {
+                "hasTimeBuckets": bool(cls.hasTimeBuckets),
+                "editable": bool(cls.editable),
+                "multiselect": bool(cls.multiselect),
+                "filterable": bool(cls.filterable),
+                "autofilter": bool(cls.autofilter),
+                "isTreeView": bool(getattr(cls, "isTreeView", False)),
+                "variableheight": bool(cls.variableheight),
+                "height": cls.height,
+                "heightmargin": cls.heightmargin,
+                "frozenColumns": cls.frozenColumns,
+                "canDuplicate": bool(getattr(cls, "canDuplicate", True)),
+                "calendarmode": getattr(cls, "calendarmode", None),
+            },
+            "permissions": {
+                "hasaddperm": bool(context.get("hasaddperm")),
+                "haschangeperm": bool(context.get("haschangeperm")),
+                "hasdeleteperm": bool(context.get("hasdeleteperm")),
+            },
+            "actions": [
+                {
+                    "name": a.get("name"),
+                    "label": force_str(a.get("label")),
+                    "function": a.get("function"),
+                }
+                for a in (cls.actions or [])
+                if isinstance(a, dict)
+            ],
+            "extra": extra,
+        }
 
     @staticmethod
     def _getJSONValue(data, field=None, request=None):
@@ -1820,6 +2120,32 @@ class GridReport(View):
         if request.prefs:
             kwargs["preferences"] = request.prefs
 
+        if getattr(cls, "report_type", None) == "operationplan":
+            # The Gantt operationplan mode was removed. Explicit requests for
+            # it are invalid; stale saved/session values are purged instead of
+            # rendered. Note: the project-wide handler404 redirects all 404s
+            # to the main page with a "Page not found" message.
+            if request.GET.get("mode") == "gantt":
+                raise Http404("Invalid mode")
+            if isinstance(request.prefs, dict) and request.prefs.get("mode") == "gantt":
+                request.prefs = {
+                    key: value for key, value in request.prefs.items() if key != "mode"
+                }
+                kwargs["preferences"] = request.prefs
+                try:
+                    request.user.setPreference(
+                        reportkey,
+                        request.prefs or None,
+                        database=request.database,
+                    )
+                except Exception:
+                    logger.warning("Could not purge stale Gantt mode preference")
+            if request.session.get("mode") == "gantt":
+                try:
+                    del request.session["mode"]
+                except KeyError:
+                    pass
+
         # check if duplicate icon should be hidden
         if hasattr(cls, "model") and cls.model:
             if (
@@ -1828,8 +2154,8 @@ class GridReport(View):
             ):
                 cls.canDuplicate = False
 
-        if not fmt:
-            # Return HTML page
+        if not fmt or fmt == "meta":
+            # Return HTML page, or JSON metadata for the SPA grid wrapper
             if not hasattr(request, "crosses"):
                 cross_idx = None
                 cross_list = None
@@ -1949,6 +2275,21 @@ class GridReport(View):
             }
             for k, v in cls.extra_context(request, *args, **kwargs).items():
                 context[k] = v
+            if fmt == "meta":
+                # JSON metadata consumed by the SPA <FreppleGrid> wrapper.
+                response = JsonResponse(cls._meta_payload(request, context, args, kwargs))
+                response["Cache-Control"] = "no-cache, no-store"
+                return response
+            # Native reports are served by the SPA by default: a plain browser
+            # (HTML) navigation is redirected to the in-shell mirror. The
+            # predicate mirrors the SPA dispatch, so the redirect target always
+            # renders natively (no redirect loop). Non-native screens keep the
+            # server-rendered page.
+            if request.method == "GET" and not is_popup and cls.is_spa_native(mode):
+                target = "%s/spa%s" % (request.prefix or "", request.path)
+                if request.GET:
+                    target += "?%s" % request.GET.urlencode()
+                return HttpResponseRedirect(target)
             return render(request, cls.template, context)
         elif fmt == "json":
             # Return JSON data to fill the grid.
@@ -3330,6 +3671,8 @@ class GridPivot(GridReport):
     crosses = ()
 
     template = "admin/base_site_gridpivot.html"
+
+    report_type = "pivot"
 
     hasTimeBuckets = True
 

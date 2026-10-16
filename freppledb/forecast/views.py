@@ -396,6 +396,8 @@ class OverviewReport(GridPivot):
     """
 
     template = "forecast/forecast.html"
+    report_type = "pivot"
+    renderer = "forecast"
     title = _("forecast report")
     model = ForecastPlan
     permissions = (("view_forecast_report", "Can view forecast report"),)

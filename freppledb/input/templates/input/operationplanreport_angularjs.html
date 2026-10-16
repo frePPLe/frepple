@@ -39,46 +39,10 @@ rect.opplan {
 <script src="{{STATIC_URL}}js/angular-websocket.js"></script>
 <script src="{{STATIC_URL}}js/i18n/angular-freppletranslations.js"></script>
 
-{% if debug_js %}
-<script src="{{STATIC_URL}}common/src/module.js"></script>
-<script src="{{STATIC_URL}}common/src/preferences.js"></script>
-<script src="{{STATIC_URL}}common/src/webfactory.js"></script>
-
-<script src="{{STATIC_URL}}input/src/module.js"></script>
-<script src="{{STATIC_URL}}input/src/customer.js"></script>
-<script src="{{STATIC_URL}}input/src/demand.js"></script>
-<script src="{{STATIC_URL}}input/src/location.js"></script>
-<script src="{{STATIC_URL}}input/src/buffer.js"></script>
-<script src="{{STATIC_URL}}input/src/resource.js"></script>
-<script src="{{STATIC_URL}}input/src/item.js"></script>
-<script src="{{STATIC_URL}}input/src/operation.js"></script>
-<script src="{{STATIC_URL}}input/src/operationplan.js"></script>
-<script src="{{STATIC_URL}}input/src/model.js"></script>
-
-<script src="{{STATIC_URL}}operationplandetail/src/calendar.js"></script>
-<script src="{{STATIC_URL}}operationplandetail/src/d3service.js"></script>
-<script src="{{STATIC_URL}}operationplandetail/src/module.js"></script>
-<script src="{{STATIC_URL}}operationplandetail/src/operationplandetailCtrl.js"></script>
-<script src="{{STATIC_URL}}operationplandetail/src/problemspanelDrv.js"></script>
-<script src="{{STATIC_URL}}operationplandetail/src/resourcespanelDrv.js"></script>
-<script src="{{STATIC_URL}}operationplandetail/src/bufferspanelDrv.js"></script>
-<script src="{{STATIC_URL}}operationplandetail/src/demandpeggingpanelDrv.js"></script>
-<script src="{{STATIC_URL}}operationplandetail/src/operationplanpanelDrv.js"></script>
-<script src="{{STATIC_URL}}operationplandetail/src/networkstatusDrv.js"></script>
-<script src="{{STATIC_URL}}operationplandetail/src/downstreamoperationplansDrv.js"></script>
-<script src="{{STATIC_URL}}operationplandetail/src/upstreamoperationplansDrv.js"></script>
-<script src="{{STATIC_URL}}operationplandetail/src/supplyinformationDrv.js"></script>
-<script src="{{STATIC_URL}}operationplandetail/src/inventorydataDrv.js"></script>
-<script src="{{STATIC_URL}}operationplandetail/src/inventorygraphDrv.js"></script>
-<script src="{{STATIC_URL}}operationplandetail/src/kanbanDrv.js"></script>
-<script src="{{STATIC_URL}}operationplandetail/src/ganttDrv.js"></script>
-<script src="{{STATIC_URL}}operationplandetail/src/favoriteDetails.js"></script>
-{% else %}
 <script src="{{STATIC_URL}}js/frepple-common.min.js"></script>
 <script src="{{STATIC_URL}}js/frepple-input.min.js"></script>
 <script src="{{STATIC_URL}}js/frepple-operationplandetail.min.js"></script>
 <script src="{{STATIC_URL}}js/frepple-favoritedetails.min.js"></script>
-{% endif %}
 <script>
 
   var urlParams = new URLSearchParams(window.location.search);
@@ -168,8 +132,8 @@ rect.opplan {
       }
     });
     document.addEventListener('favorite-opened', function () {
-      // Push the restored filter into the Angular scope so calendar/kanban/
-      // gantt re-fetch with it.
+    // Push the restored filter into the Angular scope so calendar
+    // re-fetches with it.
       try {
         if (typeof angular === 'undefined' || typeof angular.element !== 'function') return;
         var scope = angular.element('#controller').scope();
@@ -178,8 +142,6 @@ rect.opplan {
         var loader = null;
         if (window.mode === 'kanban' && typeof scope.loadKanbanData === 'function') {
           loader = scope.loadKanbanData.bind(scope);
-        } else if (window.mode === 'gantt' && typeof scope.loadGanttData === 'function') {
-          loader = scope.loadGanttData.bind(scope);
         } else if (window.mode && window.mode.startsWith('calendar')
           && typeof scope.loadCalendarData === 'function') {
           loader = scope.loadCalendarData.bind(scope);
@@ -206,11 +168,6 @@ rect.opplan {
   	if (preferences && preferences.mode == "kanban") {
       initialfilter = filter;
   	  angular.element('#controller').scope().loadKanbanData(filter);
-  	  return true;
-  	}
-  	else if (preferences && preferences.mode == "gantt") {
-      initialfilter = filter;
-  	  angular.element('#controller').scope().loadGanttData(filter);
   	  return true;
   	}
     else if (preferences && preferences.mode && preferences.mode.startsWith("calendar")) {
@@ -242,7 +199,7 @@ rect.opplan {
   }
 
   function getDirtyData() {
-  	if (preferences && preferences.mode && (preferences.mode == "kanban" || preferences.mode == "gantt" || preferences.mode.startsWith("calendar"))) {
+  	if (preferences && preferences.mode && (preferences.mode == "kanban" || preferences.mode.startsWith("calendar"))) {
       initialfilter = thefilter;
       return angular.element('#controller').scope().getDirtyCards();
     }
@@ -272,7 +229,6 @@ rect.opplan {
   var viewend = new Date(horizonend.getTime());
 
   function zoom(factor) {
-    gantt.zoom(factor, "#ganttheader");
     angular.element('#controller').scope().zoom();
   }
 
@@ -319,12 +275,6 @@ rect.opplan {
     });
     $('#zoomin').on("click", function() { zoom(0.5); });
     $('#zoomout').on("click", function() { zoom(2); });
-    {% if showGantt %}
-    $("#ganttmode").on('click', function() {
-      angular.element('#controller').scope().setMode("gantt");
-    });
-    $("#zoomin, #zoomout").removeClass("d-none");
-    {% endif %}
   });
   // frepple.js will call this function to alert angular that the grid has changed
   function checkrows(grid, selection) {
@@ -370,7 +320,7 @@ rect.opplan {
 {% block actions %}
   <div class="btn-group" role="group">
     <button data-bs-toggle="tooltip" data-bs-placement="top" title="{% trans "display table"|capfirst|force_escape %}"
-      class="btn btn-sm btn-primary{% if preferences.mode != 'kanban' and preferences.mode != 'gantt' and preferences.mode != 'calendarday' and preferences.mode != 'calendarweek' and preferences.mode != 'calendarmonth' or not preferences.mode %} active{% endif %}"
+      class="btn btn-sm btn-primary{% if preferences.mode != 'kanban' and preferences.mode != 'calendarday' and preferences.mode != 'calendarweek' and preferences.mode != 'calendarmonth' or not preferences.mode %} active{% endif %}"
       type="button" id="gridmode" name="mode">
       <span class="fa fa-table fa-lg" style="margin: 2px 0 3px 0;"></span>
     </button>
@@ -391,11 +341,6 @@ rect.opplan {
         <li class="dropdown-item" id="calendarday"><a href="#">{% trans "day"|capfirst %}</a></li>
       </ul>
     </div>
-    {% if showGantt %}
-    <button data-bs-toggle="tooltip" data-bs-placement="top" title="{% trans "display Gantt chart"|capfirst|force_escape %}" class="btn btn-sm btn-primary{% if preferences.mode == 'gantt' %} active{% endif %}" type="button" id="ganttmode" name="mode">
-      <span class="fa fa-align-left fa-lg fa-lg" style="margin: 2px 0 3px 0;"></span>
-    </button>
-    {% endif %}
   </div>
 {% if hasaddperm %}<button class="btn btn-sm btn-primary" onclick="location.href='{{request.prefix}}/data/{{model|app_label}}/{{model|object_name|lower}}/add/{% if is_popup %}?_popup=1{% endif %}'" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{% trans "Create new object"|escape %}" ><span class="fa fa-plus"></span></button>
 {% endif %}{% if hasaddperm and not is_popup and reportclass.canDuplicate %}<button class="btn btn-sm btn-primary"  disabled id="copy_selected" onclick="grid.showCopy()" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{% trans 'Copy selected objects'|capfirst|escape %}" ><span class="fa fa-copy"></span></button>
@@ -412,7 +357,7 @@ rect.opplan {
 {% endblock %}
 
 {% block afterPageLoad %}
-displayGrid({% if preferences.mode != "kanban" and preferences.mode != "gantt" and preferences.mode != "calendarday" and preferences.mode != "calendarweek" and preferences.mode != "calendarmonth" %}true{% else %}false{% endif %});
+displayGrid({% if preferences.mode != "kanban" and preferences.mode != "calendarday" and preferences.mode != "calendarweek" and preferences.mode != "calendarmonth" %}true{% else %}false{% endif %});
 {% endblock %}
 
 {% block extra_grid %}
@@ -528,7 +473,7 @@ loadComplete: function(data) {
 
 <div class="row text-center">
 <div id="content-main" class="col-md-12" style="min-height: 150px; margin-top: 0.7em">
-  <div data-ng-hide="mode == 'kanban' || mode == 'gantt' || mode.startsWith('calendar')">
+  <div data-ng-hide="mode == 'kanban' || mode.startsWith('calendar')">
     <table id="grid" class="table table-striped" style="background-color: white"></table>
     <div id="gridpager"></div>
   </div>
@@ -540,17 +485,8 @@ loadComplete: function(data) {
       data-editable="{% if reportclass.editable and haschangeperm %}true{% else %}false{% endif %}"
       data-mode="mode"></calendar>
   </div>
-  <div id="kanban" data-ng-hide="mode != 'kanban'"
-    show-kanban-drv class="row"
-    data-editable="{% if reportclass.editable and haschangeperm %}true{% else %}false{% endif %}"
-    data-kanbanoperationplans="kanbanoperationplans"
-    data-operationplan="operationplan"
-    data-kanbancolumns="kanbancolumns">
-  </div>
-  <div id="gantt" data-ng-hide="mode != 'gantt'"
-    show-gantt-drv class="row"
-    data-ganttoperationplans="ganttoperationplans"
-    data-editable="{% if reportclass.editable and haschangeperm %}true{% else %}false{% endif %}">
+  <div id="kanban" data-ng-if="mode == 'kanban'" class="row">
+    <!-- Kanban is served by the Vue template; this container stays hidden. -->
   </div>
 </div>
 <span id="resize-handle" class="fa fa-bars handle" style="display: inline-block"></span>

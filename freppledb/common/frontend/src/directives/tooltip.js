@@ -186,8 +186,14 @@ export const tooltip = {
   },
   updated(el, binding) {
     if (!window.bootstrap) return;
-    if (signature(el, binding.value) === el._vTooltipSig) return;
-    refresh(el, binding.value);
+    if (signature(el, binding.value) !== el._vTooltipSig) {
+      refresh(el, binding.value);
+    }
+    // Re-wire dropdown suppression on every update. Dynamic menu content
+    // rendered with v-html can replace the toggle element without changing
+    // the tooltip title.
+    unwireDropdownSuppression(el);
+    el._vTooltipDropdownCleanup = wireDropdownSuppression(el);
   },
   unmounted(el) {
     unwireDropdownSuppression(el);

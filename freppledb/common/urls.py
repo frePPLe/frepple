@@ -31,6 +31,8 @@ autodiscover = True
 
 if mode == "WSGI":
     from . import views, serializers, dashboard
+    from . import spa as spa_views
+    views.spa_context = spa_views.context
     from freppledb.common.api.router import rest_api_router
 
     from freppledb.common.api.views import APIIndexView
@@ -47,6 +49,7 @@ if mode == "WSGI":
         path("preferences/", views.preferences, name="preferences"),
         path("horizon/", views.horizon, name="horizon"),
         path("settings/", views.saveSettings),
+        path("spa/api/common/context/", views.spa_context, name="common_spa_context"),
         re_path(
             r"^widget/(.+)/",
             dashboard.Dashboard.dispatch,

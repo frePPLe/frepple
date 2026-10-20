@@ -31,10 +31,13 @@ autodiscover = True
 
 if mode == "WSGI":
     from . import views
+    from . import spa as spa_views
+    views.spa_context = spa_views.context
     from . import serializers
     from freppledb.common.api.router import rest_api_router
 
     urlpatterns = [
+        path("spa/api/input/context/", views.spa_context, name="input_spa_context"),
         # Overridable card for kanban views
         path(
             "input/kanbancard.html/",

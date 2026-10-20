@@ -1,7 +1,11 @@
 packages:
-  - freppledb/common/frontend
-  - freppledb/common/frontend/spa
+  - freppledb/spa/frontend
+  - freppledb/spa/frontend/shared
   - freppledb/forecast/frontend
+  - freppledb/output/frontend
+  - freppledb/execute/frontend
+  - freppledb/executesql/frontend
+  - freppledb/reportmanager/frontend
   - freppledb/input/frontend
 
 onlyBuiltDependencies:

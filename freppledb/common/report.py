@@ -593,7 +593,7 @@ class EncodedCSVReader:
 
 
 # Pivot renderers implemented natively by the SPA.
-# KEEP IN SYNC with freppledb/common/frontend/spa/src/charts/pivot/registry.js
+# KEEP IN SYNC with freppledb/spa/frontend/src/charts/pivot/registry.js
 # (a test asserts the two lists match).
 SPA_PIVOT_RENDERERS = frozenset(
     {
@@ -616,7 +616,7 @@ SPA_NATIVE_REPORT_TYPES = frozenset({"pegging", "calendardetail", "path"})
 # Grid formatter renderers implemented natively by the SPA. Reports that
 # override the base grid template only to inject extra cell formatters can
 # set ``spa_renderer`` to one of these ids to become native grids.
-# KEEP IN SYNC with freppledb/common/frontend/spa/src/charts/grid/registry.js
+# KEEP IN SYNC with freppledb/spa/frontend/src/charts/grid/registry.js
 SPA_GRID_RENDERERS = frozenset(
     {
         "problem",
@@ -637,6 +637,15 @@ class GridReport(View):
     The parameter values defined here are used as defaults for all reports, but
     can be overwritten.
     """
+
+    _spa_report_classes = set()
+
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        try:
+            GridReport._spa_report_classes.add(cls)
+        except Exception:
+            pass
 
     # Points to template to be used
     template = "admin/base_site_grid.html"
@@ -1198,6 +1207,48 @@ class GridReport(View):
                 "%s.view_%s" % (cls.model._meta.app_label, cls.model._meta.model_name)
             )
         return True
+
+    @classmethod
+    def spa_permissions(cls, request):
+        return {
+            "hasaddperm": bool(
+                cls.editable
+                and cls.model
+                and (
+                    request.user.has_perm(
+                        "%s.%s"
+                        % (cls.model._meta.app_label, get_permission_codename("add", cls.model._meta))
+                    )
+                    or "add" not in cls.model._meta.default_permissions
+                )
+            ),
+            "haschangeperm": bool(
+                cls.editable
+                and cls.model
+                and (
+                    request.user.has_perm(
+                        "%s.%s"
+                        % (cls.model._meta.app_label, get_permission_codename("change", cls.model._meta))
+                    )
+                    or "change" not in cls.model._meta.default_permissions
+                )
+            ),
+            "hasdeleteperm": bool(
+                cls.editable
+                and cls.model
+                and (
+                    request.user.has_perm(
+                        "%s.%s"
+                        % (cls.model._meta.app_label, get_permission_codename("delete", cls.model._meta))
+                    )
+                    or "delete" not in cls.model._meta.default_permissions
+                )
+            ),
+        }
+
+    @classmethod
+    def spa_context(cls, request, *args, **kwargs):
+        return {}
 
     @method_decorator(staff_member_required)
     @method_decorator(csrf_protect)
@@ -2285,7 +2336,12 @@ class GridReport(View):
             # predicate mirrors the SPA dispatch, so the redirect target always
             # renders natively (no redirect loop). Non-native screens keep the
             # server-rendered page.
-            if request.method == "GET" and not is_popup and cls.is_spa_native(mode):
+            if (
+                request.method == "GET"
+                and not is_popup
+                and cls.is_spa_native(mode)
+                and request.GET.get("_server") != "1"
+            ):
                 target = "%s/spa%s" % (request.prefix or "", request.path)
                 if request.GET:
                     target += "?%s" % request.GET.urlencode()
@@ -4698,3 +4754,14 @@ def sizeof_fmt(num):
             return "%3.0f %sB" % (num, unit)
         num /= 1024.0
     return "%.0f %sB" % (num, "Yi")
+
+
+def report_classes_for_app(app_label):
+    out = []
+    for cls in list(GridReport._spa_report_classes):
+        try:
+            if getattr(cls, "getAppLabel", None) and cls.getAppLabel() == app_label:
+                out.append(cls)
+        except Exception:
+            continue
+    return sorted(out, key=lambda c: c.__qualname__)

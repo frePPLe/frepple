@@ -30,6 +30,7 @@ autodiscover = True
 
 if mode == "WSGI":
     import freppledb.output.views.buffer
+    from . import spa as spa_views
     import freppledb.output.views.demand
     import freppledb.output.views.problem
     import freppledb.output.views.constraint
@@ -73,6 +74,7 @@ if mode == "WSGI":
             freppledb.output.views.resource.OverviewReport.as_view(),
             name="output_resource_plan",
         ),
+        path("spa/api/output/context/", spa_views.context, name="output_spa_context"),
         re_path(
             r"^operation/(.+)/$",
             freppledb.output.views.operation.OverviewReport.as_view(),

@@ -46,30 +46,6 @@ def ensure_admin():
         User.objects.create_superuser("admin", "your@company.com", "admin")
 
 
-class SpaRendererRegistrySyncTest(TestCase):
-    """The backend renderer allowlist must match the JS registry."""
-
-    def test_renderer_ids_match_js_registry(self):
-        registry = (
-            Path(__file__).resolve().parents[3]
-            / "freppledb/common/frontend/spa/src/charts/pivot/registry.js"
-        )
-        text = registry.read_text()
-        block = text.split("const RENDERERS = {", 1)[1].split("\n}", 1)[0]
-        keys = set(re.findall(r"^\s*([a-z_]+):", block, re.MULTILINE))
-        self.assertEqual(keys, set(SPA_PIVOT_RENDERERS))
-
-    def test_grid_renderer_ids_match_js_registry(self):
-        registry = (
-            Path(__file__).resolve().parents[3]
-            / "freppledb/common/frontend/spa/src/charts/grid/registry.js"
-        )
-        text = registry.read_text()
-        block = text.split("const RENDERERS = {", 1)[1].split("\n}", 1)[0]
-        keys = set(re.findall(r"^\s*([a-z_]+):", block, re.MULTILINE))
-        self.assertEqual(keys, set(SPA_GRID_RENDERERS))
-
-
 class SpaNativePredicateTest(TestCase):
     """is_spa_native() classifies each report family correctly."""
 

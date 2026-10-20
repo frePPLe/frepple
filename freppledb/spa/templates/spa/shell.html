@@ -41,6 +41,16 @@
             debug: {{ debug|yesno:"true,false" }},
         };
     </script>
+    <script type="importmap">
+    {
+      "imports": {
+        "vue": "{% static 'spa/vendor/vue.js' %}",
+        "vue-router": "{% static 'spa/vendor/vue-router.js' %}",
+        "pinia": "{% static 'spa/vendor/pinia.js' %}",
+        "@spa": "{% static 'spa/shared.js' %}"
+      }
+    }
+    </script>
     <script type="module" src="{% static 'spa/main.js' %}"></script>
 </body>
 </html>

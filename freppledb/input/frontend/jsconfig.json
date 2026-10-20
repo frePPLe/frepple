@@ -3,7 +3,7 @@
     "paths": {
       "@/*": ["./src/*"],
       "@input/*": ["./src/*"],
-      "@common/*": ["../../common/frontend/src/*"]
+      "@common/*": ["../../spa/frontend/src/common/*"]
     }
   },
   "exclude": ["node_modules", "dist"]

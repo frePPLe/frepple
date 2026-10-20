@@ -58,6 +58,13 @@ for app in settings.INSTALLED_APPS:
         if "urls" not in str(e):
             raise e
 
+# SPA deep links: must come after all app URLs so /spa/api/... routes win.
+from freppledb.spa import views as spa_views
+
+urlpatterns += [
+    path("spa/<path:subpath>", spa_views.shell_view, name="shell_subpath"),
+]
+
 # Admin pages, and the Javascript i18n library.
 # It needs to be added as the last item since the applications can
 # hide/override some admin urls.

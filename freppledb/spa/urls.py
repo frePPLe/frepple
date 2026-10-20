@@ -24,6 +24,4 @@ urlpatterns = [
     path("spa/api/inbox/", views.inbox_view, name="inbox"),
     # SPA entry document (Vue Router takes over client-side).
     path("spa/", views.shell_view, name="shell"),
-    # Deep links and page refreshes boot the Vue app.
-    path("spa/<path:subpath>", views.shell_view, name="shell_subpath"),
 ]

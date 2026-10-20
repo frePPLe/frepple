@@ -658,7 +658,18 @@ def horizon(request):
 
 @login_required
 @csrf_protect
-def saveSettings(request):
+def userSettings(request):
+    if request.method == "GET":
+        # Read the preference document of a report. The server-rendered pages
+        # publish it as window.preferences (admin/base_site_grid.html); the
+        # SPA fetches it with its own request, so that the report metadata
+        # and the preferences of the user stay separate.
+        key = request.GET.get("reportkey")
+        if not key:
+            raise Http404("No reportkey given")
+        return JsonResponse(
+            request.user.getPreference(key, database=request.database) or {}
+        )
     if (
         request.method != "POST"
         or request.headers.get("x-requested-with") != "XMLHttpRequest"

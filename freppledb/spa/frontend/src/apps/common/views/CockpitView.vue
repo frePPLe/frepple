@@ -123,11 +123,11 @@
 
 <script setup>
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { useBootstrapStore } from '@spa'
+import { useSpaStore } from '@spa'
 import { apiFetch, apiGet, apiPost } from '@spa'
 import { t, capfirst } from '@spa'
 
-const store = useBootstrapStore()
+const store = useSpaStore()
 const rows = ref([])
 const hidden = ref([])
 const loading = ref(true)

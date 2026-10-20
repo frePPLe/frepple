@@ -160,8 +160,9 @@
 <script setup>
 import { computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
-import { useBootstrapStore } from '../../stores/bootstrap'
+import { useSpaStore } from '../../stores/spaStore'
 import { createPivotRenderer } from '../../charts/pivot/registry'
+import { publishPreferences } from '../../common/preferences'
 import { t, capfirst } from '../../i18n'
 
 const props = defineProps({
@@ -171,7 +172,7 @@ const props = defineProps({
   rendererFactory: { type: Function, default: null },
 })
 
-const store = useBootstrapStore()
+const store = useSpaStore()
 const router = useRouter()
 
 const report = computed(() => props.meta.report || {})
@@ -279,8 +280,7 @@ function buildPivotColModel() {
 
 function installGlobals() {
   window.reportkey = props.meta.reportkey
-  window.preferences = props.meta.preferences || {}
-  window.favorites = props.meta.favorites || {}
+  publishPreferences(props.meta)
   window.initialfilter = props.meta.filters || undefined
   window.default_sort = props.meta.default_sort || ''
   window.currency = ''

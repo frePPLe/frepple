@@ -66,12 +66,12 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { useBootstrapStore } from '@spa'
+import { useSpaStore } from '@spa'
 import { apiFetch, apiGet } from '@spa'
 import { t, capfirst } from '@spa'
 import AppCard from '../../../components/AppCard.vue'
 
-const store = useBootstrapStore()
+const store = useSpaStore()
 const title = ref('apps')
 const edition = ref('')
 const apps = ref([])

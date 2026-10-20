@@ -56,11 +56,11 @@
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useBootstrapStore } from '@spa'
+import { useSpaStore } from '@spa'
 import { apiFetch, apiGet } from '@spa'
 import { t, capfirst } from '@spa'
 
-const store = useBootstrapStore()
+const store = useSpaStore()
 const sql = ref('')
 const height = ref(null)
 const columns = ref([])

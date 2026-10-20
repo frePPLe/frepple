@@ -31,10 +31,10 @@ import { computed } from 'vue'
 import NavBar from './components/NavBar.vue'
 import BreadcrumbsBar from './components/BreadcrumbsBar.vue'
 import TimeBucketsModal from './components/TimeBucketsModal.vue'
-import { useBootstrapStore } from './stores/bootstrap'
+import { useSpaStore } from './stores/spaStore'
 import { t } from './i18n'
 
-const store = useBootstrapStore()
+const store = useSpaStore()
 const isLoading = computed(() => store.loading)
 
 function reload() {

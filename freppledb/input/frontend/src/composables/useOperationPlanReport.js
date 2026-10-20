@@ -13,17 +13,20 @@
  */
 
 const BUNDLE_SCRIPTS = [
-  '/static/common/src/preferencesService.js',
-  '/static/common/src/favoritesService.js',
-  '/static/input/main.js',
-  '/static/js/frepple-favoritedetails.min.js',
+  { src: '/static/common/src/preferencesService.js' },
+  { src: '/static/common/src/favoritesService.js' },
+  // The widget is an ES module build: as a module it keeps its top-level
+  // bindings private (a classic script leaks them as globals).
+  { src: '/static/input/main.js', module: true },
+  { src: '/static/js/frepple-favoritedetails.min.js' },
 ]
 
 import { ref } from 'vue'
 import { OP_MOUNT, OP_MOUNTED, OP_UNMOUNT, OP_UNMOUNTED, requestWidget } from '@spa/operationplan/protocol'
+import { publishPreferences } from '@spa'
 import { boardDirtyRows, clearBoardChanges, hasBoardChanges } from '../components/operationplan/boardState'
 
-function loadScript(src) {
+function loadScript(src, asModule = false) {
   return new Promise((resolve, reject) => {
     const existing = document.querySelector(`script[data-spa-op="${src}"]`)
     if (existing) {
@@ -31,6 +34,8 @@ function loadScript(src) {
       return
     }
     const el = document.createElement('script')
+    // Module scripts run in their own scope and execute once per URL.
+    if (asModule) el.type = 'module'
     el.src = src
     el.dataset.spaOp = src
     el.onload = () => resolve()
@@ -66,8 +71,7 @@ export function useOperationPlanReport({ meta, origin, store, t }) {
   function installGlobals() {
     // frepple.js grid globals
     window.reportkey = meta.reportkey
-    window.preferences = meta.preferences || {}
-    window.favorites = meta.favorites || {}
+    publishPreferences(meta)
     window.initialfilter = initialfilter
     window.default_sort = meta.default_sort || ''
     window.currency = ''
@@ -526,7 +530,9 @@ export function useOperationPlanReport({ meta, origin, store, t }) {
     widgetStatus.value = 'loading'
     widgetError.value = null
     try {
-      await Promise.all(BUNDLE_SCRIPTS.map(loadScript))
+      await Promise.all(
+        BUNDLE_SCRIPTS.map((s) => loadScript(s.src, s.module))
+      )
     } catch (err) {
       if (gen !== widgetGen) return
       widgetStatus.value = 'error'

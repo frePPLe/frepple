@@ -64,10 +64,10 @@
 import { computed, onMounted, nextTick } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
-import { useBootstrapStore } from '../stores/bootstrap'
+import { useSpaStore } from '../stores/spaStore'
 import { t, capfirst } from '../i18n'
 
-const store = useBootstrapStore()
+const store = useSpaStore()
 const router = useRouter()
 const { breadcrumbs, scenarios, currentScenario, base, prefix } = storeToRefs(store)
 

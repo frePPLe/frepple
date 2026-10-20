@@ -48,7 +48,7 @@ if mode == "WSGI":
         path("", views.cockpit, name="cockpit"),
         path("preferences/", views.preferences, name="preferences"),
         path("horizon/", views.horizon, name="horizon"),
-        path("settings/", views.saveSettings),
+        path("settings/", views.userSettings),
         path("spa/api/common/context/", views.spa_context, name="common_spa_context"),
         re_path(
             r"^widget/(.+)/",

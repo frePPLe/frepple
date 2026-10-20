@@ -109,14 +109,14 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useBootstrapStore } from '@spa'
-import { apiFetch, apiGet } from '@spa'
+import { useSpaStore } from '@spa'
+import { apiFetch, apiGet, fetchReportPreferences } from '@spa'
 import { FreppleGrid } from '@spa'
 import { t, capfirst } from '@spa'
 
 const route = useRoute()
 const router = useRouter()
-const store = useBootstrapStore()
+const store = useSpaStore()
 
 const report = ref(null)
 const name = ref('')
@@ -174,7 +174,15 @@ async function loadPreview() {
   if (!reportId.value) return
   try {
     const meta = await apiGet(`/reportmanager/${reportId.value}/?format=meta`, store)
-    if (meta && typeof meta === 'object') previewMeta.value = meta
+    if (meta && typeof meta === 'object') {
+      // The preferences of the report are a document of their own.
+      const preferences = await fetchReportPreferences(store, meta.reportkey)
+      previewMeta.value = {
+        ...meta,
+        preferences,
+        favorites: preferences.favorites || {},
+      }
+    }
   } catch (e) {
     previewMeta.value = null
   }

@@ -1,63 +1,63 @@
-import { defineStore as Ze, storeToRefs as et } from "pinia";
-import { ref as ee, onMounted as Fe, onBeforeUnmount as Me, watch as Ue, computed as W, nextTick as He, resolveDirective as Be, openBlock as z, createElementBlock as C, createElementVNode as l, createTextVNode as Z, toDisplayString as U, unref as c, withDirectives as M, createCommentVNode as B, Fragment as ce, renderList as We, withModifiers as ke, renderSlot as tt, createStaticVNode as Qe, normalizeClass as De, vModelText as $e } from "vue";
-import { useRouter as nt } from "vue-router";
-function ot() {
-  const e = "csrftoken=", t = decodeURIComponent(document.cookie);
-  for (let o of t.split(";"))
-    if (o = o.trim(), o.indexOf(e) === 0) return o.substring(e.length);
+import { defineStore as ue, storeToRefs as fe } from "pinia";
+import { ref as gt, onMounted as Lt, onBeforeUnmount as It, watch as At, computed as st, shallowRef as me, nextTick as te, resolveDirective as ee, openBlock as Q, createElementBlock as V, createElementVNode as F, createTextVNode as pt, toDisplayString as at, unref as C, withDirectives as nt, createCommentVNode as dt, Fragment as $t, renderList as ne, withModifiers as Tt, renderSlot as he, createStaticVNode as oe, normalizeClass as Wt, vModelText as Dt, createBlock as Bt } from "vue";
+import { useRoute as ge, useRouter as we } from "vue-router";
+function be() {
+  const t = "csrftoken=", e = decodeURIComponent(document.cookie);
+  for (let n of e.split(";"))
+    if (n = n.trim(), n.indexOf(t) === 0) return n.substring(t.length);
   return "";
 }
-function rt() {
+function _e() {
   return "/data/login/?next=" + encodeURIComponent(location.pathname + location.search);
 }
-async function he(e, t = {}, o = null) {
-  const y = (o && o.prefix || "") + e, p = (t.method || "GET").toUpperCase(), T = { "X-Requested-With": "XMLHttpRequest", ...t.headers || {} };
-  t.body && !T["Content-Type"] && typeof t.body == "string" && (T["Content-Type"] = "application/json"), p !== "GET" && p !== "HEAD" && p !== "OPTIONS" && (T["X-CSRFToken"] = ot());
-  const h = await fetch(y, {
+async function Ct(t, e = {}, n = null) {
+  const m = (n && n.prefix || "") + t, f = (e.method || "GET").toUpperCase(), v = { "X-Requested-With": "XMLHttpRequest", ...e.headers || {} };
+  e.body && !v["Content-Type"] && typeof e.body == "string" && (v["Content-Type"] = "application/json"), f !== "GET" && f !== "HEAD" && f !== "OPTIONS" && (v["X-CSRFToken"] = be());
+  const y = await fetch(m, {
     credentials: "same-origin",
-    ...t,
-    method: p,
-    headers: T
+    ...e,
+    method: f,
+    headers: v
   });
-  if (h.status === 401)
-    throw window.location.href = rt(), new Error("Session expired");
-  if (!h.ok) {
-    const u = await h.text().catch(() => ""), _ = new Error(`Request failed (${h.status})`);
-    throw _.status = h.status, _.detail = u, _;
+  if (y.status === 401)
+    throw window.location.href = _e(), new Error("Session expired");
+  if (!y.ok) {
+    const w = await y.text().catch(() => ""), M = new Error(`Request failed (${y.status})`);
+    throw M.status = y.status, M.detail = w, M;
   }
-  return (h.headers.get("content-type") || "").includes("application/json") ? h.json() : h.text();
+  return (y.headers.get("content-type") || "").includes("application/json") ? y.json() : y.text();
 }
-function Jn(e, t = null, o = {}) {
-  return he(e, { ...o, method: "GET" }, t);
+function zo(t, e = null, n = {}) {
+  return Ct(t, { ...n, method: "GET" }, e);
 }
-function it(e, t, o = null, w = {}) {
-  return he(
-    e,
+function ye(t, e, n = null, a = {}) {
+  return Ct(
+    t,
     {
-      ...w,
+      ...a,
       method: "POST",
-      body: typeof t == "string" ? t : JSON.stringify(t)
+      body: typeof e == "string" ? e : JSON.stringify(e)
     },
-    o
+    n
   );
 }
-const Ge = "spa-theme-bootstrap", qe = "spa-theme-fonts";
-function Pe(e) {
-  return `/static/${e.replace(/^\/+/, "")}`;
+const Vt = "spa-theme-bootstrap", Ht = "spa-theme-fonts";
+function Kt(t) {
+  return `/static/${t.replace(/^\/+/, "")}`;
 }
-function Ne(e) {
-  if (!e || typeof document > "u") return;
-  let t = document.getElementById(Ge);
-  t || (t = document.createElement("link"), t.id = Ge, t.rel = "stylesheet", document.head.appendChild(t)), t.href = Pe(`css/${e}/bootstrap.min.css`);
-  let o = document.getElementById(qe);
-  o || (o = document.createElement("link"), o.id = qe, o.rel = "stylesheet", document.head.appendChild(o)), o.href = Pe(`css/${e}/fonts.css`);
+function Jt(t) {
+  if (!t || typeof document > "u") return;
+  let e = document.getElementById(Vt);
+  e || (e = document.createElement("link"), e.id = Vt, e.rel = "stylesheet", document.head.appendChild(e)), e.href = Kt(`css/${t}/bootstrap.min.css`);
+  let n = document.getElementById(Ht);
+  n || (n = document.createElement("link"), n.id = Ht, n.rel = "stylesheet", document.head.appendChild(n)), n.href = Kt(`css/${t}/fonts.css`);
 }
-const st = 10;
-function at() {
-  const e = window.__SPA__ && window.__SPA__.breadcrumbs || [];
-  return Array.isArray(e) ? e : [];
+const ve = 10;
+function ke() {
+  const t = window.__SPA__ && window.__SPA__.breadcrumbs || [];
+  return Array.isArray(t) ? t : [];
 }
-const Ee = Ze("bootstrap", {
+const St = ue("spa", {
   state: () => ({
     base: window.__SPA__ && window.__SPA__.base || "/spa",
     prefix: "",
@@ -71,264 +71,318 @@ const Ee = Ze("bootstrap", {
     horizon: { buckets: [], user: {} },
     unreadMessages: 0,
     messages: [],
-    breadcrumbs: at(),
+    breadcrumbs: ke(),
     loaded: !1,
     loading: !1,
     error: null
   }),
   getters: {
-    themes: (e) => e.ui.themes || [],
-    theme: (e) => e.ui.theme || "earth",
-    language: (e) => e.ui.language || "en",
-    isStaff: (e) => !!(e.user && e.user.is_staff),
-    isAuthenticated: (e) => !!(e.user && e.user.username),
-    scenarios: (e) => e.scenario && e.scenario.available || [],
-    currentScenario: (e) => e.scenario && e.scenario.current || {},
+    themes: (t) => t.ui.themes || [],
+    theme: (t) => t.ui.theme || "earth",
+    language: (t) => t.ui.language || "en",
+    isStaff: (t) => !!(t.user && t.user.is_staff),
+    isAuthenticated: (t) => !!(t.user && t.user.username),
+    scenarios: (t) => t.scenario && t.scenario.available || [],
+    currentScenario: (t) => t.scenario && t.scenario.current || {},
     /** Absolute base URL used to reach the frePPLe C++ planning engine. */
-    serviceUrl: (e) => e.webservice.proxied ? `${e.prefix}/svc/${e.database}/` : `${location.protocol}//${e.webservice.port}/`
+    serviceUrl: (t) => t.webservice.proxied ? `${t.prefix}/svc/${t.database}/` : `${location.protocol}//${t.webservice.port}/`
   },
   actions: {
-    seedFromWindow(e) {
-      e && (e.base && (this.base = e.base, this.prefix = e.base.endsWith("/spa") ? e.base.slice(0, -4) : ""), typeof e.menu_version < "u" && (this.menuVersion = e.menu_version), e.version && (this.ui = { ...this.ui, version: e.version }));
+    seedFromWindow(t) {
+      t && (t.base && (this.base = t.base, this.prefix = t.base.endsWith("/spa") ? t.base.slice(0, -4) : ""), typeof t.menu_version < "u" && (this.menuVersion = t.menu_version), t.version && (this.ui = { ...this.ui, version: t.version }));
     },
-    apply(e) {
-      this.prefix = e.prefix || "", this.database = e.database || "default", this.user = e.user || {}, this.scenario = e.scenario || { current: {}, available: [] }, this.ui = { ...this.ui || {}, ...e.ui || {} }, this.menu = e.menu || [], this.menuVersion = e.menu_version || 0, this.webservice = e.webservice || this.webservice, this.horizon = e.horizon || this.horizon, this.unreadMessages = e.unread_messages || 0, this.messages = e.messages || [], Ne(this.ui.theme);
+    apply(t) {
+      this.prefix = t.prefix || "", this.database = t.database || "default", this.user = t.user || {}, this.scenario = t.scenario || { current: {}, available: [] }, this.ui = { ...this.ui || {}, ...t.ui || {} }, this.menu = t.menu || [], this.menuVersion = t.menu_version || 0, this.webservice = t.webservice || this.webservice, this.horizon = t.horizon || this.horizon, this.unreadMessages = t.unread_messages || 0, this.messages = t.messages || [], Jt(this.ui.theme);
     },
     async load() {
       this.loading = !0, this.error = null;
       try {
-        const e = await he("/spa/api/bootstrap/", {}, this);
-        return this.apply(e), this.loaded = !0, e;
-      } catch (e) {
-        throw this.error = e, e;
+        const t = await Ct("/spa/api/bootstrap/", {}, this);
+        return this.apply(t), this.loaded = !0, t;
+      } catch (t) {
+        throw this.error = t, t;
       } finally {
         this.loading = !1;
       }
     },
     async refreshMenu() {
       try {
-        const e = await he("/spa/api/bootstrap/", {}, this);
-        this.menu = e.menu || this.menu, this.menuVersion = e.menu_version || this.menuVersion, this.unreadMessages = e.unread_messages ?? this.unreadMessages;
-      } catch (e) {
-        console.warn("Failed to refresh the navigation menu", e);
+        const t = await Ct("/spa/api/bootstrap/", {}, this);
+        this.menu = t.menu || this.menu, this.menuVersion = t.menu_version || this.menuVersion, this.unreadMessages = t.unread_messages ?? this.unreadMessages;
+      } catch (t) {
+        console.warn("Failed to refresh the navigation menu", t);
       }
     },
     async refreshUnread() {
       try {
-        const e = await he("/inbox/", {}, this);
-        e && typeof e.unread == "number" && (this.unreadMessages = e.unread);
+        const t = await Ct("/inbox/", {}, this);
+        t && typeof t.unread == "number" && (this.unreadMessages = t.unread);
       } catch {
       }
     },
-    setTheme(e) {
-      this.ui = { ...this.ui, theme: e }, Ne(e);
+    setTheme(t) {
+      this.ui = { ...this.ui, theme: t }, Jt(t);
     },
-    pushCrumb(e, t) {
-      if (!e) return;
-      const o = e.charAt(0).toUpperCase() + e.slice(1), w = this.breadcrumbs.slice(), y = w.findIndex((p) => p.title.toLowerCase() === o.toLowerCase());
-      if (y !== -1)
-        w.splice(y, 1), w.push({ title: o, url: t });
+    pushCrumb(t, e) {
+      if (!t) return;
+      const n = t.charAt(0).toUpperCase() + t.slice(1), a = this.breadcrumbs.slice(), m = a.findIndex((f) => f.title.toLowerCase() === n.toLowerCase());
+      if (m !== -1)
+        a.splice(m, 1), a.push({ title: n, url: e });
       else
-        for (w.push({ title: o, url: t }); w.length > st; ) w.shift();
-      this.breadcrumbs = w;
+        for (a.push({ title: n, url: e }); a.length > ve; ) a.shift();
+      this.breadcrumbs = a;
     },
-    setBreadcrumbs(e) {
-      this.breadcrumbs = Array.isArray(e) ? e : [];
+    setBreadcrumbs(t) {
+      this.breadcrumbs = Array.isArray(t) ? t : [];
     },
     /**
      * Persist the time-bucket horizon for the current user (same endpoint
      * the legacy subtemplate_timebuckets.html posts to).
      */
-    async saveHorizon(e) {
-      const t = new URLSearchParams(e).toString();
-      await he(
+    async saveHorizon(t) {
+      const e = new URLSearchParams(t).toString();
+      await Ct(
         "/horizon/",
         {
           method: "POST",
-          body: t,
+          body: e,
           headers: { "Content-Type": "application/x-www-form-urlencoded" }
         },
         this
-      ), this.horizon = { ...this.horizon, user: { ...this.horizon.user, ...e } };
+      ), this.horizon = { ...this.horizon, user: { ...this.horizon.user, ...t } };
     },
-    async saveSettings(e) {
-      return it("/settings/", e, this);
+    async saveSettings(t) {
+      return ye("/settings/", t, this);
     }
   }
 });
-function b(e) {
-  return e ? typeof window < "u" && typeof window.gettext == "function" ? window.gettext(e) : e : "";
+function G(t) {
+  return t ? typeof window < "u" && typeof window.gettext == "function" ? window.gettext(t) : t : "";
 }
-function Yn(e, t) {
-  return typeof window < "u" && typeof window.interpolate == "function" ? window.interpolate(e, t) : e;
+function To(t, e) {
+  return typeof window < "u" && typeof window.interpolate == "function" ? window.interpolate(t, e) : t;
 }
-function j(e) {
-  return e ? e.charAt(0).toUpperCase() + e.slice(1) : "";
+function et(t) {
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : "";
 }
-const Zn = "operationplan:mount-request", eo = "operationplan:mounted", to = "operationplan:unmount-request", no = "operationplan:unmounted";
-function oo(e, t, o = {}, w = 8e3) {
-  return new Promise((y, p) => {
-    const T = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    let h = null;
-    function s(u) {
-      const _ = u && u.detail ? u.detail : {};
-      _.requestId === T && (h && clearTimeout(h), document.removeEventListener(t, s), _.ok ? y(_) : p(new Error(_.error || `operationplan widget ${e} failed`)));
+const So = "operationplan:mount-request", Eo = "operationplan:mounted", Do = "operationplan:unmount-request", Ao = "operationplan:unmounted";
+function Bo(t, e, n = {}, a = 8e3) {
+  return new Promise((m, f) => {
+    const v = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    let y = null;
+    function u(w) {
+      const M = w && w.detail ? w.detail : {};
+      M.requestId === v && (y && clearTimeout(y), document.removeEventListener(e, u), M.ok ? m(M) : f(new Error(M.error || `operationplan widget ${t} failed`)));
     }
-    document.addEventListener(t, s), h = setTimeout(() => {
-      document.removeEventListener(t, s), p(new Error(`operationplan widget ${e} timed out`));
-    }, w), document.dispatchEvent(new CustomEvent(e, { detail: { ...o, requestId: T } }));
+    document.addEventListener(e, u), y = setTimeout(() => {
+      document.removeEventListener(e, u), f(new Error(`operationplan widget ${t} timed out`));
+    }, a), document.dispatchEvent(new CustomEvent(t, { detail: { ...n, requestId: v } }));
   });
 }
-function Ve() {
+function re() {
   return typeof window > "u" ? null : window.d3 || null;
 }
-const ro = ["scale", "svg", "select", "format", "event"];
-function Ke(e) {
-  return !e || !e.scale ? !1 : typeof e.scale.ordinal == "function" && typeof e.scale.linear == "function" && typeof e.select == "function" && typeof (e.svg && e.svg.axis) == "function";
+const Po = ["scale", "svg", "select", "format", "event"];
+function ae(t) {
+  return !t || !t.scale ? !1 : typeof t.scale.ordinal == "function" && typeof t.scale.linear == "function" && typeof t.select == "function" && typeof (t.svg && t.svg.axis) == "function";
 }
-function lt() {
-  const e = Ve();
-  return Ke(e) ? e : null;
+function xt() {
+  const t = re();
+  return ae(t) ? t : null;
 }
-function dt() {
+function xe() {
   return typeof window > "u" ? null : window.graph || null;
 }
-function io() {
-  const e = ee(!1), t = ee(null), o = ee(null);
-  let w = [];
-  function y() {
-    const p = Ve();
-    t.value = Ke(p) ? p : null, o.value = dt(), e.value = !!t.value;
+function Ro() {
+  const t = gt(!1), e = gt(null), n = gt(null);
+  let a = [];
+  function m() {
+    const f = re();
+    e.value = ae(f) ? f : null, n.value = xe(), t.value = !!e.value;
   }
-  return Fe(y), Me(() => {
-    for (const p of w)
+  return Lt(m), It(() => {
+    for (const f of a)
       try {
-        p();
+        f();
       } catch {
       }
-    w = [];
-  }), { d3: t, graph: o, ready: e, refresh: y, cleanups: w };
+    a = [];
+  }), { d3: e, graph: n, ready: t, refresh: m, cleanups: a };
 }
-function so(e, t) {
-  const o = ee(null), w = ee(!1), y = ee(null), p = ee(null);
-  async function T() {
-    const h = t.value;
-    if (!h || h === "/") {
-      p.value = h || "/";
+function $e(t, e) {
+  const n = gt(null), a = gt(!1), m = gt(null), f = gt(null);
+  async function v() {
+    const y = e.value;
+    if (!y || y === "/") {
+      f.value = y || "/";
       return;
     }
-    w.value = !0, y.value = null, p.value = null, o.value = null;
-    const s = h.includes("?") ? "&" : "?";
+    a.value = !0, m.value = null, f.value = null, n.value = null;
+    const u = y.includes("?") ? "&" : "?";
     try {
-      const u = await he(h + s + "format=meta", {}, e);
-      if (typeof u == "string") {
-        p.value = h;
+      const w = await Ct(y + u + "format=meta", {}, t);
+      if (typeof w == "string") {
+        f.value = y;
         return;
       }
-      o.value = u;
-    } catch (u) {
-      u && u.status === 404 ? p.value = h : y.value = u;
+      n.value = w;
+    } catch (w) {
+      w && w.status === 404 ? f.value = y : m.value = w;
     } finally {
-      w.value = !1;
+      a.value = !1;
     }
   }
-  return Ue(t, T, { immediate: !0 }), { meta: o, loading: w, error: y, htmlFallback: p, reload: T };
+  return At(e, v, { immediate: !0 }), { meta: n, loading: a, error: m, htmlFallback: f, reload: v };
 }
-function ut({ prefix: e = "", t = (o) => o } = {}) {
-  function o(h) {
-    let s = parseInt(h.color);
-    if (h.inventory_item || h.leadtime) {
-      if (!isNaN(s))
-        return s >= 100 && s < 999999 ? "#008000" : s === 0 ? "#f00" : s === 999999 ? "white" : (s = Math.round(s / 100 * 255), "rgb(255," + s + ",0)");
+async function Ce(t, e) {
+  if (!e) return {};
+  try {
+    const n = await Ct(
+      "/settings/?reportkey=" + encodeURIComponent(e),
+      {},
+      t
+    );
+    return n && typeof n == "object" ? n : {};
+  } catch {
+    return {};
+  }
+}
+function ie(t) {
+  const e = ge(), n = St(), a = st(() => e.fullPath), {
+    meta: m,
+    loading: f,
+    error: v,
+    htmlFallback: y,
+    reload: u
+  } = $e(n, a), w = me(null), M = gt(!1);
+  async function B() {
+    const D = e.meta.reportKey;
+    if (!D) {
+      w.value = null;
+      return;
+    }
+    M.value = !0;
+    try {
+      w.value = await Ce(n, D);
+    } finally {
+      M.value = !1;
+    }
+  }
+  At(a, B, { immediate: !0 });
+  const j = st(() => n.prefix + e.path), x = st(() => e.fullPath.slice(e.path.length)), d = st(() => {
+    const D = m.value;
+    if (!D || M.value) return null;
+    const L = w.value || {};
+    return { ...D, preferences: L, favorites: L.favorites || {} };
+  }), $ = st(
+    () => !!y.value || !!d.value && !t.includes(d.value.report_type)
+  );
+  return At(
+    () => m.value,
+    (D) => {
+      D && D.title && n.pushCrumb(D.title, e.fullPath);
+    }
+  ), { meta: d, loading: f, error: v, isNotFound: $, reload: u, origin: j, search: x, route: e };
+}
+function se(t) {
+  const e = t && t.preferences || {}, n = e.favorites || t && t.favorites || {};
+  return e.favorites = n, window.preferences = e, window.favorites = e.favorites, { preferences: e, favorites: e.favorites };
+}
+function Me({ prefix: t = "", t: e = (n) => n } = {}) {
+  function n(y) {
+    let u = parseInt(y.color);
+    if (y.inventory_item || y.leadtime) {
+      if (!isNaN(u))
+        return u >= 100 && u < 999999 ? "#008000" : u === 0 ? "#f00" : u === 999999 ? "white" : (u = Math.round(u / 100 * 255), "rgb(255," + u + ",0)");
     } else {
-      const u = Math.round(parseInt(h.delay) / 8640) / 10;
-      if (parseInt(h.criticality) === 999) return "#f00";
-      if (u < 0 || u === 0) return "#008000";
-      if (u > 0)
-        return s > 100 || s < 0 ? "#f00" : "rgb(255," + Math.round(s / 100 * 255) + ",0)";
+      const w = Math.round(parseInt(y.delay) / 8640) / 10;
+      if (parseInt(y.criticality) === 999) return "#f00";
+      if (w < 0 || w === 0) return "#008000";
+      if (w > 0)
+        return u > 100 || u < 0 ? "#f00" : "rgb(255," + Math.round(u / 100 * 255) + ",0)";
     }
     return "rgb(111,111,255)";
   }
-  function w(h) {
-    return typeof h == "string" || h instanceof String ? h.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;") : h;
+  function a(y) {
+    return typeof y == "string" || y instanceof String ? y.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;") : y;
   }
-  function y(h, s, u) {
-    const _ = window.gantt, R = {
+  function m(y, u, w) {
+    const M = window.gantt, B = {
       MO: "manufacturingorder",
       WO: "workorder",
       PO: "purchaseorder",
       DO: "distributionorder",
       DLVR: "deliveryorder"
-    }, G = window.jQuery("#jqgh_grid_operationplans").width() || 1, L = G / 1e4, $ = 1e4 / G * 0.5, x = [], I = (u.operationplans || []).slice().sort((E, D) => {
-      const te = Number(E.start_ts ?? E.startdate ?? E.x ?? 0), ae = Number(D.start_ts ?? D.startdate ?? D.x ?? 0);
-      if (te !== ae) return te - ae;
-      const V = Number(E.end_ts ?? E.enddate ?? (E.x ?? 0) + (E.w ?? 0)), ne = Number(D.end_ts ?? D.enddate ?? (D.x ?? 0) + (D.w ?? 0));
-      if (V !== ne) return V - ne;
-      const ue = Number(E.x) || 0, oe = Number(D.x) || 0;
-      if (ue !== oe) return ue - oe;
-      const K = Number(E.w) || 0, se = Number(D.w) || 0;
-      return K !== se ? K - se : String(E.reference || "").localeCompare(String(D.reference || ""));
-    }), Q = [];
-    for (const E of I) {
-      const D = Number(E.x) || 0, te = Math.max(Number(E.w) || 0, 1), ae = D + te;
-      let V = 0;
-      for (; V < x.length; ++V)
-        if (D >= x[V] - $) {
-          x[V] = ae;
+    }, j = window.jQuery("#jqgh_grid_operationplans").width() || 1, x = j / 1e4, d = 1e4 / j * 0.5, $ = [], D = (w.operationplans || []).slice().sort((N, r) => {
+      const g = Number(N.start_ts ?? N.startdate ?? N.x ?? 0), b = Number(r.start_ts ?? r.startdate ?? r.x ?? 0);
+      if (g !== b) return g - b;
+      const h = Number(N.end_ts ?? N.enddate ?? (N.x ?? 0) + (N.w ?? 0)), O = Number(r.end_ts ?? r.enddate ?? (r.x ?? 0) + (r.w ?? 0));
+      if (h !== O) return h - O;
+      const S = Number(N.x) || 0, I = Number(r.x) || 0;
+      if (S !== I) return S - I;
+      const z = Number(N.w) || 0, H = Number(r.w) || 0;
+      return z !== H ? z - H : String(N.reference || "").localeCompare(String(r.reference || ""));
+    }), L = [];
+    for (const N of D) {
+      const r = Number(N.x) || 0, g = Math.max(Number(N.w) || 0, 1), b = r + g;
+      let h = 0;
+      for (; h < $.length; ++h)
+        if (r >= $[h] - d) {
+          $[h] = b;
           break;
         }
-      V >= x.length && x.push(ae);
-      const ne = R[E.type] || "";
-      let oe = `<a href="${ne ? `${e}/data/input/${ne}/?reference=${encodeURIComponent(String(E.reference || ""))}` : "#"}"><rect class="opplan" x="${D}" y="${-V * _.rowsize}" fill="${o(E)}" width="${te}" height="${_.rowsize - 3}"`;
-      E.status === "proposed" && (oe += ' fill-opacity="0.5"');
-      for (const [K, se] of Object.entries(E))
-        se != null && (K === "w" || K === "x" || (oe += ` data-${K}="${w(String(se))}"`));
-      oe += "/></a>", Q.push(oe);
+      h >= $.length && $.push(b);
+      const O = B[N.type] || "";
+      let I = `<a href="${O ? `${t}/data/input/${O}/?reference=${encodeURIComponent(String(N.reference || ""))}` : "#"}"><rect class="opplan" x="${r}" y="${-h * M.rowsize}" fill="${n(N)}" width="${g}" height="${M.rowsize - 3}"`;
+      N.status === "proposed" && (I += ' fill-opacity="0.5"');
+      for (const [z, H] of Object.entries(N))
+        H != null && (z === "w" || z === "x" || (I += ` data-${z}="${a(String(H))}"`));
+      I += "/></a>", L.push(I);
     }
-    return Q.push(
-      `<line x1="${u.due}" y1="${_.rowsize}" x2="${u.due}" y2="-${x.length * _.rowsize}" vector-effect="non-scaling-stroke" stroke="red" stroke-width="1" />`
-    ), Q.push(
-      `<line x1="${u.current}" y1="${_.rowsize}" x2="${u.current}" y2="-${x.length * _.rowsize}" vector-effect="non-scaling-stroke" stroke="var(--bs-body-color, black)" stroke-width="1" />`
-    ), `<svg width="100%" height="${_.rowsize * x.length + 3}px"><g class="transformer" transform="scale(${L},1) translate(0, ${(x.length - 1) * _.rowsize + 3})" title="${x.length}">` + Q.join(`
+    return L.push(
+      `<line x1="${w.due}" y1="${M.rowsize}" x2="${w.due}" y2="-${$.length * M.rowsize}" vector-effect="non-scaling-stroke" stroke="red" stroke-width="1" />`
+    ), L.push(
+      `<line x1="${w.current}" y1="${M.rowsize}" x2="${w.current}" y2="-${$.length * M.rowsize}" vector-effect="non-scaling-stroke" stroke="var(--bs-body-color, black)" stroke-width="1" />`
+    ), `<svg width="100%" height="${M.rowsize * $.length + 3}px"><g class="transformer" transform="scale(${x},1) translate(0, ${($.length - 1) * M.rowsize + 3})" title="${$.length}">` + L.join(`
 `) + "</g></svg>";
   }
-  function p(h) {
-    if (h === void 0 || h === "") return "";
-    let s = "";
-    for (const u in h)
-      s += h[u] + `<a href="${e}/detail/input/resource/` + window.admin_escape(h[u]) + `/" onclick='event.stopPropagation()'><span class='ps-2 fa fa-caret-right'></span></a><br>`;
-    return s;
+  function f(y) {
+    if (y === void 0 || y === "") return "";
+    let u = "";
+    for (const w in y)
+      u += y[w] + `<a href="${t}/detail/input/resource/` + window.admin_escape(y[w]) + `/" onclick='event.stopPropagation()'><span class='ps-2 fa fa-caret-right'></span></a><br>`;
+    return u;
   }
-  function T() {
-    const h = this, s = (x) => window.jQuery(h).attr("data-" + x), u = window.gettext || ((x) => x);
-    let _ = "", R = Math.round(parseFloat(parseInt(s("delay"))) / 8640) / 10;
-    R < 0.1 ? R = "" + -R + " days early" : R > 0.1 ? R = "" + R + " days late" : R = "on time", s("description") && (_ += u("description") + ": " + s("description") + "<br>"), s("batch") && (_ += u("batch") + ": " + s("batch") + "<br>");
-    const G = s("type"), L = (x) => window.grid ? window.grid.formatNumber(x) : x, $ = (x) => u(x) + "<br>" + (s("operation") ? s("operation") + "<br>" : "") + u("reference") + ": " + s("reference") + "<br>" + _ + u("start") + ": " + s("startdate") + "<br>" + u("end") + ": " + s("enddate") + "<br>" + u("quantity") + ": " + L(parseFloat(s("quantity"))) + "<br>" + (s("required_quantity") != null ? u("required quantity") + ": " + L(parseFloat(s("required_quantity"))) + "<br>" : "") + u("criticality") + ": " + s("criticality") + "<br>" + u("delay") + ": " + R + "<br>" + u("status") + ": " + u(s("status")) + "<br>";
-    return G === "MO" ? $("manufacturing order") : G === "WO" ? $("work order") : G === "PO" ? $("purchase order").replace(
+  function v() {
+    const y = this, u = ($) => window.jQuery(y).attr("data-" + $), w = window.gettext || (($) => $);
+    let M = "", B = Math.round(parseFloat(parseInt(u("delay"))) / 8640) / 10;
+    B < 0.1 ? B = "" + -B + " days early" : B > 0.1 ? B = "" + B + " days late" : B = "on time", u("description") && (M += w("description") + ": " + u("description") + "<br>"), u("batch") && (M += w("batch") + ": " + u("batch") + "<br>");
+    const j = u("type"), x = ($) => window.grid ? window.grid.formatNumber($) : $, d = ($) => w($) + "<br>" + (u("operation") ? u("operation") + "<br>" : "") + w("reference") + ": " + u("reference") + "<br>" + M + w("start") + ": " + u("startdate") + "<br>" + w("end") + ": " + u("enddate") + "<br>" + w("quantity") + ": " + x(parseFloat(u("quantity"))) + "<br>" + (u("required_quantity") != null ? w("required quantity") + ": " + x(parseFloat(u("required_quantity"))) + "<br>" : "") + w("criticality") + ": " + u("criticality") + "<br>" + w("delay") + ": " + B + "<br>" + w("status") + ": " + w(u("status")) + "<br>";
+    return j === "MO" ? d("manufacturing order") : j === "WO" ? d("work order") : j === "PO" ? d("purchase order").replace(
       "<br>",
-      " " + s("item") + " @ " + s("location") + "<br>" + (s("supplier") ? u("supplier") + ": " + s("supplier") + "<br>" : "")
-    ) : G === "DO" ? $("distribution order").replace(
+      " " + u("item") + " @ " + u("location") + "<br>" + (u("supplier") ? w("supplier") + ": " + u("supplier") + "<br>" : "")
+    ) : j === "DO" ? d("distribution order").replace(
       "<br>",
-      " " + s("item") + " @ " + s("location") + "<br>" + (s("origin") ? u("origin") + ": " + s("origin") + "<br>" : "")
-    ) : G === "STCK" ? u("inventory") + "<br>" + s("item") + " @ " + s("location") + "<br>" + u("quantity") + ": " + L(parseFloat(s("quantity"))) + "<br>" : G === "DLVR" ? u("customer delivery") + "<br>" + _ + s("item") + " @ " + s("location") + "<br>" + u("demand") + ": " + s("demand") + "<br>" + u("start") + ": " + s("startdate") + "<br>" + u("end") + ": " + s("enddate") + "<br>" + u("quantity") + ": " + L(parseFloat(s("quantity"))) + "<br>" + u("criticality") + ": " + s("criticality") + "<br>" + u("delay") + ": " + R + "<br>" + u("status") + ": " + u(s("status")) + "<br>" : "";
+      " " + u("item") + " @ " + u("location") + "<br>" + (u("origin") ? w("origin") + ": " + u("origin") + "<br>" : "")
+    ) : j === "STCK" ? w("inventory") + "<br>" + u("item") + " @ " + u("location") + "<br>" + w("quantity") + ": " + x(parseFloat(u("quantity"))) + "<br>" : j === "DLVR" ? w("customer delivery") + "<br>" + M + u("item") + " @ " + u("location") + "<br>" + w("demand") + ": " + u("demand") + "<br>" + w("start") + ": " + u("startdate") + "<br>" + w("end") + ": " + u("enddate") + "<br>" + w("quantity") + ": " + x(parseFloat(u("quantity"))) + "<br>" + w("criticality") + ": " + u("criticality") + "<br>" + w("delay") + ": " + B + "<br>" + w("status") + ": " + w(u("status")) + "<br>" : "";
   }
   return {
     id: "pegging",
     zoom: !0,
-    globals: { ganttcell: y, reslistfmt: p, buildcolor: o, escapeAttribute: w, buildtooltip: T },
+    globals: { ganttcell: m, reslistfmt: f, buildcolor: n, escapeAttribute: a, buildtooltip: v },
     init() {
       window.gantt && window.gantt.header && window.gantt.header(), window.jQuery("#jqgh_grid_operationplans").css("overflow-x", "scroll").scroll(() => window.gantt && window.gantt.scroll());
     },
-    afterLoad(h) {
-      if (window.jQuery("#curerror").html(""), h.rows && h.rows.length === 0) {
+    afterLoad(y) {
+      if (window.jQuery("#curerror").html(""), y.rows && y.rows.length === 0) {
         window.jQuery("#content-main").replaceWith(
-          window.jQuery('<h2 style="padding:30px">').text(t("This demand has not been planned"))
+          window.jQuery('<h2 style="padding:30px">').text(e("This demand has not been planned"))
         );
         return;
       }
       window.jQuery("#grid").jqGrid("gridResize", { shrinkToFit: !1 }), window.jQuery("svg rect").each(function() {
         window.bootstrap.Tooltip.getOrCreateInstance(this, {
-          title: T,
+          title: v,
           animation: !1,
           html: !0,
           container: "body",
@@ -339,11 +393,11 @@ function ut({ prefix: e = "", t = (o) => o } = {}) {
     }
   };
 }
-function ct({ prefix: e = "" } = {}) {
-  let t = [], o = [], w = {}, y = {}, p = {}, T = {}, h = 0, s = 0, u = 150, _ = null, R = null, G = null, L = null, $ = null, x = null, I = null;
-  const Q = {}, E = {}, D = {}, te = () => lt(), ae = () => document.getElementById("svggraph");
-  function V(n) {
-    return n && [
+function Oe({ prefix: t = "" } = {}) {
+  let e = [], n = [], a = {}, m = {}, f = {}, v = {}, y = 0, u = 0, w = 150, M = null, B = null, j = null, x = null, d = null, $ = null, D = null;
+  const L = {}, N = {}, r = {}, g = () => xt(), b = () => document.getElementById("svggraph");
+  function h(o) {
+    return o && [
       "operation",
       "operation_alternate",
       "routing",
@@ -352,10 +406,10 @@ function ct({ prefix: e = "" } = {}) {
       "itemsupplier",
       "itemdistribution",
       "itemdistribution_alternate"
-    ].includes(n.type);
+    ].includes(o.type);
   }
-  function ne(n) {
-    switch (n) {
+  function O(o) {
+    switch (o) {
       case "buffer":
         return "var(--frepple-color-inventory, #8BBA00)";
       case "resource":
@@ -379,207 +433,207 @@ function ct({ prefix: e = "" } = {}) {
         return "var(--frepple-color-operation, #2563eb)";
     }
   }
-  function ue(n) {
-    if (n === void 0 || n === "") return "";
-    let a = "";
-    for (const r in n) {
-      const i = Array.isArray(n[r]) ? n[r][0] : n[r];
-      a += i + `<a href="${e}/detail/input/resource/` + window.admin_escape(String(i)) + `/" onclick='event.stopPropagation()'><span class='ps-2 fa fa-caret-right'></span></a><br>`;
+  function S(o) {
+    if (o === void 0 || o === "") return "";
+    let c = "";
+    for (const s in o) {
+      const p = Array.isArray(o[s]) ? o[s][0] : o[s];
+      c += p + `<a href="${t}/detail/input/resource/` + window.admin_escape(String(p)) + `/" onclick='event.stopPropagation()'><span class='ps-2 fa fa-caret-right'></span></a><br>`;
     }
-    return a;
+    return c;
   }
-  function oe(n) {
-    return n.type === "resource" ? "resource" : n.type === "buffer" ? "buffer" : "operation";
+  function I(o) {
+    return o.type === "resource" ? "resource" : o.type === "buffer" ? "buffer" : "operation";
   }
-  function K(n, a) {
-    const r = {}, i = [n];
-    for (r[n] = !0; i.length; ) {
-      const f = i.pop();
-      for (const m of o) {
-        const S = m.source.id, A = m.target.id;
-        let H = -1;
-        a ? A === f && (H = S) : S === f && (H = A), H >= 0 && !r[H] && (r[H] = !0, i.push(H));
+  function z(o, c) {
+    const s = {}, p = [o];
+    for (s[o] = !0; p.length; ) {
+      const R = p.pop();
+      for (const P of n) {
+        const tt = P.source.id, rt = P.target.id;
+        let ct = -1;
+        c ? rt === R && (ct = tt) : tt === R && (ct = rt), ct >= 0 && !s[ct] && (s[ct] = !0, p.push(ct));
       }
     }
-    return r;
+    return s;
   }
-  function se(n) {
-    const a = {};
-    for (const r of t) r.level === n && (a[r.id] = !0);
-    return a;
+  function H(o) {
+    const c = {};
+    for (const s of e) s.level === o && (c[s.id] = !0);
+    return c;
   }
-  function ge(n, a) {
-    let r = !0;
-    for (; r; ) {
-      r = !1;
-      for (const i of t) {
-        if (!n[i.id] || i.parent < 0) continue;
-        const f = t[i.parent];
-        if (!(!f || f.type !== "routing")) {
-          n[f.id] || (n[f.id] = !0, r = !0);
-          for (const m of t)
-            if (m.parent === f.id) {
-              n[m.id] || (n[m.id] = !0, r = !0);
-              const S = K(m.id, a);
-              for (const A in S)
-                n[A] || (n[A] = !0, r = !0);
+  function J(o, c) {
+    let s = !0;
+    for (; s; ) {
+      s = !1;
+      for (const p of e) {
+        if (!o[p.id] || p.parent < 0) continue;
+        const R = e[p.parent];
+        if (!(!R || R.type !== "routing")) {
+          o[R.id] || (o[R.id] = !0, s = !0);
+          for (const P of e)
+            if (P.parent === R.id) {
+              o[P.id] || (o[P.id] = !0, s = !0);
+              const tt = z(P.id, c);
+              for (const rt in tt)
+                o[rt] || (o[rt] = !0, s = !0);
             }
         }
       }
     }
-    return n;
+    return o;
   }
-  function ve(n, a) {
-    let r = !0;
-    for (; r; ) {
-      r = !1;
-      for (const i of t) {
-        if (!n[i.id] || i.parent < 0) continue;
-        const f = t[i.parent];
-        if (!f || f.type !== "routing") continue;
-        const m = K(i.id, !0);
-        for (const S in m) {
-          const A = t[parseInt(S)];
-          A && A.type === "buffer" && !a[S] && !n[S] && (n[S] = !0, r = !0);
+  function K(o, c) {
+    let s = !0;
+    for (; s; ) {
+      s = !1;
+      for (const p of e) {
+        if (!o[p.id] || p.parent < 0) continue;
+        const R = e[p.parent];
+        if (!R || R.type !== "routing") continue;
+        const P = z(p.id, !0);
+        for (const tt in P) {
+          const rt = e[parseInt(tt)];
+          rt && rt.type === "buffer" && !c[tt] && !o[tt] && (o[tt] = !0, s = !0);
         }
       }
     }
-    return n;
+    return o;
   }
-  function be(n, a) {
-    let r = !0;
-    for (; r; ) {
-      r = !1;
-      for (const i of t) {
-        if (!n[i.id] || !V(i)) continue;
-        const f = K(i.id, !0);
-        for (const m in f)
-          !a[m] && !n[m] && (n[m] = !0, r = !0);
+  function X(o, c) {
+    let s = !0;
+    for (; s; ) {
+      s = !1;
+      for (const p of e) {
+        if (!o[p.id] || !h(p)) continue;
+        const R = z(p.id, !0);
+        for (const P in R)
+          !c[P] && !o[P] && (o[P] = !0, s = !0);
       }
     }
-    return n;
+    return o;
   }
-  function pe(n, a) {
-    for (const r of t) {
-      if (r.type !== "resource" || a && a[r.id]) continue;
-      let i = !0, f = !1;
-      for (const m of o)
-        if (m.type === "load" && m.target.id === r.id && (f = !0, !n[m.source.id])) {
-          i = !1;
+  function E(o, c) {
+    for (const s of e) {
+      if (s.type !== "resource" || c && c[s.id]) continue;
+      let p = !0, R = !1;
+      for (const P of n)
+        if (P.type === "load" && P.target.id === s.id && (R = !0, !o[P.source.id])) {
+          p = !1;
           break;
         }
-      f && i && (n[r.id] = !0);
+      R && p && (o[s.id] = !0);
     }
-    return n;
+    return o;
   }
-  function v(n, a) {
-    let r = !0;
-    for (; r; ) {
-      r = !1;
-      for (const i of t) {
-        if (n[i.id] || a && a[i.id] || !V(i)) continue;
-        let f = !1, m = !0;
-        for (const S of o) {
-          if (S.type !== "flow") continue;
-          let A = null;
-          if (S.source.id === i.id && S.target.type === "buffer" ? A = S.target : S.target.id === i.id && S.source.type === "buffer" && (A = S.source), !!A && (f = !0, !n[A.id])) {
-            m = !1;
+  function i(o, c) {
+    let s = !0;
+    for (; s; ) {
+      s = !1;
+      for (const p of e) {
+        if (o[p.id] || c && c[p.id] || !h(p)) continue;
+        let R = !1, P = !0;
+        for (const tt of n) {
+          if (tt.type !== "flow") continue;
+          let rt = null;
+          if (tt.source.id === p.id && tt.target.type === "buffer" ? rt = tt.target : tt.target.id === p.id && tt.source.type === "buffer" && (rt = tt.source), !!rt && (R = !0, !o[rt.id])) {
+            P = !1;
             break;
           }
         }
-        f && m && (n[i.id] = !0, r = !0);
+        R && P && (o[p.id] = !0, s = !0);
       }
     }
-    return n;
+    return o;
   }
-  function k(n, a) {
-    for (const r of t) {
-      if (r.type !== "buffer" || a[r.id]) continue;
-      let i = !1, f = !0;
-      for (const m of o)
-        if (m.type === "flow" && m.target.id === r.id && V(m.source) && (i = !0, !n[m.source.id])) {
-          f = !1;
+  function l(o, c) {
+    for (const s of e) {
+      if (s.type !== "buffer" || c[s.id]) continue;
+      let p = !1, R = !0;
+      for (const P of n)
+        if (P.type === "flow" && P.target.id === s.id && h(P.source) && (p = !0, !o[P.source.id])) {
+          R = !1;
           break;
         }
-      i && f && (n[r.id] = !0);
+      p && R && (o[s.id] = !0);
     }
-    return n;
+    return o;
   }
-  function O() {
-    for (const i of t) D[i.id] = !0;
-    const n = {};
-    let a = null, r = null;
-    for (const i in Q)
-      Q[i] && (a === null || parseFloat(i) < a) && (a = parseFloat(i));
-    for (const i in E)
-      E[i] && (r === null || parseFloat(i) > r) && (r = parseFloat(i));
-    if (a !== null) {
-      let i = {};
-      const f = se(a);
-      for (const m in f) n[m] = !0;
-      for (const m in f) {
-        const S = K(parseInt(m), !0);
-        for (const A in S) f[A] || (i[A] = !0);
+  function k() {
+    for (const p of e) r[p.id] = !0;
+    const o = {};
+    let c = null, s = null;
+    for (const p in L)
+      L[p] && (c === null || parseFloat(p) < c) && (c = parseFloat(p));
+    for (const p in N)
+      N[p] && (s === null || parseFloat(p) > s) && (s = parseFloat(p));
+    if (c !== null) {
+      let p = {};
+      const R = H(c);
+      for (const P in R) o[P] = !0;
+      for (const P in R) {
+        const tt = z(parseInt(P), !0);
+        for (const rt in tt) R[rt] || (p[rt] = !0);
       }
-      i = ge(i, !0), i = k(i, n), i = v(i, n), i = pe(i, n);
-      for (const m in i)
-        n[m] || (D[m] = !1);
+      p = J(p, !0), p = l(p, o), p = i(p, o), p = E(p, o);
+      for (const P in p)
+        o[P] || (r[P] = !1);
     }
-    if (r !== null) {
-      let i = {};
-      const f = se(r), m = {};
-      for (const S in f) {
-        n[S] = !0;
-        const A = K(parseInt(S), !0);
-        for (const H in A) m[H] = !0;
+    if (s !== null) {
+      let p = {};
+      const R = H(s), P = {};
+      for (const tt in R) {
+        o[tt] = !0;
+        const rt = z(parseInt(tt), !0);
+        for (const ct in rt) P[ct] = !0;
       }
-      for (const S in f) {
-        const A = K(parseInt(S), !1);
-        for (const H in A) f[H] || (i[H] = !0);
+      for (const tt in R) {
+        const rt = z(parseInt(tt), !1);
+        for (const ct in rt) R[ct] || (p[ct] = !0);
       }
-      i = ge(i, !1), i = be(i, m), i = ve(i, m), i = k(i, n), i = v(i, n), i = pe(i, n);
-      for (const S in i)
-        n[S] || (D[S] = !1);
+      p = J(p, !1), p = X(p, P), p = K(p, P), p = l(p, o), p = i(p, o), p = E(p, o);
+      for (const tt in p)
+        o[tt] || (r[tt] = !1);
     }
-    G && G.style("display", (i) => D[i.id] ? null : "none"), L && L.style(
+    j && j.style("display", (p) => r[p.id] ? null : "none"), x && x.style(
       "display",
-      (i) => D[i.source.id] && D[i.target.id] ? null : "none"
-    ), $ && ($.style("display", (i) => {
-      for (const f in Q)
-        if (Q[f] && i.level > parseFloat(f)) return "none";
-      for (const f in E)
-        if (E[f] && i.level < parseFloat(f)) return "none";
+      (p) => r[p.source.id] && r[p.target.id] ? null : "none"
+    ), d && (d.style("display", (p) => {
+      for (const R in L)
+        if (L[R] && p.level > parseFloat(R)) return "none";
+      for (const R in N)
+        if (N[R] && p.level < parseFloat(R)) return "none";
       return null;
-    }), $.selectAll("line.level-upstream-vertical").style(
+    }), d.selectAll("line.level-upstream-vertical").style(
       "display",
-      (i) => i.show_upstream && !Q[i.level] ? null : "none"
-    ), $.selectAll("line.level-downstream-vertical").style(
+      (p) => p.show_upstream && !L[p.level] ? null : "none"
+    ), d.selectAll("line.level-downstream-vertical").style(
       "display",
-      (i) => i.show_downstream && !E[i.level] ? null : "none"
-    )), ye();
+      (p) => p.show_downstream && !N[p.level] ? null : "none"
+    )), Z();
   }
-  function P(n, a) {
-    const r = a === "upstream" ? Q : E;
-    if (r[n]) delete r[n];
+  function T(o, c) {
+    const s = c === "upstream" ? L : N;
+    if (s[o]) delete s[o];
     else {
-      for (const i in r) r[i] && delete r[i];
-      r[n] = !0;
+      for (const p in s) s[p] && delete s[p];
+      s[o] = !0;
     }
-    O();
+    k();
   }
-  function F(n, a) {
-    te().event.stopPropagation(), P(n.level, a);
+  function q(o, c) {
+    g().event.stopPropagation(), T(o.level, c);
   }
-  function re(n) {
-    if (n.parent >= 0 && n.suboperindex >= 0) {
-      const a = t[n.parent], r = a && a.halfW ? 2 * a.halfW : 105, i = a && a.numsuboperations > 0 ? a.numsuboperations : 1, f = 8, m = 4, S = (r - 2 * f) / i;
-      n._subopW = S - 2 * m;
+  function U(o) {
+    if (o.parent >= 0 && o.suboperindex >= 0) {
+      const c = e[o.parent], s = c && c.halfW ? 2 * c.halfW : 105, p = c && c.numsuboperations > 0 ? c.numsuboperations : 1, R = 8, P = 4, tt = (s - 2 * R) / p;
+      o._subopW = tt - 2 * P;
     }
-    return "translate(" + n.x + " " + n.y + ")";
+    return "translate(" + o.x + " " + o.y + ")";
   }
-  function fe(n) {
-    const a = 2 * n.alpha / 10;
-    G.attr("transform", (r) => {
+  function W(o) {
+    const c = 2 * o.alpha / 10;
+    j.attr("transform", (s) => {
       if ([
         "operation",
         "operation_alternate",
@@ -590,89 +644,89 @@ function ct({ prefix: e = "" } = {}) {
         "itemsupplier",
         "itemdistribution",
         "itemdistribution_alternate"
-      ].includes(r.type))
-        if (r.parent >= 0)
-          if (r.suboperindex < 0)
-            r.x = t[r.parent].x, r.y = t[r.parent].y + (r.suboperindex + t[r.parent].numsuboperations + 1) * 30 - 5;
+      ].includes(s.type))
+        if (s.parent >= 0)
+          if (s.suboperindex < 0)
+            s.x = e[s.parent].x, s.y = e[s.parent].y + (s.suboperindex + e[s.parent].numsuboperations + 1) * 30 - 5;
           else {
-            const i = t[r.parent], f = i && i.halfW ? 2 * i.halfW : 105, m = f / 2, S = 8;
-            r.y = t[r.parent].y, r.x = t[r.parent].x - m + S + (r.suboperindex - 0.5) * (f - 2 * S) / t[r.parent].numsuboperations;
+            const p = e[s.parent], R = p && p.halfW ? 2 * p.halfW : 105, P = R / 2, tt = 8;
+            s.y = e[s.parent].y, s.x = e[s.parent].x - P + tt + (s.suboperindex - 0.5) * (R - 2 * tt) / e[s.parent].numsuboperations;
           }
         else
-          r.x = u * (0.5 + s - r.level), r.type !== "buffer" && (r.y += (1e3 - r.y) * a);
-      else r.parent < 0 && (r.type !== "resource" && (r.x = u * (0.5 + s - r.level)), r.y += (1e3 - r.y) * a);
-      return re(r);
-    }), _e();
+          s.x = w * (0.5 + u - s.level), s.type !== "buffer" && (s.y += (1e3 - s.y) * c);
+      else s.parent < 0 && (s.type !== "resource" && (s.x = w * (0.5 + u - s.level)), s.y += (1e3 - s.y) * c);
+      return U(s);
+    }), Y();
   }
-  function _e() {
-    L && (te(), L.attr("d", function(n) {
-      const a = n.source, r = n.target, i = (a.x + r.x) / 2;
-      return `M${a.x},${a.y} C${i},${a.y} ${i},${r.y} ${r.x},${r.y}`;
+  function Y() {
+    x && (g(), x.attr("d", function(o) {
+      const c = o.source, s = o.target, p = (c.x + s.x) / 2;
+      return `M${c.x},${c.y} C${p},${c.y} ${p},${s.y} ${s.x},${s.y}`;
     }));
   }
-  function ye() {
-    if (!$) return;
-    let n = 1 / 0;
-    for (const r of t) {
-      let i = r.y;
-      r.type === "resource" ? i = r.y - (r.halfH || 14) : (r.type === "routing" || r.type === "alternate" || r.type === "split") && r.numsuboperations && (i = r.type === "routing" ? r.y - 40 : r.y - 13), i < n && (n = i);
+  function Z() {
+    if (!d) return;
+    let o = 1 / 0;
+    for (const s of e) {
+      let p = s.y;
+      s.type === "resource" ? p = s.y - (s.halfH || 14) : (s.type === "routing" || s.type === "alternate" || s.type === "split") && s.numsuboperations && (p = s.type === "routing" ? s.y - 40 : s.y - 13), p < o && (o = p);
     }
-    isFinite(n) || (n = 60);
-    const a = n - 40;
-    $.attr("transform", (r) => "translate(" + r.x + " " + a + ")");
+    isFinite(o) || (o = 60);
+    const c = o - 40;
+    d.attr("transform", (s) => "translate(" + s.x + " " + c + ")");
   }
-  function ze(n) {
-    const a = te(), r = ae();
-    if (!a || !r) return;
-    t = [], o = [], w = {}, y = {}, p = {}, T = {}, h = 0, s = 0;
-    for (const d in Q) delete Q[d];
-    for (const d in E) delete E[d];
-    const i = n && n.rows || [];
-    let f = -1;
-    const m = {};
-    for (const d of i) {
-      const q = d.operation || d.item || d.id;
-      if (!q || q in w && d.type !== "purchase") continue;
-      const X = parseInt(d.realdepth) || 0;
-      T[X] = !0, X < h && (h = X), X > s && (s = X);
-      let me = -1;
-      d.parentoper != null && d.parentoper in w && (me = w[d.parentoper]);
-      let le = "operation";
-      (d.alternate === "true" || d.alternate === !0) && (le = "operation_alternate"), ["alternate", "routing", "split"].includes(d.type) ? le = d.type : d.type === "purchase" ? le = "itemsupplier" : d.type === "distribution" && (le = d.alternate === "true" ? "itemdistribution_alternate" : "itemdistribution");
-      const Te = d.numsuboperations != null ? Math.abs(parseInt(d.numsuboperations)) : 0;
-      let Y = -1;
-      if (le === "itemsupplier" && Array.isArray(d.buffers)) {
-        const N = d.buffers.map((J) => J[0]).sort().join("|");
-        N && N in m && (Y = m[N]);
+  function ot(o) {
+    const c = g(), s = b();
+    if (!c || !s) return;
+    e = [], n = [], a = {}, m = {}, f = {}, v = {}, y = 0, u = 0;
+    for (const A in L) delete L[A];
+    for (const A in N) delete N[A];
+    const p = o && o.rows || [];
+    let R = -1;
+    const P = {};
+    for (const A of p) {
+      const it = A.operation || A.item || A.id;
+      if (!it || it in a && A.type !== "purchase") continue;
+      const ut = parseInt(A.realdepth) || 0;
+      v[ut] = !0, ut < y && (y = ut), ut > u && (u = ut);
+      let Mt = -1;
+      A.parentoper != null && A.parentoper in a && (Mt = a[A.parentoper]);
+      let _t = "operation";
+      (A.alternate === "true" || A.alternate === !0) && (_t = "operation_alternate"), ["alternate", "routing", "split"].includes(A.type) ? _t = A.type : A.type === "purchase" ? _t = "itemsupplier" : A.type === "distribution" && (_t = A.alternate === "true" ? "itemdistribution_alternate" : "itemdistribution");
+      const Rt = A.numsuboperations != null ? Math.abs(parseInt(A.numsuboperations)) : 0;
+      let mt = -1;
+      if (_t === "itemsupplier" && Array.isArray(A.buffers)) {
+        const lt = A.buffers.map((ft) => ft[0]).sort().join("|");
+        lt && lt in P && (mt = P[lt]);
       }
-      if (Y < 0 && (f += 1, Y = t.push({
-        id: f,
-        level: X,
-        name: q,
-        item: d.item || q,
-        tooltip: q,
+      if (mt < 0 && (R += 1, mt = e.push({
+        id: R,
+        level: ut,
+        name: it,
+        item: A.item || it,
+        tooltip: it,
         weight: 1,
-        type: le,
-        parent: me,
-        suboperindex: d.suboperation != null ? parseInt(d.suboperation) : 0,
-        numsuboperations: Te,
+        type: _t,
+        parent: Mt,
+        suboperindex: A.suboperation != null ? parseInt(A.suboperation) : 0,
+        numsuboperations: Rt,
         halfW: 52,
         halfH: 13,
-        y: 1e3 + f,
-        charge: me > -1 ? 0 : -200
-      }) - 1), w[q] = t[Y].id, Array.isArray(d.blockedby))
-        for (const N of d.blockedby)
-          N && N[0] in w && o.push({ source: t[w[N[0]]], target: t[Y], type: "depends" });
-      if (Array.isArray(d.blocking))
-        for (const N of d.blocking)
-          N && N[0] in w && o.push({ source: t[Y], target: t[w[N[0]]], type: "depends" });
-      if (Array.isArray(d.resources))
-        for (const N of d.resources) {
-          const J = N && N[0];
-          J && (J in y || (f += 1, y[J] = t.push({
-            id: f,
-            level: X,
-            name: J,
+        y: 1e3 + R,
+        charge: Mt > -1 ? 0 : -200
+      }) - 1), a[it] = e[mt].id, Array.isArray(A.blockedby))
+        for (const lt of A.blockedby)
+          lt && lt[0] in a && n.push({ source: e[a[lt[0]]], target: e[mt], type: "depends" });
+      if (Array.isArray(A.blocking))
+        for (const lt of A.blocking)
+          lt && lt[0] in a && n.push({ source: e[mt], target: e[a[lt[0]]], type: "depends" });
+      if (Array.isArray(A.resources))
+        for (const lt of A.resources) {
+          const ft = lt && lt[0];
+          ft && (ft in m || (R += 1, m[ft] = e.push({
+            id: R,
+            level: ut,
+            name: ft,
             weight: 1,
             type: "resource",
             parent: -1,
@@ -680,26 +734,26 @@ function ct({ prefix: e = "" } = {}) {
             numsuboperations: 0,
             halfW: 34,
             halfH: 14,
-            y: 900 + f,
+            y: 900 + R,
             charge: -200
-          }) - 1), o.push({ source: t[Y], target: t[y[J]], type: "load" }));
+          }) - 1), n.push({ source: e[mt], target: e[m[ft]], type: "load" }));
         }
-      if (Array.isArray(d.buffers))
-        for (const N of d.buffers) {
-          const J = N && N[0];
-          if (!J) continue;
-          const Se = N[1] > 0, Re = N[2] === "infinite", we = Se ? X - 0.5 : X + 0.5;
-          if (we < h && (h = we), we > s && (s = we), J in p) {
-            const je = t[p[J]];
-            je.level < we && (je.level = we), Re && (je.infinite = !0), Se ? o.push({ source: t[Y], target: t[p[J]], type: "flow" }) : o.push({ source: t[p[J]], target: t[Y], type: "flow" });
+      if (Array.isArray(A.buffers))
+        for (const lt of A.buffers) {
+          const ft = lt && lt[0];
+          if (!ft) continue;
+          const jt = lt[1] > 0, Qt = lt[2] === "infinite", Ot = jt ? ut - 0.5 : ut + 0.5;
+          if (Ot < y && (y = Ot), Ot > u && (u = Ot), ft in f) {
+            const qt = e[f[ft]];
+            qt.level < Ot && (qt.level = Ot), Qt && (qt.infinite = !0), jt ? n.push({ source: e[mt], target: e[f[ft]], type: "flow" }) : n.push({ source: e[f[ft]], target: e[mt], type: "flow" });
           } else
-            f += 1, p[J] = t.push({
-              id: f,
-              level: we,
-              name: J,
+            R += 1, f[ft] = e.push({
+              id: R,
+              level: Ot,
+              name: ft,
               weight: 1,
               type: "buffer",
-              infinite: Re,
+              infinite: Qt,
               parent: -1,
               suboperindex: 0,
               numsuboperations: 0,
@@ -707,231 +761,231 @@ function ct({ prefix: e = "" } = {}) {
               halfH: 10,
               y: 1050,
               charge: -200
-            }) - 1, Se ? o.push({ source: t[Y], target: t[p[J]], type: "flow" }) : o.push({ source: t[p[J]], target: t[Y], type: "flow" });
+            }) - 1, jt ? n.push({ source: e[mt], target: e[f[ft]], type: "flow" }) : n.push({ source: e[f[ft]], target: e[mt], type: "flow" });
         }
     }
-    if (!t.length) return;
-    let S = !0, A = 50;
-    for (; S && A-- > 0; ) {
-      S = !1;
-      for (const d of o) {
-        if (d.type !== "flow" && d.type !== "depends") continue;
-        const q = d.source, X = d.target;
-        if (d.type === "depends" && q.parent >= 0 && q.parent === X.parent) continue;
-        let me = q.level;
-        q.parent >= 0 && t[q.parent] && (me = Math.max(me, t[q.parent].level));
-        let le = X.level;
-        if (X.parent >= 0 && t[X.parent] && (le = Math.max(le, t[X.parent].level)), me > le) continue;
-        const Te = q.type === "buffer" || X.type === "buffer" ? 0.5 : 1, Y = le + Te;
-        let N = q;
-        q.parent >= 0 && t[q.parent] && (N = t[q.parent]), N.level < Y && (N.level = Y, Y > s && (s = Y), S = !0);
+    if (!e.length) return;
+    let tt = !0, rt = 50;
+    for (; tt && rt-- > 0; ) {
+      tt = !1;
+      for (const A of n) {
+        if (A.type !== "flow" && A.type !== "depends") continue;
+        const it = A.source, ut = A.target;
+        if (A.type === "depends" && it.parent >= 0 && it.parent === ut.parent) continue;
+        let Mt = it.level;
+        it.parent >= 0 && e[it.parent] && (Mt = Math.max(Mt, e[it.parent].level));
+        let _t = ut.level;
+        if (ut.parent >= 0 && e[ut.parent] && (_t = Math.max(_t, e[ut.parent].level)), Mt > _t) continue;
+        const Rt = it.type === "buffer" || ut.type === "buffer" ? 0.5 : 1, mt = _t + Rt;
+        let lt = it;
+        it.parent >= 0 && e[it.parent] && (lt = e[it.parent]), lt.level < mt && (lt.level = mt, mt > u && (u = mt), tt = !0);
       }
     }
-    const H = {};
-    for (const d of t) H[d.level] = !0;
-    const ie = Object.keys(H).map(parseFloat).sort((d, q) => d - q), xe = {};
-    for (let d = 0; d < ie.length; d++) xe[ie[d]] = d * 0.5;
-    for (const d of t) d.level = xe[d.level];
-    const Le = {};
-    for (const d in T) {
-      const q = parseFloat(d);
-      xe[q] !== void 0 && (Le[xe[q]] = !0);
+    const ct = {};
+    for (const A of e) ct[A.level] = !0;
+    const wt = Object.keys(ct).map(parseFloat).sort((A, it) => A - it), Et = {};
+    for (let A = 0; A < wt.length; A++) Et[wt[A]] = A * 0.5;
+    for (const A of e) A.level = Et[A.level];
+    const Gt = {};
+    for (const A in v) {
+      const it = parseFloat(A);
+      Et[it] !== void 0 && (Gt[Et[it]] = !0);
     }
-    T = Le, h = ie.length > 0 ? 0 : h, s = ie.length > 0 ? (ie.length - 1) * 0.5 : s, r.innerHTML = "";
-    const Ce = r.clientWidth || 800, Oe = 2e3;
-    u = Ce / (s - h + 1), u < 500 && (u = 500);
-    for (const d of t) d.x = u * (0.5 + s - d.level);
-    x = a.layout.force().charge((d) => d.charge || -200).linkDistance(70).size([Ce, Oe]).nodes(t).links(o).start(), _ = a.select(r).append("svg").attr("width", Ce).attr("height", Oe), R = _.append("g");
-    const Ye = _.append("defs"), Ae = (d, q) => {
-      Ye.append("marker").attr("id", d).attr("viewBox", "0 -5 10 10").attr("refX", 10).attr("refY", 0).attr("markerWidth", 6).attr("markerHeight", 6).attr("orient", "auto").append("path").attr("d", "M0,-5L10,0L0,5").attr("fill", q);
+    v = Gt, y = wt.length > 0 ? 0 : y, u = wt.length > 0 ? (wt.length - 1) * 0.5 : u, s.innerHTML = "";
+    const Pt = s.clientWidth || 800, Nt = 2e3;
+    w = Pt / (u - y + 1), w < 500 && (w = 500);
+    for (const A of e) A.x = w * (0.5 + u - A.level);
+    $ = c.layout.force().charge((A) => A.charge || -200).linkDistance(70).size([Pt, Nt]).nodes(e).links(n).start(), M = c.select(s).append("svg").attr("width", Pt).attr("height", Nt), B = M.append("g");
+    const pe = M.append("defs"), Ut = (A, it) => {
+      pe.append("marker").attr("id", A).attr("viewBox", "0 -5 10 10").attr("refX", 10).attr("refY", 0).attr("markerWidth", 6).attr("markerHeight", 6).attr("orient", "auto").append("path").attr("d", "M0,-5L10,0L0,5").attr("fill", it);
     };
-    Ae("path-arrow", "#475569"), Ae("path-arrow-load", "#94a3b8"), L = R.selectAll("path.graphlink").data(o).enter().append("path").attr("class", (d) => "graphlink " + d.type).attr("fill", "none").attr(
+    Ut("path-arrow", "#475569"), Ut("path-arrow-load", "#94a3b8"), x = B.selectAll("path.graphlink").data(n).enter().append("path").attr("class", (A) => "graphlink " + A.type).attr("fill", "none").attr(
       "stroke",
-      (d) => d.type === "load" ? "var(--frepple-color-load, #94a3b8)" : "var(--frepple-color-flow, #475569)"
-    ).attr("stroke-width", (d) => d.type === "load" ? 1.2 : 1.5).attr("stroke-dasharray", (d) => d.type === "load" ? "5,4" : null).attr(
+      (A) => A.type === "load" ? "var(--frepple-color-load, #94a3b8)" : "var(--frepple-color-flow, #475569)"
+    ).attr("stroke-width", (A) => A.type === "load" ? 1.2 : 1.5).attr("stroke-dasharray", (A) => A.type === "load" ? "5,4" : null).attr(
       "marker-end",
-      (d) => d.type === "load" ? "url(#path-arrow-load)" : "url(#path-arrow)"
-    ), G = R.selectAll("g.path-node").data(t).enter().append("g").attr("class", "path-node").style("cursor", "pointer").on("click", function(d) {
-      a.event && a.event.defaultPrevented || (window.location.href = `${e}/detail/input/${oe(d)}/${window.admin_escape(d.name)}/`);
-    }).on("mouseenter", function(d) {
-      window.graph && window.graph.showTooltip && window.graph.showTooltip(d.tooltip || d.name);
-    }).on("mouseleave", () => window.graph && window.graph.hideTooltip()).on("mousemove", () => window.graph && window.graph.moveTooltip()).call(x.drag), G.filter((d) => d.type === "resource").append("ellipse").attr("class", "bg-ellipse resource").attr("rx", 34).attr("ry", 14).style("fill", (d) => ne(d.type)), G.filter((d) => d.type === "buffer").append("rect").attr("class", "bg-rect").attr("x", -30).attr("y", -10).attr("width", 60).attr("height", 20).attr("rx", 3).style("fill", (d) => ne(d.type)), G.filter((d) => d.type !== "resource" && d.type !== "buffer").append("rect").attr("class", "bg-rect").attr("x", -52).attr("y", -13).attr("width", 104).attr("height", 26).attr("rx", 13).style("fill", (d) => ne(d.type)), G.append("text").attr("class", "id").attr("text-anchor", "middle").attr("dy", ".35em").style("fill", "#fff").style("font-size", "11px").text((d) => d.name && d.name.length > 16 ? d.name.slice(0, 15) + "…" : d.name), x.on("tick", fe), g(), I = a.behavior.zoom().scaleExtent([0.2, 4]).on(
+      (A) => A.type === "load" ? "url(#path-arrow-load)" : "url(#path-arrow)"
+    ), j = B.selectAll("g.path-node").data(e).enter().append("g").attr("class", "path-node").style("cursor", "pointer").on("click", function(A) {
+      c.event && c.event.defaultPrevented || (window.location.href = `${t}/detail/input/${I(A)}/${window.admin_escape(A.name)}/`);
+    }).on("mouseenter", function(A) {
+      window.graph && window.graph.showTooltip && window.graph.showTooltip(A.tooltip || A.name);
+    }).on("mouseleave", () => window.graph && window.graph.hideTooltip()).on("mousemove", () => window.graph && window.graph.moveTooltip()).call($.drag), j.filter((A) => A.type === "resource").append("ellipse").attr("class", "bg-ellipse resource").attr("rx", 34).attr("ry", 14).style("fill", (A) => O(A.type)), j.filter((A) => A.type === "buffer").append("rect").attr("class", "bg-rect").attr("x", -30).attr("y", -10).attr("width", 60).attr("height", 20).attr("rx", 3).style("fill", (A) => O(A.type)), j.filter((A) => A.type !== "resource" && A.type !== "buffer").append("rect").attr("class", "bg-rect").attr("x", -52).attr("y", -13).attr("width", 104).attr("height", 26).attr("rx", 13).style("fill", (A) => O(A.type)), j.append("text").attr("class", "id").attr("text-anchor", "middle").attr("dy", ".35em").style("fill", "#fff").style("font-size", "11px").text((A) => A.name && A.name.length > 16 ? A.name.slice(0, 15) + "…" : A.name), $.on("tick", W), _(), D = c.behavior.zoom().scaleExtent([0.2, 4]).on(
       "zoom",
-      () => R.attr(
+      () => B.attr(
         "transform",
-        `translate(${a.event.translate}) scale(${a.event.scale})`
+        `translate(${c.event.translate}) scale(${c.event.scale})`
       )
-    ), _.call(I).on("dblclick.zoom", null), O(), r.scrollTop = 900;
+    ), M.call(D).on("dblclick.zoom", null), k(), s.scrollTop = 900;
   }
-  function g(n) {
-    te();
-    const a = [];
-    for (const i in T) a.push(parseFloat(i));
-    a.sort((i, f) => i - f);
-    const r = [];
-    for (let i = 0; i < a.length; i++)
-      r.push({
-        level: a[i],
-        x: u * (0.5 + s - a[i]),
+  function _(o) {
+    g();
+    const c = [];
+    for (const p in v) c.push(parseFloat(p));
+    c.sort((p, R) => p - R);
+    const s = [];
+    for (let p = 0; p < c.length; p++)
+      s.push({
+        level: c[p],
+        x: w * (0.5 + u - c[p]),
         y: 900,
-        show_upstream: i < a.length - 1,
-        show_downstream: i > 0
+        show_upstream: p < c.length - 1,
+        show_downstream: p > 0
       });
-    $ = _.append("svg:g").selectAll("g.level-control").data(r).enter().append("svg:g").attr("class", "level-control").attr("transform", (i) => "translate(" + i.x + " " + i.y + ")"), $.append("svg:circle").attr("class", "collapse-control level-upstream").attr("cx", -12).attr("cy", 0).attr("r", 9).style("display", (i) => i.show_upstream ? null : "none").style("fill", "#f1f5f9").style("stroke", "#94a3b8").style("stroke-width", "1.5").on("click", (i) => F(i, "upstream")), $.append("svg:line").attr("class", "collapse-control collapse-control-icon level-upstream-vertical").attr("x1", -12).attr("y1", -4).attr("x2", -12).attr("y2", 4).style("display", (i) => i.show_upstream ? null : "none").on("click", (i) => F(i, "upstream")), $.append("svg:circle").attr("class", "collapse-control level-downstream").attr("cx", 12).attr("cy", 0).attr("r", 9).style("display", (i) => i.show_downstream ? null : "none").style("fill", "#f1f5f9").style("stroke", "#94a3b8").style("stroke-width", "1.5").on("click", (i) => F(i, "downstream")), $.append("svg:line").attr("class", "collapse-control collapse-control-icon level-downstream-vertical").attr("x1", 12).attr("y1", -4).attr("x2", 12).attr("y2", 4).style("display", (i) => i.show_downstream ? null : "none").on("click", (i) => F(i, "downstream")), ye();
+    d = M.append("svg:g").selectAll("g.level-control").data(s).enter().append("svg:g").attr("class", "level-control").attr("transform", (p) => "translate(" + p.x + " " + p.y + ")"), d.append("svg:circle").attr("class", "collapse-control level-upstream").attr("cx", -12).attr("cy", 0).attr("r", 9).style("display", (p) => p.show_upstream ? null : "none").style("fill", "#f1f5f9").style("stroke", "#94a3b8").style("stroke-width", "1.5").on("click", (p) => q(p, "upstream")), d.append("svg:line").attr("class", "collapse-control collapse-control-icon level-upstream-vertical").attr("x1", -12).attr("y1", -4).attr("x2", -12).attr("y2", 4).style("display", (p) => p.show_upstream ? null : "none").on("click", (p) => q(p, "upstream")), d.append("svg:circle").attr("class", "collapse-control level-downstream").attr("cx", 12).attr("cy", 0).attr("r", 9).style("display", (p) => p.show_downstream ? null : "none").style("fill", "#f1f5f9").style("stroke", "#94a3b8").style("stroke-width", "1.5").on("click", (p) => q(p, "downstream")), d.append("svg:line").attr("class", "collapse-control collapse-control-icon level-downstream-vertical").attr("x1", 12).attr("y1", -4).attr("x2", 12).attr("y2", 4).style("display", (p) => p.show_downstream ? null : "none").on("click", (p) => q(p, "downstream")), Z();
   }
   return {
     id: "path",
-    globals: { reslistfmt: ue },
+    globals: { reslistfmt: S },
     init() {
     },
-    afterLoad(n) {
+    afterLoad(o) {
       try {
-        ze(n);
-      } catch (a) {
-        console.error("Failed to draw the supply path graph", a);
+        ot(o);
+      } catch (c) {
+        console.error("Failed to draw the supply path graph", c);
       }
     },
     destroy() {
-      x && x.stop(), _ && _.remove(), G = null, L = null, $ = null, _ = null;
+      $ && $.stop(), M && M.remove(), j = null, x = null, d = null, M = null;
     }
   };
 }
-const Xe = {
-  pegging: (e) => ut(e),
-  path: (e) => ct(e)
+const le = {
+  pegging: (t) => Me(t),
+  path: (t) => Oe(t)
 };
-function pt(e) {
-  return !!e && Object.prototype.hasOwnProperty.call(Xe, e);
+function Fe(t) {
+  return !!t && Object.prototype.hasOwnProperty.call(le, t);
 }
-function ft(e, t) {
-  const o = Xe[e];
-  return o ? o(t) : null;
+function ze(t, e) {
+  const n = le[t];
+  return n ? n(e) : null;
 }
-function mt(e, t, o) {
-  let w;
-  if (o.entity === "material") w = "input/buffer";
-  else if (o.entity === "capacity") w = "input/resource";
-  else if (o.entity === "forecast") {
-    const y = o.owner.substring(0, o.owner.lastIndexOf(" - "));
-    return e + '<a href="' + window.url_prefix + "/detail/forecast/forecast/" + window.admin_escape(y) + '/"><span class="ps-1 context fa fa-caret-right"></span></a>';
-  } else o.entity === "demand" ? w = "input/demand" : w = "input/operation";
-  return window.jQuery.jgrid.htmlEncode(e) + '<a href="' + window.url_prefix + "/detail/" + w + "/" + window.admin_escape(e) + '/"><span class="ps-2 context fa fa-caret-right"></span></a>';
+function Te(t, e, n) {
+  let a;
+  if (n.entity === "material") a = "input/buffer";
+  else if (n.entity === "capacity") a = "input/resource";
+  else if (n.entity === "forecast") {
+    const m = n.owner.substring(0, n.owner.lastIndexOf(" - "));
+    return t + '<a href="' + window.url_prefix + "/detail/forecast/forecast/" + window.admin_escape(m) + '/"><span class="ps-1 context fa fa-caret-right"></span></a>';
+  } else n.entity === "demand" ? a = "input/demand" : a = "input/operation";
+  return window.jQuery.jgrid.htmlEncode(t) + '<a href="' + window.url_prefix + "/detail/" + a + "/" + window.admin_escape(t) + '/"><span class="ps-2 context fa fa-caret-right"></span></a>';
 }
-function wt(e, t, o) {
-  const w = window.gettext ? window.gettext("days") : "days";
-  let y = 0, p = 0, T, h = [], s = [];
-  if (e === void 0 || e === "" || e === null) return "";
-  if (typeof e == "number")
-    p = e, T = Math.sign(p);
+function Se(t, e, n) {
+  const a = window.gettext ? window.gettext("days") : "days";
+  let m = 0, f = 0, v, y = [], u = [];
+  if (t === void 0 || t === "" || t === null) return "";
+  if (typeof t == "number")
+    f = t, v = Math.sign(f);
   else
-    switch (T = e.indexOf("-") > -1 ? -1 : 1, h = e.replace(/ +/g, " ").split(" "), h.length === 1 ? (s = e.split(":"), y = 0) : (s = h[1].split(":"), y = h[0] !== "" ? parseFloat(h[0]) : 0), s.length) {
+    switch (v = t.indexOf("-") > -1 ? -1 : 1, y = t.replace(/ +/g, " ").split(" "), y.length === 1 ? (u = t.split(":"), m = 0) : (u = y[1].split(":"), m = y[0] !== "" ? parseFloat(y[0]) : 0), u.length) {
       case 0:
-        p = Math.abs(y) * 86400;
+        f = Math.abs(m) * 86400;
         break;
       case 1:
-        p = Math.abs(y) * 86400 + (s[0] !== "" ? Math.abs(parseFloat(s[0])) : 0);
+        f = Math.abs(m) * 86400 + (u[0] !== "" ? Math.abs(parseFloat(u[0])) : 0);
         break;
       case 2:
-        p = Math.abs(y) * 86400 + (s[0] !== "" ? Math.abs(parseFloat(s[0])) : 0) * 60 + (s[1] !== "" ? parseFloat(s[1]) : 0);
+        f = Math.abs(m) * 86400 + (u[0] !== "" ? Math.abs(parseFloat(u[0])) : 0) * 60 + (u[1] !== "" ? parseFloat(u[1]) : 0);
         break;
       default:
-        p = Math.abs(y) * 86400 + (s[0] !== "" ? Math.abs(parseFloat(s[0])) : 0) * 3600 + (s[1] !== "" ? parseFloat(s[1]) : 0) * 60 + (s[2] !== "" ? parseFloat(s[2]) : 0);
+        f = Math.abs(m) * 86400 + (u[0] !== "" ? Math.abs(parseFloat(u[0])) : 0) * 3600 + (u[1] !== "" ? parseFloat(u[1]) : 0) * 60 + (u[2] !== "" ? parseFloat(u[2]) : 0);
     }
-  p = Math.abs(p), y = T < 0 ? Math.floor(p / 86400) : Math.ceil(p / 86400);
-  let u = "";
-  const _ = T * y;
-  return _ <= 0 ? u = '<div class="invStatus" style="background-color: #008000">' : _ > 7 ? u = '<div class="invStatus" style="background-color: #f00">' : u = '<div class="invStatus" style="background-color: rgb(255,' + Math.round((1 - _ / 7) * 255) + ',0)">', u + (T * y).toString() + " " + w + "</div>";
-}
-function ht(e, t, o) {
-  const w = parseFloat(o.plannedquantity);
-  return (isNaN(w) || parseFloat(o.quantity) - w > 0) && o.status !== "closed" && o.status !== "canceled" ? '<div class="invStatus" style="background-color: #f00">' + window.grid.formatNumber(e) + "</div>" : window.grid.formatNumber(e);
-}
-function gt(e, t, o) {
-  const w = parseFloat(o.delay);
-  return isNaN(w) || o.status === "closed" || o.status === "canceled" ? "" : w <= 0 ? 'style="background-color: #008000"' : w > 7 ? 'style="background-color: #f00"' : 'style="background-color: rgb(255,' + Math.round((1 - w / 7) * 255) + ',0)"';
-}
-function bt(e, t, o) {
-  if (e === void 0 || e === "") return "";
-  if (t.colModel.popup) return e;
+  f = Math.abs(f), m = v < 0 ? Math.floor(f / 86400) : Math.ceil(f / 86400);
   let w = "";
-  const y = e.length;
-  for (let p = 0; p < y; p++)
-    w !== "" && (w += "&nbsp;&nbsp;"), w += '<span><span class="listdetailkey">' + window.jQuery.jgrid.htmlEncode(e[p][1]) + '</span><a href="' + window.url_prefix + "/detail/auth/group/" + e[p][0] + '/" onclick="event.stopPropagation()"><span class="ps-2 fa fa-caret-right" role="auth/group"></span></a></span>&nbsp;';
-  return w;
+  const M = v * m;
+  return M <= 0 ? w = '<div class="invStatus" style="background-color: #008000">' : M > 7 ? w = '<div class="invStatus" style="background-color: #f00">' : w = '<div class="invStatus" style="background-color: rgb(255,' + Math.round((1 - M / 7) * 255) + ',0)">', w + (v * m).toString() + " " + a + "</div>";
 }
-function yt(e, t, o) {
-  return e ? '<a class="text-decoration-underline" href="/uploads/' + e + '" target="_blank">.' + e.split(".").pop().toLowerCase() + '&nbsp;<i class="fa fa-paperclip"></i></a>' : "";
+function Ee(t, e, n) {
+  const a = parseFloat(n.plannedquantity);
+  return (isNaN(a) || parseFloat(n.quantity) - a > 0) && n.status !== "closed" && n.status !== "canceled" ? '<div class="invStatus" style="background-color: #f00">' + window.grid.formatNumber(t) + "</div>" : window.grid.formatNumber(t);
 }
-function Ie(e, t, o) {
-  const w = o.app + "/" + o.model;
-  return e + '<a href="' + window.url_prefix + "/detail/" + w + "/" + window.admin_escape(e) + '/" onclick="event.stopPropagation()"><span class="ps-2 fa fa-caret-right" role="' + w + '"></span></a>';
+function De(t, e, n) {
+  const a = parseFloat(n.delay);
+  return isNaN(a) || n.status === "closed" || n.status === "canceled" ? "" : a <= 0 ? 'style="background-color: #008000"' : a > 7 ? 'style="background-color: #f00"' : 'style="background-color: rgb(255,' + Math.round((1 - a / 7) * 255) + ',0)"';
 }
-function de(e) {
-  return window.gettext ? window.gettext(e) : e;
+function Ae(t, e, n) {
+  if (t === void 0 || t === "") return "";
+  if (e.colModel.popup) return t;
+  let a = "";
+  const m = t.length;
+  for (let f = 0; f < m; f++)
+    a !== "" && (a += "&nbsp;&nbsp;"), a += '<span><span class="listdetailkey">' + window.jQuery.jgrid.htmlEncode(t[f][1]) + '</span><a href="' + window.url_prefix + "/detail/auth/group/" + t[f][0] + '/" onclick="event.stopPropagation()"><span class="ps-2 fa fa-caret-right" role="auth/group"></span></a></span>&nbsp;';
+  return a;
 }
-function vt(e, t, o) {
-  const w = "<button class='btn btn-primary' style='padding:0 0.5em 0 0.5em; font-size:66%' onclick='cancelTask(" + o.id + ")'>" + de("Cancel") + "</button>";
-  return e === "Failed" ? "<span class='bg-danger' style='display:block; margin:-5px; line-height:32px'>" + de("failed") + "</span>" : e === "Waiting" ? de("waiting") + "&nbsp;&nbsp;" + w : e === "Done" ? de("done") : e === "Canceled" ? de("canceled") : o.cancelable === "True" || o.cancelable === !0 ? e + "&nbsp;&nbsp;" + w : e;
+function Be(t, e, n) {
+  return t ? '<a class="text-decoration-underline" href="/uploads/' + t + '" target="_blank">.' + t.split(".").pop().toLowerCase() + '&nbsp;<i class="fa fa-paperclip"></i></a>' : "";
 }
-function _t(e) {
+function Xt(t, e, n) {
+  const a = n.app + "/" + n.model;
+  return t + '<a href="' + window.url_prefix + "/detail/" + a + "/" + window.admin_escape(t) + '/" onclick="event.stopPropagation()"><span class="ps-2 fa fa-caret-right" role="' + a + '"></span></a>';
+}
+function kt(t) {
+  return window.gettext ? window.gettext(t) : t;
+}
+function Pe(t, e, n) {
+  const a = "<button class='btn btn-primary' style='padding:0 0.5em 0 0.5em; font-size:66%' onclick='cancelTask(" + n.id + ")'>" + kt("Cancel") + "</button>";
+  return t === "Failed" ? "<span class='bg-danger' style='display:block; margin:-5px; line-height:32px'>" + kt("failed") + "</span>" : t === "Waiting" ? kt("waiting") + "&nbsp;&nbsp;" + a : t === "Done" ? kt("done") : t === "Canceled" ? kt("canceled") : n.cancelable === "True" || n.cancelable === !0 ? t + "&nbsp;&nbsp;" + a : t;
+}
+function Re(t) {
   window.jQuery.ajax({
-    url: e,
+    url: t,
     type: "POST",
     error: window.ajaxerror || function() {
     }
   });
 }
-function kt(e, t, o) {
-  if (typeof e > "u" || e === null) return "";
-  const w = o.id, y = "class='btn btn-primary' style='padding:0 0.5em 0 0.5em; font-size:66%'";
-  return o.name === "backup" ? "<a " + y + ' href="' + window.url_prefix + "/execute/logdownload/" + w + '/">' + de("download") + "</a>&nbsp;<a " + y + ` onclick="deletebutton('` + window.url_prefix + "/execute/logdelete/" + w + `/')">` + de("Delete") + "</a>" : "<a " + y + ' href="' + window.url_prefix + "/execute/logfrepple/" + w + '/">' + de("view") + "</a>";
+function je(t, e, n) {
+  if (typeof t > "u" || t === null) return "";
+  const a = n.id, m = "class='btn btn-primary' style='padding:0 0.5em 0 0.5em; font-size:66%'";
+  return n.name === "backup" ? "<a " + m + ' href="' + window.url_prefix + "/execute/logdownload/" + a + '/">' + kt("download") + "</a>&nbsp;<a " + m + ` onclick="deletebutton('` + window.url_prefix + "/execute/logdelete/" + a + `/')">` + kt("Delete") + "</a>" : "<a " + m + ' href="' + window.url_prefix + "/execute/logfrepple/" + a + '/">' + kt("view") + "</a>";
 }
-function xt(e) {
-  const t = window.interpolate ? window.interpolate(de("You are about to cancel task %s"), [e]) : de("You are about to cancel task") + " " + e;
-  window.confirm(t) && window.jQuery.ajax({
-    url: window.url_prefix + "/execute/cancel/" + e + "/",
+function qe(t) {
+  const e = window.interpolate ? window.interpolate(kt("You are about to cancel task %s"), [t]) : kt("You are about to cancel task") + " " + t;
+  window.confirm(e) && window.jQuery.ajax({
+    url: window.url_prefix + "/execute/cancel/" + t + "/",
     type: "POST",
     success: () => window.jQuery("#grid").trigger("reloadGrid", [{ current: !0 }]),
-    error: (o) => {
-      o.status === 401 ? window.location.reload() : window.alert(o.responseText);
+    error: (n) => {
+      n.status === 401 ? window.location.reload() : window.alert(n.responseText);
     }
   });
 }
-function $t(e, t, o) {
-  return '<a href="' + window.url_prefix + "/reportmanager/" + o.id + '/">' + e + '<span class="ps-2 fa fa-caret-right"></span></a><br>';
+function Le(t, e, n) {
+  return '<a href="' + window.url_prefix + "/reportmanager/" + n.id + '/">' + t + '<span class="ps-2 fa fa-caret-right"></span></a><br>';
 }
-const Je = {
-  problem: () => ({ globals: { probfmt: mt } }),
-  demand: () => ({ globals: { delayfmt: wt, plannedquantitycellattr: ht } }),
-  deliveryorder: () => ({ globals: { enddatecellattr: gt } }),
-  userlist: () => ({ globals: { grouplistformatter: bt } }),
-  commentlist: () => ({ globals: { attachment: yt, objectfmt: Ie } }),
-  follower: () => ({ globals: { objectfmt: Ie } }),
-  execute: () => ({ globals: { status: vt, logbutton: kt, cancelTask: xt, deletebutton: _t } }),
-  reportlist: () => ({ globals: { reportlink: $t, dont_show_related_objects_for_deletion: !0 } })
+const de = {
+  problem: () => ({ globals: { probfmt: Te } }),
+  demand: () => ({ globals: { delayfmt: Se, plannedquantitycellattr: Ee } }),
+  deliveryorder: () => ({ globals: { enddatecellattr: De } }),
+  userlist: () => ({ globals: { grouplistformatter: Ae } }),
+  commentlist: () => ({ globals: { attachment: Be, objectfmt: Xt } }),
+  follower: () => ({ globals: { objectfmt: Xt } }),
+  execute: () => ({ globals: { status: Pe, logbutton: je, cancelTask: qe, deletebutton: Re } }),
+  reportlist: () => ({ globals: { reportlink: Le, dont_show_related_objects_for_deletion: !0 } })
 };
-function zt(e) {
-  return !!e && Object.prototype.hasOwnProperty.call(Je, e);
+function Ie(t) {
+  return !!t && Object.prototype.hasOwnProperty.call(de, t);
 }
-function Ct(e, t) {
-  const o = Je[e];
-  return o ? o(t) : null;
+function Ge(t, e) {
+  const n = de[t];
+  return n ? n(e) : null;
 }
-const Tt = { class: "row mt-3" }, St = { class: "col" }, jt = { style: { position: "relative" } }, Ft = {
+const Ne = { class: "row mt-3" }, Ue = { class: "col" }, Qe = { style: { position: "relative" } }, We = {
   key: 0,
   id: "filterform"
-}, Mt = { class: "input-group d-inline-flex w-auto" }, Et = ["placeholder"], Lt = {
+}, Ve = { class: "input-group d-inline-flex w-auto" }, He = ["placeholder"], Ke = {
   "data-bs-placement": "top",
   "data-bs-offset": "0,12",
   class: "d-inline-flex"
-}, Ot = ["innerHTML"], At = {
+}, Je = ["innerHTML"], Xe = {
   class: "align-middle d-inline-flex",
   "data-bs-placement": "top",
   "data-bs-offset": "0,5"
-}, Rt = { class: "col-auto d-flex ms-auto" }, Dt = { key: 0 }, Gt = ["href"], qt = { class: "row" }, Pt = {
+}, Ye = { class: "col-auto d-flex ms-auto" }, Ze = { key: 0 }, tn = ["href"], en = { class: "row" }, nn = {
   id: "save_undo",
   class: "col-auto"
-}, Nt = { class: "d-inline-block" }, It = ["innerHTML"], Ut = { class: "d-inline-block" }, Ht = ["innerHTML"], Bt = ["value"], Wt = ["name"], Qt = { class: "dropdown d-inline" }, Vt = {
+}, on = { class: "d-inline-block" }, rn = ["innerHTML"], an = { class: "d-inline-block" }, sn = ["innerHTML"], ln = ["value"], dn = ["name"], cn = { class: "dropdown d-inline" }, pn = {
   disabled: "",
   class: "d-inline w-auto dropdown-toggle form-control",
   type: "button",
@@ -939,13 +993,13 @@ const Tt = { class: "row mt-3" }, St = { class: "col" }, jt = { style: { positio
   id: "actions1",
   "data-bs-toggle": "dropdown",
   "aria-expanded": "false"
-}, Kt = {
+}, un = {
   class: "dropdown-menu",
   id: "actionsul"
-}, Xt = ["name", "onClick"], Jt = {
+}, fn = ["name", "onClick"], mn = {
   id: "toolicons",
   class: "col-auto ms-auto ver-align-middle"
-}, Yt = { class: "d-inline-block" }, Zt = { class: "d-inline-block" }, en = { class: "d-inline-block" }, ao = {
+}, hn = { class: "d-inline-block" }, gn = { class: "d-inline-block" }, wn = { class: "d-inline-block" }, bn = {
   __name: "FreppleGrid",
   props: {
     meta: { type: Object, required: !0 },
@@ -956,61 +1010,61 @@ const Tt = { class: "row mt-3" }, St = { class: "col" }, jt = { style: { positio
     saveCallback: { type: Function, default: null }
   },
   emits: ["row-selected", "grid-ready"],
-  setup(e, { emit: t }) {
-    const o = e, w = t, y = Ee(), p = W(() => o.meta.report || {}), T = W(() => o.meta.preferences || {}), h = W(() => p.value.variableheight !== !1), s = W(() => o.meta.permissions || {}), u = W(() => o.meta.actions || []), _ = W(() => j(o.meta.title || "")), R = W(() => o.meta.help_url), G = W(() => {
-      const g = o.meta.favorites || {};
-      return `<ul class="dropdown-menu dropdown-menu-end" id="favoritelist">${Object.keys(g).sort().map(
-        (a) => `<li><a class="dropdown-item" onclick="event.stopPropagation(); favorite.open(event)">${a}<div style="float:right"><span class="fa fa-trash-o" onclick="favorite.remove(event)"></span></div></a></li>`
-      ).join("")}<li><a class="dropdown-item d-flex"><button id="favoritesave" onclick="favorite.save()" type="button" disabled class="flex-fill btn btn-primary btn-sm me-1">${j(b("save"))}</button><input class="form-control form-control-sm" id="favoritename" oninput="favorite.check()" type="text" size="15"></a></li></ul><button class="input-group-text" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><div><i class="fa fa-star"></i></div></button>`;
+  setup(t, { emit: e }) {
+    const n = t, a = e, m = St(), f = st(() => n.meta.report || {}), v = st(() => n.meta.preferences || {}), y = st(() => f.value.variableheight !== !1), u = st(() => n.meta.permissions || {}), w = st(() => n.meta.actions || []), M = st(() => et(n.meta.title || "")), B = st(() => n.meta.help_url), j = st(() => {
+      const _ = n.meta.favorites || {};
+      return `<ul class="dropdown-menu dropdown-menu-end" id="favoritelist">${Object.keys(_).sort().map(
+        (c) => `<li><a class="dropdown-item" onclick="event.stopPropagation(); favorite.open(event)">${c}<div style="float:right"><span class="fa fa-trash-o" onclick="favorite.remove(event)"></span></div></a></li>`
+      ).join("")}<li><a class="dropdown-item d-flex"><button id="favoritesave" onclick="favorite.save()" type="button" disabled class="flex-fill btn btn-primary btn-sm me-1">${et(G("save"))}</button><input class="form-control form-control-sm" id="favoritename" oninput="favorite.check()" type="text" size="15"></a></li></ul><button class="input-group-text" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><div><i class="fa fa-star"></i></div></button>`;
     });
-    let L = null, $ = null, x = null;
-    const I = ee(null), Q = W(() => !!(I.value && I.value.zoom));
-    function E() {
-      const g = o.search && o.search.length > 0;
-      return o.origin + (g ? o.search + "&format=json" : "?format=json");
+    let x = null, d = null, $ = null;
+    const D = gt(null), L = st(() => !!(D.value && D.value.zoom));
+    function N() {
+      const _ = n.search && n.search.length > 0;
+      return n.origin + (_ ? n.search + "&format=json" : "?format=json");
     }
-    function D() {
-      const g = o.meta.colmodel || "";
-      return g.trim() ? new Function("return [" + g + "];")() : [];
+    function r() {
+      const _ = n.meta.colmodel || "";
+      return _.trim() ? new Function("return [" + _ + "];")() : [];
     }
-    function te() {
-      window.reportkey = o.meta.reportkey, window.preferences = o.meta.preferences || {}, window.favorites = o.meta.favorites || {}, window.initialfilter = o.meta.filters || void 0, window.default_sort = o.meta.default_sort || "", window.currency = "", window.actions = {};
-      for (const g of u.value)
+    function g() {
+      window.reportkey = n.meta.reportkey, se(n.meta), window.initialfilter = n.meta.filters || void 0, window.default_sort = n.meta.default_sort || "", window.currency = "", window.actions = {};
+      for (const _ of w.value)
         try {
-          window.actions[g.name] = new Function(g.function);
-        } catch (n) {
-          console.error("Invalid action function for", g.name, n);
+          window.actions[_.name] = new Function(_.function);
+        } catch (o) {
+          console.error("Invalid action function for", _.name, o);
         }
-      if (o.meta.report_startdate && o.meta.report_enddate) {
-        const g = (n) => new Date(String(n).replace(" ", "T"));
-        window.horizonstart = g(o.meta.report_startdate), window.horizonend = g(o.meta.report_enddate), window.viewstart = new Date(window.horizonstart.getTime()), window.viewend = new Date(window.horizonend.getTime());
+      if (n.meta.report_startdate && n.meta.report_enddate) {
+        const _ = (o) => new Date(String(o).replace(" ", "T"));
+        window.horizonstart = _(n.meta.report_startdate), window.horizonend = _(n.meta.report_enddate), window.viewstart = new Date(window.horizonstart.getTime()), window.viewend = new Date(window.horizonend.getTime());
       }
-      if (p.value.isTreeView && pt(o.meta.report_type) && (I.value = ft(o.meta.report_type, {
-        prefix: y.prefix,
-        t: b
-      }), I.value && I.value.globals && Object.assign(window, I.value.globals)), zt(o.meta.spa_renderer)) {
-        const g = Ct(o.meta.spa_renderer, {
-          prefix: y.prefix,
-          t: b
+      if (f.value.isTreeView && Fe(n.meta.report_type) && (D.value = ze(n.meta.report_type, {
+        prefix: m.prefix,
+        t: G
+      }), D.value && D.value.globals && Object.assign(window, D.value.globals)), Ie(n.meta.spa_renderer)) {
+        const _ = Ge(n.meta.spa_renderer, {
+          prefix: m.prefix,
+          t: G
         });
-        g && g.globals && Object.assign(window, g.globals);
+        _ && _.globals && Object.assign(window, _.globals);
       }
     }
-    function ae() {
-      const g = window.jQuery, n = p.value.editable && s.value.haschangeperm, a = p.value.editable && p.value.multiselect && !o.meta.is_popup && s.value.hasaddperm, r = {
-        url: E(),
+    function b() {
+      const _ = window.jQuery, o = f.value.editable && u.value.haschangeperm, c = f.value.editable && f.value.multiselect && !n.meta.is_popup && u.value.hasaddperm, s = {
+        url: N(),
         datatype: "json",
         jsonReader: { repeatitems: !1 },
-        colModel: D(),
-        rowNum: o.meta.pagesize,
+        colModel: r(),
+        rowNum: n.meta.pagesize,
         rowList: [
-          `${o.meta.pagesize}:${o.meta.pagesize}`,
-          `${5 * o.meta.pagesize}:${5 * o.meta.pagesize}`,
-          `${10 * o.meta.pagesize}:${10 * o.meta.pagesize}`,
-          `9999999:${b("All")}`
+          `${n.meta.pagesize}:${n.meta.pagesize}`,
+          `${5 * n.meta.pagesize}:${5 * n.meta.pagesize}`,
+          `${10 * n.meta.pagesize}:${10 * n.meta.pagesize}`,
+          `9999999:${G("All")}`
         ],
         autoencode: !0,
-        pager: p.value.isTreeView ? null : "#gridpager",
+        pager: f.value.isTreeView ? null : "#gridpager",
         iconSet: "fontAwesome",
         guiStyle: "bootstrap5Primary",
         viewrecords: !0,
@@ -1021,16 +1075,16 @@ const Tt = { class: "row mt-3" }, St = { class: "col" }, jt = { style: { positio
         headertitles: !0,
         maxSortColumns: 3,
         viewSort: !0,
-        sortorder: o.meta.sord,
-        sortname: o.meta.sidx,
-        page: o.meta.page,
+        sortorder: n.meta.sord,
+        sortname: n.meta.sidx,
+        page: n.meta.page,
         hidegrid: !1,
         resizeStop: () => {
-          p.value.isTreeView && window.gantt && window.gantt.redraw && window.gantt.redraw(), window.grid.saveColumnConfiguration();
+          f.value.isTreeView && window.gantt && window.gantt.redraw && window.gantt.redraw(), window.grid.saveColumnConfiguration();
         },
         scrollRows: !0,
         onSortCol: () => window.grid.saveColumnConfiguration(),
-        onPaging: (f) => window.grid.saveColumnConfiguration(f),
+        onPaging: (R) => window.grid.saveColumnConfiguration(R),
         sortable: !0,
         autowidth: !0,
         shrinkToFit: !1,
@@ -1046,68 +1100,68 @@ const Tt = { class: "row mt-3" }, St = { class: "col" }, jt = { style: { positio
         },
         gridComplete: function() {
           if (window.gridTooltipList && window.gridTooltipList.length)
-            for (const m of window.gridTooltipList)
-              m && typeof m.dispose == "function" && m.dispose();
+            for (const P of window.gridTooltipList)
+              P && typeof P.dispose == "function" && P.dispose();
           window.gridTooltipList = [];
-          for (const m of document.querySelectorAll("#grid td"))
-            !m.hasAttribute("data-bs-toggle") && m.scrollWidth > m.clientWidth && (m.setAttribute("data-bs-toggle", "tooltip"), m.setAttribute("data-bs-title", m.textContent), m.setAttribute("data-bs-placement", "left"));
-          const f = document.querySelectorAll('#grid [data-bs-toggle="tooltip"]');
-          window.gridTooltipList = [...f].map(
-            (m) => new window.bootstrap.Tooltip(m, {
+          for (const P of document.querySelectorAll("#grid td"))
+            !P.hasAttribute("data-bs-toggle") && P.scrollWidth > P.clientWidth && (P.setAttribute("data-bs-toggle", "tooltip"), P.setAttribute("data-bs-title", P.textContent), P.setAttribute("data-bs-placement", "left"));
+          const R = document.querySelectorAll('#grid [data-bs-toggle="tooltip"]');
+          window.gridTooltipList = [...R].map(
+            (P) => new window.bootstrap.Tooltip(P, {
               container: "body",
               trigger: "hover",
-              delay: m.hasAttribute("data-bs-delay") ? JSON.parse(m.getAttribute("data-bs-delay")) : { show: 500, hide: 1e3 }
+              delay: P.hasAttribute("data-bs-delay") ? JSON.parse(P.getAttribute("data-bs-delay")) : { show: 500, hide: 1e3 }
             })
           );
         },
-        loadError: function(f) {
-          if (f.status === 401) {
+        loadError: function(R) {
+          if (R.status === 401) {
             window.location.reload();
             return;
           }
-          f.status === 200 ? (g("#curerror").html(b("Warning: no data found")), g("#grid").clearGridData()) : g("#curerror").html(b("Error") + ":&nbsp;" + f.status + "&nbsp;" + f.statusText);
+          R.status === 200 ? (_("#curerror").html(G("Warning: no data found")), _("#grid").clearGridData()) : _("#curerror").html(G("Error") + ":&nbsp;" + R.status + "&nbsp;" + R.statusText);
         },
-        loadComplete: function(f) {
-          o.meta.message_when_empty && (g("#grid_empty_message").remove(), f.records === 0 && g(this).getGridParam("postData").filters === void 0 && g(this).parent().append(
-            `<div id="grid_empty_message" style="text-align:center; margin-top:5em">${o.meta.message_when_empty}</div>`
-          )), g("#curerror").html(""), I.value && I.value.afterLoad && I.value.afterLoad(f), window.upload.restoreSelection();
+        loadComplete: function(R) {
+          n.meta.message_when_empty && (_("#grid_empty_message").remove(), R.records === 0 && _(this).getGridParam("postData").filters === void 0 && _(this).parent().append(
+            `<div id="grid_empty_message" style="text-align:center; margin-top:5em">${n.meta.message_when_empty}</div>`
+          )), _("#curerror").html(""), D.value && D.value.afterLoad && D.value.afterLoad(R), window.upload.restoreSelection();
         },
         customSortOperations: {
           win: {
             operand: "within",
             text: "within days",
-            filter: (f) => {
-              const m = f.item[f.cmName];
-              return m == null || m === "";
+            filter: (R) => {
+              const P = R.item[R.cmName];
+              return P == null || P === "";
             }
           },
           ico: {
             operand: "is child of",
             text: "is child of",
-            filter: (f) => {
-              const m = f.item[f.cmName];
-              return m == null || m === "";
+            filter: (R) => {
+              const P = R.item[R.cmName];
+              return P == null || P === "";
             }
           },
           isnull: {
             operand: "is null",
             text: "is null",
-            filter: (f) => {
-              const m = f.item[f.cmName];
-              return m == null || m === "";
+            filter: (R) => {
+              const P = R.item[R.cmName];
+              return P == null || P === "";
             }
           }
         },
-        height: p.value.height && (!h.value || !T.value.details || T.value.details === "bottom") ? T.value.height ? Math.max(150, T.value.height) : p.value.height : Math.max(150, g(window).height() - g("#grid").offset().top - (p.value.heightmargin || 85))
+        height: f.value.height && (!y.value || !v.value.details || v.value.details === "bottom") ? v.value.height ? Math.max(150, v.value.height) : f.value.height : Math.max(150, _(window).height() - _("#grid").offset().top - (f.value.heightmargin || 85))
       };
-      o.meta.is_popup ? r.onSelectRow = window.grid.setSelectedRow : n ? (r.cellEdit = !0, r.cellsubmit = "clientArray", r.editurl = o.origin, r.afterEditCell = window.grid.afterEditCell, r.beforeSaveCell = window.upload.select) : (r.onSelectRow = null, r.singleSelectClickMode = "toggle", r.multiselect = !1), a && (r.multiselect = !0, r.multiboxonly = !1, r.noCellSelection = !0, r.onSelectRow = function() {
-        const f = g(this).jqGrid("getGridParam", "selarrrow").slice();
-        window.grid.markSelectedRow(f.length), w("row-selected", f);
-      }, r.onSelectAll = function(f, m) {
-        w("row-selected", m ? f || [] : []);
-      }, r.formatCell = function(f, m, S, A, H) {
-        return window.editrow = A, window.editcol = H, S;
-      }, r.beforeSelectRow = V), o.meta.filters && (r.postData = { filters: JSON.stringify(o.meta.filters) }), p.value.isTreeView && Object.assign(r, {
+      n.meta.is_popup ? s.onSelectRow = window.grid.setSelectedRow : o ? (s.cellEdit = !0, s.cellsubmit = "clientArray", s.editurl = n.origin, s.afterEditCell = window.grid.afterEditCell, s.beforeSaveCell = window.upload.select) : (s.onSelectRow = null, s.singleSelectClickMode = "toggle", s.multiselect = !1), c && (s.multiselect = !0, s.multiboxonly = !1, s.noCellSelection = !0, s.onSelectRow = function() {
+        const R = _(this).jqGrid("getGridParam", "selarrrow").slice();
+        window.grid.markSelectedRow(R.length), a("row-selected", R);
+      }, s.onSelectAll = function(R, P) {
+        a("row-selected", P ? R || [] : []);
+      }, s.formatCell = function(R, P, tt, rt, ct) {
+        return window.editrow = rt, window.editcol = ct, tt;
+      }, s.beforeSelectRow = h), n.meta.filters && (s.postData = { filters: JSON.stringify(n.meta.filters) }), f.value.isTreeView && Object.assign(s, {
         pager: null,
         treeGrid: !0,
         treeGridModel: "adjacency",
@@ -1126,405 +1180,1421 @@ const Tt = { class: "row mt-3" }, St = { class: "col" }, jt = { style: { positio
         },
         ExpandColClick: !0,
         shrinkToFit: !0
-      }), g("#grid").jqGrid(r), p.value.frozenColumns > 0 && g("#grid").jqGrid("setFrozenColumns"), p.value.multiselect && !o.meta.is_popup && g("#cb_grid.cbox").click(window.grid.markAllRows), n && g("th").bindFirst("click", window.upload.validateSort);
-      const i = g("#curfilter");
-      window.grid.getFilterGroup(g("#grid"), window.initialfilter, !0, i), p.value.height && (!h.value || !T.value.details || T.value.details !== "bottom") && g("#grid").gridResize({
+      }), _("#grid").jqGrid(s), f.value.frozenColumns > 0 && _("#grid").jqGrid("setFrozenColumns"), f.value.multiselect && !n.meta.is_popup && _("#cb_grid.cbox").click(window.grid.markAllRows), o && _("th").bindFirst("click", window.upload.validateSort);
+      const p = _("#curfilter");
+      window.grid.getFilterGroup(_("#grid"), window.initialfilter, !0, p), f.value.height && (!y.value || !v.value.details || v.value.details !== "bottom") && _("#grid").gridResize({
         handles: "s",
-        minHeight: p.value.height,
+        minHeight: f.value.height,
         resize: () => {
-          clearTimeout(L), L = setTimeout(() => window.grid.saveColumnConfiguration(), 200);
+          clearTimeout(x), x = setTimeout(() => window.grid.saveColumnConfiguration(), 200);
         }
       });
     }
-    function V(g, n) {
-      const a = window.jQuery(this), r = this.rows, i = a.jqGrid("getGridParam", "selrow");
-      if (!n.shiftKey && !n.ctrlKey && !n.target.matches('[type="checkbox"]') && a.jqGrid("resetSelection"), !n.shiftKey || !i) return !0;
-      const f = r.namedItem(i), m = r.namedItem(g), S = a.jqGrid("getGridParam", "selarrrow"), A = f.rowIndex, H = m.rowIndex;
-      for (let ie = Math.min(A, H); ie <= Math.max(A, H); ie++)
-        ie !== m.rowIndex ? window.jQuery.inArray(r[ie].id, S) < 0 && a.jqGrid("setSelection", r[ie].id, !1) : window.jQuery.inArray(r[ie].id, S) >= 0 && a.jqGrid("setSelection", r[ie].id, !1);
+    function h(_, o) {
+      const c = window.jQuery(this), s = this.rows, p = c.jqGrid("getGridParam", "selrow");
+      if (!o.shiftKey && !o.ctrlKey && !o.target.matches('[type="checkbox"]') && c.jqGrid("resetSelection"), !o.shiftKey || !p) return !0;
+      const R = s.namedItem(p), P = s.namedItem(_), tt = c.jqGrid("getGridParam", "selarrrow"), rt = R.rowIndex, ct = P.rowIndex;
+      for (let wt = Math.min(rt, ct); wt <= Math.max(rt, ct); wt++)
+        wt !== P.rowIndex ? window.jQuery.inArray(s[wt].id, tt) < 0 && c.jqGrid("setSelection", s[wt].id, !1) : window.jQuery.inArray(s[wt].id, tt) >= 0 && c.jqGrid("setSelection", s[wt].id, !1);
       return !0;
     }
-    function ne() {
-      window.upload.save(o.saveCallback || void 0);
+    function O() {
+      window.upload.save(n.saveCallback || void 0);
     }
-    function ue() {
+    function S() {
       window.upload.undo();
     }
-    function oe(g) {
-      window.jQuery("#actions").val(g), window.jQuery("#actions1 span").text(g), window.grid.runAction(g);
+    function I(_) {
+      window.jQuery("#actions").val(_), window.jQuery("#actions1 span").text(_), window.grid.runAction(_);
     }
-    function K() {
+    function z() {
       window.grid.showCopy();
     }
-    function se() {
-      window.grid.showUpdate(o.origin);
+    function H() {
+      window.grid.showUpdate(n.origin);
     }
-    function ge() {
-      window.grid.showDelete(o.origin);
+    function J() {
+      window.grid.showDelete(n.origin);
     }
-    function ve() {
+    function K() {
       window.grid.showBucket();
     }
-    function be() {
-      window.grid.showExport(!0, o.meta.scenario_permissions);
+    function X() {
+      window.grid.showExport(!0, n.meta.scenario_permissions);
     }
-    function pe() {
+    function E() {
       window.grid.showCustomize(!1);
     }
-    function v() {
+    function i() {
       window.gantt && window.gantt.zoom && window.gantt.zoom(0.5);
     }
-    function k() {
+    function l() {
       window.gantt && window.gantt.zoom && window.gantt.zoom(2);
     }
-    function O() {
+    function k() {
       window.import_show("", void 0, !0);
     }
-    function P() {
+    function T() {
       window.grid.resetFilter();
     }
-    function F() {
+    function q() {
       window.grid.showFilter();
     }
-    function re(g) {
-      window.grid.showFieldList(g.target);
+    function U(_) {
+      window.grid.showFieldList(_.target);
     }
-    function fe(g) {
-      window.grid.keyDownSearch(g);
+    function W(_) {
+      window.grid.keyDownSearch(_);
     }
-    function _e() {
-      const g = o.meta.model;
-      g && (window.location.href = `${y.prefix}/data/${g.app_label}/${g.model_name}/add/`);
+    function Y() {
+      const _ = n.meta.model;
+      _ && (window.location.href = `${m.prefix}/data/${_.app_label}/${_.model_name}/add/`);
     }
-    function ye() {
-      const g = window.jQuery, n = document.getElementById("content-main");
-      n && ($ = new ResizeObserver(() => {
-        g("#grid").setGridWidth(g("#content-main").width());
-      }), $.observe(n), x = () => {
-        let a = g(window).height() - g("#grid").offset().top - 63;
-        a < 150 && (a = 150), g("#grid").setGridWidth(g("#content-main").width()), p.value.height || g("#grid").setGridHeight(a);
-      }, g(window).bind("resize", x));
+    function Z() {
+      const _ = window.jQuery, o = document.getElementById("content-main");
+      o && (d = new ResizeObserver(() => {
+        _("#grid").setGridWidth(_("#content-main").width());
+      }), d.observe(o), $ = () => {
+        let c = _(window).height() - _("#grid").offset().top - 63;
+        c < 150 && (c = 150), _("#grid").setGridWidth(_("#content-main").width()), f.value.height || _("#grid").setGridHeight(c);
+      }, _(window).bind("resize", $));
     }
-    function ze() {
-      if (!s.value.hasaddperm || typeof window.isDragnDropUploadCapable == "function" && !window.isDragnDropUploadCapable()) return;
-      const g = window.jQuery;
-      g("#content-main").on("dragover", function(n) {
-        if (n.originalEvent.dataTransfer.types)
-          for (const a of n.originalEvent.dataTransfer.types)
-            a === "Files" && (g("#content-main").addClass("dropfile"), n.stopPropagation(), n.preventDefault());
-      }).on("dragleave", function(n) {
-        g("#content-main").removeClass("dropfile"), n.stopPropagation(), n.preventDefault();
-      }).on("drop", function(n) {
-        n.originalEvent.dataTransfer.files.length > 0 && (window.import_show("", void 0, !0, void 0, n.originalEvent.dataTransfer.files), n.preventDefault());
+    function ot() {
+      if (!u.value.hasaddperm || typeof window.isDragnDropUploadCapable == "function" && !window.isDragnDropUploadCapable()) return;
+      const _ = window.jQuery;
+      _("#content-main").on("dragover", function(o) {
+        if (o.originalEvent.dataTransfer.types)
+          for (const c of o.originalEvent.dataTransfer.types)
+            c === "Files" && (_("#content-main").addClass("dropfile"), o.stopPropagation(), o.preventDefault());
+      }).on("dragleave", function(o) {
+        _("#content-main").removeClass("dropfile"), o.stopPropagation(), o.preventDefault();
+      }).on("drop", function(o) {
+        o.originalEvent.dataTransfer.files.length > 0 && (window.import_show("", void 0, !0, void 0, o.originalEvent.dataTransfer.files), o.preventDefault());
       });
     }
-    return Fe(async () => {
-      await He(), te(), ae(), I.value && I.value.init && I.value.init(), ye(), ze(), w("grid-ready");
-    }), Me(() => {
-      const g = window.jQuery;
+    return Lt(async () => {
+      await te(), g(), b(), D.value && D.value.init && D.value.init(), Z(), ot(), a("grid-ready");
+    }), It(() => {
+      const _ = window.jQuery;
       if (window.gridTooltipList && window.gridTooltipList.length) {
-        for (const n of window.gridTooltipList)
-          n && typeof n.dispose == "function" && n.dispose();
+        for (const o of window.gridTooltipList)
+          o && typeof o.dispose == "function" && o.dispose();
         window.gridTooltipList = [];
       }
-      $ && ($.disconnect(), $ = null), x && (g(window).unbind("resize", x), x = null);
+      d && (d.disconnect(), d = null), $ && (_(window).unbind("resize", $), $ = null);
       try {
-        g("#grid").data("jqGrid") && g("#grid").jqGrid("GridDestroy");
+        _("#grid").data("jqGrid") && _("#grid").jqGrid("GridDestroy");
       } catch {
       }
       window.reportkey = void 0;
-    }), (g, n) => {
-      const a = Be("tooltip");
-      return z(), C("div", null, [
-        l("div", Tt, [
-          l("div", St, [
-            l("h1", jt, [
-              Z(U(_.value), 1),
-              l("small", null, [
-                n[3] || (n[3] = Z("  ", -1)),
-                p.value.filterable ? (z(), C("span", Ft, [
-                  n[1] || (n[1] = l("span", { id: "curfilter" }, null, -1)),
-                  n[2] || (n[2] = Z("   ", -1)),
-                  l("div", Mt, [
-                    l("input", {
+    }), (_, o) => {
+      const c = ee("tooltip");
+      return Q(), V("div", null, [
+        F("div", Ne, [
+          F("div", Ue, [
+            F("h1", Qe, [
+              pt(at(M.value), 1),
+              F("small", null, [
+                o[3] || (o[3] = pt("  ", -1)),
+                f.value.filterable ? (Q(), V("span", We, [
+                  o[1] || (o[1] = F("span", { id: "curfilter" }, null, -1)),
+                  o[2] || (o[2] = pt("   ", -1)),
+                  F("div", Ve, [
+                    F("input", {
                       id: "addsearch",
                       class: "form-control ps-2 pe-2",
-                      placeholder: c(b)("Filter"),
+                      placeholder: C(G)("Filter"),
                       role: "searchbox",
                       type: "text",
                       size: "15",
-                      onInput: re,
-                      onKeydown: fe
-                    }, null, 40, Et),
-                    M((z(), C("button", {
+                      onInput: U,
+                      onKeydown: W
+                    }, null, 40, He),
+                    nt((Q(), V("button", {
                       class: "input-group-text",
                       type: "button",
                       "data-bs-placement": "top",
                       "data-bs-offset": "0,5",
-                      onClick: F
-                    }, [...n[0] || (n[0] = [
-                      l("i", { class: "fa fa-filter" }, null, -1)
+                      onClick: q
+                    }, [...o[0] || (o[0] = [
+                      F("i", { class: "fa fa-filter" }, null, -1)
                     ])])), [
-                      [a, c(b)("Filter editor")]
+                      [c, C(G)("Filter editor")]
                     ]),
-                    M((z(), C("span", Lt, [
-                      l("span", { innerHTML: G.value }, null, 8, Ot)
+                    nt((Q(), V("span", Ke, [
+                      F("span", { innerHTML: j.value }, null, 8, Je)
                     ])), [
-                      [a, c(j)(c(b)("Bookmark your favorite report configurations"))]
+                      [c, C(et)(C(G)("Bookmark your favorite report configurations"))]
                     ])
                   ]),
-                  M((z(), C("div", At, [
-                    l("div", null, [
-                      l("i", {
+                  nt((Q(), V("div", Xe, [
+                    F("div", null, [
+                      F("i", {
                         id: "resetfilter",
-                        onClick: P,
+                        onClick: T,
                         class: "fa fa-times fs-6"
                       })
                     ])
                   ])), [
-                    [a, c(j)(c(b)("clear filters"))]
+                    [c, C(et)(C(G)("clear filters"))]
                   ])
-                ])) : B("", !0),
-                n[4] || (n[4] = Z("   ", -1)),
-                n[5] || (n[5] = l("span", { id: "curerror" }, null, -1))
+                ])) : dt("", !0),
+                o[4] || (o[4] = pt("   ", -1)),
+                o[5] || (o[5] = F("span", { id: "curerror" }, null, -1))
               ])
             ])
           ]),
-          l("div", Rt, [
-            R.value ? (z(), C("h1", Dt, [
-              M((z(), C("a", {
+          F("div", Ye, [
+            B.value ? (Q(), V("h1", Ze, [
+              nt((Q(), V("a", {
                 class: "ms-1",
-                href: "/static/doc/" + R.value,
+                href: "/static/doc/" + B.value,
                 target: "_blank",
                 "data-bs-placement": "top",
                 "data-bs-offset": "0,7"
-              }, [...n[6] || (n[6] = [
-                l("span", { class: "fa fa-question" }, null, -1)
-              ])], 8, Gt)), [
-                [a, c(j)(c(b)("help"))]
+              }, [...o[6] || (o[6] = [
+                F("span", { class: "fa fa-question" }, null, -1)
+              ])], 8, tn)), [
+                [c, C(et)(C(G)("help"))]
               ])
-            ])) : B("", !0)
+            ])) : dt("", !0)
           ])
         ]),
-        l("div", qt, [
-          l("div", Pt, [
-            !p.value.is_popup && p.value.editable && s.value.haschangeperm ? (z(), C(ce, { key: 0 }, [
-              M((z(), C("span", Nt, [
-                l("button", {
+        F("div", en, [
+          F("div", nn, [
+            !f.value.is_popup && f.value.editable && u.value.haschangeperm ? (Q(), V($t, { key: 0 }, [
+              nt((Q(), V("span", on, [
+                F("button", {
                   class: "btn btn-primary",
                   disabled: "",
                   id: "save",
-                  onClick: ne,
-                  innerHTML: c(j)(c(b)("Save"))
-                }, null, 8, It)
+                  onClick: O,
+                  innerHTML: C(et)(C(G)("Save"))
+                }, null, 8, rn)
               ])), [
-                [a, c(j)(c(b)("save changes"))]
+                [c, C(et)(C(G)("save changes"))]
               ]),
-              M((z(), C("span", Ut, [
-                l("button", {
+              nt((Q(), V("span", an, [
+                F("button", {
                   class: "btn btn-primary",
                   disabled: "",
                   id: "undo",
-                  onClick: ue,
-                  innerHTML: c(j)(c(b)("Undo"))
-                }, null, 8, Ht)
+                  onClick: S,
+                  innerHTML: C(et)(C(G)("Undo"))
+                }, null, 8, sn)
               ])), [
-                [a, c(j)(c(b)("undo changes"))]
+                [c, C(et)(C(G)("undo changes"))]
               ]),
-              u.value.length ? (z(), C(ce, { key: 0 }, [
-                u.value.length === 1 ? (z(), C(ce, { key: 0 }, [
-                  l("input", {
+              w.value.length ? (Q(), V($t, { key: 0 }, [
+                w.value.length === 1 ? (Q(), V($t, { key: 0 }, [
+                  F("input", {
                     type: "hidden",
                     name: "actions",
                     id: "actions",
-                    value: u.value[0].name
-                  }, null, 8, Bt),
-                  l("button", {
+                    value: w.value[0].name
+                  }, null, 8, ln),
+                  F("button", {
                     class: "btn btn-primary",
                     disabled: "",
                     id: "actions1",
-                    name: u.value[0].name
-                  }, U(c(j)(u.value[0].label)), 9, Wt)
-                ], 64)) : (z(), C(ce, { key: 1 }, [
-                  n[7] || (n[7] = l("input", {
+                    name: w.value[0].name
+                  }, at(C(et)(w.value[0].label)), 9, dn)
+                ], 64)) : (Q(), V($t, { key: 1 }, [
+                  o[7] || (o[7] = F("input", {
                     type: "hidden",
                     name: "actions",
                     id: "actions",
                     value: ""
                   }, null, -1)),
-                  l("div", Qt, [
-                    l("button", Vt, [
-                      l("span", null, U(c(j)(c(b)("select action"))), 1)
+                  F("div", cn, [
+                    F("button", pn, [
+                      F("span", null, at(C(et)(C(G)("select action"))), 1)
                     ]),
-                    l("ul", Kt, [
-                      (z(!0), C(ce, null, We(u.value, (r) => (z(), C("li", {
-                        key: r.name
+                    F("ul", un, [
+                      (Q(!0), V($t, null, ne(w.value, (s) => (Q(), V("li", {
+                        key: s.name
                       }, [
-                        l("a", {
+                        F("a", {
                           class: "dropdown-item",
-                          name: r.name,
-                          onClick: ke((i) => oe(r.name), ["prevent"])
-                        }, U(c(j)(r.label)), 9, Xt)
+                          name: s.name,
+                          onClick: Tt((p) => I(s.name), ["prevent"])
+                        }, at(C(et)(s.label)), 9, fn)
                       ]))), 128))
                     ])
                   ])
                 ], 64))
-              ], 64)) : B("", !0)
-            ], 64)) : B("", !0)
+              ], 64)) : dt("", !0)
+            ], 64)) : dt("", !0)
           ]),
-          l("div", Jt, [
-            s.value.hasaddperm ? M((z(), C("button", {
+          F("div", mn, [
+            u.value.hasaddperm ? nt((Q(), V("button", {
               key: 0,
               class: "btn btn-sm btn-primary",
-              onClick: _e,
+              onClick: Y,
               "data-bs-placement": "top"
-            }, [...n[8] || (n[8] = [
-              l("span", { class: "fa fa-plus" }, null, -1)
+            }, [...o[8] || (o[8] = [
+              F("span", { class: "fa fa-plus" }, null, -1)
             ])])), [
-              [a, c(b)("Create new object")]
-            ]) : B("", !0),
-            M((z(), C("span", Yt, [
-              s.value.hasaddperm && !p.value.is_popup && p.value.canDuplicate ? (z(), C("button", {
+              [c, C(G)("Create new object")]
+            ]) : dt("", !0),
+            nt((Q(), V("span", hn, [
+              u.value.hasaddperm && !f.value.is_popup && f.value.canDuplicate ? (Q(), V("button", {
                 key: 0,
                 class: "btn btn-sm btn-primary",
                 disabled: "",
                 id: "copy_selected",
-                onClick: K,
+                onClick: z,
                 "data-bs-placement": "top"
-              }, [...n[9] || (n[9] = [
-                l("span", { class: "fa fa-copy" }, null, -1)
-              ])])) : B("", !0)
+              }, [...o[9] || (o[9] = [
+                F("span", { class: "fa fa-copy" }, null, -1)
+              ])])) : dt("", !0)
             ])), [
-              [a, c(j)(c(b)("Copy selected objects"))]
+              [c, C(et)(C(G)("Copy selected objects"))]
             ]),
-            M((z(), C("span", Zt, [
-              s.value.haschangeperm && !p.value.is_popup ? (z(), C("button", {
+            nt((Q(), V("span", gn, [
+              u.value.haschangeperm && !f.value.is_popup ? (Q(), V("button", {
                 key: 0,
                 class: "btn btn-sm btn-primary",
                 id: "edit_selected",
                 disabled: "",
-                onClick: se,
+                onClick: H,
                 "data-bs-placement": "top"
-              }, [...n[10] || (n[10] = [
-                l("span", { class: "fa fa-edit" }, null, -1)
-              ])])) : B("", !0)
+              }, [...o[10] || (o[10] = [
+                F("span", { class: "fa fa-edit" }, null, -1)
+              ])])) : dt("", !0)
             ])), [
-              [a, c(b)("Update objects")]
+              [c, C(G)("Update objects")]
             ]),
-            M((z(), C("span", en, [
-              s.value.hasdeleteperm && !p.value.is_popup ? (z(), C("button", {
+            nt((Q(), V("span", wn, [
+              u.value.hasdeleteperm && !f.value.is_popup ? (Q(), V("button", {
                 key: 0,
                 class: "btn btn-sm btn-primary",
                 id: "delete_selected",
                 disabled: "",
                 "data-bs-placement": "top",
-                onClick: ge
-              }, [...n[11] || (n[11] = [
-                l("span", { class: "fa fa-minus" }, null, -1)
-              ])])) : B("", !0)
+                onClick: J
+              }, [...o[11] || (o[11] = [
+                F("span", { class: "fa fa-minus" }, null, -1)
+              ])])) : dt("", !0)
             ])), [
-              [a, c(j)(c(b)("Delete selected objects"))]
+              [c, C(et)(C(G)("Delete selected objects"))]
             ]),
-            p.value.hasTimeBuckets ? M((z(), C("button", {
+            f.value.hasTimeBuckets ? nt((Q(), V("button", {
               key: 1,
               class: "btn btn-sm btn-primary",
-              onClick: ve,
+              onClick: K,
               "data-bs-placement": "top",
               id: "bucketconfig"
-            }, [...n[12] || (n[12] = [
-              l("span", { class: "fa fa-clock-o" }, null, -1)
+            }, [...o[12] || (o[12] = [
+              F("span", { class: "fa fa-clock-o" }, null, -1)
             ])])), [
-              [a, c(j)(c(b)("set time horizon"))]
-            ]) : B("", !0),
-            s.value.hasaddperm ? M((z(), C("button", {
+              [c, C(et)(C(G)("set time horizon"))]
+            ]) : dt("", !0),
+            u.value.hasaddperm ? nt((Q(), V("button", {
               key: 2,
               class: "btn btn-sm d-none d-md-inline-block btn-primary",
               id: "csvimport",
               "data-bs-placement": "top",
-              onClick: O
-            }, [...n[13] || (n[13] = [
-              l("span", { class: "fa fa-arrow-up" }, null, -1)
+              onClick: k
+            }, [...o[13] || (o[13] = [
+              F("span", { class: "fa fa-arrow-up" }, null, -1)
             ])])), [
-              [a, c(j)(c(b)("Import CSV or Excel file"))]
-            ]) : B("", !0),
-            M((z(), C("button", {
+              [c, C(et)(C(G)("Import CSV or Excel file"))]
+            ]) : dt("", !0),
+            nt((Q(), V("button", {
               class: "btn btn-sm btn-primary",
-              onClick: be,
+              onClick: X,
               "data-bs-placement": "top"
-            }, [...n[14] || (n[14] = [
-              l("span", { class: "fa fa-arrow-down" }, null, -1)
+            }, [...o[14] || (o[14] = [
+              F("span", { class: "fa fa-arrow-down" }, null, -1)
             ])])), [
-              [a, c(j)(c(b)("export as CSV or Excel file"))]
+              [c, C(et)(C(G)("export as CSV or Excel file"))]
             ]),
-            M((z(), C("button", {
+            nt((Q(), V("button", {
               id: "customize",
               class: "btn btn-sm btn-primary",
-              onClick: pe,
+              onClick: E,
               "data-bs-placement": "top"
-            }, [...n[15] || (n[15] = [
-              l("span", { class: "fa fa-wrench" }, null, -1)
+            }, [...o[15] || (o[15] = [
+              F("span", { class: "fa fa-wrench" }, null, -1)
             ])])), [
-              [a, c(j)(c(b)("customize"))]
+              [c, C(et)(C(G)("customize"))]
             ]),
-            Q.value ? (z(), C(ce, { key: 3 }, [
-              M((z(), C("button", {
+            L.value ? (Q(), V($t, { key: 3 }, [
+              nt((Q(), V("button", {
                 id: "zoomin",
                 class: "btn btn-sm btn-primary",
-                onClick: v,
+                onClick: i,
                 "data-bs-placement": "top"
-              }, [...n[16] || (n[16] = [
-                l("span", { class: "fa fa-search-plus" }, null, -1)
+              }, [...o[16] || (o[16] = [
+                F("span", { class: "fa fa-search-plus" }, null, -1)
               ])])), [
-                [a, c(j)(c(b)("zoom in"))]
+                [c, C(et)(C(G)("zoom in"))]
               ]),
-              M((z(), C("button", {
+              nt((Q(), V("button", {
                 id: "zoomout",
                 class: "btn btn-sm btn-primary",
-                onClick: k,
+                onClick: l,
                 "data-bs-placement": "top"
-              }, [...n[17] || (n[17] = [
-                l("span", { class: "fa fa-search-minus" }, null, -1)
+              }, [...o[17] || (o[17] = [
+                F("span", { class: "fa fa-search-minus" }, null, -1)
               ])])), [
-                [a, c(j)(c(b)("zoom out"))]
+                [c, C(et)(C(G)("zoom out"))]
               ])
-            ], 64)) : B("", !0)
+            ], 64)) : dt("", !0)
           ])
         ]),
-        tt(g.$slots, "before-table"),
-        n[18] || (n[18] = Qe('<div class="row" id="main-row" style="text-align:center;"><div id="content-main" class="col" style="min-height:150px;margin-top:0.7em;"><table id="grid" class="table table-striped" style="background-color:white;"></table><div id="gridpager"></div></div><span id="resize-handle" class="fa fa-bars handle" style="display:none;"></span></div>', 1))
+        he(_.$slots, "before-table"),
+        o[18] || (o[18] = oe('<div class="row" id="main-row" style="text-align:center;"><div id="content-main" class="col" style="min-height:150px;margin-top:0.7em;"><table id="grid" class="table table-striped" style="background-color:white;"></table><div id="gridpager"></div></div><span id="resize-handle" class="fa fa-bars handle" style="display:none;"></span></div>', 1))
       ]);
     };
   }
+}, ht = {
+  inventory: "var(--frepple-color-inventory, #8BBA00)",
+  safetystock: "var(--frepple-color-safetystock, #FF0000)",
+  consumed: "var(--frepple-color-consumed, #F6BD0F)",
+  consumedConfirmed: "var(--frepple-color-consumed-confirmed, #7B5E08)",
+  produced: "var(--frepple-color-produced, #2B95EC)",
+  producedConfirmed: "var(--frepple-color-produced-confirmed, #113C5E)",
+  backlog: "var(--frepple-color-backlog, #000000)"
 };
-function tn(e, t) {
-  return null;
+function _n({ prefix: t = "", t: e = (n) => n } = {}) {
+  const n = {}, a = {};
+  let m = [], f = [], v = [];
+  function y(r, g, b) {
+    f = r || [], v = g || [], m = b || [];
+    for (const h in n) delete n[h];
+    for (const h in a) delete a[h];
+    for (let h = 0; h < f.length; h++)
+      n[h] = f[h].key, a[f[h].key] = h;
+  }
+  const u = (r) => window.grid.formatNumber(r), w = (r) => window.admin_escape(r);
+  function M(r, g, b) {
+    return `${t}/data/input/operationplanmaterial/buffer/${w(r.buffer)}/?flowdate__gte=${g.colModel.startdate}&flowdate__lt=${g.colModel.enddate}` + (b ? `&${b}` : "") + "&noautofilter";
+  }
+  function B(r) {
+    return r.batch === void 0 || r.batch === "" ? "" : "&batch=" + w(r.batch);
+  }
+  const j = {
+    consumed: "quantity__lt=0",
+    consumed_confirmed: "quantity__lt=0&operationplan__status__in=confirmed,approved,completed",
+    consumed_proposed: "quantity__lt=0&operationplan__status=proposed",
+    consumedMO: "quantity__lt=0&operationplan__type__in=MO,WO",
+    consumedMO_confirmed: "quantity__lt=0&operationplan__status__in=confirmed,approved,completed&operationplan__type__in=MO,WO",
+    consumedMO_proposed: "quantity__lt=0&operationplan__status=proposed&operationplan__type__in=MO,WO",
+    consumedDO: "quantity__lt=0&operationplan__type=DO",
+    consumedDO_confirmed: "quantity__lt=0&operationplan__status__in=confirmed,approved,completed&operationplan__type=DO",
+    consumedDO_proposed: "quantity__lt=0&operationplan__status=proposed&operationplan__type=DO",
+    produced: "quantity__gte=0",
+    produced_confirmed: "quantity__gte=0&operationplan__status__in=confirmed,approved,completed",
+    produced_proposed: "quantity__gte=0&operationplan__status=proposed",
+    producedMO: "quantity__gte=0&noautofilter&operationplan__type__in=MO,WO",
+    producedMO_confirmed: "quantity__gte=0&operationplan__status__in=confirmed,approved,completed&noautofilter&operationplan__type__in=MO,WO",
+    producedMO_proposed: "quantity__gte=0&operationplan__status=proposed&noautofilter&operationplan__type__in=MO,WO",
+    producedDO: "quantity__gte=0&noautofilter&operationplan__type=DO",
+    producedDO_confirmed: "quantity__gte=0&operationplan__status__in=confirmed,approved,completed&noautofilter&operationplan__type=DO",
+    producedDO_proposed: "quantity__gte=0&operationplan__status=proposed&noautofilter&operationplan__type=DO",
+    producedPO: "quantity__gte=0&noautofilter&operationplan__type=PO",
+    producedPO_confirmed: "quantity__gte=0&noautofilter&operationplan__type=PO&operationplan__status__in=confirmed,approved,completed",
+    producedPO_proposed: "quantity__gte=0&noautofilter&operationplan__type=PO&operationplan__status=proposed"
+  };
+  function x(r, g, b) {
+    if (r === "consumedSO" || r === "consumedFcst") {
+      const h = r === "consumedSO";
+      return `${t}/data/input/deliveryorder/consumed/${w(g.item)}/${w(g.location)}/${b.colModel.startdate}/${b.colModel.enddate}/?noautofilter${B(g)}&orders=${h ? "True" : "False"}`;
+    }
+    if (r.startsWith("work_in_progress_mo")) {
+      let h = "";
+      return r === "work_in_progress_mo_confirmed" ? h = "&operationplan__status__in=confirmed,approved,completed&noautofilter" : r === "work_in_progress_mo_proposed" && (h = "&operationplan__status=proposed&noautofilter"), `${t}/data/input/manufacturingorder/operationplanmaterial/${w(g.item)}/${w(g.location)}/${b.colModel.enddate}/?noautofilter${B(g)}${h}`;
+    }
+    if (r.startsWith("on_order_po") || r === "proposed_ordering") {
+      if (r === "proposed_ordering")
+        return `${t}/data/input/purchaseorder/?noautofilter&item=${w(g.item)}&location=${w(g.location)}&startdate__lt=${b.colModel.enddate}&startdate__gte=${b.colModel.startdate}&status=proposed${B(g)}`;
+      let h = "";
+      return r === "on_order_po_confirmed" ? h = "&operationplan__status__in=confirmed,approved,completed" : r === "on_order_po_proposed" && (h = "&operationplan__status=proposed"), `${t}/data/input/purchaseorder/operationplanmaterial/${w(g.item)}/${w(g.location)}/${b.colModel.enddate}/?noautofilter${B(g)}${h}`;
+    }
+    if (r.startsWith("in_transit_do")) {
+      let h = "";
+      return r === "in_transit_do_confirmed" ? h = "&operationplan__status__in=confirmed,approved,completed" : r === "in_transit_do_proposed" && (h = "&operationplan__status=proposed"), `${t}/data/input/distributionorder/operationplanmaterial/${w(g.item)}/${w(g.location)}/${b.colModel.enddate}/?noautofilter${B(g)}${h}`;
+    }
+    if (r === "open_orders" || r === "total_demand") {
+      const h = r === "open_orders" ? "due__" : "demand__due__", O = b.colModel.startdate;
+      return `${t}/data/input/demand/?noautofilter&item=${w(g.item)}&location=${w(g.location)}&${h}gte=${O}&${h}${b.colModel.enddate ? "lt" : "lte"}=${b.colModel.enddate}${B(g)}`;
+    }
+    if (r === "net_forecast")
+      return `${t}/forecast/?noautofilter&item=${w(g.item)}&location=${w(g.location)}`;
+    if (r === "order_backlog" || r === "forecast_backlog" || r === "total_backlog") {
+      const h = r === "forecast_backlog" ? "orders=False&" : "";
+      return `${t}/data/input/deliveryorder/?noautofilter&item=${w(g.item)}&location=${w(g.location)}&${h}duedate__lt=${b.colModel.enddate}&enddate__gte=${b.colModel.enddate}${B(g)}`;
+    }
+    return j[r] ? M(g, b, j[r]) : null;
+  }
+  function d(r, g, b) {
+    const h = r[a.startoh], O = r[a.safetystock];
+    let S;
+    h < 0 && !g.colModel.history ? S = '<div style="margin: -5px; background: linear-gradient(white 0%, rgba(255,0,0,0.2) 40%, rgba(255,0,0,0.2) 60%, #f0f0f0 100%)">' : h >= O || O === 0 || g.colModel.history ? S = "<div>" : S = '<div style="margin: -5px; background: linear-gradient(white 0%, rgba(255,' + Math.round(h / O * 165) + ",0,0.2) 40%, rgba(255," + Math.round(h / O * 165) + ',0,0.2) 60%, white 100%)">';
+    for (const I in v) {
+      const z = n[v[I]];
+      switch (z) {
+        case "startohdoc":
+          g.colModel.history || (S += r[v[I]]), S += "<br>";
+          break;
+        case "startoh":
+          r[v[I]] !== null && (h < 0 || !(h >= O || O === 0) ? S += '<span style="color: red; font-weight: bold">' + u(r[v[I]]) + "</span>" : S += u(r[v[I]])), S += "<br>";
+          break;
+        case "safetystock":
+          r[v[I]] !== null && (S += u(r[v[I]])), S += "<br>";
+          break;
+        case "color":
+          g.colModel.history ? S += "<br>" : r[a.color] !== 0 ? S += u(
+            b.is_ip_buffer === "True" ? r[a.color] : Math.abs(r[a.color])
+          ) + (b.is_ip_buffer === "True" ? " %" : " days " + (r[a.color] < 0 ? "early" : "late")) + "<br>" : S += "0" + (b.is_ip_buffer === "True" ? " %" : "") + "<br>";
+          break;
+        default: {
+          const H = f[v[I]];
+          if (g.colModel.history) {
+            S += "<br>";
+            break;
+          }
+          if (H && H.hidden) {
+            S += "<br>";
+            break;
+          }
+          const J = r[a[z]];
+          if (J !== 0 && J !== null && J !== void 0) {
+            const K = x(z, b, g);
+            S += u(J) + (K ? $(K) : "") + "<br>";
+          } else S += "0<br>";
+        }
+      }
+    }
+    return S += "</div>", S;
+  }
+  function $(r) {
+    return `&nbsp;<a href="${r}"><span class='context cross fa fa-caret-right'></span></a>`;
+  }
+  function D(r) {
+    const g = xt();
+    if (!g) return;
+    window.jQuery("#curerror").html("");
+    const b = !!document.getElementById("graph"), h = b ? { top: 0, right: 100, bottom: 30, left: 70 } : { top: 0, right: 0, bottom: 0, left: 70 }, O = b ? document.getElementById("graph") : null, S = Math.max(
+      window.jQuery(b ? "#graph" : "#grid_graph").width() - h.left - h.right,
+      0
+    ), I = (b ? window.jQuery("#graph").height() : 80) - h.top - h.bottom, z = /* @__PURE__ */ new Set();
+    for (const l of v) z.add(f[l].key);
+    const H = [];
+    let J = 0;
+    for (const l in m)
+      H.push(m[l].name), J = Math.max(m[l].name.length, J);
+    const K = g.scale.ordinal().domain(H).rangeRoundBands([0, S], 0), X = K.rangeBand();
+    !b && window.graph && window.graph.header && window.graph.header(h.left, K);
+    const E = g.scale.linear().rangeRound([I, 0]);
+    (b ? [O] : window.jQuery("#grid").find(".graph").toArray()).forEach((l, k) => {
+      window.jQuery(l).html("");
+      const T = g.select(l).append("svg").attr("class", "graphcell").attr("width", S + h.left + h.right).attr("height", I + h.top + h.bottom).append("g").attr("transform", "translate(" + h.left + "," + h.top + ")");
+      let q = 0, U = 0;
+      const W = [];
+      for (const _ in m) {
+        const o = r.rows[k][m[_].name];
+        W.push({
+          buffer: r.rows[k].buffer,
+          bucket: _,
+          startinv: o[a.startoh],
+          startohdoc: o[a.startohdoc],
+          safetystock: o[a.safetystock],
+          consumed: o[a.consumed],
+          consumed_proposed: o[a.consumed_proposed],
+          consumed_confirmed: o[a.consumed_confirmed],
+          consumedMO: o[a.consumedMO],
+          consumedDO: o[a.consumedDO],
+          consumedMO_confirmed: o[a.consumedMO_confirmed],
+          consumedMO_proposed: o[a.consumedMO_proposed],
+          consumedDO_confirmed: o[a.consumedDO_confirmed],
+          consumedDO_proposed: o[a.consumedDO_proposed],
+          consumedSO: o[a.consumedSO],
+          consumedFcst: o[a.consumedFcst],
+          produced: o[a.produced],
+          produced_confirmed: o[a.produced_confirmed],
+          produced_proposed: o[a.produced_proposed],
+          producedMO: o[a.producedMO],
+          producedDO: o[a.producedDO],
+          producedPO: o[a.producedPO],
+          producedMO_proposed: o[a.producedMO_proposed],
+          producedDO_proposed: o[a.producedDO_proposed],
+          producedPO_proposed: o[a.producedPO_proposed],
+          producedMO_confirmed: o[a.producedMO_confirmed],
+          producedDO_confirmed: o[a.producedDO_confirmed],
+          producedPO_confirmed: o[a.producedPO_confirmed],
+          endinv: o[a.endoh],
+          total_in_progress: o[a.total_in_progress],
+          work_in_progress_mo: o[a.work_in_progress_mo],
+          on_order_po: o[a.on_order_po],
+          in_transit_do: o[a.in_transit_do],
+          total_demand: o[a.total_demand],
+          total_backlog: o[a.total_backlog],
+          reasons: o[a.reasons]
+        });
+        for (const c of v) {
+          const s = n[c];
+          if (s === "startoh" || s === "safetystock" || s === "consumed" || s === "produced" || s === "endoh" || s === "total_backlog") {
+            const p = o[c];
+            p < U && (U = p), p > q && (q = p);
+          }
+        }
+      }
+      E.domain([U, q]);
+      const Y = E(0);
+      let Z;
+      T.selectAll("g").data(W).enter().append("g").attr("transform", (_) => "translate(" + K(m[_.bucket].name) + ",0)").each(function(_) {
+        const o = g.select(this);
+        if (_.produced > 0 && z.has("produced")) {
+          Z = E(_.produced);
+          const c = E(_.produced_confirmed);
+          _.produced_confirmed > 0 && o.append("rect").attr("width", X / 2).attr("height", Y - c).attr("x", X / 2).attr("y", c).style("fill", ht.producedConfirmed), _.produced_proposed > 0 && o.append("rect").attr("width", X / 2).attr("height", c - Z).attr("x", X / 2).attr("y", Z).style("fill", ht.produced);
+        }
+        if (_.consumed > 0 && z.has("consumed")) {
+          Z = E(_.consumed);
+          const c = E(_.consumed_confirmed);
+          _.consumed_confirmed > 0 && o.append("rect").attr("width", X / 2).attr("height", Y - c).attr("y", c).style("fill", ht.consumedConfirmed), _.consumed_proposed > 0 && o.append("rect").attr("width", X / 2).attr("height", c - Z).attr("y", Z).style("fill", ht.consumed);
+        }
+        o.append("rect").attr("height", I).attr("width", X).attr(
+          "fill-opacity",
+          (c) => c.startinv >= 0 && (c.startinv >= c.safetystock || c.safetystock === 0) ? 0 : 0.2
+        ).attr("fill", (c) => c.startinv < 0 ? "url(#gradient_0)" : c.startinv >= c.safetystock || c.safetystock === 0 ? null : "url(#gradient_undefined)").on("click", function(c) {
+          g.event.defaultPrevented || c.produced === 0 && c.consumed === 0 || (window.location = `${t}/data/input/operationplanmaterial/buffer/${w(c.buffer)}/?noautofilter&flowdate__gte=${m[c.bucket].startdate}&flowdate__lt=${m[c.bucket].enddate}`, g.event.stopPropagation());
+        }).on("mouseenter", function(c) {
+          const s = N(c, m[c.bucket]);
+          window.graph && window.graph.showTooltip && window.graph.showTooltip(s);
+        }).on("mouseleave", () => window.graph && window.graph.hideTooltip()).on("mousemove", () => window.graph && window.graph.moveTooltip());
+      }), L(T, W, z, "total_backlog", "total_backlog", ht.backlog, K, E, X), L(T, W, z, "safetystock", "safetystock", ht.safetystock, K, E, X), z.has("startoh") ? L(T, W, z, "startoh", "startinv", ht.inventory, K, E, X) : z.has("endoh") && L(T, W, z, "endoh", "endinv", ht.inventory, K, E, X);
+      const ot = g.svg.axis().scale(E).orient("left").tickFormat(g.format("s"));
+      if (!b)
+        T.append("g").attr("class", "miniaxis").call(window.graph.miniAxis.bind(ot));
+      else {
+        T.append("g").attr("class", "y axis").call(ot), U < 0 && q > 0 && T.append("line").attr("x1", 0).attr("x2", S).attr("y1", E(0)).attr("y2", E(0)).attr("stroke-width", 1).attr("stroke", "black").attr("shape-rendering", "crispEdges");
+        const _ = Math.ceil(m.length / S * J * 10) || 1, o = [];
+        for (const P in m) P % _ === 0 && o.push(m[P].name);
+        const c = g.svg.axis().scale(K).tickValues(o).orient("bottom");
+        T.append("g").attr("class", "x axis").attr("transform", "translate(0," + I + ")").call(c);
+        const s = [];
+        v.includes(parseInt(a.startoh)) ? s.push([e("start inventory"), ht.inventory]) : v.includes(parseInt(a.endoh)) && s.push([e("end inventory"), ht.inventory]), v.includes(parseInt(a.safetystock)) && s.push([e("safety stock"), ht.safetystock]), s.push([e("consumed"), ht.consumed]), s.push([e("consumed confirmed"), ht.consumedConfirmed]), s.push([e("produced"), ht.produced]), s.push([e("produced confirmed"), ht.producedConfirmed]), v.includes(parseInt(a.total_backlog)) && s.push([e("total backlog"), ht.backlog]);
+        const p = T.append("g");
+        let R = 0;
+        for (const P of s)
+          p.append("rect").attr("x", S + 82).attr("width", 18).attr("height", 18).style("fill", P[1]).attr("transform", "translate(0," + (R * 20 + 10) + ")"), p.append("text").attr("x", S + 76).attr("y", 9).attr("dy", ".35em").style("text-anchor", "end").text(P[0]).attr("transform", "translate(0," + (R * 20 + 10) + ")"), ++R;
+      }
+    });
+  }
+  function L(r, g, b, h, O, S, I, z, H) {
+    if (!b.has(h)) return;
+    const J = xt();
+    if (!J) return;
+    const K = J.svg.line().x((X) => I(m[X.bucket].name) + H / 2).y((X) => z(X[O]));
+    r.append("svg:path").attr("class", "graphline").attr("stroke", S).attr("d", K(g));
+  }
+  function N(r, g) {
+    const b = u;
+    if (g.history)
+      return '<div style="text-align:center; font-style:italic">' + e("Archived") + " " + g.name + "</div><table><tr><td>" + e("start inventory") + '</td><td class="text-end">' + b(r.startinv) + "</td></tr><tr><td>" + e("safety stock") + '</td><td class="text-end">' + b(r.safetystock) + "</td></tr></table>";
+    let h = '<div style="text-align:center; font-weight:bold">' + g.name + "</div><table><tr><td>" + e("start inventory days of cover") + '</td><td class="text-end">' + r.startohdoc + " " + e("days") + "</td></tr><tr><td>" + e("start inventory") + '</td><td class="text-end">' + b(r.startinv);
+    const O = [
+      ["produced by PO confirmed", r.producedPO_confirmed, "+"],
+      ["produced by PO proposed", r.producedPO_proposed, "+"],
+      ["produced by MO confirmed", r.producedMO_confirmed, "+"],
+      ["produced by MO proposed", r.producedMO_proposed, "+"],
+      ["produced by DO confirmed", r.producedDO_confirmed, "+"],
+      ["produced by DO proposed", r.producedDO_proposed, "+"],
+      ["consumed by MO confirmed", r.consumedMO_confirmed, "-"],
+      ["consumed by MO proposed", r.consumedMO_proposed, "-"],
+      ["consumed by SO", r.consumedSO, "-"],
+      ["consumed by Fcst", r.consumedFcst, "-"],
+      ["consumed by DO confirmed", r.consumedDO_confirmed, "-"],
+      ["consumed by DO proposed", r.consumedDO_proposed, "-"]
+    ];
+    for (const [S, I, z] of O)
+      I && (h += `</td></tr><tr><td>${e(S)}</td><td class="text-end">${z} ${b(I)}`);
+    if (h += "</td></tr><tr><td>" + e("end inventory") + '</td><td class="text-end">= ' + b(r.startinv + r.produced - r.consumed), r.safetystock && (h += "</td></tr><tr><td>" + e("safety stock") + '</td><td class="text-end">' + b(r.safetystock)), r.total_in_progress && (h += "</td></tr><tr><td>" + e("total in progress") + '</td><td class="text-end">' + b(r.total_in_progress)), r.work_in_progress_mo && (h += "</td></tr><tr><td>" + e("work in progress MO") + '</td><td class="text-end">' + b(r.work_in_progress_mo)), r.on_order_po && (h += "</td></tr><tr><td>" + e("on order PO") + '</td><td class="text-end">' + b(r.on_order_po)), r.in_transit_do && (h += "</td></tr><tr><td>" + e("in transit DO") + '</td><td class="text-end">' + b(r.in_transit_do)), r.total_demand && (h += "</td></tr><tr><td>" + e("total demand") + '</td><td class="text-end">' + b(r.total_demand)), r.total_backlog && (h += "</td></tr><tr><td>" + e("total backlog") + '</td><td class="text-end">' + b(r.total_backlog)), h += "</td></tr></table>", r.reasons) {
+      h += '<div style="text-align:center; font-weight:bold">' + e("constraints") + '</div><table style="white-space:nowrap">';
+      for (const S of r.reasons) h += "<tr><td>" + S[0] + "</td><td>" + S[1] + "</td></tr>";
+      h += "</table>";
+    }
+    return h;
+  }
+  return { init: y, crosses: d, drawGraphs: D, id_by_field: a, field_by_id: n };
 }
-const nn = { class: "row mt-3" }, on = { class: "col" }, rn = { style: { position: "relative" } }, sn = {
+function yn({ prefix: t = "", t: e = (a) => a, dateStyleWithHours: n = !1 } = {}) {
+  let a = [], m = [], f = {};
+  function v(j, x, d) {
+    m = x || [], a = d || [], f = {};
+    for (const $ of m) f[$] = 0;
+  }
+  const y = (j) => window.grid.formatNumber(j), u = (j) => window.admin_escape(j), w = () => n;
+  function M(j, x, d) {
+    let $ = "";
+    for (const D in m)
+      switch (m[D]) {
+        case 3:
+          if (j[3] != 0) {
+            const N = d.type, g = typeof N < "u" && String(N).includes("bucket") ? "&operationplan__startdate__gte=" : w() ? "&operationplan__enddate__gt=" : "&operationplan__enddate__gte=";
+            $ += y(j[3]) + `<a href="${t}/data/input/operationplanresource/resource/${u(d.resource)}/?noautofilter&operationplan__startdate__lt=` + x.colModel.enddate + g + x.colModel.startdate + '">&nbsp;<span class="context cross fa fa-caret-right"></span></a><br>';
+          } else $ += "0<br>";
+          break;
+        case 4:
+          j[4] > 95 ? $ += '<span class="highutil">' + j[4] + "%</span><br>" : $ += j[4] + "%<br>";
+          break;
+        default:
+          $ += y(j[m[D]]) + "<br>";
+      }
+    return $;
+  }
+  function B(j) {
+    const x = xt();
+    if (!x) return;
+    const d = window.jQuery;
+    d("#curerror").html("");
+    const $ = !!document.getElementById("graph"), D = $ ? { top: 0, right: 100, bottom: 30, left: 50 } : { top: 0, right: 0, bottom: 0, left: 50 }, L = Math.max(d($ ? "#graph" : "#grid_graph").width() - D.left - D.right, 0), N = ($ ? d("#graph").height() : 80) - D.top - D.bottom, r = [];
+    let g = 0;
+    for (const I in a)
+      r.push(a[I].name), g = Math.max(a[I].name.length, g);
+    const b = x.scale.ordinal().domain(r).rangeRoundBands([0, L], 0), h = b.rangeBand();
+    !$ && window.graph && window.graph.header && window.graph.header(D.left, b);
+    const O = x.scale.linear().rangeRound([N, 0]);
+    ($ ? [document.getElementById("graph")] : d("#grid").find(".graph").toArray()).forEach((I, z) => {
+      d(I).html("");
+      const H = x.select(I).append("svg").attr("class", "graphcell").attr("width", L + D.left + D.right).attr("height", N + D.top + D.bottom).append("g").attr("transform", "translate(" + D.left + "," + D.top + ")");
+      let J = 0;
+      const K = [], X = [];
+      for (const i in a) {
+        const l = j.rows[z][a[i].name];
+        K.push({
+          resource: j.rows[z].resource,
+          type: j.rows[z].type,
+          bucket: i,
+          available: l[0],
+          unavailable: l[1],
+          setup: l[2],
+          load: l[3],
+          perc: l[4],
+          load_confirmed: l[5]
+        }), 1 in f ? (l[0] + l[1] > J && (J = l[0] + l[1]), l[1] + l[2] + l[3] > J && (J = l[1] + l[2] + l[3])) : (l[0] > J && (J = l[0]), l[2] + l[3] > J && (J = l[2] + l[3]));
+      }
+      if (O.domain([0, J]), H.selectAll("g").data(K).enter().append("g").attr("transform", (i) => "translate(" + b(a[i.bucket].name) + ",0)").each(function(i) {
+        const l = x.select(this);
+        let k = 0, T = 0, q = i.load, U = i.available - i.setup - q, W = 0;
+        if (U < 0 && (W = -U, U = 0, q = i.available - i.setup), i.unavailable > 0 && 1 in f && (k = T + i.unavailable, l.append("rect").attr("width", h).attr("y", O(k)).attr("height", O(T) - O(k)).style("fill", "var(--frepple-color-capacity-unavailable, #F6BD0F)"), T = k), i.setup > 0 && 2 in f && (k = T + i.setup, l.append("rect").attr("width", h).attr("y", O(k)).attr("height", O(T) - O(k)).style("fill", "var(--frepple-color-capacity-setup, #2B95EC)"), T = k), i.load_confirmed > 0 && 5 in f && (k = T + i.load_confirmed, l.append("rect").attr("width", h).attr("y", O(k)).attr("height", O(T) - O(k)).style("fill", "var(--frepple-color-capacity-confirmed, #113C5E)"), T = k), q > 0 && 3 in f && (k = T + q, 5 in f && (k -= i.load_confirmed), l.append("rect").attr("width", h).attr("y", O(k)).attr("height", O(T) - O(k)).style("fill", "var(--frepple-color-capacity-load, #AFD8F8)"), T = k), W > 0 && (k = T + W, l.append("rect").attr("width", h).attr("y", O(k)).attr("height", O(T) - O(k)).style("fill", "var(--frepple-color-capacity-overload, #FF0000)")), 0 in f) {
+          const Y = 1 in f ? i.available + i.unavailable : i.available;
+          X.push([b(a[i.bucket].name), O(Y)]), X.push([b(a[i.bucket].name) + h, O(Y)]);
+        }
+        l.append("rect").attr("height", N).attr("width", h).attr("fill-opacity", 0).on("click", function(Y) {
+          if (x.event.defaultPrevented || Y.load + Y.setup == 0) return;
+          x.select("#tooltip").style("display", "none");
+          const Z = Y.type, ot = typeof Z < "u" && String(Z).includes("bucket");
+          window.location = `${t}/data/input/operationplanresource/resource/${u(Y.resource)}/?noautofilter&operationplan__startdate__lt=${a[Y.bucket].enddate}` + (ot ? "&operationplan__startdate__gte=" : w() ? "&operationplan__enddate__gt=" : "&operationplan__enddate__gte=") + a[Y.bucket].startdate, x.event.stopPropagation();
+        }).on("mouseenter", function(Y) {
+          window.graph.showTooltip(
+            '<div style="text-align:center; font-weight:bold">' + a[Y.bucket].name + "&nbsp;" + Y.perc + "%</div><table><tr><td>" + vt(e("available")) + '</td><td style="text-align:center">' + y(Y.available) + "</td></tr><tr><td>" + vt(e("unavailable")) + '</td><td style="text-align:center">' + y(Y.unavailable) + "</td></tr><tr><td>" + vt(e("setup")) + '</td><td style="text-align:center">' + y(Y.setup) + "</td></tr><tr><td>" + vt(e("load")) + '</td><td style="text-align:center">' + y(Y.load) + "</td></tr><tr><td>" + vt(e("load confirmed")) + '</td><td style="text-align:center">' + y(Y.load_confirmed) + "</td></tr></table>"
+          );
+        }).on("mouseleave", () => window.graph.hideTooltip()).on("mousemove", () => window.graph.moveTooltip());
+      }), 0 in f) {
+        const i = x.svg.line().x((l) => l[0]).y((l) => l[1]);
+        H.append("svg:path").attr("class", "graphline").attr("stroke", "var(--frepple-color-capacity-available, #8BBA00)").attr("d", i(X));
+      }
+      const E = x.svg.axis().scale(O).orient("left").tickFormat(x.format("s"));
+      if (!$)
+        H.append("g").attr("class", "miniaxis").call(window.graph.miniAxis.bind(E));
+      else {
+        H.append("g").attr("class", "y axis").call(E);
+        const i = Math.ceil(a.length / L * g * 10) || 1, l = [];
+        for (const W in a) W % i === 0 && l.push(a[W].name);
+        const k = x.svg.axis().scale(b).tickValues(l).orient("bottom");
+        H.append("g").attr("class", "x axis").attr("transform", "translate(0," + N + ")").call(k);
+        const T = H.append("g"), q = [
+          [vt(e("available")), "var(--frepple-color-capacity-available, #8BBA00)", 0],
+          [vt(e("unavailable")), "var(--frepple-color-capacity-unavailable, #F6BD0F)", 1],
+          [vt(e("setup")), "var(--frepple-color-capacity-setup, #2B95EC)", 2],
+          [vt(e("load")), "var(--frepple-color-capacity-load, #AFD8F8)", 3],
+          [vt(e("load confirmed")), "var(--frepple-color-capacity-confirmed, #113C5E)", 4]
+        ];
+        let U = 0;
+        for (const W of q)
+          W[2] >= 0 && !(W[2] in f) || (T.append("rect").attr("x", L + 82).attr("width", 18).attr("height", 18).style("fill", W[1]).attr("transform", "translate(0," + (U * 20 + 10) + ")"), T.append("text").attr("x", L + 76).attr("y", 9).attr("dy", ".35em").style("text-anchor", "end").text(W[0]).attr("transform", "translate(0," + (U * 20 + 10) + ")"), U += 1);
+      }
+    });
+  }
+  return { init: v, crosses: M, drawGraphs: B };
+}
+function vt(t) {
+  return t && t.charAt(0).toUpperCase() + t.slice(1);
+}
+function vn({ prefix: t = "", t: e = (n) => n } = {}) {
+  let n = [], a = [], m = {};
+  function f(M, B, j) {
+    a = B || [], n = j || [], m = {};
+    for (const x of a) m[x] = 0;
+  }
+  const v = (M) => window.grid.formatNumber(M), y = (M) => window.admin_escape(M);
+  function u(M, B, j) {
+    let x = "";
+    for (const d in a)
+      switch (a[d]) {
+        case 0:
+          M[a[d]] != 0 ? x += v(M[a[d]]) + `<a href="${t}/data/input/demand/?noautofilter&due__gte=` + B.colModel.startdate + "&due__lt=" + B.colModel.enddate + "&item__name__ico=" + y(j.item) + "&status__in=" + y("quote,open") + '">&nbsp;<span class="context cross fa fa-caret-right"></span></a><br>' : x += "0<br>";
+          break;
+        case 2:
+          M[a[d]] != 0 ? x += v(M[a[d]]) + `<a href="${t}/data/input/demand/?noautofilter&deliverydate__gte=` + B.colModel.enddate + "&due__lt=" + B.colModel.enddate + "&item__name__ico=" + y(j.item) + "&status__in=" + y("quote,open") + '">&nbsp;<span class="context cross fa fa-caret-right"></span></a><br>' : x += "0<br>";
+          break;
+        default:
+          x += v(M[a[d]]) + "<br>";
+      }
+    return x;
+  }
+  function w(M) {
+    const B = xt();
+    if (!B) return;
+    const j = window.jQuery;
+    j("#curerror").html("");
+    const x = !!document.getElementById("graph"), d = x ? { top: 0, right: 100, bottom: 30, left: 50 } : { top: 0, right: 0, bottom: 0, left: 50 }, $ = Math.max(j(x ? "#graph" : "#grid_graph").width() - d.left - d.right, 0), D = (x ? j("#graph").height() : 80) - d.top - d.bottom, L = [];
+    let N = 0;
+    for (const O in n)
+      L.push(n[O].name), N = Math.max(n[O].name.length, N);
+    const r = B.scale.ordinal().domain(L).rangeRoundBands([0, $], 0), g = r.rangeBand();
+    !x && window.graph && window.graph.header && window.graph.header(d.left, r);
+    const b = B.scale.linear().rangeRound([D, 0]);
+    (x ? [document.getElementById("graph")] : j("#grid").find(".graph").toArray()).forEach((O, S) => {
+      j(O).html("");
+      const I = B.select(O).append("svg").attr("class", "graphcell").attr("width", $ + d.left + d.right).attr("height", D + d.top + d.bottom).append("g").attr("transform", "translate(" + d.left + "," + d.top + ")");
+      let z = 0, H = 0;
+      const J = [];
+      for (const E in n) {
+        const i = M.rows[S][n[E].name];
+        J.push({
+          item: M.rows[S].item,
+          bucket: E,
+          demand: i[0],
+          supply: i[1],
+          backlog: i[2],
+          reasons: i[3]
+        }), i[2] < H && 2 in m && (H = i[2]), i[0] > z && 0 in m && (z = i[0]), i[1] > z && 1 in m && (z = i[1]), i[2] > z && 2 in m && (z = i[2]);
+      }
+      b.domain([H, z]);
+      const K = b(0);
+      if (I.selectAll("g").data(J).enter().append("g").attr("transform", (E) => "translate(" + r(n[E.bucket].name) + ",0)").each(function(E) {
+        const i = B.select(this);
+        E.demand > 0 && 0 in m && i.append("rect").attr("width", g / 2).attr("height", K - b(E.demand)).attr("x", g / 2).attr("y", b(E.demand)).style("fill", "var(--frepple-color-consumed, #F6BD0F)"), E.supply > 0 && 1 in m && i.append("rect").attr("width", g / 2).attr("height", K - b(E.supply)).attr("y", b(E.supply)).style("fill", "var(--frepple-color-produced, #2B95EC)"), i.append("rect").attr("height", D).attr("width", g).attr("fill-opacity", 0).on("click", function(l) {
+          B.event.defaultPrevented || l.demand == 0 && l.backlog == 0 || (B.select("#tooltip").style("display", "none"), window.location = `${t}/data/input/demand/?noautofilter&deliverydate__gte=${n[l.bucket].startdate}&due__lt=${n[l.bucket].enddate}&item__name=${y(l.item)}&status__in=open,quote`, B.event.stopPropagation());
+        }).on("mouseenter", function(l) {
+          let k = '<div style="text-align:center; font-weight:bold">' + n[l.bucket].name + "</div><table><tr><td>" + Ft(e("sales orders")) + '</td><td style="text-align:center">' + v(l.demand) + "</td></tr><tr><td>" + Ft(e("supply")) + '</td><td style="text-align:center">' + v(l.supply) + "</td></tr><tr><td>" + Ft(e("backlog")) + '</td><td style="text-align:center">' + v(l.backlog) + "</td></tr></table>";
+          if (l.reasons) {
+            k += '<div style="text-align:center; font-weight:bold">' + Ft(e("constraints")) + '</div><table style="white-space:nowrap">';
+            for (const T of l.reasons) k += "<tr><td>" + T[0] + "</td><td>" + T[1] + "</td></tr>";
+            k += "</table>";
+          }
+          window.graph.showTooltip(k);
+        }).on("mouseleave", () => window.graph.hideTooltip()).on("mousemove", () => window.graph.moveTooltip());
+      }), 2 in m) {
+        const E = B.svg.line().x((i) => r(n[i.bucket].name) + g / 2).y((i) => b(i.backlog));
+        I.append("svg:path").attr("class", "graphline").attr("stroke", "var(--frepple-color-backlog, #000000)").attr("d", E(J));
+      }
+      const X = B.svg.axis().scale(b).orient("left").tickFormat(B.format("s"));
+      if (!x)
+        I.append("g").attr("class", "miniaxis").call(window.graph.miniAxis.bind(X));
+      else {
+        I.append("g").attr("class", "y axis").call(X);
+        const E = Math.ceil(n.length / $ * N * 10) || 1, i = [];
+        for (const U in n) U % E === 0 && i.push(n[U].name);
+        const l = B.svg.axis().scale(r).tickValues(i).orient("bottom");
+        I.append("g").attr("class", "x axis").attr("transform", "translate(0," + D + ")").call(l);
+        const k = I.append("g"), T = [
+          [1, Ft(e("sales orders")), "var(--frepple-color-consumed, #F6BD0F)"],
+          [2, Ft(e("supply")), "var(--frepple-color-produced, #2B95EC)"],
+          [3, Ft(e("backlog")), "var(--frepple-color-backlog, #000000)"]
+        ];
+        let q = 0;
+        for (const U of T)
+          U[0] in m && (k.append("rect").attr("x", $ + 82).attr("width", 18).attr("height", 18).style("fill", U[2]).attr("transform", "translate(0," + (q * 20 + 10) + ")"), k.append("text").attr("x", $ + 76).attr("y", 9).attr("dy", ".35em").style("text-anchor", "end").text(U[1]).attr("transform", "translate(0," + (q * 20 + 10) + ")"), q += 1);
+      }
+    });
+  }
+  return { init: f, crosses: u, drawGraphs: w };
+}
+function Ft(t) {
+  return t && t.charAt(0).toUpperCase() + t.slice(1);
+}
+function kn({ prefix: t = "", t: e = (n) => n } = {}) {
+  let n = [], a = [], m = {};
+  function f(M, B, j) {
+    a = B || [], n = j || [], m = {};
+    for (const x of a) m[x] = 0;
+  }
+  const v = (M) => window.grid.formatNumber(M), y = (M) => window.admin_escape(M);
+  function u(M, B, j) {
+    let x = "";
+    for (const d in a)
+      switch (a[d]) {
+        case 1:
+          M[a[d]] != 0 ? x += v(M[a[d]]) + `<a href="${t}/data/input/demand/?noautofilter&due__gte=` + B.colModel.startdate + "&due__lt=" + B.colModel.enddate + "&item__name=" + y(j.item) + "&status_in=" + y("quote,open") + '">&nbsp;<span class="context cross fa fa-caret-right"></span></a><br>' : x += "0<br>";
+          break;
+        case 4:
+          M[a[d]] != 0 ? x += v(M[a[d]]) + `<a href="${t}/data/input/demand/?noautofilter&item__name=` + y(j.item) + "&deliverydate__gte=" + B.colModel.enddate + "&due__lt=" + B.colModel.enddate + '">&nbsp;<span class="context cross fa fa-caret-right"></span></a><br>' : x += "0<br>";
+          break;
+        default:
+          x += v(M[a[d]]) + "<br>";
+      }
+    return x;
+  }
+  function w(M) {
+    const B = xt();
+    if (!B) return;
+    const j = window.jQuery;
+    j("#curerror").html("");
+    const x = !!document.getElementById("graph"), d = x ? { top: 0, right: 100, bottom: 30, left: 50 } : { top: 0, right: 0, bottom: 0, left: 50 }, $ = Math.max(j(x ? "#graph" : "#grid_graph").width() - d.left - d.right, 0), D = (x ? j("#graph").height() : 80) - d.top - d.bottom, L = [];
+    let N = 0;
+    for (const O in n)
+      L.push(n[O].name), N = Math.max(n[O].name.length, N);
+    const r = B.scale.ordinal().domain(L).rangeRoundBands([0, $], 0), g = r.rangeBand();
+    !x && window.graph && window.graph.header && window.graph.header(d.left, r);
+    const b = B.scale.linear().rangeRound([D, 0]);
+    (x ? [document.getElementById("graph")] : j("#grid").find(".graph").toArray()).forEach((O, S) => {
+      j(O).html("");
+      const I = B.select(O).append("svg").attr("class", "graphcell").attr("width", $ + d.left + d.right).attr("height", D + d.top + d.bottom).append("g").attr("transform", "translate(" + d.left + "," + d.top + ")");
+      let z = 0, H = 0;
+      const J = [];
+      for (const E in n) {
+        const i = M.rows[S][n[E].name];
+        J.push({
+          item: M.rows[S].item,
+          bucket: E,
+          forecast: i[0],
+          orders: i[1],
+          demand: i[2],
+          supply: i[3],
+          backlog_o: i[4],
+          backlog_f: i[5],
+          backlog: i[6],
+          reasons: i[7]
+        }), i[6] < H && 6 in m && (H = i[6]), i[2] > z && 2 in m && (z = i[2]), i[3] > z && 3 in m && (z = i[3]), i[6] > z && 6 in m && (z = i[6]);
+      }
+      b.domain([H, z]);
+      const K = b(0);
+      if (I.selectAll("g").data(J).enter().append("g").attr("transform", (E) => "translate(" + r(n[E.bucket].name) + ",0)").on("click", function(E) {
+        B.event.defaultPrevented || E.orders == 0 && E.backlog_o == 0 || (B.select("#tooltip").style("display", "none"), window.location = `${t}/data/input/demand/?noautofilter&item__name=${y(E.item)}&deliverydate__gte=${n[E.bucket].startdate}&due__lt=${n[E.bucket].enddate}&status__in=open,quote`, B.event.stopPropagation());
+      }).each(function(E) {
+        const i = B.select(this);
+        E.demand > 0 && 2 in m && i.append("rect").attr("width", g / 2).attr("height", K - b(E.demand)).attr("x", g / 2).attr("y", b(E.demand)).style("fill", "var(--frepple-color-consumed, #F6BD0F)"), E.supply > 0 && 3 in m && i.append("rect").attr("width", g / 2).attr("height", K - b(E.supply)).attr("y", b(E.supply)).style("fill", "var(--frepple-color-produced, #2B95EC)"), i.append("rect").attr("height", D).attr("width", g).attr("fill-opacity", 0).on("mouseenter", function() {
+          let l = '<div style="text-align:center; font-weight:bold">' + n[E.bucket].name + "</div><table>";
+          if (E.forecast != 0 && (l += "<tr><td>" + yt(e("net forecast")) + '</td><td style="text-align:center">' + v(E.forecast) + "</td></tr>"), E.orders != 0 && (l += "<tr><td>" + yt(e("sales orders")) + '</td><td style="text-align:center">' + v(E.orders) + "</td></tr>"), E.demand == 0 && (l += "<tr><td>" + yt(e("demand")) + '</td><td style="text-align:center">0</td></tr>'), l += "</td></tr><tr><td>" + yt(e("supply")) + '</td><td style="text-align:center">' + v(E.supply) + "</td></tr>", E.backlog_o != 0 && (l += "<tr><td>" + yt(e("sales order backlog")) + '</td><td style="text-align:center">' + v(E.backlog_o) + "</td></tr>"), E.backlog_f != 0 && (l += "<tr><td>" + yt(e("forecast backlog")) + '</td><td style="text-align:center">' + v(E.backlog_f) + "</td></tr>"), E.backlog == 0 && (l += "<tr><td>" + yt(e("backlog")) + '</td><td style="text-align:center">0</td></tr>'), l += "</table>", E.reasons) {
+            l += '<div style="text-align:center; font-weight:bold">' + yt(e("constraints")) + '</div><table style="white-space:nowrap">';
+            for (const k of E.reasons) l += "<tr><td>" + k[0] + "</td><td>" + k[1] + "</td></tr>";
+            l += "</table>";
+          }
+          window.graph.showTooltip(l);
+        }).on("mouseleave", () => window.graph.hideTooltip()).on("mousemove", () => window.graph.moveTooltip());
+      }), 6 in m || 4 in m || 5 in m) {
+        const E = B.svg.line().x((i) => r(n[i.bucket].name) + g / 2).y((i) => b(i.backlog));
+        I.append("svg:path").attr("class", "graphline").attr("stroke", "var(--frepple-color-backlog, #000000)").attr("d", E(J));
+      }
+      const X = B.svg.axis().scale(b).orient("left").tickFormat(B.format("s"));
+      if (!x)
+        I.append("g").attr("class", "miniaxis").call(window.graph.miniAxis.bind(X));
+      else {
+        I.append("g").attr("class", "y axis").call(X);
+        const E = Math.ceil(n.length / $ * N * 10) || 1, i = [];
+        for (const U in n) U % E === 0 && i.push(n[U].name);
+        const l = B.svg.axis().scale(r).tickValues(i).orient("bottom");
+        I.append("g").attr("class", "x axis").attr("transform", "translate(0," + D + ")").call(l);
+        const k = I.append("g"), T = [
+          [2, yt(e("demand")), "var(--frepple-color-consumed, #F6BD0F)"],
+          [3, yt(e("supply")), "var(--frepple-color-produced, #2B95EC)"],
+          [6, yt(e("backlog")), "var(--frepple-color-backlog, #000000)"]
+        ];
+        let q = 0;
+        for (const U of T)
+          U[0] in m && (k.append("rect").attr("x", $ + 82).attr("width", 18).attr("height", 18).style("fill", U[2]).attr("transform", "translate(0," + (q * 20 + 10) + ")"), k.append("text").attr("x", $ + 76).attr("y", 9).attr("dy", ".35em").style("text-anchor", "end").text(U[1]).attr("transform", "translate(0," + (q * 20 + 10) + ")"), q += 1);
+      }
+    });
+  }
+  return { init: f, crosses: u, drawGraphs: w };
+}
+function yt(t) {
+  return t && t.charAt(0).toUpperCase() + t.slice(1);
+}
+function xn({ prefix: t = "", t: e = (a) => a, dateStyleWithHours: n = !1 } = {}) {
+  let a = [], m = [], f = {};
+  function v(x, d, $) {
+    m = d || [], a = $ || [], f = {};
+    for (const D of m) f[D] = 0;
+  }
+  const y = (x) => window.grid.formatNumber(x), u = (x) => window.admin_escape(x), w = (x, d) => `${t}/data/input/manufacturingorder/?noautofilter&operation__name=${u(x)}${d}`;
+  function M(x, d, $) {
+    let D = "";
+    for (const L in m) {
+      const N = m[L], r = $.operation, g = d.colModel.startdate, b = d.colModel.enddate, h = n ? "lte=" : "lt=", O = n ? "gt=" : "gte=";
+      switch (N) {
+        case 0:
+          x[0] != 0 ? D += y(x[0]) + B(w(r, `&startdate__gte=${g}&startdate__lt=${b}&status=proposed`)) : D += "0";
+          break;
+        case 1:
+          x[1] != 0 ? D += y(x[1]) + B(w(r, `&startdate__gte=${g}&startdate__lt=${b}`)) : D += "0";
+          break;
+        case 2:
+          x[2] != 0 ? D += y(x[2]) + B(w(r, `&enddate__gte=${g}&enddate__lt=${b}&status=proposed`)) : D += "0";
+          break;
+        case 3:
+          x[3] != 0 ? D += y(x[3]) + B(w(r, `&enddate__gte=${g}&enddate__lt=${b}`)) : D += "0";
+          break;
+        case 4:
+          x[4] != 0 ? D += y(x[4]) + B(w(r, `&startdate__${h}${b}&enddate__${O}${g}&status=proposed`)) : D += "0";
+          break;
+        case 5:
+          x[5] != 0 ? D += y(x[5]) + B(w(r, `&startdate__${h}${b}&enddate__${O}${g}`)) : D += "0";
+          break;
+        default:
+          D += y(x[N]);
+      }
+      D += "<br>";
+    }
+    return D;
+  }
+  function B(x) {
+    return `&nbsp;<a href="${x}"><span class="context cross fa fa-caret-right"></span></a>`;
+  }
+  function j(x) {
+    const d = xt();
+    if (!d) return;
+    const $ = window.jQuery;
+    $("#curerror").html("");
+    const D = !!document.getElementById("graph"), L = D ? { top: 0, right: 100, bottom: 30, left: 50 } : { top: 0, right: 0, bottom: 0, left: 50 }, N = Math.max($(D ? "#graph" : "#grid_graph").width() - L.left - L.right, 0), r = (D ? $("#graph").height() : 80) - L.top - L.bottom, g = [];
+    let b = 0;
+    for (const z in a)
+      g.push(a[z].name), b = Math.max(a[z].name.length, b);
+    const h = d.scale.ordinal().domain(g).rangeRoundBands([0, N], 0), O = h.rangeBand();
+    !D && window.graph && window.graph.header && window.graph.header(L.left, h);
+    const S = d.scale.linear().rangeRound([r, 0]);
+    (D ? [document.getElementById("graph")] : $("#grid").find(".graph").toArray()).forEach((z, H) => {
+      $(z).html("");
+      const J = d.select(z).append("svg").attr("class", "graphcell").attr("width", N + L.left + L.right).attr("height", r + L.top + L.bottom).append("g").attr("transform", "translate(" + L.left + "," + L.top + ")");
+      let K = 0;
+      const X = [];
+      for (const k in a) {
+        const T = x.rows[H][a[k].name];
+        X.push({
+          operation: x.rows[H].operation,
+          bucket: k,
+          proposed_start: T[0],
+          total_start: T[1],
+          proposed_end: T[2],
+          total_end: T[3],
+          proposed_production: T[4],
+          total_production: T[5]
+        }), T[1] > K && 1 in f ? K = T[1] : T[0] > K && 0 in f && (K = T[0]), T[3] > K && 3 in f ? K = T[3] : T[2] > K && 2 in f && (K = T[2]), T[5] > K && 5 in f ? K = T[5] : T[4] > K && 4 in f && (K = T[4]);
+      }
+      S.domain([0, K]);
+      let E = 0;
+      const i = [0, 1, 2];
+      0 in f || 1 in f ? E++ : (i[1]--, i[2]--), 2 in f || 3 in f ? E++ : i[2]--, (4 in f || 5 in f) && E++, J.selectAll("g").data(X).enter().append("g").attr("transform", (k) => "translate(" + h(a[k.bucket].name) + ",0)").each(function(k) {
+        const T = d.select(this), q = k.operation, U = a[k.bucket];
+        let W = S(0);
+        const Y = (Z, ot, _) => {
+          const o = T.append("rect").attr("width", O / E).attr("x", Z * O / E).attr("y", W).attr("height", S(0) - W).style("fill", ot);
+          return _ && o.on("click", _), o;
+        };
+        if (k.total_start > k.proposed_start && 1 in f && (W = S(k.total_start - k.proposed_start), Y(i[0], "var(--frepple-color-produced-confirmed, #113C5E)", function() {
+          d.event.defaultPrevented || k.total_start == 0 || (d.select("#tooltip").style("display", "none"), window.location = `${t}/data/input/manufacturingorder/?noautofilter&operation__name=${u(q)}&startdate__lt=${U.enddate}&startdate__gte=${U.startdate}`, d.event.stopPropagation());
+        })), k.proposed_start > 0 && (0 in f || 1 in f)) {
+          const Z = S(k.total_start), ot = W;
+          W = Z, Y(i[0], "var(--frepple-color-produced, #2B95EC)", function() {
+            d.event.defaultPrevented || k.total_start == 0 || (d.select("#tooltip").style("display", "none"), window.location = `${t}/data/input/manufacturingorder/?noautofilter&operation__name=${u(q)}&startdate__lt=${U.enddate}&startdate__gte=${U.startdate}`, d.event.stopPropagation());
+          }).attr("height", ot - Z);
+        }
+        if (W = S(0), k.total_production > k.proposed_production && 5 in f && (W = S(k.total_production - k.proposed_production), Y(i[1], "#0C3B00", function() {
+          d.event.defaultPrevented || k.total_production == 0 || (d.select("#tooltip").style("display", "none"), window.location = `${t}/data/input/manufacturingorder/?noautofilter&operation__name=${u(q)}&startdate__${n ? "lte=" : "lt="}${U.enddate}&enddate__${n ? "gt=" : "gte="}${U.startdate}`, d.event.stopPropagation());
+        })), k.proposed_production > 0 && (4 in f || 5 in f)) {
+          const Z = S(k.total_production), ot = W;
+          W = Z, Y(i[1], "var(--frepple-color-inventory, #8BBA00)", function() {
+            d.event.defaultPrevented || k.total_production == 0 || (d.select("#tooltip").style("display", "none"), window.location = `${t}/data/input/manufacturingorder/?noautofilter&operation__name=${u(q)}&startdate__lt=${U.enddate}&enddate__gt=${U.startdate}`, d.event.stopPropagation());
+          }).attr("height", ot - Z);
+        }
+        if (W = S(0), k.total_end > k.proposed_end && 3 in f && (W = S(k.total_end - k.proposed_end), Y(i[2], "var(--frepple-color-consumed-confirmed, #7B5E08)", function() {
+          d.event.defaultPrevented || k.total_end == 0 || (d.select("#tooltip").style("display", "none"), window.location = `${t}/data/input/manufacturingorder/?noautofilter&operation__name=${u(q)}&enddate__lte=${U.enddate}&enddate__gt=${U.startdate}`, d.event.stopPropagation());
+        })), k.proposed_end > 0 && (2 in f || 3 in f)) {
+          const Z = S(k.total_end), ot = W;
+          W = Z, Y(i[2], "var(--frepple-color-consumed, #F6BD0F)", function() {
+            d.event.defaultPrevented || k.total_end == 0 || (d.select("#tooltip").style("display", "none"), window.location = `${t}/data/input/manufacturingorder/?noautofilter&operation__name=${u(q)}&enddate__lte=${U.enddate}&enddate__gt=${U.startdate}`, d.event.stopPropagation());
+          }).attr("height", ot - Z);
+        }
+        T.append("rect").attr("height", r).attr("width", O).attr("fill-opacity", 0).on("click", function() {
+          d.event.defaultPrevented || k.total_start == 0 || (d.select("#tooltip").style("display", "none"), window.location = `${t}/data/input/manufacturingorder/?noautofilter&operation__name=${u(q)}&startdate__lt=${U.enddate}&enddate__gte=${U.startdate}`, d.event.stopPropagation());
+        }).on("mouseenter", function() {
+          window.graph.showTooltip(
+            '<div style="text-align:center; font-weight:bold">' + U.name + "</div><table><tr><td>" + bt(e("proposed starts")) + '</td><td style="text-align:center">' + y(k.proposed_start) + "</td></tr><tr><td>" + bt(e("total starts")) + '</td><td style="text-align:center">' + y(k.total_start) + "</td></tr><tr><td>" + bt(e("proposed ends")) + '</td><td style="text-align:center">' + y(k.proposed_end) + "</td></tr><tr><td>" + bt(e("total ends")) + '</td><td style="text-align:center">' + y(k.total_end) + "</td></tr><tr><td>" + bt(e("proposed production")) + '</td><td style="text-align:center">' + y(k.proposed_production) + "</td></tr><tr><td>" + bt(e("total production")) + '</td><td style="text-align:center">' + y(k.total_production) + "</td></tr></table>"
+          );
+        }).on("mouseleave", () => window.graph.hideTooltip()).on("mousemove", () => window.graph.moveTooltip());
+      });
+      const l = d.svg.axis().scale(S).orient("left").tickFormat(d.format("s"));
+      if (!D)
+        J.append("g").attr("class", "miniaxis").call(window.graph.miniAxis.bind(l));
+      else {
+        J.append("g").attr("class", "y axis").call(l);
+        const k = Math.ceil(a.length / N * b * 10) || 1, T = [];
+        for (const Z in a) Z % k === 0 && T.push(a[Z].name);
+        const q = d.svg.axis().scale(h).tickValues(T).orient("bottom");
+        J.append("g").attr("class", "x axis").attr("transform", "translate(0," + r + ")").call(q);
+        const U = J.append("g"), W = [
+          [bt(e("approved and confirmed starts")), "var(--frepple-color-produced-confirmed, #113C5E)"],
+          [bt(e("proposed starts")), "var(--frepple-color-produced, #2B95EC)"],
+          [bt(e("approved and confirmed ends")), "var(--frepple-color-consumed-confirmed, #7B5E08)"],
+          [bt(e("proposed ends")), "var(--frepple-color-consumed, #F6BD0F)"],
+          [bt(e("approved and confirmed production")), "#0C3B00"],
+          [bt(e("proposed production")), "var(--frepple-color-inventory, #8BBA00)"]
+        ];
+        let Y = 0;
+        for (const Z of m)
+          U.append("rect").attr("x", N + 82).attr("width", 18).attr("height", 18).style("fill", W[Z][1]).attr("transform", "translate(0," + (Y * 20 + 10) + ")"), U.append("text").attr("x", N + 76).attr("y", 9).attr("dy", ".35em").style("text-anchor", "end").text(W[Z][0]).attr("transform", "translate(0," + (Y * 20 + 10) + ")"), Y++;
+      }
+    });
+  }
+  return { init: v, crosses: M, drawGraphs: j };
+}
+function bt(t) {
+  return t && t.charAt(0).toUpperCase() + t.slice(1);
+}
+const Yt = {
+  purchase: {
+    path: "purchaseorder",
+    idFields: ["item", "location", "supplier"],
+    query: ["item__name", "location__name", "supplier__name"],
+    labels: ["proposed ordering", "total ordering", "proposed receiving", "total receiving", "proposed on order", "total on order"],
+    rowLine: "total_on_order"
+  },
+  distribution: {
+    path: "distributionorder",
+    idFields: ["item", "origin", "destination"],
+    query: ["item__name", "origin__name", "destination__name"],
+    labels: ["proposed shipping", "total shipping", "proposed receiving", "total receiving", "proposed in transit", "total in transit"],
+    rowLine: "total_in_transit"
+  }
+};
+function Zt({ prefix: t = "", t: e = (a) => a, kind: n = "purchase" } = {}) {
+  const a = Yt[n] || Yt.purchase;
+  let m = [], f = [], v = {};
+  function y(d, $, D) {
+    f = $ || [], m = D || [], v = {};
+    for (const L of f) v[L] = 0;
+  }
+  const u = (d) => window.grid.formatNumber(d), w = (d) => window.admin_escape(d), M = (d) => d && d.charAt(0).toUpperCase() + d.slice(1);
+  function B(d) {
+    let $ = `${t}/data/input/${a.path}/?noautofilter`;
+    return a.query.forEach((D, L) => {
+      $ += `&${D}=${w(d[a.idFields[L]])}`;
+    }), $;
+  }
+  function j(d, $, D) {
+    let L = "";
+    for (const N in f) {
+      const r = f[N], g = $.colModel.startdate, b = $.colModel.enddate;
+      let h = null;
+      switch (r) {
+        case 0:
+          h = `&startdate__gte=${g}&startdate__lt=${b}&status=proposed`;
+          break;
+        case 1:
+          h = `&startdate__gte=${g}&startdate__lt=${b}`;
+          break;
+        case 2:
+          h = `&enddate__gte=${g}&enddate__lt=${b}&status=proposed`;
+          break;
+        case 3:
+          h = `&enddate__gte=${g}&enddate__lt=${b}`;
+          break;
+        case 4:
+          h = `&startdate__lt=${b}&enddate__gte=${b}&status=proposed`;
+          break;
+        case 5:
+          h = `&startdate__lt=${b}&enddate__gte=${b}`;
+          break;
+        default:
+          h = null;
+      }
+      if (h === null) {
+        L += u(d[r]) + "<br>";
+        continue;
+      }
+      d[r] != 0 ? L += u(d[r]) + `&nbsp;<a href="${B(D)}${h}"><span class="context cross fa fa-caret-right"></span></a><br>` : L += "0<br>";
+    }
+    return L;
+  }
+  function x(d) {
+    const $ = xt();
+    if (!$) return;
+    const D = window.jQuery;
+    D("#curerror").html("");
+    const L = { top: 0, right: 0, bottom: 0, left: 50 }, N = Math.max(D("#grid_graph").width() - L.left - L.right, 0), r = 80 - L.top - L.bottom, g = [];
+    let b = 0;
+    for (const I in m)
+      g.push(m[I].name), b = Math.max(m[I].name.length, b);
+    const h = $.scale.ordinal().domain(g).rangeRoundBands([0, N], 0), O = h.rangeBand();
+    window.graph && window.graph.header && window.graph.header(L.left, h);
+    const S = $.scale.linear().rangeRound([r, 0]);
+    D("#grid").find(".graph").each(function(I) {
+      D(this).html("");
+      const z = $.select(this).append("svg").attr("class", "graphcell").attr("width", N + L.left + L.right).attr("height", r + L.top + L.bottom).append("g").attr("transform", "translate(" + L.left + "," + L.top + ")");
+      let H = 0;
+      const J = [];
+      for (const i in m) {
+        const l = d.rows[I][m[i].name];
+        J.push({
+          _row: d.rows[I],
+          bucket: i,
+          proposed_start: l[0],
+          total_start: l[1],
+          proposed_end: l[2],
+          total_end: l[3],
+          proposed_x: l[4],
+          total_x: l[5]
+        }), l[1] > H && 1 in v ? H = l[1] : l[0] > H && 0 in v && (H = l[0]), l[3] > H && 3 in v ? H = l[3] : l[2] > H && 2 in v && (H = l[2]), l[5] > H && 5 in v && (H = l[5]);
+      }
+      S.domain([0, H]);
+      let K = 0;
+      const X = [0, 1];
+      if (0 in v || 1 in v ? K++ : X[1]--, (2 in v || 3 in v) && K++, z.selectAll("g").data(J).enter().append("g").attr("transform", (i) => "translate(" + h(m[i.bucket].name) + ",0)").each(function(i) {
+        const l = $.select(this), k = i._row, T = m[i.bucket], q = `${B(k)}&startdate__lt=${T.enddate}&startdate__gte=${T.startdate}`, U = `${B(k)}&enddate__lt=${T.enddate}&enddate__gte=${T.startdate}`;
+        let W = S(0);
+        const Y = (ot, _, o) => {
+          const c = l.append("rect").attr("width", O / K).attr("x", ot * O / K).attr("y", W).attr("height", S(0) - W).style("fill", _);
+          return o && c.on("click", o), c;
+        }, Z = (ot) => function() {
+          $.select("#tooltip").style("display", "none"), window.location = ot, $.event.stopPropagation();
+        };
+        if (i.total_start > i.proposed_start && 1 in v && (W = S(i.total_start - i.proposed_start), Y(X[0], "var(--frepple-color-produced-confirmed, #113C5E)", Z(q))), i.proposed_start > 0 && (0 in v || 1 in v)) {
+          const ot = S(i.total_start), _ = W;
+          W = ot, Y(X[0], "var(--frepple-color-produced, #2B95EC)", Z(q)).attr("height", _ - ot);
+        }
+        if (W = S(0), i.total_end > i.proposed_end && 3 in v && (W = S(i.total_end - i.proposed_end), Y(X[1], "var(--frepple-color-consumed-confirmed, #7B5E08)", Z(U))), i.proposed_end > 0 && (2 in v || 3 in v)) {
+          const ot = S(i.total_end), _ = W;
+          W = ot, Y(X[1], "var(--frepple-color-consumed, #F6BD0F)", Z(U)).attr("height", _ - ot);
+        }
+        l.append("rect").attr("height", r).attr("width", O).attr("fill-opacity", 0).on("click", Z(q)).on("mouseenter", function() {
+          window.graph.showTooltip(
+            '<div style="text-align:center; font-weight:bold">' + T.name + "</div><table><tr><td>" + M(e(a.labels[0])) + '</td><td style="text-align:center">' + u(i.proposed_start) + "</td></tr><tr><td>" + M(e(a.labels[1])) + '</td><td style="text-align:center">' + u(i.total_start) + "</td></tr><tr><td>" + M(e(a.labels[2])) + '</td><td style="text-align:center">' + u(i.proposed_end) + "</td></tr><tr><td>" + M(e(a.labels[3])) + '</td><td style="text-align:center">' + u(i.total_end) + "</td></tr><tr><td>" + M(e(a.labels[4])) + '</td><td style="text-align:center">' + u(i.proposed_x) + "</td></tr><tr><td>" + M(e(a.labels[5])) + '</td><td style="text-align:center">' + u(i.total_x) + "</td></tr></table>"
+          );
+        }).on("mouseleave", () => window.graph.hideTooltip()).on("mousemove", () => window.graph.moveTooltip());
+      }), 5 in v) {
+        const i = $.svg.line().x((l) => h(m[l.bucket].name) + O / 2).y((l) => S(l.total_x));
+        z.append("svg:path").attr("class", "graphline").attr("stroke", "var(--frepple-color-inventory, #8BBA00)").attr("d", i(J));
+      }
+      const E = $.svg.axis().scale(S).orient("left").tickFormat($.format("s"));
+      z.append("g").attr("class", "miniaxis").call(window.graph.miniAxis.bind(E));
+    });
+  }
+  return { init: y, crosses: j, drawGraphs: x };
+}
+function $n({ prefix: t = "", t: e = (m) => m, store: n = null, extra: a = {} } = {}) {
+  let m = [], f = [], v = [], y = ["", ""];
+  const u = a && a.proxied ? `/svc/${n && n.database || "default"}/` : `${location.protocol}//${a.port}/`, w = a.token || "";
+  function M(r, g, b) {
+    f = r || [], v = g || [], m = b || [];
+    try {
+      y = a.currency ? JSON.parse(a.currency) : ["", ""];
+    } catch {
+      y = ["", ""];
+    }
+    window.currency = y;
+  }
+  const B = (r, g) => window.grid.formatNumber(r, g), j = (r) => window.admin_escape(r);
+  function x() {
+    const r = window.jQuery, g = window.event;
+    if (!g || !g.target) return;
+    const b = r(g.target).offset().left, h = r("#grid_frozen").offset().left + r("#grid_frozen").width(), O = r("#gbox_grid").offset().left + r("#gbox_grid").width();
+    if (b < h || b + r(g.target).width() > O) {
+      const S = r(".ui-jqgrid-bdiv");
+      S.scrollLeft(S.scrollLeft() + b - h - 3);
+    }
+  }
+  function d() {
+    const r = window.jQuery, g = [];
+    return r(".dirty-cell").each(function() {
+      const b = window.jQuery.jgrid.getCellIndex(r(this).closest("td,th")), h = r(this).closest("tr").attr("id"), O = r("#grid").jqGrid("getRowData", h), S = r("#grid").jqGrid("getGridParam", "colModel")[b], I = r(this).attr("data-measure"), z = r(this).attr("tabindex");
+      g.push({
+        id: h,
+        item: O.item,
+        location: O.location,
+        customer: O.customer,
+        startdate: S.startdate,
+        enddate: S.enddate,
+        [I]: r(this).val() ? r(this).val() : f[v[z]].defaultvalue
+      });
+    }), g;
+  }
+  function $(r) {
+    const g = window.jQuery;
+    g(r.target).addClass("dirty-cell"), window.upload.select();
+  }
+  function D(r, g) {
+    const b = window.jQuery;
+    b.ajax({
+      url: u + "forecast/detail/",
+      data: JSON.stringify(r),
+      type: "POST",
+      headers: { Authorization: "Bearer " + w },
+      contentType: "application/json",
+      success: function() {
+        window.upload.undo(), b("#save i").addClass("hidden"), b(".ng-dirty").removeClass("ng-dirty"), typeof g < "u" && g();
+      },
+      error: window.ajaxerror
+    });
+  }
+  function L(r, g, b) {
+    let h = "";
+    for (const O in v) {
+      const S = f[v[O]];
+      if (r[0] == 1 && S.mode_past == "edit" || r[1] == 1 && S.mode_future == "edit")
+        h += '<input type="number" class="w-100 smallpadding" data-measure="' + S.key + '" value="' + (r[v[O]] === null ? "" : r[v[O]]) + '" tabindex="' + O + '" oninput="onChange(event)" onclick="$(this).select();" onfocus="assureVisible()"/><br>';
+      else if (r[0] == 1 && S.mode_past == "view" || r[1] == 1 && S.mode_future == "view") {
+        const I = S.key.includes("backlog") && r[v[O]] !== null && r[v[O]] > 0;
+        switch (I && (h += "<span class='red'>"), S.formatter == "currency" ? h += y[0] + B(r[v[O]], 2) + y[1] : h += B(r[v[O]]), I && (h += "</span>"), S.key) {
+          case "orderstotal":
+          case "orderstotalvalue":
+            r[v[O]] != 0 && (h += `<a href="${t}/forecast/demand/?noautofilter&item__name__ico=` + j(b.item) + "&location__name__ico=" + j(b.location) + "&customer__name__ico=" + j(b.customer) + "&o=5a&due__gte=" + g.colModel.startdate + "&due__lt=" + g.colModel.enddate + '">&nbsp;<span class="fa fa-caret-right"></span></a>'), r[2] && (h += '&nbsp;<span class="fa fa-warning text-danger" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="' + e("Demand outlier") + '"></span>');
+            break;
+          case "ordersopen":
+          case "ordersopenvalue":
+            r[v[O]] != 0 && (h += `<a href="${t}/forecast/demand/?noautofilter&item__name__ico=` + j(b.item) + "&location__name__ico=" + j(b.location) + "&customer__name__ico=" + j(b.customer) + "&o=5a&due__gte=" + g.colModel.startdate + "&due__lt=" + g.colModel.enddate + '&status=open" tabindex="-1">&nbsp;<span class="fa fa-caret-right"></span></a>');
+            break;
+          case "ordersplanned":
+          case "ordersplannedvalue":
+            r[1] === 1 && r[v[O]] != 0 && (h += `<a href="${t}/data/input/deliveryorder/?noautofilter&item=` + j(b.item) + "&location=" + j(b.location) + "&cust=" + j(b.customer) + "&o=5a&enddate__gte=" + g.colModel.startdate + "&enddate__lt=" + g.colModel.enddate + '&orders=True" tabindex="-1">&nbsp;<span class="fa fa-caret-right"></span></a>');
+            break;
+          case "forecastplanned":
+          case "forecastplannedvalue":
+            r[1] === 1 && r[v[O]] != 0 && b.hasForecastRecord == "True" && (h += `<a href="${t}/demandpegging/forecast/` + j(b.forecast) + "/?noautofilter&startdate=" + g.colModel.startdate + "&enddate=" + g.colModel.enddate + '" tabindex="-1">&nbsp;<span class="fa fa-caret-right"></span></a>');
+            break;
+        }
+        S.editable && (h += '<input type="number" style="width: 0; padding-left: 0 !important; padding-right: 0 !important;" class="invisible border-start-0 border-end-0 smallpadding"/>'), h += "<br>";
+      } else
+        S.editable ? h += '<input type="number" style="width: 0" class="invisible smallpadding"></input><br>' : h += '<span class="invisible">-</span><br>';
+    }
+    return h;
+  }
+  function N(r) {
+    const g = xt();
+    if (!g) return;
+    const b = window.jQuery;
+    b("#curerror").html("");
+    const h = !!document.getElementById("graph"), O = h ? { top: 0, right: 100, bottom: 30, left: 70 } : { top: 0, right: 0, bottom: 0, left: 70 }, S = b(h ? "#graph" : "#grid_graph").width() - O.left - O.right, I = (h ? b("#graph").height() : 80) - O.top - O.bottom, z = {};
+    for (const l of v) z[f[l].key] = 0;
+    const H = [];
+    let J = 0;
+    for (const l in m)
+      H.push(m[l].name), J = Math.max(m[l].name.length, J);
+    const K = g.scale.ordinal().domain(H).rangeRoundBands([0, S], 0), X = K.rangeBand();
+    window.graph && window.graph.header && window.graph.header(O.left, K);
+    const E = g.scale.linear().rangeRound([I, 0]);
+    (h ? [document.getElementById("graph")] : b("#grid").find(".graph").toArray()).forEach((l, k) => {
+      b(l).html("");
+      const T = g.select(l).append("svg").attr("class", "graphcell").attr("width", S + O.left + O.right).attr("height", I + O.top + O.bottom).append("g").attr("transform", "translate(" + O.left + "," + O.top + ")");
+      let q = 0;
+      const U = 0, W = [];
+      for (const _ in m) {
+        const o = r.rows[k][m[_].name], c = { forecast: r.rows[k].forecast, bucket: _ };
+        for (const s in f) c[f[s].key] = o[s];
+        W.push(c), c.forecastoverride > q && ("forecastoverride" in z || "forecastoverridevalue" in z) && (q = c.forecastoverride), c.forecasttotal > q && ("forecasttotal" in z || "forecasttotalvalue" in z) && (q = c.forecasttotal), c.orderstotal > q && ("orderstotal" in z || "orderstotalvalue" in z) && (q = c.orderstotal), c.ordersplanned + c.forecastplanned > q && ("ordersplanned" in z || "ordersplannedvalue" in z) && ("forecastplanned" in z || "forecastplannedvalue" in z) ? q = c.ordersplanned + c.forecastplanned : c.ordersplanned > q && ("ordersplanned" in z || "ordersplannedvalue" in z) ? q = c.ordersplanned : c.forecastplanned > q && ("forecastplanned" in z || "forecastplannedvalue" in z) && (q = c.forecastplanned), c.backlog > q && ("backlog" in z || "backlogvalue" in z) && (q = c.backlog);
+      }
+      E.domain([U, q]);
+      const Y = E(0);
+      T.selectAll("g").data(W).enter().append("g").attr("transform", (_) => "translate(" + K(m[_.bucket].name) + ",0)").each(function(_) {
+        const o = g.select(this);
+        _.ordersopen > 0 && ("ordersopen" in z || "ordersopenvalue" in z) && o.append("rect").attr("width", X / 2).attr("height", Y - E(_.ordersopen)).attr("x", X / 2).attr("y", E(_.ordersopen)).style("fill", "var(--frepple-color-orders-open, #2B95EC)"), _.ordersplanned > 0 && ("ordersplanned" in z || "ordersplannedvalue" in z) && o.append("rect").attr("width", X / 2).attr("y", E(_.ordersplanned)).attr("height", Y - E(_.ordersplanned)).style("fill", "var(--frepple-color-orders-planned, #7B5E08)"), _.forecastplanned > 0 && ("forecastplanned" in z || "forecastplannedvalue" in z) && o.append("rect").attr("width", X / 2).attr("y", E(_.forecastplanned + _.ordersplanned)).attr("height", E(_.ordersplanned) - E(_.forecastplanned + _.ordersplanned)).style("fill", "var(--frepple-color-forecast-planned, #F6BD0F)"), o.append("rect").attr("height", I).attr("width", X).attr("fill-opacity", 0).on("click", function() {
+          g.event.defaultPrevented || _.orderstotal === 0 || (g.select("#tooltip").style("display", "none"), window.location = `${t}/forecast/demand/?noautofilter&item__name__ico=` + j(r.rows[k].item) + "&location__name__ico=" + j(r.rows[k].location) + "&customer__name__ico=" + j(r.rows[k].customer) + "&o=5a&due__gte=" + m[_.bucket].startdate + "&o=5a&due__lt=" + m[_.bucket].enddate, g.event.stopPropagation());
+        }).on("mouseenter", function() {
+          let c = '<div style="text-align:center; font-weight:bold">' + m[_.bucket].name + "</div><table>";
+          for (const s of v) {
+            const p = f[s];
+            (_.future == 1 && p.mode_future != "hide" || _.past == 1 && p.mode_past != "hide") && (p.formatter == "currency" ? c += "<tr><td>" + p.name + '</td><td style="text-align:right">' + y[0] + B(_[p.key], 2) + y[1] + "</td></tr>" : c += "<tr><td>" + p.name + '</td><td style="text-align:right">' + B(_[p.key]) + "</td></tr>");
+          }
+          c += "</table>", window.graph.showTooltip(c);
+        }).on("mouseleave", () => window.graph.hideTooltip()).on("mousemove", () => window.graph.moveTooltip());
+      });
+      const Z = (_, o, c) => {
+        const s = g.svg.line().x((p) => K(m[p.bucket].name) + X / 2).y((p) => E(o(p)));
+        T.append("svg:path").attr("class", "graphline").attr("stroke", c).attr("d", s(W));
+      };
+      ("orderstotal" in z || "orderstotalvalue" in z) && Z("orderstotal", (_) => _.orderstotal, "var(--frepple-color-orders-total, #8BBA00)"), ("forecasttotal" in z || "forecasttotalvalue" in z || "forecastoverride" in z || "forecastoverridevalue" in z) && (Z("forecasttotal", (_) => _.future == 1 ? _.forecasttotal : 0, "var(--frepple-color-forecast, #FF0000)"), Z("forecasttotal", (_) => _.future != 1 ? _.forecasttotal : 0, "var(--frepple-color-forecast-past, #FF7B00)")), ("backlog" in z || "backlogvalue" in z) && Z("backlog", (_) => _.backlog, "#090808");
+      const ot = g.svg.axis().scale(E).orient("left").tickFormat(g.format("s"));
+      if (!h)
+        T.append("g").attr("class", "miniaxis").call(window.graph.miniAxis.bind(ot));
+      else {
+        T.append("g").attr("class", "y axis").call(ot);
+        const _ = Math.ceil(m.length / S * J * 10) || 1, o = [];
+        for (const P in m) P % _ === 0 && o.push(m[P].name);
+        const c = g.svg.axis().scale(K).tickValues(o).orient("bottom");
+        T.append("g").attr("class", "x axis").attr("transform", "translate(0," + I + ")").call(c);
+        const s = T.append("g"), p = [
+          [zt(e("open orders")), "var(--frepple-color-orders-open, #2B95EC)", "ordersopen"],
+          [zt(e("total orders")), "var(--frepple-color-orders-total, #8BBA00)", "orderstotal"],
+          [zt(e("forecast total")), "var(--frepple-color-forecast, #FF0000)", "forecasttotal"],
+          [zt(e("planned orders")), "var(--frepple-color-orders-planned, #7B5E08)", "ordersplanned"],
+          [zt(e("planned net forecast")), "var(--frepple-color-forecast-planned, #F6BD0F)", "forecastplanned"],
+          [zt(e("past forecast")), "var(--frepple-color-forecast-past, #FF7B00)", "forecasttotal"],
+          [zt(e("backlog")), "var(--frepple-color-backlog, #090808)", "backlog"]
+        ];
+        let R = 0;
+        for (const P of p)
+          !(P[2] in z) && !(P[2] + "value" in z) || (s.append("rect").attr("x", S + 82).attr("width", 18).attr("height", 18).style("fill", P[1]).attr("transform", "translate(0," + (R * 20 + 10) + ")"), s.append("text").attr("x", S + 76).attr("y", 9).attr("dy", ".35em").style("text-anchor", "end").text(P[0]).attr("transform", "translate(0," + (R * 20 + 10) + ")"), R += 1);
+      }
+    });
+  }
+  return {
+    init: M,
+    crosses: L,
+    drawGraphs: N,
+    installGlobals() {
+      window.assureVisible = x, window.getDirtyData = d, window.onChange = $, window.saveData = D;
+    }
+  };
+}
+function zt(t) {
+  return t && t.charAt(0).toUpperCase() + t.slice(1);
+}
+const Cn = {
+  buffer: (t) => _n(t),
+  resource: (t) => yn(t),
+  demand: (t) => vn(t),
+  demand_forecast: (t) => kn(t),
+  operation: (t) => xn(t),
+  purchase_order_summary: (t) => Zt({ ...t, kind: "purchase" }),
+  distribution_order_summary: (t) => Zt({ ...t, kind: "distribution" }),
+  forecast: (t) => $n(t)
+};
+function Mn(t, e) {
+  const n = Cn[t];
+  return n ? n(e) : null;
+}
+const On = { class: "row mt-3" }, Fn = { class: "col" }, zn = { style: { position: "relative" } }, Tn = {
   key: 0,
   id: "filterform"
-}, an = { class: "input-group d-inline-flex w-auto" }, ln = ["placeholder"], dn = {
+}, Sn = { class: "input-group d-inline-flex w-auto" }, En = ["placeholder"], Dn = {
   "data-bs-placement": "top",
   "data-bs-offset": "0,12",
   class: "d-inline-flex"
-}, un = ["innerHTML"], cn = {
+}, An = ["innerHTML"], Bn = {
   class: "align-middle d-inline-flex",
   "data-bs-placement": "top",
   "data-bs-offset": "0,5"
-}, pn = { class: "col-auto d-flex ms-auto" }, fn = { key: 0 }, mn = ["href"], wn = { class: "row" }, hn = {
+}, Pn = { class: "col-auto d-flex ms-auto" }, Rn = { key: 0 }, jn = ["href"], qn = { class: "row" }, Ln = {
   id: "save_undo",
   class: "col-auto"
-}, gn = { class: "d-inline-block" }, bn = ["innerHTML"], yn = { class: "d-inline-block" }, vn = ["innerHTML"], _n = {
+}, In = { class: "d-inline-block" }, Gn = ["innerHTML"], Nn = { class: "d-inline-block" }, Un = ["innerHTML"], Qn = {
   id: "toolicons",
   class: "col-auto ver-align-middle ms-auto"
-}, kn = {
+}, Wn = {
   key: 0,
   class: "btn-group",
   role: "group"
-}, xn = {
+}, Vn = {
   key: 0,
   id: "graph",
   style: { clear: "both", height: "400px", padding: "10px" }
-}, lo = {
+}, Hn = {
   __name: "FrepplePivotGrid",
   props: {
     meta: { type: Object, required: !0 },
@@ -1532,30 +2602,30 @@ const nn = { class: "row mt-3" }, on = { class: "col" }, rn = { style: { positio
     search: { type: String, default: "" },
     rendererFactory: { type: Function, default: null }
   },
-  setup(e) {
-    const t = e, o = Ee(), w = nt(), y = W(() => t.meta.report || {}), p = W(() => t.meta.permissions || {}), T = W(() => j(t.meta.post_title || t.meta.title || "")), h = W(() => t.meta.help_url), s = W(() => t.meta.mode || "table"), u = W(() => Array.isArray(t.meta.args) && t.meta.args.length > 0);
-    let _ = null, R = null;
-    const G = W(() => {
-      const v = t.meta.favorites || {};
-      return `<ul class="dropdown-menu dropdown-menu-end" id="favoritelist">${Object.keys(v).sort().map(
-        (O) => `<li><a class="dropdown-item" onclick="event.stopPropagation(); favorite.open(event)">${O}<div style="float:right"><span class="fa fa-trash-o" onclick="favorite.remove(event)"></span></div></a></li>`
-      ).join("")}<li><a class="dropdown-item d-flex"><button id="favoritesave" onclick="favorite.save()" type="button" disabled class="flex-fill btn btn-primary btn-sm me-1">${j(b("save"))}</button><input class="form-control form-control-sm" id="favoritename" oninput="favorite.check()" type="text" size="15"></a></li></ul><button class="input-group-text" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><div><i class="fa fa-star"></i></div></button>`;
+  setup(t) {
+    const e = t, n = St(), a = we(), m = st(() => e.meta.report || {}), f = st(() => e.meta.permissions || {}), v = st(() => et(e.meta.post_title || e.meta.title || "")), y = st(() => e.meta.help_url), u = st(() => e.meta.mode || "table"), w = st(() => Array.isArray(e.meta.args) && e.meta.args.length > 0);
+    let M = null, B = null;
+    const j = st(() => {
+      const i = e.meta.favorites || {};
+      return `<ul class="dropdown-menu dropdown-menu-end" id="favoritelist">${Object.keys(i).sort().map(
+        (k) => `<li><a class="dropdown-item" onclick="event.stopPropagation(); favorite.open(event)">${k}<div style="float:right"><span class="fa fa-trash-o" onclick="favorite.remove(event)"></span></div></a></li>`
+      ).join("")}<li><a class="dropdown-item d-flex"><button id="favoritesave" onclick="favorite.save()" type="button" disabled class="flex-fill btn btn-primary btn-sm me-1">${et(G("save"))}</button><input class="form-control form-control-sm" id="favoritename" oninput="favorite.check()" type="text" size="15"></a></li></ul><button class="input-group-text" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><div><i class="fa fa-star"></i></div></button>`;
     });
-    function L() {
-      const v = t.search && t.search.length > 0;
-      return t.origin + (v ? t.search + "&format=json" : "?format=json");
+    function x() {
+      const i = e.search && e.search.length > 0;
+      return e.origin + (i ? e.search + "&format=json" : "?format=json");
     }
-    function $(v, k) {
-      return !v || !v.trim() ? k : new Function("return [" + v + "];")();
+    function d(i, l) {
+      return !i || !i.trim() ? l : new Function("return [" + i + "];")();
     }
-    function x(v, k) {
-      return !v || !v.trim() ? k : new Function("return (" + v + ");")();
+    function $(i, l) {
+      return !i || !i.trim() ? l : new Function("return (" + i + ");")();
     }
-    function I() {
-      const v = $(t.meta.colmodel, []), k = t.meta.preferences || {};
-      if (s.value === "graph")
+    function D() {
+      const i = d(e.meta.colmodel, []), l = e.meta.preferences || {};
+      if (u.value === "graph")
         return [
-          ...v,
+          ...i,
           {
             name: "graph",
             index: "graph",
@@ -1568,13 +2638,13 @@ const nn = { class: "row mt-3" }, on = { class: "col" }, rn = { style: { positio
             fixed: !1
           }
         ];
-      const O = [
-        ...v,
+      const k = [
+        ...i,
         {
           name: "columns",
           label: " ",
           sortable: !1,
-          width: k.label_width || 150,
+          width: l.label_width || 150,
           align: "left",
           formatter: window.grid.pivotcolumns,
           search: !1,
@@ -1582,72 +2652,72 @@ const nn = { class: "row mt-3" }, on = { class: "col" }, rn = { style: { positio
           title: !1
         }
       ];
-      for (const P of t.meta.timebuckets || [])
-        O.push({
-          name: P.name,
-          label: P.history ? `<i style="font-weight:normal">${P.name}</i>` : P.name,
-          history: !!P.history,
-          startdate: P.startdate,
-          enddate: P.enddate,
+      for (const T of e.meta.timebuckets || [])
+        k.push({
+          name: T.name,
+          label: T.history ? `<i style="font-weight:normal">${T.name}</i>` : T.name,
+          history: !!T.history,
+          startdate: T.startdate,
+          enddate: T.enddate,
           sortable: !1,
           width: 90,
           align: "center",
-          formatter: (F, re, fe) => _.crosses(F, re, fe),
+          formatter: (q, U, W) => M.crosses(q, U, W),
           search: !1,
           title: !1,
-          headerTitle: P.header
+          headerTitle: T.header
         });
-      return O;
+      return k;
     }
-    function Q() {
-      window.reportkey = t.meta.reportkey, window.preferences = t.meta.preferences || {}, window.favorites = t.meta.favorites || {}, window.initialfilter = t.meta.filters || void 0, window.default_sort = t.meta.default_sort || "", window.currency = "", window.cross = x(
-        t.meta.cross_list ? "[" + t.meta.cross_list + "]" : "",
+    function L() {
+      window.reportkey = e.meta.reportkey, se(e.meta), window.initialfilter = e.meta.filters || void 0, window.default_sort = e.meta.default_sort || "", window.currency = "", window.cross = $(
+        e.meta.cross_list ? "[" + e.meta.cross_list + "]" : "",
         []
-      ), window.cross_idx = x(t.meta.cross_idx, []), window.timebuckets = t.meta.timebuckets || [];
-      const v = {
-        prefix: o.prefix,
-        t: b,
-        dateStyleWithHours: !!t.meta.date_style_with_hours,
-        store: o,
-        extra: t.meta.extra || {}
+      ), window.cross_idx = $(e.meta.cross_idx, []), window.timebuckets = e.meta.timebuckets || [];
+      const i = {
+        prefix: n.prefix,
+        t: G,
+        dateStyleWithHours: !!e.meta.date_style_with_hours,
+        store: n,
+        extra: e.meta.extra || {}
       };
-      t.rendererFactory ? _ = t.rendererFactory(v) : _ = tn(t.meta.renderer), _ && (_.init(window.cross, window.cross_idx, window.timebuckets), typeof _.installGlobals == "function" && _.installGlobals());
+      e.rendererFactory ? M = e.rendererFactory(i) : M = Mn(e.meta.renderer, i), M && (M.init(window.cross, window.cross_idx, window.timebuckets), typeof M.installGlobals == "function" && M.installGlobals());
     }
-    function E() {
-      const v = window.jQuery, k = y.value.editable && p.value.haschangeperm, O = u.value || s.value === "graph", P = {
-        url: L(),
+    function N() {
+      const i = window.jQuery, l = m.value.editable && f.value.haschangeperm, k = w.value || u.value === "graph", T = {
+        url: x(),
         datatype: "json",
         jsonReader: { repeatitems: !1 },
-        colModel: I(),
-        rowNum: t.meta.pagesize,
+        colModel: D(),
+        rowNum: e.meta.pagesize,
         rowList: [
-          `${t.meta.pagesize}:${t.meta.pagesize}`,
-          `${5 * t.meta.pagesize}:${5 * t.meta.pagesize}`,
-          `${10 * t.meta.pagesize}:${10 * t.meta.pagesize}`,
-          `9999999:${b("All")}`
+          `${e.meta.pagesize}:${e.meta.pagesize}`,
+          `${5 * e.meta.pagesize}:${5 * e.meta.pagesize}`,
+          `${10 * e.meta.pagesize}:${10 * e.meta.pagesize}`,
+          `9999999:${G("All")}`
         ],
         pager: "#gridpager",
         viewrecords: !0,
         pagingDuringEditing: "cancel",
         sortingDuringEditing: "cancel",
         reloadingDuringEditing: "cancel",
-        sortorder: t.meta.sord,
-        sortname: t.meta.sidx,
+        sortorder: e.meta.sord,
+        sortname: e.meta.sidx,
         iconSet: "fontAwesome",
         guiStyle: "bootstrap5Primary",
         hidegrid: !1,
         gridComplete: function() {
-          if (v("#tooltip").css("display", "none"), window.bootstrap && window.bootstrap.Tooltip) {
+          if (i("#tooltip").css("display", "none"), window.bootstrap && window.bootstrap.Tooltip) {
             if (window.pivotTooltipList && window.pivotTooltipList.length)
-              for (const re of window.pivotTooltipList)
-                re && typeof re.dispose == "function" && re.dispose();
+              for (const U of window.pivotTooltipList)
+                U && typeof U.dispose == "function" && U.dispose();
             window.pivotTooltipList = [];
-            const F = document.querySelectorAll('#grid .fa-warning[data-bs-toggle="tooltip"]');
-            window.pivotTooltipList = [...F].map(
-              (re) => window.bootstrap.Tooltip.getOrCreateInstance(re, {
+            const q = document.querySelectorAll('#grid .fa-warning[data-bs-toggle="tooltip"]');
+            window.pivotTooltipList = [...q].map(
+              (U) => window.bootstrap.Tooltip.getOrCreateInstance(U, {
                 container: "body",
                 trigger: "hover",
-                placement: re.getAttribute("data-bs-placement") || "left",
+                placement: U.getAttribute("data-bs-placement") || "left",
                 delay: { show: 500, hide: 100 }
               })
             );
@@ -1660,9 +2730,9 @@ const nn = { class: "row mt-3" }, on = { class: "col" }, rn = { style: { positio
         maxSortColumns: 3,
         viewSort: !0,
         onSortCol: () => window.grid.saveColumnConfiguration(),
-        onPaging: (F) => window.grid.saveColumnConfiguration(F),
+        onPaging: (q) => window.grid.saveColumnConfiguration(q),
         autowidth: !0,
-        shrinkToFit: s.value !== "table",
+        shrinkToFit: u.value !== "table",
         searching: {
           multipleSearch: !0,
           multipleGroup: !0,
@@ -1672,312 +2742,312 @@ const nn = { class: "row mt-3" }, on = { class: "col" }, rn = { style: { positio
           zIndex: 5e3,
           width: 700
         },
-        loadError: function(F) {
-          if (F.status === 401) {
+        loadError: function(q) {
+          if (q.status === 401) {
             window.location.reload();
             return;
           }
-          v("#load_grid").show(), F.status === 200 ? (v("#curerror").html(b("Warning: no data found")), v("#grid").clearGridData()) : v("#curerror").html(b("Error") + ":&nbsp;" + F.status + "&nbsp;" + F.statusText);
+          i("#load_grid").show(), q.status === 200 ? (i("#curerror").html(G("Warning: no data found")), i("#grid").clearGridData()) : i("#curerror").html(G("Error") + ":&nbsp;" + q.status + "&nbsp;" + q.statusText);
         },
         customSortOperations: {
           win: {
             operand: "within",
             text: "within days",
-            filter: (F) => F.item[F.cmName] === void 0 || F.item[F.cmName] === null || F.item[F.cmName] === ""
+            filter: (q) => q.item[q.cmName] === void 0 || q.item[q.cmName] === null || q.item[q.cmName] === ""
           },
           ico: {
             operand: "is child of",
             text: "is child of",
-            filter: (F) => F.item[F.cmName] === void 0 || F.item[F.cmName] === null || F.item[F.cmName] === ""
+            filter: (q) => q.item[q.cmName] === void 0 || q.item[q.cmName] === null || q.item[q.cmName] === ""
           }
         },
-        height: y.value.height ? y.value.height : Math.max(150, v(window).height() - v("#grid").offset().top - y.value.heightmargin)
+        height: m.value.height ? m.value.height : Math.max(150, i(window).height() - i("#grid").offset().top - m.value.heightmargin)
       };
-      k ? (P.cellsubmit = "clientArray", P.editurl = t.origin, P.beforeSaveCell = window.upload.select) : (P.onSelectRow = function() {
-        v(this).resetSelection();
-      }, P.formatCell = function(F, re, fe, _e, ye) {
-        return window.editrow = _e, window.editcol = ye, fe;
-      }), t.meta.filters && (P.postData = { filters: JSON.stringify(t.meta.filters) }, P.search = !0), O && _ && (P.loadComplete = (F) => _.drawGraphs(F)), v("#grid").jqGrid(P), s.value === "table" && v("#grid").jqGrid("setFrozenColumns"), t.meta.filters && window.grid.getFilterGroup(v("#grid"), t.meta.filters, !0, v("#curfilter")), k && v("th").bindFirst("click", window.upload.validateSort);
+      l ? (T.cellsubmit = "clientArray", T.editurl = e.origin, T.beforeSaveCell = window.upload.select) : (T.onSelectRow = function() {
+        i(this).resetSelection();
+      }, T.formatCell = function(q, U, W, Y, Z) {
+        return window.editrow = Y, window.editcol = Z, W;
+      }), e.meta.filters && (T.postData = { filters: JSON.stringify(e.meta.filters) }, T.search = !0), k && M && (T.loadComplete = (q) => M.drawGraphs(q)), i("#grid").jqGrid(T), u.value === "table" && i("#grid").jqGrid("setFrozenColumns"), e.meta.filters && window.grid.getFilterGroup(i("#grid"), e.meta.filters, !0, i("#curfilter")), l && i("th").bindFirst("click", window.upload.validateSort);
     }
-    function D(v) {
-      t.search && t.search.length;
-      const k = (t.search || "").replace(/[?&]mode=(table|graph)/, ""), O = `${k}${k.length ? "&" : "?"}mode=${v}`;
-      w.push(w.currentRoute.value.path + O);
+    function r(i) {
+      e.search && e.search.length;
+      const l = (e.search || "").replace(/[?&]mode=(table|graph)/, ""), k = `${l}${l.length ? "&" : "?"}mode=${i}`;
+      a.push(a.currentRoute.value.path + k);
     }
-    function te() {
+    function g() {
       window.upload.save();
     }
-    function ae() {
+    function b() {
       window.upload.undo();
     }
-    function V() {
+    function h() {
       window.grid.showBucket();
     }
-    function ne() {
-      window.grid.showExport(!1, t.meta.scenario_permissions);
+    function O() {
+      window.grid.showExport(!1, e.meta.scenario_permissions);
     }
-    function ue() {
+    function S() {
       window.grid.showCustomize(!0);
     }
-    function oe() {
+    function I() {
       window.import_show("", void 0, !0);
     }
-    function K() {
+    function z() {
       window.grid.resetFilter();
     }
-    function se() {
+    function H() {
       window.grid.showFilter();
     }
-    function ge(v) {
-      window.grid.showFieldList(v.target);
+    function J(i) {
+      window.grid.showFieldList(i.target);
     }
-    function ve(v) {
-      window.grid.keyDownSearch(v);
+    function K(i) {
+      window.grid.keyDownSearch(i);
     }
-    Fe(async () => {
-      if (await He(), Q(), u.value && be(), E(), y.value.height) {
-        const v = window.jQuery;
-        v("#grid").gridResize({
+    Lt(async () => {
+      if (await te(), L(), w.value && X(), N(), m.value.height) {
+        const i = window.jQuery;
+        i("#grid").gridResize({
           handles: "s",
-          minHeight: y.value.height,
+          minHeight: m.value.height,
           resize: () => {
-            clearTimeout(R), R = setTimeout(() => window.grid.saveColumnConfiguration(), 200);
+            clearTimeout(B), B = setTimeout(() => window.grid.saveColumnConfiguration(), 200);
           }
         });
       }
-      window.addEventListener("resize", pe);
+      window.addEventListener("resize", E);
     });
-    function be() {
-      const v = window.jQuery;
+    function X() {
+      const i = window.jQuery;
       if (!document.getElementById("graph")) return;
-      const O = v(window).height();
-      v("#graph").width(v(window).width() - 60).height(O > 800 || O < 550 ? s.value === "graph" ? 360 : 400 : O - 450);
+      const k = i(window).height();
+      i("#graph").width(i(window).width() - 60).height(k > 800 || k < 550 ? u.value === "graph" ? 360 : 400 : k - 450);
     }
-    function pe() {
-      const v = window.jQuery;
-      (u.value || s.value === "graph") && v("#grid").jqGrid("getGridParam", "width") !== v("#content-main").width() && (be(), clearTimeout(R), R = setTimeout(() => v("#grid").trigger("reloadGrid"), 200)), v("#grid").setGridWidth(v("#content-main").width());
+    function E() {
+      const i = window.jQuery;
+      (w.value || u.value === "graph") && i("#grid").jqGrid("getGridParam", "width") !== i("#content-main").width() && (X(), clearTimeout(B), B = setTimeout(() => i("#grid").trigger("reloadGrid"), 200)), i("#grid").setGridWidth(i("#content-main").width());
     }
-    return Me(() => {
-      const v = window.jQuery;
-      if (window.removeEventListener("resize", pe), window.pivotTooltipList && window.pivotTooltipList.length) {
-        for (const k of window.pivotTooltipList)
-          k && typeof k.dispose == "function" && k.dispose();
+    return It(() => {
+      const i = window.jQuery;
+      if (window.removeEventListener("resize", E), window.pivotTooltipList && window.pivotTooltipList.length) {
+        for (const l of window.pivotTooltipList)
+          l && typeof l.dispose == "function" && l.dispose();
         window.pivotTooltipList = [];
       }
       try {
-        v("#grid").data("jqGrid") && v("#grid").jqGrid("GridDestroy");
+        i("#grid").data("jqGrid") && i("#grid").jqGrid("GridDestroy");
       } catch {
       }
       window.reportkey = void 0;
-    }), (v, k) => {
-      const O = Be("tooltip");
-      return z(), C("div", null, [
-        l("div", nn, [
-          l("div", on, [
-            l("h1", rn, [
-              Z(U(T.value), 1),
-              l("small", null, [
-                k[5] || (k[5] = Z("  ", -1)),
-                y.value.filterable && !u.value ? (z(), C("span", sn, [
-                  k[3] || (k[3] = l("span", { id: "curfilter" }, null, -1)),
-                  k[4] || (k[4] = Z("   ", -1)),
-                  l("div", an, [
-                    l("input", {
+    }), (i, l) => {
+      const k = ee("tooltip");
+      return Q(), V("div", null, [
+        F("div", On, [
+          F("div", Fn, [
+            F("h1", zn, [
+              pt(at(v.value), 1),
+              F("small", null, [
+                l[5] || (l[5] = pt("  ", -1)),
+                m.value.filterable && !w.value ? (Q(), V("span", Tn, [
+                  l[3] || (l[3] = F("span", { id: "curfilter" }, null, -1)),
+                  l[4] || (l[4] = pt("   ", -1)),
+                  F("div", Sn, [
+                    F("input", {
                       id: "addsearch",
                       class: "form-control",
-                      placeholder: c(b)("Filter"),
+                      placeholder: C(G)("Filter"),
                       role: "searchbox",
                       type: "text",
                       size: "15",
-                      onInput: ge,
-                      onKeydown: ve
-                    }, null, 40, ln),
-                    M((z(), C("button", {
+                      onInput: J,
+                      onKeydown: K
+                    }, null, 40, En),
+                    nt((Q(), V("button", {
                       class: "input-group-text",
                       type: "button",
                       "data-bs-placement": "top",
                       "data-bs-offset": "0,5",
-                      onClick: se
-                    }, [...k[2] || (k[2] = [
-                      l("i", { class: "fa fa-filter" }, null, -1)
+                      onClick: H
+                    }, [...l[2] || (l[2] = [
+                      F("i", { class: "fa fa-filter" }, null, -1)
                     ])])), [
-                      [O, c(b)("Filter editor")]
+                      [k, C(G)("Filter editor")]
                     ]),
-                    M((z(), C("span", dn, [
-                      l("span", { innerHTML: G.value }, null, 8, un)
+                    nt((Q(), V("span", Dn, [
+                      F("span", { innerHTML: j.value }, null, 8, An)
                     ])), [
-                      [O, c(j)(c(b)("Bookmark your favorite report configurations"))]
+                      [k, C(et)(C(G)("Bookmark your favorite report configurations"))]
                     ])
                   ]),
-                  M((z(), C("div", cn, [
-                    l("div", null, [
-                      l("i", {
+                  nt((Q(), V("div", Bn, [
+                    F("div", null, [
+                      F("i", {
                         id: "resetfilter",
-                        onClick: K,
+                        onClick: z,
                         class: "fa fa-times fs-6"
                       })
                     ])
                   ])), [
-                    [O, c(j)(c(b)("clear filters"))]
+                    [k, C(et)(C(G)("clear filters"))]
                   ])
-                ])) : B("", !0),
-                k[6] || (k[6] = Z("   ", -1)),
-                k[7] || (k[7] = l("span", { id: "curerror" }, null, -1))
+                ])) : dt("", !0),
+                l[6] || (l[6] = pt("   ", -1)),
+                l[7] || (l[7] = F("span", { id: "curerror" }, null, -1))
               ])
             ])
           ]),
-          l("div", pn, [
-            h.value ? (z(), C("h1", fn, [
-              M((z(), C("a", {
+          F("div", Pn, [
+            y.value ? (Q(), V("h1", Rn, [
+              nt((Q(), V("a", {
                 class: "ms-1",
-                href: "/static/doc/" + h.value,
+                href: "/static/doc/" + y.value,
                 target: "_blank",
                 "data-bs-placement": "top",
                 "data-bs-offset": "0,7"
-              }, [...k[8] || (k[8] = [
-                l("span", { class: "fa fa-question" }, null, -1)
-              ])], 8, mn)), [
-                [O, c(j)(c(b)("help"))]
+              }, [...l[8] || (l[8] = [
+                F("span", { class: "fa fa-question" }, null, -1)
+              ])], 8, jn)), [
+                [k, C(et)(C(G)("help"))]
               ])
-            ])) : B("", !0)
+            ])) : dt("", !0)
           ])
         ]),
-        l("div", wn, [
-          l("div", hn, [
-            !e.meta.is_popup && y.value.editable && p.value.haschangeperm ? (z(), C(ce, { key: 0 }, [
-              M((z(), C("span", gn, [
-                l("button", {
+        F("div", qn, [
+          F("div", Ln, [
+            !t.meta.is_popup && m.value.editable && f.value.haschangeperm ? (Q(), V($t, { key: 0 }, [
+              nt((Q(), V("span", In, [
+                F("button", {
                   class: "btn btn-primary",
                   disabled: "",
                   id: "save",
-                  onClick: te,
-                  innerHTML: c(j)(c(b)("Save"))
-                }, null, 8, bn)
+                  onClick: g,
+                  innerHTML: C(et)(C(G)("Save"))
+                }, null, 8, Gn)
               ])), [
-                [O, c(j)(c(b)("save changes"))]
+                [k, C(et)(C(G)("save changes"))]
               ]),
-              M((z(), C("span", yn, [
-                l("button", {
+              nt((Q(), V("span", Nn, [
+                F("button", {
                   class: "btn btn-primary",
                   disabled: "",
                   id: "undo",
-                  onClick: ae,
-                  innerHTML: c(j)(c(b)("Undo"))
-                }, null, 8, vn)
+                  onClick: b,
+                  innerHTML: C(et)(C(G)("Undo"))
+                }, null, 8, Un)
               ])), [
-                [O, c(j)(c(b)("undo changes"))]
+                [k, C(et)(C(G)("undo changes"))]
               ])
-            ], 64)) : B("", !0)
+            ], 64)) : dt("", !0)
           ]),
-          l("div", _n, [
-            y.value.hasTimeBuckets && !u.value ? (z(), C("div", kn, [
-              M((z(), C("button", {
+          F("div", Qn, [
+            m.value.hasTimeBuckets && !w.value ? (Q(), V("div", Wn, [
+              nt((Q(), V("button", {
                 "data-bs-placement": "top",
-                class: De(["btn", "btn-sm", "btn-primary", s.value === "table" ? "active" : ""]),
+                class: Wt(["btn", "btn-sm", "btn-primary", u.value === "table" ? "active" : ""]),
                 type: "button",
                 id: "gridmode",
                 name: "mode",
-                onClick: k[0] || (k[0] = (P) => D("table"))
-              }, [...k[9] || (k[9] = [
-                l("span", {
+                onClick: l[0] || (l[0] = (T) => r("table"))
+              }, [...l[9] || (l[9] = [
+                F("span", {
                   class: "fa fa-table fa-lg",
                   style: { margin: "2px 0 3px 0" }
                 }, null, -1)
               ])], 2)), [
-                [O, c(j)(c(b)("display table"))]
+                [k, C(et)(C(G)("display table"))]
               ]),
-              M((z(), C("button", {
+              nt((Q(), V("button", {
                 "data-bs-placement": "top",
-                class: De(["btn", "btn-sm", "btn-primary", s.value === "graph" ? "active" : ""]),
+                class: Wt(["btn", "btn-sm", "btn-primary", u.value === "graph" ? "active" : ""]),
                 type: "button",
                 id: "graphmode",
                 name: "mode",
-                onClick: k[1] || (k[1] = (P) => D("graph"))
-              }, [...k[10] || (k[10] = [
-                l("span", {
+                onClick: l[1] || (l[1] = (T) => r("graph"))
+              }, [...l[10] || (l[10] = [
+                F("span", {
                   class: "fa fa-picture-o fa-lg",
                   style: { margin: "2px 0 3px 0" }
                 }, null, -1)
               ])], 2)), [
-                [O, c(j)(c(b)("display graph"))]
+                [k, C(et)(C(G)("display graph"))]
               ])
-            ])) : B("", !0),
-            y.value.hasTimeBuckets ? M((z(), C("button", {
+            ])) : dt("", !0),
+            m.value.hasTimeBuckets ? nt((Q(), V("button", {
               key: 1,
               class: "btn btn-sm btn-primary",
-              onClick: V,
+              onClick: h,
               "data-bs-placement": "top"
-            }, [...k[11] || (k[11] = [
-              l("span", { class: "fa fa-clock-o" }, null, -1)
+            }, [...l[11] || (l[11] = [
+              F("span", { class: "fa fa-clock-o" }, null, -1)
             ])])), [
-              [O, c(j)(c(b)("set time horizon"))]
-            ]) : B("", !0),
-            y.value.editable && p.value.haschangeperm ? M((z(), C("button", {
+              [k, C(et)(C(G)("set time horizon"))]
+            ]) : dt("", !0),
+            m.value.editable && f.value.haschangeperm ? nt((Q(), V("button", {
               key: 2,
               class: "btn btn-sm d-none d-md-inline-block btn-primary",
-              onClick: oe,
+              onClick: I,
               "data-bs-placement": "top"
-            }, [...k[12] || (k[12] = [
-              l("span", {
+            }, [...l[12] || (l[12] = [
+              F("span", {
                 id: "csvimport",
                 class: "fa fa-arrow-up"
               }, null, -1)
             ])])), [
-              [O, c(j)(c(b)("Import CSV or Excel file"))]
-            ]) : B("", !0),
-            M((z(), C("button", {
+              [k, C(et)(C(G)("Import CSV or Excel file"))]
+            ]) : dt("", !0),
+            nt((Q(), V("button", {
               class: "btn btn-sm btn-primary",
-              onClick: ne,
+              onClick: O,
               "data-bs-placement": "top"
-            }, [...k[13] || (k[13] = [
-              l("span", { class: "fa fa-arrow-down" }, null, -1)
+            }, [...l[13] || (l[13] = [
+              F("span", { class: "fa fa-arrow-down" }, null, -1)
             ])])), [
-              [O, c(j)(c(b)("export as CSV or Excel file"))]
+              [k, C(et)(C(G)("export as CSV or Excel file"))]
             ]),
-            M((z(), C("button", {
+            nt((Q(), V("button", {
               class: "btn btn-sm btn-primary",
-              onClick: ue,
+              onClick: S,
               "data-bs-placement": "top"
-            }, [...k[14] || (k[14] = [
-              l("span", { class: "fa fa-wrench" }, null, -1)
+            }, [...l[14] || (l[14] = [
+              F("span", { class: "fa fa-wrench" }, null, -1)
             ])])), [
-              [O, c(j)(c(b)("customize"))]
+              [k, C(et)(C(G)("customize"))]
             ])
           ])
         ]),
-        u.value ? (z(), C("div", xn)) : B("", !0),
-        k[15] || (k[15] = Qe('<div class="row"><div id="content-main" class="col-md-12" style="min-height:150px;margin-top:0.7em;"><table id="grid" class="table table-striped pivotgrid"></table></div><div id="gridpager" class="col-md-12"></div></div><svg width="0" height="0"><defs id="gradients"></defs></svg>', 2))
+        w.value ? (Q(), V("div", Vn)) : dt("", !0),
+        l[15] || (l[15] = oe('<div class="row"><div id="content-main" class="col-md-12" style="min-height:150px;margin-top:0.7em;"><table id="grid" class="table table-striped pivotgrid"></table></div><div id="gridpager" class="col-md-12"></div></div><svg width="0" height="0"><defs id="gradients"></defs></svg>', 2))
       ]);
     };
   }
-}, $n = {
+}, Kn = {
   id: "timebuckets",
   class: "modal fade",
   role: "dialog",
   tabindex: "-1"
-}, zn = { class: "modal-dialog" }, Cn = {
+}, Jn = { class: "modal-dialog" }, Xn = {
   class: "modal-content",
   style: { width: "500px" }
-}, Tn = { class: "modal-header" }, Sn = { class: "modal-title" }, jn = ["aria-label"], Fn = { class: "modal-body" }, Mn = {
+}, Yn = { class: "modal-header" }, Zn = { class: "modal-title" }, to = ["aria-label"], eo = { class: "modal-body" }, no = {
   class: "row",
   style: { "padding-bottom": "15px" }
-}, En = { class: "col" }, Ln = {
+}, oo = { class: "col" }, ro = {
   class: "dropdown",
   style: { display: "inline" }
-}, On = {
+}, ao = {
   class: "form-control d-inline w-auto dropdown-toggle",
   type: "button",
   id: "horizonbuckets1",
   "data-bs-toggle": "dropdown",
   "aria-haspopup": "true",
   "aria-expanded": "true"
-}, An = {
+}, io = {
   class: "dropdown-menu",
   id: "horizonbucketsul"
-}, Rn = ["onClick"], Dn = { class: "row mb-3" }, Gn = { class: "col" }, qn = ["checked"], Pn = { class: "row" }, Nn = { class: "col" }, In = ["checked"], Un = {
+}, so = ["onClick"], lo = { class: "row mb-3" }, co = { class: "col" }, po = ["checked"], uo = { class: "row" }, fo = { class: "col" }, mo = ["checked"], ho = {
   class: "dropdown",
   style: { display: "inline" }
-}, Hn = {
+}, go = {
   style: { "padding-left": "6px", "padding-right": "6px" },
   class: "form-control w-auto d-inline dropdown-toggle",
   type: "button",
@@ -1985,216 +3055,303 @@ const nn = { class: "row mt-3" }, on = { class: "col" }, rn = { style: { positio
   "data-bs-toggle": "dropdown",
   "aria-haspopup": "true",
   "aria-expanded": "false"
-}, Bn = {
+}, wo = {
   class: "dropdown-menu",
   id: "horizonunitul",
   style: { top: "auto" }
-}, Wn = { class: "modal-footer justify-content-between" }, Qn = {
+}, bo = { class: "modal-footer justify-content-between" }, _o = {
   type: "button",
   class: "btn btn-secondary",
   "data-bs-dismiss": "modal"
-}, uo = {
+}, jo = {
   __name: "TimeBucketsModal",
-  setup(e) {
-    const t = Ee(), { horizon: o } = et(t), w = W(() => o.value.buckets || []), y = ee(o.value.user.horizonbuckets || ""), p = ee(o.value.user.horizonstart || ""), T = ee(o.value.user.horizonend || ""), h = ee(!!o.value.user.horizontype), s = ee(o.value.user.horizonbefore || 0), u = ee(o.value.user.horizonlength || 12), _ = ee(o.value.user.horizonunit || "day"), R = W(() => _.value === "week" ? b("weeks") : _.value === "month" ? b("months") : b("days"));
-    Ue(
-      () => o.value.user,
-      (L) => {
-        L && (y.value = L.horizonbuckets || y.value, p.value = L.horizonstart || p.value, T.value = L.horizonend || T.value, h.value = !!L.horizontype, s.value = L.horizonbefore ?? s.value, u.value = L.horizonlength ?? u.value, _.value = L.horizonunit || _.value);
+  setup(t) {
+    const e = St(), { horizon: n } = fe(e), a = st(() => n.value.buckets || []), m = gt(n.value.user.horizonbuckets || ""), f = gt(n.value.user.horizonstart || ""), v = gt(n.value.user.horizonend || ""), y = gt(!!n.value.user.horizontype), u = gt(n.value.user.horizonbefore || 0), w = gt(n.value.user.horizonlength || 12), M = gt(n.value.user.horizonunit || "day"), B = st(() => M.value === "week" ? G("weeks") : M.value === "month" ? G("months") : G("days"));
+    At(
+      () => n.value.user,
+      (x) => {
+        x && (m.value = x.horizonbuckets || m.value, f.value = x.horizonstart || f.value, v.value = x.horizonend || v.value, y.value = !!x.horizontype, u.value = x.horizonbefore ?? u.value, w.value = x.horizonlength ?? w.value, M.value = x.horizonunit || M.value);
       }
     );
-    async function G() {
+    async function j() {
       try {
-        await t.saveHorizon({
-          horizonbuckets: y.value,
-          horizonstart: p.value || "",
-          horizonend: T.value || "",
-          horizontype: h.value ? "1" : "0",
-          horizonbefore: String(s.value ?? 0),
-          horizonlength: String(u.value ?? 1),
-          horizonunit: _.value
+        await e.saveHorizon({
+          horizonbuckets: m.value,
+          horizonstart: f.value || "",
+          horizonend: v.value || "",
+          horizontype: y.value ? "1" : "0",
+          horizonbefore: String(u.value ?? 0),
+          horizonlength: String(w.value ?? 1),
+          horizonunit: M.value
         });
-      } catch (L) {
-        console.error("Failed to save the time horizon", L);
+      } catch (x) {
+        console.error("Failed to save the time horizon", x);
       }
       window.location.reload();
     }
-    return (L, $) => (z(), C("div", $n, [
-      l("div", zn, [
-        l("div", Cn, [
-          l("div", Tn, [
-            l("h5", Sn, U(c(j)(c(b)("time buckets"))), 1),
-            l("button", {
+    return (x, d) => (Q(), V("div", Kn, [
+      F("div", Jn, [
+        F("div", Xn, [
+          F("div", Yn, [
+            F("h5", Zn, at(C(et)(C(G)("time buckets"))), 1),
+            F("button", {
               type: "button",
               class: "btn-close",
               "data-bs-dismiss": "modal",
-              "aria-label": c(b)("Close")
-            }, null, 8, jn)
+              "aria-label": C(G)("Close")
+            }, null, 8, to)
           ]),
-          l("div", Fn, [
-            l("div", Mn, [
-              l("div", En, [
-                Z(U(c(j)(c(b)("bucket size"))) + "   ", 1),
-                l("div", Ln, [
-                  l("button", On, [
-                    Z(U(y.value) + "  ", 1),
-                    $[9] || ($[9] = l("span", { class: "caret" }, null, -1))
+          F("div", eo, [
+            F("div", no, [
+              F("div", oo, [
+                pt(at(C(et)(C(G)("bucket size"))) + "   ", 1),
+                F("div", ro, [
+                  F("button", ao, [
+                    pt(at(m.value) + "  ", 1),
+                    d[9] || (d[9] = F("span", { class: "caret" }, null, -1))
                   ]),
-                  l("ul", An, [
-                    (z(!0), C(ce, null, We(w.value, (x) => (z(), C("li", { key: x }, [
-                      l("a", {
+                  F("ul", io, [
+                    (Q(!0), V($t, null, ne(a.value, ($) => (Q(), V("li", { key: $ }, [
+                      F("a", {
                         class: "dropdown-item",
                         href: "#",
-                        onClick: ke((I) => y.value = x, ["prevent"])
-                      }, U(c(b)(x)), 9, Rn)
+                        onClick: Tt((D) => m.value = $, ["prevent"])
+                      }, at(C(G)($)), 9, so)
                     ]))), 128))
                   ])
                 ])
               ])
             ]),
-            l("div", Dn, [
-              l("div", Gn, [
-                l("input", {
+            F("div", lo, [
+              F("div", co, [
+                F("input", {
                   type: "radio",
                   class: "ms-0 form-check-input align-text-bottom",
                   name: "horizontype",
                   value: "0",
-                  checked: !h.value,
-                  onChange: $[0] || ($[0] = (x) => h.value = !1)
-                }, null, 40, qn),
-                Z("   " + U(c(j)(c(b)("from"))) + "  ", 1),
-                M(l("input", {
+                  checked: !y.value,
+                  onChange: d[0] || (d[0] = ($) => y.value = !1)
+                }, null, 40, po),
+                pt("   " + at(C(et)(C(G)("from"))) + "  ", 1),
+                nt(F("input", {
                   name: "horizonstart",
                   type: "date",
                   class: "form-control w-auto d-inline",
-                  "onUpdate:modelValue": $[1] || ($[1] = (x) => p.value = x)
+                  "onUpdate:modelValue": d[1] || (d[1] = ($) => f.value = $)
                 }, null, 512), [
-                  [$e, p.value]
+                  [Dt, f.value]
                 ]),
-                Z("  " + U(c(b)("till")) + "  ", 1),
-                M(l("input", {
+                pt("  " + at(C(G)("till")) + "  ", 1),
+                nt(F("input", {
                   name: "horizonend",
                   type: "date",
                   class: "form-control w-auto d-inline",
-                  "onUpdate:modelValue": $[2] || ($[2] = (x) => T.value = x)
+                  "onUpdate:modelValue": d[2] || (d[2] = ($) => v.value = $)
                 }, null, 512), [
-                  [$e, T.value]
+                  [Dt, v.value]
                 ])
               ])
             ]),
-            l("div", Pn, [
-              l("div", Nn, [
-                l("input", {
+            F("div", uo, [
+              F("div", fo, [
+                F("input", {
                   type: "radio",
                   class: "ms-0 form-check-input align-text-bottom",
                   name: "horizontype",
                   value: "1",
-                  checked: h.value,
-                  onChange: $[3] || ($[3] = (x) => h.value = !0)
-                }, null, 40, In),
-                Z("   " + U(c(j)(c(b)("from"))) + " ", 1),
-                M(l("input", {
+                  checked: y.value,
+                  onChange: d[3] || (d[3] = ($) => y.value = !0)
+                }, null, 40, mo),
+                pt("   " + at(C(et)(C(G)("from"))) + " ", 1),
+                nt(F("input", {
                   style: { width: "4.5em" },
                   name: "horizonbefore",
                   type: "number",
                   class: "form-control d-inline arrows ps-2 pe-2",
                   min: "0",
                   max: "99",
-                  "onUpdate:modelValue": $[4] || ($[4] = (x) => s.value = x)
+                  "onUpdate:modelValue": d[4] || (d[4] = ($) => u.value = $)
                 }, null, 512), [
                   [
-                    $e,
-                    s.value,
+                    Dt,
+                    u.value,
                     void 0,
                     { number: !0 }
                   ]
                 ]),
-                Z("  " + U(c(b)("before till")) + " ", 1),
-                M(l("input", {
+                pt("  " + at(C(G)("before till")) + " ", 1),
+                nt(F("input", {
                   style: { width: "4.5em" },
                   name: "horizonlength",
                   type: "number",
                   class: "form-control d-inline arrows ps-2 pe-2",
                   min: "1",
                   max: "99",
-                  "onUpdate:modelValue": $[5] || ($[5] = (x) => u.value = x)
+                  "onUpdate:modelValue": d[5] || (d[5] = ($) => w.value = $)
                 }, null, 512), [
                   [
-                    $e,
-                    u.value,
+                    Dt,
+                    w.value,
                     void 0,
                     { number: !0 }
                   ]
                 ]),
-                $[10] || ($[10] = Z("  ", -1)),
-                l("div", Un, [
-                  l("button", Hn, U(R.value), 1),
-                  l("ul", Bn, [
-                    l("li", null, [
-                      l("a", {
+                d[10] || (d[10] = pt("  ", -1)),
+                F("div", ho, [
+                  F("button", go, at(B.value), 1),
+                  F("ul", wo, [
+                    F("li", null, [
+                      F("a", {
                         class: "dropdown-item",
                         href: "#",
-                        onClick: $[6] || ($[6] = ke((x) => _.value = "day", ["prevent"]))
-                      }, U(c(b)("days")), 1)
+                        onClick: d[6] || (d[6] = Tt(($) => M.value = "day", ["prevent"]))
+                      }, at(C(G)("days")), 1)
                     ]),
-                    l("li", null, [
-                      l("a", {
+                    F("li", null, [
+                      F("a", {
                         class: "dropdown-item",
                         href: "#",
-                        onClick: $[7] || ($[7] = ke((x) => _.value = "week", ["prevent"]))
-                      }, U(c(b)("weeks")), 1)
+                        onClick: d[7] || (d[7] = Tt(($) => M.value = "week", ["prevent"]))
+                      }, at(C(G)("weeks")), 1)
                     ]),
-                    l("li", null, [
-                      l("a", {
+                    F("li", null, [
+                      F("a", {
                         class: "dropdown-item",
                         href: "#",
-                        onClick: $[8] || ($[8] = ke((x) => _.value = "month", ["prevent"]))
-                      }, U(c(b)("months")), 1)
+                        onClick: d[8] || (d[8] = Tt(($) => M.value = "month", ["prevent"]))
+                      }, at(C(G)("months")), 1)
                     ])
                   ])
                 ]),
-                Z("  " + U(c(b)("after current date")), 1)
+                pt("  " + at(C(G)("after current date")), 1)
               ])
             ])
           ]),
-          l("div", Wn, [
-            l("button", Qn, U(c(j)(c(b)("Cancel"))), 1),
-            l("button", {
+          F("div", bo, [
+            F("button", _o, at(C(et)(C(G)("Cancel"))), 1),
+            F("button", {
               type: "button",
               class: "btn btn-primary",
-              onClick: G
-            }, U(c(b)("OK")), 1)
+              onClick: j
+            }, at(C(G)("OK")), 1)
           ])
         ])
       ])
     ]));
   }
+}, yo = {
+  class: "alert alert-warning mt-4",
+  role: "alert"
+}, vo = ["href"], ce = {
+  __name: "NotFound",
+  setup(t) {
+    const e = St(), n = st(() => e.base);
+    return (a, m) => (Q(), V("div", yo, [
+      pt(at(C(G)("Page not found:")) + " " + at(a.$route.path) + ". ", 1),
+      F("a", {
+        href: n.value + "/",
+        class: "text-decoration-underline ms-2"
+      }, at(C(G)("Back to dashboard")), 9, vo)
+    ]));
+  }
+}, ko = {
+  key: 0,
+  class: "text-center mt-5"
+}, xo = {
+  key: 2,
+  class: "alert alert-danger m-3",
+  role: "alert"
+}, qo = {
+  __name: "GridReportView",
+  setup(t) {
+    const { meta: e, loading: n, error: a, isNotFound: m, reload: f, origin: v, search: y } = ie(["grid", "pegging"]);
+    return (u, w) => (Q(), V("div", null, [
+      C(n) ? (Q(), V("div", ko, [...w[1] || (w[1] = [
+        F("div", {
+          class: "spinner-border",
+          role: "status",
+          "aria-hidden": "true"
+        }, null, -1)
+      ])])) : C(m) ? (Q(), Bt(ce, { key: 1 })) : C(a) ? (Q(), V("div", xo, [
+        pt(at(C(G)("Failed to load this report.")) + " ", 1),
+        F("a", {
+          href: "",
+          class: "text-decoration-underline ms-2",
+          onClick: w[0] || (w[0] = Tt((...M) => C(f) && C(f)(...M), ["prevent"]))
+        }, at(C(G)("Retry")), 1)
+      ])) : C(e) ? (Q(), Bt(bn, {
+        key: 3,
+        meta: C(e),
+        origin: C(v),
+        search: C(y)
+      }, null, 8, ["meta", "origin", "search"])) : dt("", !0)
+    ]));
+  }
+}, $o = {
+  key: 0,
+  class: "text-center mt-5"
+}, Co = {
+  key: 2,
+  class: "alert alert-danger m-3",
+  role: "alert"
+}, Lo = {
+  __name: "PivotReportView",
+  setup(t) {
+    const { meta: e, loading: n, error: a, isNotFound: m, reload: f, origin: v, search: y } = ie(["pivot"]);
+    return (u, w) => (Q(), V("div", null, [
+      C(n) ? (Q(), V("div", $o, [...w[1] || (w[1] = [
+        F("div", {
+          class: "spinner-border",
+          role: "status",
+          "aria-hidden": "true"
+        }, null, -1)
+      ])])) : C(m) ? (Q(), Bt(ce, { key: 1 })) : C(a) ? (Q(), V("div", Co, [
+        pt(at(C(G)("Failed to load this report.")) + " ", 1),
+        F("a", {
+          href: "",
+          class: "text-decoration-underline ms-2",
+          onClick: w[0] || (w[0] = Tt((...M) => C(f) && C(f)(...M), ["prevent"]))
+        }, at(C(G)("Retry")), 1)
+      ])) : C(e) ? (Q(), Bt(Hn, {
+        key: 3,
+        meta: C(e),
+        origin: C(v),
+        search: C(y)
+      }, null, 8, ["meta", "origin", "search"])) : dt("", !0)
+    ]));
+  }
 };
 export {
-  ao as FreppleGrid,
-  lo as FrepplePivotGrid,
-  Zn as OP_MOUNT,
-  eo as OP_MOUNTED,
-  to as OP_UNMOUNT,
-  no as OP_UNMOUNTED,
-  ro as REQUIRED_D3,
-  Ge as THEME_BOOTSTRAP_ID,
-  qe as THEME_FONTS_ID,
-  uo as TimeBucketsModal,
-  he as apiFetch,
-  Jn as apiGet,
-  it as apiPost,
-  Ne as applyTheme,
-  j as capfirst,
-  lt as ensureD3,
-  ot as getCsrfToken,
-  Yn as interpolate,
-  Ke as isD3Ready,
-  oo as requestWidget,
-  Ve as resolveD3,
-  dt as resolveGraph,
-  b as t,
-  Ee as useBootstrapStore,
-  io as useD3,
-  so as useReportMeta
+  bn as FreppleGrid,
+  Hn as FrepplePivotGrid,
+  qo as GridReportView,
+  ce as NotFound,
+  So as OP_MOUNT,
+  Eo as OP_MOUNTED,
+  Do as OP_UNMOUNT,
+  Ao as OP_UNMOUNTED,
+  Lo as PivotReportView,
+  Po as REQUIRED_D3,
+  Vt as THEME_BOOTSTRAP_ID,
+  Ht as THEME_FONTS_ID,
+  jo as TimeBucketsModal,
+  Ct as apiFetch,
+  zo as apiGet,
+  ye as apiPost,
+  Jt as applyTheme,
+  et as capfirst,
+  xt as ensureD3,
+  Ce as fetchReportPreferences,
+  be as getCsrfToken,
+  To as interpolate,
+  ae as isD3Ready,
+  se as publishPreferences,
+  Bo as requestWidget,
+  re as resolveD3,
+  xe as resolveGraph,
+  G as t,
+  Ro as useD3,
+  $e as useReportMeta,
+  ie as useReportScreen,
+  St as useSpaStore
 };

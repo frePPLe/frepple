@@ -14,7 +14,7 @@ function initialBreadcrumbs() {
  * Global shell state: user, scenario, theme, language, menu, horizon,
  * C++ webservice context and the breadcrumb trail.
  */
-export const useBootstrapStore = defineStore('bootstrap', {
+export const useSpaStore = defineStore('spa', {
   state: () => ({
     base: (window.__SPA__ && window.__SPA__.base) || '/spa',
     prefix: '',

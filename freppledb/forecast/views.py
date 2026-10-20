@@ -39,6 +39,7 @@ from django.http import (
     HttpResponseNotFound,
     HttpResponseNotAllowed,
     HttpResponseServerError,
+    JsonResponse,
 )
 from django.shortcuts import render
 from django.utils.encoding import force_str
@@ -2583,6 +2584,24 @@ class ForecastEditor:
                 "reportclass": ForecastEditor,
             }
         )
+        if request.GET.get("format") == "json":
+            # Context of the editor for the SPA, which mounts the same Vue
+            # app (freppledb/forecast/frontend) inside its shell. The
+            # preferences are not included: the SPA reads them from the
+            # settings endpoint, like it does for every other screen.
+            return JsonResponse(
+                {
+                    "title": ctx["title"],
+                    "bucketnames": list(bucketlevels),
+                    "bucketsperyear": json.loads(ctx["bucketsperyear"]),
+                    "currentbucket": currentbucket,
+                    "currentdate": ctx["currentdate"],
+                    "measures": json.loads(ctx["measures"]),
+                    "token": ctx.get("token"),
+                    "port": ctx.get("port"),
+                    "proxied": ctx.get("proxied"),
+                }
+            )
         return render(
             request,
             "forecast.html",

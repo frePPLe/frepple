@@ -954,7 +954,6 @@ class GridReport(View):
             "mode",
             "actions",
         }
-        prefs = context.get("preferences") or {}
         extra = {
             k: cls._json_safe(v) for k, v in context.items() if k not in known
         }
@@ -1000,8 +999,6 @@ class GridReport(View):
             "object_id": context.get("object_id"),
             "args": [force_str(a) for a in (context.get("args", args) or ())],
             "filters": cls._json_safe(context.get("filters")),
-            "preferences": cls._json_safe(prefs),
-            "favorites": cls._json_safe(prefs.get("favorites") or {}),
             "bucketnames": list(context.get("bucketnames") or []),
             "scenario_permissions": cls._json_safe(
                 context.get("scenario_permissions") or []

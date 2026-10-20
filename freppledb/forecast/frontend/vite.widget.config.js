@@ -33,7 +33,7 @@ export default defineConfig(
         output: {
           entryFileNames: 'forecast/[name].js',
           chunkFileNames: 'forecast/[name].js',
-          assetFileNames: '[name].[ext]'
+          assetFileNames: 'forecast/[name].[ext]'
         }
       }
     },

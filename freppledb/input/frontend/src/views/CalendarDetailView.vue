@@ -60,7 +60,7 @@
 <script setup>
 import { ref, computed, onBeforeUnmount } from 'vue'
 import { FreppleGrid } from '@spa'
-import { useBootstrapStore } from '@spa'
+import { useSpaStore } from '@spa'
 import { createCalendarDetailRenderer } from '../charts/calendardetail'
 import { apiFetch } from '@spa'
 import { t, capfirst } from '@spa'
@@ -71,7 +71,7 @@ const props = defineProps({
   search: { type: String, default: '' },
 })
 
-const store = useBootstrapStore()
+const store = useSpaStore()
 const hasAddPerm = computed(() => !!(props.meta.permissions && props.meta.permissions.hasaddperm))
 
 const weekdays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']

@@ -1,0 +1,106 @@
+/*
+ * Shared plumbing for the SPA report screens.
+ *
+ * A route is declared for one specific kind of report. This composable
+ * resolves the report metadata of the current route and reports back
+ * whether the URL really serves that kind of report: when the backend
+ * answers with another kind of report, or with a page that is not a report
+ * at all, the URL does not exist in the SPA and the screen shows a 404.
+ *
+ * The preferences of the report are a document of their own. The server
+ * rendered pages publish them as window.preferences, the SPA fetches them
+ * from the settings endpoint - in parallel with the metadata - so that both
+ * documents can be refreshed independently.
+ */
+
+import { computed, ref, shallowRef, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { useSpaStore } from '../stores/spaStore'
+import { useReportMeta } from './useReportMeta'
+import { apiFetch } from '../api/client'
+
+/**
+ * The preference document of a report.
+ *
+ * The same document the server rendered pages publish as window.preferences.
+ * A report without preferences is perfectly valid: an empty document is
+ * returned in that case.
+ */
+export async function fetchReportPreferences(store, reportKey) {
+  if (!reportKey) return {}
+  try {
+    const data = await apiFetch(
+      '/settings/?reportkey=' + encodeURIComponent(reportKey),
+      {},
+      store,
+    )
+    return data && typeof data === 'object' ? data : {}
+  } catch (error) {
+    return {}
+  }
+}
+
+export function useReportScreen(expectedTypes) {
+  const route = useRoute()
+  const store = useSpaStore()
+  const pathRef = computed(() => route.fullPath)
+  const {
+    meta: reportMeta,
+    loading,
+    error,
+    htmlFallback,
+    reload,
+  } = useReportMeta(store, pathRef)
+
+  // The preference document of the report, keyed by the report key that the
+  // route declares. It is a plain document: it is published as a global and
+  // shared with the legacy preference services, so it is not made reactive.
+  const preferences = shallowRef(null)
+  const preferencesLoading = ref(false)
+
+  async function fetchPreferences() {
+    const reportKey = route.meta.reportKey
+    if (!reportKey) {
+      preferences.value = null
+      return
+    }
+    preferencesLoading.value = true
+    try {
+      preferences.value = await fetchReportPreferences(store, reportKey)
+    } finally {
+      preferencesLoading.value = false
+    }
+  }
+
+  watch(pathRef, fetchPreferences, { immediate: true })
+
+  const origin = computed(() => store.prefix + route.path)
+  const search = computed(() => route.fullPath.slice(route.path.length))
+
+  // The metadata with the preferences of the user merged in, the shape the
+  // report screens consume.
+  const meta = computed(() => {
+    const value = reportMeta.value
+    if (!value) return null
+    // Wait for the preferences: the screens publish them as globals.
+    if (preferencesLoading.value) return null
+    const prefs = preferences.value || {}
+    return { ...value, preferences: prefs, favorites: prefs.favorites || {} }
+  })
+
+  const isNotFound = computed(
+    () =>
+      !!htmlFallback.value ||
+      (!!meta.value && !expectedTypes.includes(meta.value.report_type)),
+  )
+
+  // The title of the report is only known once the metadata is loaded.
+  watch(
+    () => reportMeta.value,
+    (value) => {
+      if (value && value.title) store.pushCrumb(value.title, route.fullPath)
+    },
+  )
+
+  return { meta, loading, error, isNotFound, reload, origin, search, route }
+}

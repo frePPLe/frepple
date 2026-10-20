@@ -1,14 +1,14 @@
 # frePPLe SPA conversion notes
 
 Architecture boundary and per-screen status for the Vue single-page
-application (`freppledb/spa`, `freppledb/common/frontend/spa`).
+application (`freppledb/spa`).
 
 ## Boundary: admin forms stay in Django
 
 Django admin/CRUD forms are **never** rendered in Vue. The Vue SPA renders
 reports, dashboards, consoles and editors; all form-based screens stay
-server-rendered and the SPA bridges to them via `useReportMeta`
-`htmlFallback` → `ReportView` full-page navigation.
+server-rendered and are opened on the server (the navigation bar only keeps a
+URL in the shell when the SPA has a route for it).
 
 **Intentionally server-rendered (do not port to Vue):**
 
@@ -18,6 +18,45 @@ server-rendered and the SPA bridges to them via `useReportMeta`
 - `data/login/`, password reset/confirm/change.
 - `/preferences/`.
 - Gantt mode, REST API browser, `uploads/`, `jsi18n/`, `svc/`.
+
+## Routes: explicit, no dispatcher
+
+The SPA has **no catch-all dispatcher**. Every screen it serves has an
+explicit route in the route table of the Django app that owns the report:
+
+- `freppledb/spa/frontend/src/apps/common/router.js` — shell screens and the
+  common grids.
+- `freppledb/<app>/frontend/src/router.js` — the routes of that app, loaded
+  dynamically by `freppledb/spa/frontend/src/router/apps.js`.
+
+A URL without a route does not exist in the SPA: the shell answers with the
+`NotFound` page. The route tables mirror the Django url patterns, and
+`freppledb/spa/tests/test_routes.py` fails when they drift apart (a new
+Django report without a route, or a route without a server URL).
+
+The screens themselves are rendered by five reusable views: `GridReportView`
+and `PivotReportView` in the shell, `OperationPlanReportView`,
+`CalendarDetailReportView` and `PathReportView` in the input app. They
+resolve `?format=meta` of the current route and show the 404 page when the
+backend answers with another kind of report.
+
+## Preferences: a document of their own
+
+The report metadata (`?format=meta`) and the preferences of the user are two
+separate requests, like the server rendered page (which publishes the
+preferences as `window.preferences`) and its data request:
+
+- `?format=meta` — the metadata of the report: the columns, the title, the
+  permissions, the time buckets, ...
+- `GET /settings/?reportkey=<key>` — the preference document of the report:
+  the column layout, the filter, the page, the favorites. The report key is
+  declared by the route (`meta.reportKey`), so that both requests can be
+  fired in parallel.
+
+`freppledb/spa/frontend/src/composables/useReportScreen.js` merges both into
+the metadata the screens consume. The favorites are part of the preference
+document: `window.preferences.favorites` and `window.favorites` point at the
+same object, so that a preference write does not drop a favorite.
 
 ## Native in the SPA
 
@@ -34,22 +73,61 @@ server-rendered and the SPA bridges to them via `useReportMeta`
 | Supply path (collapse / level controls) | native |
 | Execute (launch tasks) | native |
 | Execute SQL | native |
+| Forecast editor (hosted widget) | native |
 | Report manager (SQL editor) | native |
 | Apps | native |
 | Inbox | native |
 
+## Hosted widgets
+
+Two screens host a prebuilt app bundle instead of reimplementing it: the
+operationplan detail panel (`/static/input/main.js`) and the forecast editor
+(`/static/forecast/main.js`, wrapped by
+`freppledb/forecast/frontend/src/views/ForecastEditorView.vue`).
+
+The bundle is loaded once, so it owns a request/response protocol over
+CustomEvents: the SPA dispatches `mount-request` with the host element and
+waits for `mounted`, and `unmount-request` on navigation. The classical pages
+that embed the same bundle keep their own mount-on-ready path.
+
+The forecast editor needs globals that the classic page publishes inline in
+`freppledb/forecast/templates/forecast.html`: the SPA view fetches the same
+context from `/forecast/editor/?format=json` and its preferences from
+`/settings/?reportkey=freppledb.forecast.planning`. Its stylesheet lives in
+`freppledb/forecast/frontend/src/assets/editor.css` and is linked by both
+pages (`/static/forecast/main.css`).
+
+Caveat: both bundles are loaded as **ES modules**, so their top-level
+bindings stay private. Charting does not bundle d3: the widget uses the d3
+the page loads (`js/d3.min.js`, included by the SPA shell and by the classic
+operationplan template) - bundling d3 v3 would require classic-script
+semantics and leak its bindings as globals. A test pins that the d3 of the
+shell survives the operationplan screen and that the forecast editor renders
+after an in-app navigation.
+
 ## Tests
 
-`./frepplectl.py test freppledb.spa --noinput` → 101 tests OK.
+`./frepplectl.py test freppledb.spa --noinput` → 140 tests OK.
 
 The boundary is pinned by:
 
+- `freppledb/spa/tests/test_routes.py`
+  - `test_every_native_report_has_a_route` (every native report has a route)
+  - `test_every_route_exists_on_the_server` (every route is a real URL)
+  - `test_report_keys_match_the_server` (the report key of a route is the key
+    of the Django report it serves)
+  - `test_pivot_renderers_match` / `test_grid_renderers_match` (the frontend
+    registries match `SPA_PIVOT_RENDERERS` / `SPA_GRID_RENDERERS`)
+- `freppledb/spa/tests/test_preferences.py`
+  - the metadata carries no preferences, the settings endpoint returns the
+    preference document of a report
 - `freppledb/spa/tests/test_redirect.py`
   - `test_admin_add_form_stays_server_rendered` (`/data/input/item/add/` → 200, `<form>`)
   - `test_password_reset_stays_server_rendered` (`/reset_password/` → 200, `<form>`)
   - `test_custom_template_not_redirected` (`/preferences/` → 200)
-- `freppledb/spa/tests/test_playwright_spa.py` `VueSpaDetailTest`
-  (SPA → legacy `/detail/…` + admin `<form>`, console gate clean)
+- `freppledb/spa/tests/test_playwright_spa.py` `VueSpaNotFoundTest`
+  (a URL without a route shows the 404 page, the SPA does not hand it over
+  to the server) and `VueSpaDetailTest` (the detail pages are server screens)
 
 ## Cleanup rule
 

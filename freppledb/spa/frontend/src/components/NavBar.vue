@@ -189,11 +189,11 @@
 import { ref, computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
-import { useBootstrapStore } from '../stores/bootstrap'
+import { useSpaStore } from '../stores/spaStore'
 import { getCsrfToken } from '../api/client'
 import { t, interpolate, capfirst } from '../i18n'
 
-const store = useBootstrapStore()
+const store = useSpaStore()
 const router = useRouter()
 const { user, menu, unreadMessages: unread, scenarios, currentScenario, prefix, base } = storeToRefs(store)
 
@@ -220,7 +220,8 @@ function itemHref(item) {
   if (!backend) return '#'
   // Hover/middle-click should resolve to the in-shell URL.
   if (item[1].window || /^(https?:)?\/\//.test(backend)) return backend
-  return base.value + spaPath(backend)
+  const path = spaPath(backend)
+  return hasSpaRoute(path) ? base.value + path : backend
 }
 
 /** Strip the scenario prefix from an absolute backend path. */
@@ -230,6 +231,23 @@ function spaPath(backendUrl) {
     return backendUrl.slice(p.length) || '/'
   }
   return backendUrl
+}
+
+/**
+ * True when the SPA serves this backend path itself.
+ *
+ * Only the URLs that have a route in the SPA stay in the shell. Everything
+ * else (admin forms, the forecast editor, the API browser, ...) is opened
+ * on the server, where Django renders it.
+ */
+function hasSpaRoute(path) {
+  try {
+    const resolved = router.resolve(path)
+    // The catch-all route matches every path: it means "not found".
+    return resolved.matched.length > 0 && resolved.name !== 'not-found'
+  } catch (error) {
+    return false
+  }
 }
 
 function menuGo(item) {
@@ -251,7 +269,9 @@ function menuGo(item) {
     window.open(url, '_blank', 'noopener')
     return
   }
-  router.push(spaPath(url))
+  const path = spaPath(url)
+  if (hasSpaRoute(path)) router.push(path)
+  else window.location.href = url
 }
 
 function selectDatabase(dbName) {

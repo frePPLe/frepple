@@ -85,8 +85,6 @@ class GridReportMetaTest(TestCase):
             "title",
             "model",
             "colmodel",
-            "preferences",
-            "favorites",
             "report",
             "permissions",
             "actions",
@@ -98,6 +96,10 @@ class GridReportMetaTest(TestCase):
         self.assertEqual(data["model"]["app_label"], "common")
         self.assertIn("hasTimeBuckets", data["report"])
         self.assertIn("hasaddperm", data["permissions"])
+        # The preferences of the user are a document of their own: they are
+        # fetched from the settings endpoint, not from the metadata.
+        self.assertNotIn("preferences", data)
+        self.assertNotIn("favorites", data)
 
     def test_item_meta(self):
         data = self._meta("/data/input/item/")

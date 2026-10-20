@@ -115,10 +115,10 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useBootstrapStore } from '../stores/bootstrap'
+import { useSpaStore } from '../stores/spaStore'
 import { t, capfirst } from '../i18n'
 
-const store = useBootstrapStore()
+const store = useSpaStore()
 const { horizon } = storeToRefs(store)
 
 const buckets = computed(() => horizon.value.buckets || [])

@@ -3,6 +3,7 @@
     <div v-if="loading" class="text-center mt-5">
       <div class="spinner-border" role="status" aria-hidden="true"></div>
     </div>
+    <not-found v-else-if="isNotFound" />
     <div v-else-if="error" class="alert alert-danger m-3" role="alert">
       {{ t('Failed to load this report.') }}
       <a href="" class="text-decoration-underline ms-2" @click.prevent="reload">{{ t('Retry') }}</a>
@@ -68,22 +69,18 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
-import { useBootstrapStore } from '@spa'
-import { useReportMeta } from '@spa'
+import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { useSpaStore } from '@spa'
+import { useReportScreen } from '@spa'
 import { apiFetch } from '@spa'
-import { FreppleGrid } from '@spa'
+import { FreppleGrid, NotFound } from '@spa'
 import { t, capfirst } from '@spa'
 
-const route = useRoute()
-const store = useBootstrapStore()
+const store = useSpaStore()
 
-const pathRef = computed(() => route.fullPath)
-const { meta, loading, error, htmlFallback, reload } = useReportMeta(store, pathRef)
-
-const origin = computed(() => store.prefix + route.path)
-const search = computed(() => route.fullPath.slice(route.path.length))
+// The execute screen shows a grid: the metadata and the preferences of the
+// report are resolved by the shared report screen.
+const { meta, loading, error, isNotFound, reload, origin, search } = useReportScreen(['grid'])
 
 const commands = ref({ column1: [], column2: [] })
 const cmdCollapsed = reactive({})
@@ -136,10 +133,6 @@ function toggleRefresh() {
 onMounted(async () => {
   await loadCommands()
   startRefresh()
-})
-
-watch(htmlFallback, (value) => {
-  if (value) window.location.href = store.prefix + value
 })
 
 onBeforeUnmount(stopRefresh)

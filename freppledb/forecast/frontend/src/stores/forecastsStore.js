@@ -372,23 +372,38 @@ export const useForecastsStore = defineStore('forecasts', {
       }
     },
 
+    /*
+     * Reload the trees and the details for the current measure and sequence.
+     *
+     * A failure is already reported in the error dialog by loadForecasts().
+     * It is swallowed here so that the callers (a computed getter, a click
+     * handler) never end up with an unhandled promise rejection.
+     */
+    async reloadForecasts() {
+      try {
+        const rawItemName = window.location.pathname.split('/editor/')[1];
+        if (rawItemName !== "") {
+          const itemName = decodeURIComponent(window.admin_unescape(rawItemName.replace(/\/$/, "")));
+          await this.loadForecasts(itemName, null, null);
+          this.itemTree.unshift(this.createFilteredRoot(itemName));
+          this.itemTree[0].expanded = 1;
+        } else {
+          await this.loadForecasts();
+          this.itemTree[0].expanded = 1;
+          this.locationTree[0].expanded = 1;
+          this.customerTree[0].expanded = 1;
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    },
+
     async setCurrentMeasure(measure, save = true) {
       if (this.currentMeasure === measure) return;
       this.currentMeasure = measure;
       if (this.currentSequence === null) return;
-
-      const rawItemName = window.location.pathname.split('/editor/')[1];
-      if (rawItemName !== "") {
-        const itemName = decodeURIComponent(window.admin_unescape(rawItemName.replace(/\/$/, "")));
-        await this.loadForecasts(itemName, null, null);
-        this.itemTree.unshift(this.createFilteredRoot(itemName));
-        this.itemTree[0].expanded = 1;
-      } else {
-        await this.loadForecasts();
-        this.itemTree[0].expanded = 1;
-        this.locationTree[0].expanded = 1;
-        this.customerTree[0].expanded = 1;
-      }
+      if (!(await this.reloadForecasts())) return;
       if (save) await this.savePreferences();
     },
 
@@ -396,19 +411,7 @@ export const useForecastsStore = defineStore('forecasts', {
       if (this.currentSequence === sequence) return;
       this.currentSequence = sequence;
       if (this.currentMeasure === null) return;
-
-      const rawItemName = window.location.pathname.split('/editor/')[1];
-      if (rawItemName !== "") {
-        const itemName = decodeURIComponent(window.admin_unescape(rawItemName.replace(/\/$/, "")));
-        await this.loadForecasts(itemName, null, null);
-        this.itemTree.unshift(this.createFilteredRoot(itemName));
-        this.itemTree[0].expanded = 1;
-      } else {
-        await this.loadForecasts();
-        this.itemTree[0].expanded = 1;
-        this.locationTree[0].expanded = 1;
-        this.customerTree[0].expanded = 1;
-      }
+      if (!(await this.reloadForecasts())) return;
       if (save) await this.savePreferences();
     },
 
@@ -1089,8 +1092,10 @@ export const useForecastsStore = defineStore('forecasts', {
     },
 
     setError(errorData) {
-      // Prevent duplicate error dialogs for the same error
+      // Prevent duplicate error dialogs for the same error. The error is
+      // reset to null while a request is in flight, so it can be missing.
       if (
+        this.error &&
         this.error.showError &&
         this.error.message === (errorData.message || 'An error occurred') &&
         this.error.title === (errorData.title || 'Error')

@@ -188,7 +188,7 @@
 <script setup>
 import { computed, onMounted, onBeforeUnmount, nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { useBootstrapStore } from '@spa'
+import { useSpaStore } from '@spa'
 import { useOperationPlanReport } from '../composables/useOperationPlanReport'
 import CalendarBoard from '../components/operationplan/CalendarBoard.vue'
 import { boardState, hasBoardChanges } from '../components/operationplan/boardState'
@@ -201,7 +201,7 @@ const props = defineProps({
 })
 
 const route = useRoute()
-const store = useBootstrapStore()
+const store = useSpaStore()
 const boardKey = ref(0)
 
 const report = computed(() => props.meta.report || {})

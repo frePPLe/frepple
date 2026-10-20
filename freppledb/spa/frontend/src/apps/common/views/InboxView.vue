@@ -171,11 +171,11 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
-import { useBootstrapStore } from '@spa'
+import { useSpaStore } from '@spa'
 import { apiFetch, apiGet } from '@spa'
 import { t, capfirst } from '@spa'
 
-const store = useBootstrapStore()
+const store = useSpaStore()
 const messages = ref([])
 const unread = ref(false)
 const empty = ref(false)

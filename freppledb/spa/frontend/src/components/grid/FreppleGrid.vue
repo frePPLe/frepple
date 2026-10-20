@@ -241,9 +241,10 @@
 
 <script setup>
 import { computed, onMounted, onBeforeUnmount, nextTick, ref } from 'vue'
-import { useBootstrapStore } from '../../stores/bootstrap'
+import { useSpaStore } from '../../stores/spaStore'
 import { hasTreeRenderer, createTreeRenderer } from '../../charts/tree/registry'
 import { hasGridRenderer, createGridRenderer } from '../../charts/grid/registry'
+import { publishPreferences } from '../../common/preferences'
 import { t, capfirst } from '../../i18n'
 
 const props = defineProps({
@@ -257,7 +258,7 @@ const props = defineProps({
 
 const emit = defineEmits(['row-selected', 'grid-ready'])
 
-const store = useBootstrapStore()
+const store = useSpaStore()
 
 const report = computed(() => props.meta.report || {})
 const preferences = computed(() => props.meta.preferences || {})
@@ -310,8 +311,7 @@ function buildColModel() {
 
 function installGlobals() {
   window.reportkey = props.meta.reportkey
-  window.preferences = props.meta.preferences || {}
-  window.favorites = props.meta.favorites || {}
+  publishPreferences(props.meta)
   window.initialfilter = props.meta.filters || undefined
   window.default_sort = props.meta.default_sort || ''
   window.currency = ''

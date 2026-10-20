@@ -1,18 +1,22 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import NotFound from '../views/NotFound.vue'
-import ServerFallback from '../views/ServerFallback.vue'
 import { loadAppRoutes } from './apps'
 import commonApp from '../apps/common/router.js'
 
 export { NotFound }
 
+/*
+ * Route table: the screens of the common app plus the routes every Django
+ * app contributes. A URL that no app declares does not exist in the SPA and
+ * is answered with a 404 page.
+ */
 export async function createSpaRouter(store) {
   const appRoutes = await loadAppRoutes()
   const commonRoutes = (commonApp && (commonApp.routes || (commonApp.default && commonApp.default.routes))) || []
   const routes = [
     ...commonRoutes,
     ...appRoutes,
-    { path: '/:pathMatch(.*)*', name: 'fallback', component: ServerFallback },
+    { path: '/:pathMatch(.*)*', name: 'not-found', component: NotFound },
   ]
   return createRouter({
     history: createWebHistory(store.base || '/spa'),

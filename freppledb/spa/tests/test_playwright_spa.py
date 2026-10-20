@@ -50,6 +50,17 @@ from freppledb.spa.tests.playwrightpages.spapage import SpaPage
 class VueSpaBaseTest(PlaywrightTest):
     fixtures = ["manufacturing_demo"]
 
+    # Console errors a screen is expected to log in this fixture. Empty by
+    # default: a console error fails the test unless it is listed here.
+    ALLOWED_CONSOLE_ERRORS = ()
+
+    def _record_console(self, msg):
+        if msg.type != "error":
+            return
+        if any(allowed in msg.text for allowed in self.ALLOWED_CONSOLE_ERRORS):
+            return
+        super()._record_console(msg)
+
     def setUp(self):
         super().setUp()
         # Time buckets are required by the pivot reports and the bucket grid;
@@ -129,6 +140,21 @@ class VueSpaShellTest(VueSpaBaseTest):
         self.page.wait_for_timeout(1500)
         self.assertIn("/spa/data/input/item/", self.page.url)
 
+    def test_menu_links_follow_the_route_table(self):
+        self.spa.boot("/")
+        # A report with a route stays in the shell...
+        report = self.page.locator(
+            '#nav-menu-header .dropdown-menu a.dropdown-item[href*="/data/input/item/"]'
+        ).first
+        self.assertIn("/spa/data/input/item/", report.get_attribute("href"))
+        # ... a screen without a route (the REST API browser) is opened on
+        # the server, where Django renders it.
+        api = self.page.locator(
+            '#nav-menu-header .dropdown-menu a.dropdown-item[href$="/api/"]'
+        ).first
+        self.assertNotIn("/spa/", api.get_attribute("href"))
+        self.assertTrue(api.get_attribute("href").endswith("/api/"))
+
 
 class VueSpaExecuteTest(VueSpaBaseTest):
     """Phase 7c - execute screen: task grid plus launch-task commands."""
@@ -169,12 +195,12 @@ class VueSpaExecuteSqlTest(VueSpaBaseTest):
 class VueSpaDetailTest(VueSpaBaseTest):
     """Phase 9 - object detail pages.
 
-    The detail tabs resolve to Django admin forms, so these screens keep
-    rendering through the server page: the SPA detects the HTML fallback and
-    performs a full-page navigation.
+    The detail tabs resolve to Django admin forms, so these screens are not
+    part of the SPA: they have no route and are opened on the server, where
+    Django renders the admin form.
     """
 
-    def test_item_detail_falls_back_to_server_page(self):
+    def test_item_detail_is_server_rendered(self):
         from urllib.parse import quote
         from freppledb.input.models import Item
 
@@ -182,12 +208,30 @@ class VueSpaDetailTest(VueSpaBaseTest):
         if not raw:
             self.skipTest("no item in the fixture")
         name = quote(raw)
+        # The detail page has no route: the shell answers with a 404.
         self.spa.boot(f"/detail/input/item/{name}/")
-        # The SPA detects the server-rendered detail page and navigates there.
-        self.page.wait_for_function(
-            "() => location.pathname.startsWith('/detail/')", timeout=20000
-        )
+        expect(self.page.locator(".alert-warning")).to_contain_text("Page not found")
+        # The server renders the admin form.
+        self.page.goto(f"{self.live_server_url}/detail/input/item/{name}/")
         self.page.locator("form").first.wait_for(state="attached", timeout=20000)
+
+
+class VueSpaNotFoundTest(VueSpaBaseTest):
+    """A URL without a route does not exist in the SPA."""
+
+    def test_unknown_url_shows_not_found(self):
+        self.spa.boot("/this-url-does-not-exist/")
+        expect(self.page.locator(".alert-warning")).to_contain_text("Page not found")
+        # The shell keeps serving the page: the SPA does not hand the URL
+        # over to the server.
+        self.assertIn("/spa/this-url-does-not-exist/", self.page.url)
+        self.assertNotIn("_server=1", self.page.url)
+
+    def test_admin_form_url_shows_not_found(self):
+        # The add form of an item is a server screen, it has no SPA route.
+        self.spa.boot("/data/input/item/add/")
+        expect(self.page.locator(".alert-warning")).to_contain_text("Page not found")
+        self.assertNotIn("_server=1", self.page.url)
 
 
 class VueSpaInboxTest(VueSpaBaseTest):
@@ -366,11 +410,144 @@ class VueSpaGridTest(VueSpaBaseTest):
             )
         ).to_be_visible(timeout=10000)
 
-    def test_custom_template_report_falls_back(self):
-        # /data/input/demand/ overrides the grid template -> server page.
-        self.page.goto(f"{self.live_server_url}/spa/data/input/demand/")
-        self.page.wait_for_timeout(3000)
-        self.assertNotIn("/spa/", self.page.url.replace("/spa/data", "X"))
+    def test_custom_template_report_renders_natively(self):
+        # /data/input/demand/ overrides the grid template, but the report
+        # declares a native formatter: it renders in the shell.
+        self.spa.boot("/data/input/demand/")
+        self.spa.wait_for_grid_init()
+        self.assertIn("/spa/data/input/demand/", self.page.url)
+        self.assertNotIn("_server=1", self.page.url)
+
+
+class VueSpaPreferencesTest(VueSpaBaseTest):
+    """The preferences of a report are fetched with a request of their own."""
+
+    REPORT_KEY = "freppledb.input.views.sales.ItemList"
+
+    def test_preferences_are_a_separate_request(self):
+        requests = []
+        self.page.on("request", lambda r: requests.append(r.url))
+        self.spa.boot("/data/input/item/")
+        self.spa.wait_for_grid_init()
+        self.assertTrue(
+            any("format=meta" in url for url in requests),
+            "the report metadata is not requested",
+        )
+        self.assertTrue(
+            any("/settings/?reportkey=" in url for url in requests),
+            "the preferences are not requested",
+        )
+
+    def test_favorites_are_loaded(self):
+        from freppledb.common.models import User
+
+        user = User.objects.using("default").get(username="admin")
+        user.setPreference(
+            self.REPORT_KEY,
+            {"favorites": {"my favorite": {"sidx": "name"}}},
+            database="default",
+        )
+        try:
+            self.spa.boot("/data/input/item/")
+            self.spa.wait_for_grid_init()
+            # The favorite comes from the preferences request.
+            self.assertIn(
+                "my favorite", self.page.locator("#favoritelist").inner_text()
+            )
+        finally:
+            user.setPreference(self.REPORT_KEY, None, database="default")
+
+    def test_favorites_and_preferences_share_one_object(self):
+        # The favorites are part of the preference document: a preference
+        # write must not drop a favorite.
+        self.spa.boot("/data/input/item/")
+        self.spa.wait_for_grid_init()
+        self.assertTrue(
+            self.page.evaluate(
+                "() => window.preferences.favorites === window.favorites"
+            )
+        )
+
+
+class VueSpaForecastEditorTest(VueSpaBaseTest):
+    """The forecast editor is hosted inside the SPA shell.
+
+    The fixture ships no plan, so the editor reports that it cannot fetch
+    forecast data (the hierarchical roots are generated by the planning
+    engine). That console error is expected here; the hosting, the routing
+    and the mount lifecycle are what this class verifies.
+    """
+
+    ALLOWED_CONSOLE_ERRORS = (
+        "Batch API Error",
+        # The browser logs the failed response and the axios interceptor
+        # logs its message; both are the same expected 404.
+        "Failed to load resource",
+        "Not Found: The requested resource",
+    )
+
+    def test_editor_renders_natively(self):
+        self.spa.boot("/forecast/editor/")
+        expect(self.page.locator("#forecasttable")).to_be_visible(timeout=30000)
+        # The editor runs inside the shell: the URL and the shell stay.
+        self.assertIn("/spa/forecast/editor/", self.page.url)
+        self.assertNotIn("_server=1", self.page.url)
+        self.assertEqual(self.page.locator("#spa-app").count(), 1)
+        # The screen is not the 404 page.
+        self.assertEqual(self.page.locator(".alert-warning").count(), 0)
+
+    def test_editor_with_item(self):
+        from urllib.parse import quote
+
+        from freppledb.input.models import Item
+
+        name = (
+            Item.objects.using("default")
+            .exclude(name="All items")
+            .values_list("name", flat=True)
+            .first()
+        )
+        if not name:
+            self.skipTest("no item in the fixture")
+        self.spa.boot("/forecast/editor/%s/" % quote(name))
+        expect(self.page.locator("#forecasttable")).to_be_visible(timeout=30000)
+        self.assertIn("/spa/forecast/editor/", self.page.url)
+
+    def test_editor_remounts_after_navigation(self):
+        # The widget bundle loads only once: leaving the screen and coming
+        # back must mount the editor again on its new host node.
+        self.spa.boot("/forecast/editor/")
+        expect(self.page.locator("#forecasttable")).to_be_visible(timeout=30000)
+        self.spa.boot("/data/input/item/")
+        self.spa.wait_for_grid_init()
+        self.spa.boot("/forecast/editor/")
+        expect(self.page.locator("#forecasttable")).to_be_visible(timeout=30000)
+        self.assertIn("/spa/forecast/editor/", self.page.url)
+
+    def test_in_app_navigation_from_operationplan(self):
+        # Regression: the operationplan widget is a classic script whose
+        # top-level bindings become globals, and one of them is named "d3".
+        # It used to clobber the d3 of the shell, so navigating in-app to the
+        # editor crashed its graph with "scale is undefined".
+        self.spa.boot("/data/input/manufacturingorder/")
+        self.spa.wait_for_grid_init()
+        # The shell's d3 survived the operationplan screen.
+        self.assertEqual(
+            self.page.evaluate("() => window.d3 && window.d3.version"), "3.3.9"
+        )
+        self.assertTrue(self.page.evaluate("() => !!(window.d3 && window.d3.scale)"))
+        # Navigate in the shell (no page reload) to the forecast editor.
+        group = self.spa.menu_groups.first
+        group.locator("a.nav-link").click()
+        item = self.page.locator(
+            '#nav-menu-header .dropdown-menu a.dropdown-item[href*="/forecast/editor/"]'
+        ).first
+        item.click()
+        expect(self.page.locator("#forecasttable")).to_be_visible(timeout=30000)
+        self.assertIn("/spa/forecast/editor/", self.page.url)
+        self.assertEqual(
+            self.page.evaluate("() => window.d3 && window.d3.version"), "3.3.9"
+        )
 
 
 class VueSpaPivotTest(VueSpaBaseTest):
@@ -564,6 +741,30 @@ class VueSpaOperationplanTest(VueSpaBaseTest):
     # The manufacturing_demo fixture ships purchase + distribution orders
     # (no manufacturing orders), and all use the same operationplan report.
     OPP = "/data/input/purchaseorder/"
+    # The work order report is a sibling of the purchase order report.
+    WOP = "/data/input/workorder/"
+
+    def test_workorder_renders_natively(self):
+        # The work order screen has a route of its own: the SPA renders it
+        # instead of handing the URL over to the server.
+        self.spa.boot(self.WOP)
+        self.spa.wait_for_grid_init()
+        self.assertIn("/spa/data/input/workorder/", self.page.url)
+        self.assertNotIn("_server=1", self.page.url)
+        expect(self.spa.table_mode_button).to_be_visible()
+        expect(self.spa.kanban_mode_button).to_be_visible()
+
+    def test_workorder_detail_route_renders_natively(self):
+        from urllib.parse import quote
+        from freppledb.input.models import Item
+
+        raw = Item.objects.using("default").values_list("name", flat=True).first()
+        if not raw:
+            self.skipTest("no item in the fixture")
+        self.spa.boot(f"/data/input/workorder/item/{quote(raw)}/")
+        self.spa.wait_for_grid_init()
+        self.assertIn("/spa/data/input/workorder/item/", self.page.url)
+        self.assertNotIn("_server=1", self.page.url)
 
     def test_meta_report_type(self):
         meta = self.meta(self.OPP)

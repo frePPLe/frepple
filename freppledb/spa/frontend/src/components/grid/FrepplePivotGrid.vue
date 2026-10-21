@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div ref="rootEl">
     <!-- Report title + filter bar -->
     <div class="row mt-3">
       <div class="col">
@@ -158,11 +158,12 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { computed, onMounted, onBeforeUnmount, nextTick, shallowRef } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSpaStore } from '../../stores/spaStore'
 import { createPivotRenderer } from '../../charts/pivot/registry'
 import { publishPreferences } from '../../common/preferences'
+import { useD3 } from '../../composables/useD3.js'
 import { t, capfirst } from '../../i18n'
 
 const props = defineProps({
@@ -174,6 +175,8 @@ const props = defineProps({
 
 const store = useSpaStore()
 const router = useRouter()
+const rootEl = shallowRef(null)
+const { d3, graph } = useD3()
 
 const report = computed(() => props.meta.report || {})
 const permissions = computed(() => props.meta.permissions || {})
@@ -422,7 +425,9 @@ function displayGrid() {
     opts.search = true
   }
 
-  if (showGraph && renderer) opts.loadComplete = (data) => renderer.drawGraphs(data)
+  if (showGraph && renderer)
+    opts.loadComplete = (data) =>
+      renderer.drawGraphs(data, rootEl.value, { d3: d3.value, graph: graph.value })
 
   $('#grid').jqGrid(opts)
 
@@ -493,8 +498,10 @@ onMounted(async () => {
 
 function sizeSingleGraph() {
   const $ = window.jQuery
-  const graph = document.getElementById('graph')
-  if (!graph) return
+  const graphEl =
+    (rootEl.value && rootEl.value.querySelector && rootEl.value.querySelector('#graph')) ||
+    document.getElementById('graph')
+  if (!graphEl) return
   const h = $(window).height()
   $('#graph')
     .width($(window).width() - 60)

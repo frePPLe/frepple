@@ -21,7 +21,15 @@
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
  */
 
-export function useGraphTooltip() {
+import { activeD3 } from '../d3/scoped.js'
+import { createGraphTooltipHelper } from './utils.js'
+
+export function useGraphTooltip(d3Instance) {
+  const d3 = activeD3(d3Instance) || (typeof window !== 'undefined' ? window.d3 : null)
+  // Single implementation: delegate to the injected-d3 helper when D3 is
+  // available so Vue components share one tooltip path.
+  if (d3) return createGraphTooltipHelper(d3)
+
   function showTooltip(txt) {
     var tt = window.d3.select("#tooltip");
     if (tt.empty())

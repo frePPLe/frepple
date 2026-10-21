@@ -29,7 +29,7 @@ from freppledb import mode
 # Automatically add these URLs when the application is installed
 autodiscover = True
 
-if mode == "WSGI":
+if mode == "webserver":
     from . import views, serializers, dashboard
     from . import spa as spa_views
     views.spa_context = spa_views.context

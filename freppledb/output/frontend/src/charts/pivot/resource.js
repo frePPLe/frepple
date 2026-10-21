@@ -1,9 +1,4 @@
-import {
-  activeD3,
-  activeGraph,
-  resolveSingleElement,
-  resolveTargets,
-} from '../../../../../spa/frontend/src/d3/scoped.js'
+import { ensureD3 } from '../../../../../spa/frontend/src/d3/client.js'
 /*
  * Resource utilization pivot renderer.
  * Port of freppledb/output/templates/output/resource.html.
@@ -69,14 +64,12 @@ export function createResourceRenderer({ prefix = '', t = (s) => s, dateStyleWit
     return result
   }
 
-  function drawGraphs(jsondata, hostEl, injected) {
-    const d3 = activeD3(injected && injected.d3)
+  function drawGraphs(jsondata) {
+    const d3 = ensureD3()
     if (!d3) return
-    const graph = activeGraph(injected && injected.graph)
     const $ = window.jQuery
     $('#curerror').html('')
-    const singleEl = resolveSingleElement(hostEl)
-    const single = !!singleEl
+    const single = !!document.getElementById('graph')
     const margin = single
       ? { top: 0, right: 100, bottom: 30, left: 50 }
       : { top: 0, right: 0, bottom: 0, left: 50 }
@@ -91,10 +84,10 @@ export function createResourceRenderer({ prefix = '', t = (s) => s, dateStyleWit
     }
     const x = d3.scale.ordinal().domain(domain_x).rangeRoundBands([0, width], 0)
     const x_width = x.rangeBand()
-    if (!single && graph && graph.header) graph.header(margin.left, x)
+    if (!single && window.graph && window.graph.header) window.graph.header(margin.left, x)
 
     const y = d3.scale.linear().rangeRound([height, 0])
-    const targets = resolveTargets({ hostEl, singleEl, single })
+    const targets = single ? [document.getElementById('graph')] : $('#grid').find('.graph').toArray()
 
     targets.forEach((target, index) => {
       $(target).html('')
@@ -228,7 +221,7 @@ export function createResourceRenderer({ prefix = '', t = (s) => s, dateStyleWit
               d3.event.stopPropagation()
             })
             .on('mouseenter', function (dd) {
-              if (graph && graph.showTooltip) graph.showTooltip(
+              window.graph.showTooltip(
                 '<div style="text-align:center; font-weight:bold">' +
                   timebuckets[dd.bucket].name +
                   '&nbsp;' +
@@ -257,8 +250,8 @@ export function createResourceRenderer({ prefix = '', t = (s) => s, dateStyleWit
                   '</td></tr></table>'
               )
             })
-            .on('mouseleave', () => graph && graph.hideTooltip())
-            .on('mousemove', () => graph && graph.moveTooltip())
+            .on('mouseleave', () => window.graph.hideTooltip())
+            .on('mousemove', () => window.graph.moveTooltip())
         })
 
       if (0 in fields) {
@@ -275,7 +268,7 @@ export function createResourceRenderer({ prefix = '', t = (s) => s, dateStyleWit
 
       const yAxis = d3.svg.axis().scale(y).orient('left').tickFormat(d3.format('s'))
       if (!single) {
-        if (graph && graph.miniAxis) svg.append('g').attr('class', 'miniaxis').call(graph.miniAxis.bind(yAxis))
+        svg.append('g').attr('class', 'miniaxis').call(window.graph.miniAxis.bind(yAxis))
       } else {
         svg.append('g').attr('class', 'y axis').call(yAxis)
         const nth = Math.ceil((timebuckets.length / width) * bucketnamelength * 10) || 1

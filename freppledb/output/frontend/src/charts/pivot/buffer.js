@@ -1,9 +1,4 @@
-import {
-  activeD3,
-  activeGraph,
-  resolveSingleElement,
-  resolveTargets,
-} from '../../../../../spa/frontend/src/d3/scoped.js'
+import { ensureD3 } from '../../../../../spa/frontend/src/d3/client.js'
 /*
  * Inventory (buffer) pivot renderer.
  *
@@ -246,17 +241,15 @@ export function createBufferRenderer({ prefix = '', t = (s) => s } = {}) {
     return `&nbsp;<a href="${href}"><span class='context cross fa fa-caret-right'></span></a>`
   }
 
-  function drawGraphs(jsondata, hostEl, injected) {
-    const d3 = activeD3(injected && injected.d3)
+  function drawGraphs(jsondata) {
+    const d3 = ensureD3()
     if (!d3) return
-    const graph = activeGraph(injected && injected.graph)
     window.jQuery('#curerror').html('')
-    const singleEl = resolveSingleElement(hostEl)
-    const single = !!singleEl
+    const single = !!document.getElementById('graph')
     const margin = single
       ? { top: 0, right: 100, bottom: 30, left: 70 }
       : { top: 0, right: 0, bottom: 0, left: 70 }
-    const container = single ? singleEl : null
+    const container = single ? document.getElementById('graph') : null
     const width = Math.max(
       window.jQuery(single ? '#graph' : '#grid_graph').width() - margin.left - margin.right,
       0
@@ -274,11 +267,11 @@ export function createBufferRenderer({ prefix = '', t = (s) => s } = {}) {
     }
     const x = d3.scale.ordinal().domain(domain_x).rangeRoundBands([0, width], 0)
     const x_width = x.rangeBand()
-    if (!single && graph && graph.header) graph.header(margin.left, x)
+    if (!single && window.graph && window.graph.header) window.graph.header(margin.left, x)
 
     const y = d3.scale.linear().rangeRound([height, 0])
 
-    const targets = resolveTargets({ hostEl, singleEl, single })
+    const targets = single ? [container] : window.jQuery('#grid').find('.graph').toArray()
     targets.forEach((target, index) => {
       window.jQuery(target).html('')
       const svg = d3
@@ -424,10 +417,10 @@ export function createBufferRenderer({ prefix = '', t = (s) => s } = {}) {
             })
             .on('mouseenter', function (dd) {
               const tip = tooltipHtml(dd, timebuckets[dd.bucket])
-              if (graph && graph.showTooltip) graph.showTooltip(tip)
+              if (window.graph && window.graph.showTooltip) window.graph.showTooltip(tip)
             })
-            .on('mouseleave', () => graph && graph.hideTooltip())
-            .on('mousemove', () => graph && graph.moveTooltip())
+            .on('mouseleave', () => window.graph && window.graph.hideTooltip())
+            .on('mousemove', () => window.graph && window.graph.moveTooltip())
         })
 
       addLine(svg, data, fields, 'total_backlog', 'total_backlog', COLORS.backlog, x, y, x_width)
@@ -437,11 +430,10 @@ export function createBufferRenderer({ prefix = '', t = (s) => s } = {}) {
 
       const yAxis = d3.svg.axis().scale(y).orient('left').tickFormat(d3.format('s'))
       if (!single) {
-        if (graph && graph.miniAxis)
-          svg
-            .append('g')
-            .attr('class', 'miniaxis')
-            .call(graph.miniAxis.bind(yAxis))
+        svg
+          .append('g')
+          .attr('class', 'miniaxis')
+          .call(window.graph.miniAxis.bind(yAxis))
       } else {
         svg.append('g').attr('class', 'y axis').call(yAxis)
         if (min_y < 0 && max_y > 0)
@@ -502,7 +494,7 @@ export function createBufferRenderer({ prefix = '', t = (s) => s } = {}) {
 
   function addLine(svg, data, fields, key, field, color, x, y, x_width) {
     if (!fields.has(key)) return
-    const d3 = activeD3()
+    const d3 = ensureD3()
     if (!d3) return
     const line = d3.svg
       .line()

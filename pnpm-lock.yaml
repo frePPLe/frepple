@@ -305,9 +305,6 @@ importers:
       axios:
         specifier: ^1.20.0
         version: 1.20.0
-      d3:
-        specifier: 3.5.17
-        version: 3.5.17
       pinia:
         specifier: ^3.0.2
         version: 3.0.4(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3))
@@ -327,9 +324,6 @@ importers:
 
   freppledb/spa/frontend/shared:
     dependencies:
-      d3:
-        specifier: 3.5.17
-        version: 3.5.17
       pinia:
         specifier: ^3.0.2
         version: 3.0.4(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3))

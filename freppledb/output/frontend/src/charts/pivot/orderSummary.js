@@ -1,8 +1,4 @@
-import {
-  activeD3,
-  activeGraph,
-  resolveTargets,
-} from '../../../../../spa/frontend/src/d3/scoped.js'
+import { ensureD3 } from '../../../../../spa/frontend/src/d3/client.js'
 /*
  * Purchase / distribution order summary pivot renderer.
  * Port of output/purchase_order_summary.html and
@@ -92,10 +88,9 @@ export function createOrderSummaryRenderer({ prefix = '', t = (s) => s, kind = '
     return result
   }
 
-  function drawGraphs(jsondata, hostEl, injected) {
-    const d3 = activeD3(injected && injected.d3)
+  function drawGraphs(jsondata) {
+    const d3 = ensureD3()
     if (!d3) return
-    const graph = activeGraph(injected && injected.graph)
     const $ = window.jQuery
     $('#curerror').html('')
     const margin = { top: 0, right: 0, bottom: 0, left: 50 }
@@ -110,15 +105,16 @@ export function createOrderSummaryRenderer({ prefix = '', t = (s) => s, kind = '
     }
     const x = d3.scale.ordinal().domain(domain_x).rangeRoundBands([0, width], 0)
     const x_width = x.rangeBand()
-    if (graph && graph.header) graph.header(margin.left, x)
+    if (window.graph && window.graph.header) window.graph.header(margin.left, x)
     const y = d3.scale.linear().rangeRound([height, 0])
     void bucketnamelength
 
-    const targets = resolveTargets({ hostEl, singleEl: null, single: false })
-    targets.forEach((el, index) => {
-        $(el).html('')
+    $('#grid')
+      .find('.graph')
+      .each(function (index) {
+        $(this).html('')
         const svg = d3
-          .select(el)
+          .select(this)
           .append('svg')
           .attr('class', 'graphcell')
           .attr('width', width + margin.left + margin.right)
@@ -213,9 +209,8 @@ export function createOrderSummaryRenderer({ prefix = '', t = (s) => s, kind = '
               .attr('fill-opacity', 0)
               .on('click', nav(startUrl))
               .on('mouseenter', function () {
-                if (graph && graph.showTooltip)
-                  graph.showTooltip(
-                    '<div style="text-align:center; font-weight:bold">' +
+                window.graph.showTooltip(
+                  '<div style="text-align:center; font-weight:bold">' +
                     b.name +
                     '</div>' +
                     '<table><tr><td>' + cap(t(cfg.labels[0])) + '</td><td style="text-align:center">' + fmt(d.proposed_start) +
@@ -225,10 +220,10 @@ export function createOrderSummaryRenderer({ prefix = '', t = (s) => s, kind = '
                     '</td></tr><tr><td>' + cap(t(cfg.labels[4])) + '</td><td style="text-align:center">' + fmt(d.proposed_x) +
                     '</td></tr><tr><td>' + cap(t(cfg.labels[5])) + '</td><td style="text-align:center">' + fmt(d.total_x) +
                     '</td></tr></table>'
-                  )
+                )
               })
-              .on('mouseleave', () => graph && graph.hideTooltip())
-              .on('mousemove', () => graph && graph.moveTooltip())
+              .on('mouseleave', () => window.graph.hideTooltip())
+              .on('mousemove', () => window.graph.moveTooltip())
           })
 
         if (5 in fields) {
@@ -240,8 +235,7 @@ export function createOrderSummaryRenderer({ prefix = '', t = (s) => s, kind = '
         }
 
         const yAxis = d3.svg.axis().scale(y).orient('left').tickFormat(d3.format('s'))
-        if (graph && graph.miniAxis)
-          svg.append('g').attr('class', 'miniaxis').call(graph.miniAxis.bind(yAxis))
+        svg.append('g').attr('class', 'miniaxis').call(window.graph.miniAxis.bind(yAxis))
       })
   }
 

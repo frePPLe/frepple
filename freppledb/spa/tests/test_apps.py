@@ -36,16 +36,16 @@ def ensure_admin():
 
 
 class AppsApiTest(TestCase):
-    """The Vue apps screen uses /spa/api/apps/ and redirects /apps/ to the SPA."""
+    """The Vue apps screen uses /spa/api/apps/ and serves /apps/ in the SPA."""
 
     def setUp(self):
         ensure_admin()
         self.assertTrue(self.client.login(username="admin", password="admin"))
 
-    def test_get_redirects_to_spa(self):
+    def test_get_serves_shell(self):
         response = self.client.get("/apps/")
-        self.assertEqual(response.status_code, 302)
-        self.assertIn("/spa/apps/", response["Location"])
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("window.__SPA__", response.content.decode())
 
     def test_apps_endpoint(self):
         response = self.client.get("/spa/api/apps/")

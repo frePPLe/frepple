@@ -48,7 +48,6 @@ class OverviewReport(GridPivot):
     A report showing the inventory profile of buffers.
     """
 
-    template = "output/buffer.html"
     report_type = "pivot"
     renderer = "buffer"
     title = _("Inventory report")

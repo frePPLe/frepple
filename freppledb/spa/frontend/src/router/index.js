@@ -19,7 +19,7 @@ export async function createSpaRouter(store) {
     { path: '/:pathMatch(.*)*', name: 'not-found', component: NotFound },
   ]
   return createRouter({
-    history: createWebHistory(store.base || '/spa'),
+    history: createWebHistory(store.base || '/'),
     routes,
   })
 }

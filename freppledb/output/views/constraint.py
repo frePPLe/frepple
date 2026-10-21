@@ -88,7 +88,6 @@ class BaseReport(GridReport):
     A list report to show constraints.
     """
 
-    template = "output/constraint.html"
     spa_renderer = "problem"
     title = _("Constraint report")
     basequeryset = Constraint.objects.all()
@@ -152,8 +151,6 @@ class BaseReport(GridReport):
 
 
 class ReportByDemand(BaseReport):
-    template = "output/constraint_demand.html"
-
     detailmodel = Demand
 
     detail_post_title = _("why short or late?")
@@ -168,8 +165,6 @@ class ReportByDemand(BaseReport):
 
 
 class ReportByBuffer(BaseReport):
-    template = "output/constraint_buffer.html"
-
     detailmodel = Buffer
 
     @classmethod
@@ -189,8 +184,6 @@ class ReportByBuffer(BaseReport):
 
 
 class ReportByOperation(BaseReport):
-    template = "output/constraint_operation.html"
-
     detailmodel = Operation
 
     @classmethod
@@ -205,8 +198,6 @@ class ReportByOperation(BaseReport):
 
 
 class ReportByResource(BaseReport):
-    template = "output/constraint_resource.html"
-
     detailmodel = Resource
 
     @classmethod

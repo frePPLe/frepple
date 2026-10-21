@@ -113,12 +113,12 @@ class GridReportMetaTest(TestCase):
 
     def test_meta_matches_html_columns(self):
         # The meta column-model must reference the same field names the grid
-        # renders. A plain visit to a native grid now redirects to the SPA.
+        # renders. A plain visit to a native grid now serves the SPA shell.
         meta = self._meta("/data/common/parameter/")
         self.assertIn('"name":"name"', meta["colmodel"])
         resp = self.client.get("/data/common/parameter/")
-        self.assertEqual(resp.status_code, 302)
-        self.assertIn("/spa/data/common/parameter/", resp["Location"])
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("window.__SPA__", resp.content.decode())
 
     def test_custom_template_report_falls_back(self):
         # Reports that override the base grid template add custom JS and
@@ -176,12 +176,9 @@ class GridReportMetaTest(TestCase):
         self.assertIn("token", data["extra"])
 
     def test_operationplan_html_retired_angularjs(self):
-        # A plain visit to the native operationplan report redirects to the
+        # A plain visit to the native operationplan report serves the
         # SPA, whose shell must not pull in AngularJS artifacts or bundles.
-        resp = self.client.get("/data/input/manufacturingorder/")
-        self.assertEqual(resp.status_code, 302)
-        self.assertIn("/spa/data/input/manufacturingorder/", resp["Location"])
-        html = self.client.get("/spa/data/input/manufacturingorder/").content.decode()
+        html = self.client.get("/data/input/manufacturingorder/").content.decode()
         for token in (
             "angular.min.js",
             "angular-cookies",

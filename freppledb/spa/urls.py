@@ -22,6 +22,4 @@ urlpatterns = [
     path("spa/api/reportmanager/", views.reportmanager_view, name="reportmanager"),
     # Messages for the Vue inbox screen.
     path("spa/api/inbox/", views.inbox_view, name="inbox"),
-    # SPA entry document (Vue Router takes over client-side).
-    path("spa/", views.shell_view, name="shell"),
 ]

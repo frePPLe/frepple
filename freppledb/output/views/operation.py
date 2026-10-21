@@ -50,7 +50,6 @@ class OverviewReport(GridPivot):
     A report summarizing all manufacturing orders.
     """
 
-    template = "output/operation.html"
     report_type = "pivot"
     renderer = "operation"
     title = _("Manufacturing order summary")
@@ -518,7 +517,6 @@ class PurchaseReport(GridPivot):
     A report summarizing all purchase orders.
     """
 
-    template = "output/purchase_order_summary.html"
     report_type = "pivot"
     renderer = "purchase_order_summary"
     title = _("Purchase order summary")
@@ -971,7 +969,6 @@ class DistributionReport(GridPivot):
     A report summarizing all distribution orders.
     """
 
-    template = "output/distribution_order_summary.html"
     report_type = "pivot"
     renderer = "distribution_order_summary"
     title = _("Distribution order summary")

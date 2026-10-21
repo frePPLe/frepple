@@ -115,7 +115,7 @@ class CalendarParityTest(PlaywrightTest):
         # The SPA calendar anchors on the plan's current date, matching the
         # legacy page; no extra navigation is required.
         vue = self._capture(
-            f"/spa/data/input/{self.report}/?mode={mode}",
+            f"/data/input/{self.report}/?mode={mode}",
             f"vue-{self.report}-{mode}{suffix}.png",
             group_index,
         )
@@ -146,7 +146,7 @@ class CalendarParityTest(PlaywrightTest):
 
     def test_calendar_structure(self):
         """Structural parity: navbar, week column, sort column, cards."""
-        self.page.goto(f"{self.live_server_url}/spa/data/input/{self.report}/?mode=calendarmonth")
+        self.page.goto(f"{self.live_server_url}/data/input/{self.report}/?mode=calendarmonth")
         self.page.wait_for_timeout(2000)
         calendar = self.page.locator("#calendar")
         calendar.wait_for(state="visible", timeout=20000)

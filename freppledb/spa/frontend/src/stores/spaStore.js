@@ -16,7 +16,7 @@ function initialBreadcrumbs() {
  */
 export const useSpaStore = defineStore('spa', {
   state: () => ({
-    base: (window.__SPA__ && window.__SPA__.base) || '/spa',
+    base: (window.__SPA__ && typeof window.__SPA__.base === 'string') ? window.__SPA__.base : '/',
     prefix: '',
     database: 'default',
     user: {},
@@ -52,11 +52,12 @@ export const useSpaStore = defineStore('spa', {
   actions: {
     seedFromWindow(w) {
       if (!w) return
-      if (w.base) {
+      if (typeof w.base === 'string') {
         this.base = w.base
-        // base is "<prefix>/spa": derive the scenario prefix so the very
-        // first bootstrap fetch already targets the right scenario.
-        this.prefix = w.base.endsWith('/spa') ? w.base.slice(0, -'/spa'.length) : ''
+        // base is "<prefix>" ("" or "/<db>"): it is also the scenario prefix
+        // so the very first bootstrap fetch already targets the right scenario.
+        const b = w.base.endsWith('/') && w.base.length > 1 ? w.base.slice(0, -1) : w.base
+        this.prefix = b === '/' ? '' : b
       }
       if (typeof w.menu_version !== 'undefined') this.menuVersion = w.menu_version
       if (w.version) this.ui = { ...this.ui, version: w.version }

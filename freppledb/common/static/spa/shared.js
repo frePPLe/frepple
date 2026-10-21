@@ -59,7 +59,7 @@ function Ge() {
 }
 const Vt = ze("spa", {
   state: () => ({
-    base: window.__SPA__ && window.__SPA__.base || "/spa",
+    base: window.__SPA__ && typeof window.__SPA__.base == "string" ? window.__SPA__.base : "/",
     prefix: "",
     database: "default",
     user: {},
@@ -89,7 +89,14 @@ const Vt = ze("spa", {
   },
   actions: {
     seedFromWindow(t) {
-      t && (t.base && (this.base = t.base, this.prefix = t.base.endsWith("/spa") ? t.base.slice(0, -4) : ""), typeof t.menu_version < "u" && (this.menuVersion = t.menu_version), t.version && (this.ui = { ...this.ui, version: t.version }));
+      if (t) {
+        if (typeof t.base == "string") {
+          this.base = t.base;
+          const e = t.base.endsWith("/") && t.base.length > 1 ? t.base.slice(0, -1) : t.base;
+          this.prefix = e === "/" ? "" : e;
+        }
+        typeof t.menu_version < "u" && (this.menuVersion = t.menu_version), t.version && (this.ui = { ...this.ui, version: t.version });
+      }
     },
     apply(t) {
       this.prefix = t.prefix || "", this.database = t.database || "default", this.user = t.user || {}, this.scenario = t.scenario || { current: {}, available: [] }, this.ui = { ...this.ui || {}, ...t.ui || {} }, this.menu = t.menu || [], this.menuVersion = t.menu_version || 0, this.webservice = t.webservice || this.webservice, this.horizon = t.horizon || this.horizon, this.unreadMessages = t.unread_messages || 0, this.messages = t.messages || [], fe(this.ui.theme);

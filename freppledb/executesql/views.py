@@ -30,11 +30,9 @@ from django.db import transaction, connections
 from django.http import (
     StreamingHttpResponse,
     HttpResponseNotAllowed,
-    HttpResponseRedirect,
     Http404,
     HttpResponseForbidden,
 )
-from django.shortcuts import render
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
@@ -47,7 +45,6 @@ logger = logging.getLogger(__name__)
 
 
 class ExecuteSQL(View):
-    template = "executesql/executesql.html"
     reportkey = "executesql.executesql"
     help_url = "user-interface/executesql.html"
 
@@ -57,9 +54,10 @@ class ExecuteSQL(View):
 
     @classmethod
     def get(reportclass, request, *args, **kwargs):
-        # The SPA renders this screen natively; a plain browser navigation is
-        # redirected to the in-shell mirror.
-        return HttpResponseRedirect("%s/spa%s" % (request.prefix or "", request.path))
+        # The SPA renders this screen natively at the same URL.
+        from freppledb.spa.views import shell_view
+
+        return shell_view(request)
 
     @method_decorator(staff_member_required)
     @method_decorator(csrf_protect)

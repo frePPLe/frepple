@@ -138,7 +138,7 @@ class VueSpaShellTest(VueSpaBaseTest):
         ).first
         item.click()
         self.page.wait_for_timeout(1500)
-        self.assertIn("/spa/data/input/item/", self.page.url)
+        self.assertIn("/data/input/item/", self.page.url)
 
     def test_menu_links_follow_the_route_table(self):
         self.spa.boot("/")
@@ -146,7 +146,7 @@ class VueSpaShellTest(VueSpaBaseTest):
         report = self.page.locator(
             '#nav-menu-header .dropdown-menu a.dropdown-item[href*="/data/input/item/"]'
         ).first
-        self.assertIn("/spa/data/input/item/", report.get_attribute("href"))
+        self.assertIn("/data/input/item/", report.get_attribute("href"))
         # ... a screen without a route (the REST API browser) is opened on
         # the server, where Django renders it.
         api = self.page.locator(
@@ -165,7 +165,7 @@ class VueSpaExecuteTest(VueSpaBaseTest):
         self.assertEqual(meta["spa_renderer"], "execute")
         self.spa.boot("/execute/")
         self.spa.wait_for_grid_init()
-        self.assertIn("/spa/execute/", self.page.url)
+        self.assertIn("/execute/", self.page.url)
         # Launch-task cards come from /spa/api/execute/ and embed the forms.
         cards = self.page.locator("#commandlist .card.widget")
         self.assertGreater(cards.count(), 0)
@@ -189,7 +189,7 @@ class VueSpaExecuteSqlTest(VueSpaBaseTest):
         table.wait_for(state="visible", timeout=20000)
         self.assertIn("one", table.inner_text())
         self.assertIn("1", table.inner_text())
-        self.assertIn("/spa/executesql/", self.page.url)
+        self.assertIn("/executesql/", self.page.url)
 
 
 class VueSpaDetailTest(VueSpaBaseTest):
@@ -224,7 +224,7 @@ class VueSpaNotFoundTest(VueSpaBaseTest):
         expect(self.page.locator(".alert-warning")).to_contain_text("Page not found")
         # The shell keeps serving the page: the SPA does not hand the URL
         # over to the server.
-        self.assertIn("/spa/this-url-does-not-exist/", self.page.url)
+        self.assertIn("/this-url-does-not-exist/", self.page.url)
         self.assertNotIn("_server=1", self.page.url)
 
     def test_admin_form_url_shows_not_found(self):
@@ -240,7 +240,7 @@ class VueSpaInboxTest(VueSpaBaseTest):
     def test_inbox_renders(self):
         self.spa.boot("/inbox/")
         self.page.locator("#content-main").wait_for(state="attached", timeout=20000)
-        self.assertIn("/spa/inbox/", self.page.url)
+        self.assertIn("/inbox/", self.page.url)
         # The All/Unread filter is always shown.
         self.assertEqual(
             self.page.locator("button:has-text('Unread')").count(), 1
@@ -253,7 +253,7 @@ class VueSpaReportManagerTest(VueSpaBaseTest):
     def test_editor_renders(self):
         self.spa.boot("/reportmanager/")
         self.page.locator("#id_name").wait_for(state="visible", timeout=20000)
-        self.assertIn("/spa/reportmanager/", self.page.url)
+        self.assertIn("/reportmanager/", self.page.url)
         self.assertGreater(self.page.locator("textarea.font-monospace").count(), 0)
         # The schema browser is fetched from /reportmanager/schema/.
         self.page.wait_for_function(
@@ -269,7 +269,7 @@ class VueSpaAppsTest(VueSpaBaseTest):
         self.spa.boot("/apps/")
         self.page.locator("#installedapps").wait_for(state="attached", timeout=20000)
         self.page.locator("#installableapps").wait_for(state="attached", timeout=20000)
-        self.assertIn("/spa/apps/", self.page.url)
+        self.assertIn("/apps/", self.page.url)
         # The edition/version subtitle is shown in the header.
         self.assertGreater(self.page.locator("h1 small").count(), 0)
 
@@ -415,7 +415,7 @@ class VueSpaGridTest(VueSpaBaseTest):
         # declares a native formatter: it renders in the shell.
         self.spa.boot("/data/input/demand/")
         self.spa.wait_for_grid_init()
-        self.assertIn("/spa/data/input/demand/", self.page.url)
+        self.assertIn("/data/input/demand/", self.page.url)
         self.assertNotIn("_server=1", self.page.url)
 
 
@@ -490,7 +490,7 @@ class VueSpaForecastEditorTest(VueSpaBaseTest):
         self.spa.boot("/forecast/editor/")
         expect(self.page.locator("#forecasttable")).to_be_visible(timeout=30000)
         # The editor runs inside the shell: the URL and the shell stay.
-        self.assertIn("/spa/forecast/editor/", self.page.url)
+        self.assertIn("/forecast/editor/", self.page.url)
         self.assertNotIn("_server=1", self.page.url)
         self.assertEqual(self.page.locator("#spa-app").count(), 1)
         # The screen is not the 404 page.
@@ -511,7 +511,7 @@ class VueSpaForecastEditorTest(VueSpaBaseTest):
             self.skipTest("no item in the fixture")
         self.spa.boot("/forecast/editor/%s/" % quote(name))
         expect(self.page.locator("#forecasttable")).to_be_visible(timeout=30000)
-        self.assertIn("/spa/forecast/editor/", self.page.url)
+        self.assertIn("/forecast/editor/", self.page.url)
 
     def test_editor_remounts_after_navigation(self):
         # The widget bundle loads only once: leaving the screen and coming
@@ -522,7 +522,7 @@ class VueSpaForecastEditorTest(VueSpaBaseTest):
         self.spa.wait_for_grid_init()
         self.spa.boot("/forecast/editor/")
         expect(self.page.locator("#forecasttable")).to_be_visible(timeout=30000)
-        self.assertIn("/spa/forecast/editor/", self.page.url)
+        self.assertIn("/forecast/editor/", self.page.url)
 
     def test_in_app_navigation_from_operationplan(self):
         # Regression: the operationplan widget is a classic script whose
@@ -544,7 +544,7 @@ class VueSpaForecastEditorTest(VueSpaBaseTest):
         ).first
         item.click()
         expect(self.page.locator("#forecasttable")).to_be_visible(timeout=30000)
-        self.assertIn("/spa/forecast/editor/", self.page.url)
+        self.assertIn("/forecast/editor/", self.page.url)
         self.assertEqual(
             self.page.evaluate("() => window.d3 && window.d3.version"), "3.3.9"
         )
@@ -615,7 +615,7 @@ class VueSpaPathTest(VueSpaBaseTest):
 
         self.spa.boot(f"/supplypath/item/{name}/")
         self.spa.grid.wait_for(state="attached", timeout=20000)
-        self.assertIn("/spa/supplypath/item/", self.page.url)
+        self.assertIn("/supplypath/item/", self.page.url)
         # When the item has a supply path, the force graph must be drawn.
         if self.page.locator("#grid tr.jqgrow").count() > 0:
             self.page.locator("#svggraph svg").first.wait_for(state="attached", timeout=20000)
@@ -686,7 +686,7 @@ class VueSpaCalendarDetailTest(VueSpaBaseTest):
         # The D3 context and focus charts must render.
         self.page.locator("#contextgraph svg").first.wait_for(state="attached", timeout=20000)
         self.page.locator("#focusgraph svg").first.wait_for(state="attached", timeout=20000)
-        self.assertIn("/spa/data/input/calendardetail/", self.page.url)
+        self.assertIn("/data/input/calendardetail/", self.page.url)
 
     def test_calendardetail_add_refreshes_without_reload(self):
         from urllib.parse import quote
@@ -704,7 +704,7 @@ class VueSpaCalendarDetailTest(VueSpaBaseTest):
         self.page.wait_for_timeout(2500)
         # No full navigation: the SPA refreshed data in place.
         self.assertEqual(self.page.url, url_before)
-        self.assertIn("/spa/data/input/calendardetail/", self.page.url)
+        self.assertIn("/data/input/calendardetail/", self.page.url)
 
 
 class VueSpaPeggingTest(VueSpaBaseTest):
@@ -732,7 +732,7 @@ class VueSpaPeggingTest(VueSpaBaseTest):
             }""",
             timeout=20000,
         )
-        self.assertIn("/spa/demandpegging/", self.page.url)
+        self.assertIn("/demandpegging/", self.page.url)
 
 
 class VueSpaOperationplanTest(VueSpaBaseTest):
@@ -749,7 +749,7 @@ class VueSpaOperationplanTest(VueSpaBaseTest):
         # instead of handing the URL over to the server.
         self.spa.boot(self.WOP)
         self.spa.wait_for_grid_init()
-        self.assertIn("/spa/data/input/workorder/", self.page.url)
+        self.assertIn("/data/input/workorder/", self.page.url)
         self.assertNotIn("_server=1", self.page.url)
         expect(self.spa.table_mode_button).to_be_visible()
         expect(self.spa.kanban_mode_button).to_be_visible()
@@ -763,7 +763,7 @@ class VueSpaOperationplanTest(VueSpaBaseTest):
             self.skipTest("no item in the fixture")
         self.spa.boot(f"/data/input/workorder/item/{quote(raw)}/")
         self.spa.wait_for_grid_init()
-        self.assertIn("/spa/data/input/workorder/item/", self.page.url)
+        self.assertIn("/data/input/workorder/item/", self.page.url)
         self.assertNotIn("_server=1", self.page.url)
 
     def test_meta_report_type(self):
@@ -773,13 +773,10 @@ class VueSpaOperationplanTest(VueSpaBaseTest):
         self.assertIn("token", meta["extra"])
 
     def test_no_angularjs_artifacts(self):
-        # A plain visit redirects to the SPA; the shell must be AngularJS-free.
-        resp = self.page.request.get(f"{self.live_server_url}{self.OPP}", max_redirects=0)
-        self.assertEqual(resp.status, 302)
-        self.assertIn("/spa/data/input/purchaseorder/", resp.headers["location"])
-        html = self.page.request.get(
-            f"{self.live_server_url}/spa/data/input/purchaseorder/"
-        ).text()
+        # A plain visit serves the SPA shell; it must be AngularJS-free.
+        resp = self.page.request.get(f"{self.live_server_url}{self.OPP}")
+        self.assertEqual(resp.status, 200)
+        html = resp.text()
         for token in (
             "angular.min.js",
             "operationplandetailapp",
@@ -807,7 +804,8 @@ class VueSpaOperationplanTest(VueSpaBaseTest):
         self.spa.wait_for_grid()
         self.spa.kanban_mode_button.click()
         self.page.wait_for_timeout(800)
-        self.assertIn("/spa/", self.page.url)
+        self.assertIn(self.OPP, self.page.url)
+        self.assertNotIn("/spa/", self.page.url)
         self.assertGreater(len(self.spa.detail_host.inner_html()), 0)
 
     def test_calendar_mode_renders_native_board(self):

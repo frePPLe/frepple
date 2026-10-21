@@ -113,7 +113,7 @@ class SpaNativePredicateTest(TestCase):
 
 
 class SpaRedirectTest(TestCase):
-    """Plain HTML visits to native reports redirect to the /spa/ mirror."""
+    """Plain HTML visits to native reports serve the SPA shell."""
 
     fixtures = ["manufacturing_demo"]
 
@@ -121,21 +121,20 @@ class SpaRedirectTest(TestCase):
         ensure_admin()
         self.assertTrue(self.client.login(username="admin", password="admin"))
 
-    def test_grid_redirect(self):
+    def test_grid_serves_shell(self):
         resp = self.client.get("/data/input/item/")
-        self.assertEqual(resp.status_code, 302)
-        self.assertTrue(resp["Location"].endswith("/spa/data/input/item/"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("window.__SPA__", resp.content.decode())
 
-    def test_grid_redirect_preserves_query(self):
+    def test_grid_shell_preserves_query(self):
         resp = self.client.get("/data/input/item/?noautofilter&item__name__ico=X")
-        self.assertEqual(resp.status_code, 302)
-        self.assertIn("/spa/data/input/item/?", resp["Location"])
-        self.assertIn("noautofilter", resp["Location"])
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("window.__SPA__", resp.content.decode())
 
-    def test_pivot_redirect(self):
+    def test_pivot_serves_shell(self):
         resp = self.client.get("/buffer/")
-        self.assertEqual(resp.status_code, 302)
-        self.assertTrue(resp["Location"].endswith("/spa/buffer/"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("window.__SPA__", resp.content.decode())
 
     def test_operationplan_calendar_not_redirected(self):
         # Calendar modes render server-side with the AngularJS template.
@@ -152,12 +151,11 @@ class SpaRedirectTest(TestCase):
             self.assertEqual(week_resp.status_code, 200)
             self.assertIn("operationplandetailapp", week_resp.content.decode())
 
-    def test_operationplan_table_redirect(self):
+    def test_operationplan_table_serves_shell(self):
         # Table mode still renders natively in the SPA.
         resp = self.client.get("/data/input/purchaseorder/?mode=table")
-        self.assertEqual(resp.status_code, 302)
-        self.assertIn("/spa/data/input/purchaseorder/", resp["Location"])
-        self.assertIn("mode=table", resp["Location"])
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("window.__SPA__", resp.content.decode())
 
     def test_operationplan_gantt_invalid(self):
         # Gantt mode was removed from operationplan reports. The project-wide
@@ -165,13 +163,11 @@ class SpaRedirectTest(TestCase):
         resp = self.client.get("/data/input/purchaseorder/?mode=gantt")
         self.assertEqual(resp.status_code, 302)
         self.assertTrue(resp["Location"].endswith("/"))
-        self.assertNotIn("/spa/", resp["Location"])
 
     def test_operationplan_gantt_meta_invalid(self):
         resp = self.client.get("/data/input/purchaseorder/?mode=gantt&format=meta")
         self.assertEqual(resp.status_code, 302)
         self.assertTrue(resp["Location"].endswith("/"))
-        self.assertNotIn("/spa/", resp["Location"])
 
     def test_operationplan_stale_gantt_preference_purged(self):
         from freppledb.input.views.purchasing import PurchaseOrderList
@@ -190,9 +186,8 @@ class SpaRedirectTest(TestCase):
         )
         try:
             resp = self.client.get("/data/input/purchaseorder/")
-            self.assertEqual(resp.status_code, 302)
-            self.assertIn("/spa/data/input/purchaseorder/", resp["Location"])
-            self.assertNotIn("mode=gantt", resp["Location"])
+            self.assertEqual(resp.status_code, 200)
+            self.assertIn("window.__SPA__", resp.content.decode())
             purged = admin.getPreference(prefs_key, database="default") or {}
             self.assertNotEqual(purged.get("mode"), "gantt")
         finally:
@@ -232,19 +227,19 @@ class SpaRedirectTest(TestCase):
         self.assertIn("text/html", resp["Content-Type"])
         self.assertIn("<form", resp.content.decode())
 
-    def test_reportmanager_redirect(self):
+    def test_reportmanager_serves_shell(self):
         # The SQL report editor is now served by the SPA.
         resp = self.client.get("/reportmanager/")
-        self.assertEqual(resp.status_code, 302)
-        self.assertIn("/spa/reportmanager/", resp["Location"])
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("window.__SPA__", resp.content.decode())
 
-    def test_formatter_grid_redirect(self):
+    def test_formatter_grid_serves_shell(self):
         # The input demand report is now a native grid.
         resp = self.client.get("/data/input/demand/")
-        self.assertEqual(resp.status_code, 302)
-        self.assertIn("/spa/data/input/demand/", resp["Location"])
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("window.__SPA__", resp.content.decode())
 
-    def test_pegging_redirect(self):
+    def test_pegging_serves_shell(self):
         from urllib.parse import quote
         from freppledb.input.models import Demand
 
@@ -256,10 +251,10 @@ class SpaRedirectTest(TestCase):
         if not name:
             self.skipTest("no demand in the fixture")
         resp = self.client.get(f"/demandpegging/{quote(name)}/")
-        self.assertEqual(resp.status_code, 302)
-        self.assertIn(f"/spa/demandpegging/{quote(name)}/", resp["Location"])
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("window.__SPA__", resp.content.decode())
 
-    def test_calendardetail_redirect(self):
+    def test_calendardetail_serves_shell(self):
         from urllib.parse import quote
         from freppledb.input.models import Calendar
 
@@ -271,10 +266,10 @@ class SpaRedirectTest(TestCase):
         if not name:
             self.skipTest("no calendar in the fixture")
         resp = self.client.get(f"/data/input/calendardetail/{quote(name)}/")
-        self.assertEqual(resp.status_code, 302)
-        self.assertIn("/spa/data/input/calendardetail/", resp["Location"])
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("window.__SPA__", resp.content.decode())
 
-    def test_path_redirect(self):
+    def test_path_serves_shell(self):
         from urllib.parse import quote
         from freppledb.input.models import Item
 
@@ -282,5 +277,13 @@ class SpaRedirectTest(TestCase):
         if not name:
             self.skipTest("no item in the fixture")
         resp = self.client.get(f"/supplypath/item/{quote(name)}/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("window.__SPA__", resp.content.decode())
+
+    def test_old_spa_urls_redirect(self):
+        resp = self.client.get("/spa/data/input/item/")
         self.assertEqual(resp.status_code, 302)
-        self.assertIn(f"/spa/supplypath/item/{quote(name)}/", resp["Location"])
+        self.assertTrue(resp["Location"].endswith("/data/input/item/"))
+        resp = self.client.get("/spa/")
+        self.assertEqual(resp.status_code, 302)
+        self.assertTrue(resp["Location"].endswith("/"))

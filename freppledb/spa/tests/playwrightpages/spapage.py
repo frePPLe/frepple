@@ -30,7 +30,7 @@ class SpaPage(SpaLocators):
 
     def boot(self, path="/"):
         """Navigate to an in-shell SPA route and wait for the shell to boot."""
-        self.page.goto(f"{self.live_server_url}/spa{path}")
+        self.page.goto(f"{self.live_server_url}{path}")
         self.app.wait_for(state="attached")
         self.navbar.wait_for(state="visible")
         self.page.wait_for_function("() => typeof window.__SPA__ !== 'undefined'")

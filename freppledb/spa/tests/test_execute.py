@@ -69,7 +69,7 @@ class ExecuteApiTest(TestCase):
         # The planning command is always present for a superuser.
         self.assertIn("runplan", [c["name"] for c in commands])
 
-    def test_redirect_to_spa(self):
+    def test_serves_shell(self):
         response = self.client.get("/execute/")
-        self.assertEqual(response.status_code, 302)
-        self.assertIn("/spa/execute/", response["Location"])
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("window.__SPA__", response.content.decode())

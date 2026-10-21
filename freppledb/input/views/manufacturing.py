@@ -750,7 +750,6 @@ class CalendarDetail(GridReport):
     model = CalendarBucket
     frozenColumns = 1
     hasTimeBuckets = True
-    template = "input/calendardetail.html"
     report_type = "calendardetail"
     help_url = "user-interface/plan-analysis/calendar-detail.html"
     title = _("calendar buckets")
@@ -1473,7 +1472,6 @@ class OperationDependencyList(GridReport):
 
 
 class ManufacturingOrderList(OperationPlanMixin):
-    template = "input/operationplanreport.html"
     title = _("manufacturing orders")
     default_sort = (1, "desc")
     model = ManufacturingOrder
@@ -2334,7 +2332,6 @@ class ManufacturingOrderList(OperationPlanMixin):
 
 
 class WorkOrderList(OperationPlanMixin):
-    template = "input/operationplanreport.html"
     title = _("work orders")
     default_sort = (1, "desc")
     model = WorkOrder

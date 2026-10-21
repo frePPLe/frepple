@@ -43,10 +43,10 @@ class ReportManagerApiTest(TestCase):
         ensure_admin()
         self.assertTrue(self.client.login(username="admin", password="admin"))
 
-    def test_get_redirects_to_spa(self):
+    def test_get_serves_shell(self):
         response = self.client.get("/reportmanager/")
-        self.assertEqual(response.status_code, 302)
-        self.assertIn("/spa/reportmanager/", response["Location"])
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("window.__SPA__", response.content.decode())
 
     def test_new_report_endpoint(self):
         response = self.client.get("/spa/api/reportmanager/")

@@ -383,7 +383,6 @@ class ItemSupplierList(GridReport):
 
 
 class PurchaseOrderList(OperationPlanMixin):
-    template = "input/operationplanreport.html"
     title = _("purchase orders")
     model = PurchaseOrder
     default_sort = (1, "desc")

@@ -103,7 +103,6 @@ class TaskReport(GridReport):
     A list report to review the history of actions.
     """
 
-    template = "execute/execute.html"
     spa_renderer = "execute"
     title = _("Task status")
     basequeryset = (

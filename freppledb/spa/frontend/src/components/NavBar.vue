@@ -221,16 +221,22 @@ function itemHref(item) {
   // Hover/middle-click should resolve to the in-shell URL.
   if (item[1].window || /^(https?:)?\/\//.test(backend)) return backend
   const path = spaPath(backend)
-  return hasSpaRoute(path) ? base.value + path : backend
+  const b = base.value === '/' ? '' : (base.value || '')
+  return hasSpaRoute(path) ? b + path : backend
 }
 
 /** Strip the scenario prefix from an absolute backend path. */
 function spaPath(backendUrl) {
   const p = prefix.value
+  let path = backendUrl
   if (p && (backendUrl === p || backendUrl.startsWith(p + '/'))) {
-    return backendUrl.slice(p.length) || '/'
+    path = backendUrl.slice(p.length) || '/'
   }
-  return backendUrl
+  // Backward compat for old /spa/* bookmarks.
+  if (path === '/spa' || path.startsWith('/spa/')) {
+    path = path.slice('/spa'.length) || '/'
+  }
+  return path
 }
 
 /**
@@ -277,7 +283,7 @@ function menuGo(item) {
 function selectDatabase(dbName) {
   if (!dbName || dbName === currentScenario.value.name) return
   const targetPrefix = dbName === 'default' ? '' : `/${dbName}`
-  window.location.href = `${targetPrefix}/spa/`
+  window.location.href = `${targetPrefix}/`
 }
 
 function openHelp(url) {

@@ -36,16 +36,16 @@ def ensure_admin():
 
 
 class InboxApiTest(TestCase):
-    """The Vue inbox screen uses /spa/api/inbox/ and redirects /inbox/."""
+    """The Vue inbox screen uses /spa/api/inbox/ and serves /inbox/."""
 
     def setUp(self):
         ensure_admin()
         self.assertTrue(self.client.login(username="admin", password="admin"))
 
-    def test_get_redirects_to_spa(self):
+    def test_get_serves_shell(self):
         response = self.client.get("/inbox/")
-        self.assertEqual(response.status_code, 302)
-        self.assertIn("/spa/inbox/", response["Location"])
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("window.__SPA__", response.content.decode())
 
     def test_ajax_unread_count(self):
         response = self.client.get(

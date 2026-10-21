@@ -320,7 +320,7 @@ class OperationPlanMixin(GridReport):
         if effective_mode in ("calendarday", "calendarweek", "calendarmonth"):
             reportclass.template = "input/operationplanreport_angularjs.html"
         else:
-            reportclass.template = "input/operationplanreport.html"
+            reportclass.template = "admin/base_site_grid.html"
         # Boot the page in an explicitly requested mode: the templates read
         # the mode from the preferences, so a ?mode= URL would otherwise be
         # ignored on first load (only persisted on the next save).
@@ -388,11 +388,10 @@ class PathReport(GridReport):
     where-used path.
     The supply path report shows all the materials, operations and resources
     used to make a certain item.
-    The where-used report shows all the materials and operations that use
+    The     where-used report shows all the materials and operations that use
     a specific item.
     """
 
-    template = "input/path.html"
     report_type = "path"
     title = _("supply path")
     filterable = False

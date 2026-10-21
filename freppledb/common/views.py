@@ -164,7 +164,6 @@ def AboutView(request):
 
 
 class AppsView(View):
-    template = "common/apps.html"
     reportkey = "common.apps"
 
     @classmethod
@@ -212,9 +211,10 @@ class AppsView(View):
     def get(cls, request, *args, **kwargs):
         if not request.user.is_superuser:
             return HttpResponseForbidden("<h1>%s</h1>" % _("Permission denied"))
-        # The SPA renders this screen natively; a plain browser navigation is
-        # redirected to the in-shell mirror.
-        return HttpResponseRedirect("%s/spa%s" % (request.prefix or "", request.path))
+        # The SPA renders this screen natively at the same URL.
+        from freppledb.spa.views import shell_view
+
+        return shell_view(request)
 
     @classmethod
     @method_decorator(staff_member_required)
@@ -711,7 +711,6 @@ def login(request, extra_context=None):
 
 class UserList(GridReport):
     title = _("users")
-    template = "common/userlist.html"
     spa_renderer = "userlist"
     basequeryset = User.objects.all().annotate(
         group_dict=RawSQL(
@@ -815,7 +814,6 @@ class ParameterList(GridReport):
 
 
 class CommentList(GridReport):
-    template = "common/commentlist.html"
     spa_renderer = "commentlist"
     title = _("messages")
     basequeryset = Comment.objects.all()
@@ -872,7 +870,6 @@ class FollowerList(GridReport):
     title = _("following")
     model = Follower
     frozenColumns = 0
-    template = "common/follower.html"
     spa_renderer = "follower"
     message_when_empty = Template("""
         <h3>You are not following any objects yet</h3>
@@ -1193,42 +1190,10 @@ def inbox(request):
                 response["errors"] += 1
             return JsonResponse(response)
     else:
-        # The SPA renders this screen natively; a plain browser navigation is
-        # redirected to the in-shell mirror.
-        if request.method == "GET":
-            target = "%s/spa%s" % (request.prefix or "", request.path)
-            if request.GET:
-                target += "?%s" % request.GET.urlencode()
-            return HttpResponseRedirect(target)
-        # Return inbox page for normal requests
-        msgs = (
-            Notification.objects.using(request.database)
-            .filter(user=request.user)
-            .order_by("-id")
-            .select_related("comment", "user")
-        )
-        empty = not msgs.exists()
-        if empty:
-            if (
-                Follower.objects.using(request.database)
-                .filter(user=request.user)
-                .exists()
-            ):
-                empty = False
-        unread = request.GET.get("unread", "false")
-        if unread != "false":
-            msgs = msgs.filter(status="U")
-        inbox = Paginator(msgs, request.user.pagesize)
-        return render(
-            request,
-            "common/inbox.html",
-            context={
-                "title": _("inbox"),
-                "inbox": inbox.get_page(request.GET.get("page", 1)),
-                "unread": unread != "false",
-                "empty": empty,
-            },
-        )
+        # The SPA renders this screen natively at the same URL.
+        from freppledb.spa.views import shell_view
+
+        return shell_view(request)
 
 
 @login_required

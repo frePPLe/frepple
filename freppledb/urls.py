@@ -30,6 +30,7 @@ from django.views.i18n import JavaScriptCatalog
 
 from freppledb.admin import data_site
 from freppledb.common.api.router import rest_api_router
+from freppledb.spa import views as spa_views
 
 urlpatterns = [
     # Redirect admin index page /data/ to /
@@ -37,6 +38,8 @@ urlpatterns = [
     # Handle browser icon and robots.txt
     path("favicon.ico", RedirectView.as_view(url="/static/favicon.ico")),
     path("robots.txt", RedirectView.as_view(url="/static/robots.txt")),
+    # SPA shell at the site root (Vue Router takes over client-side).
+    path("", spa_views.shell_view, name="shell"),
 ]
 svcpatterns = []
 
@@ -58,11 +61,10 @@ for app in settings.INSTALLED_APPS:
         if "urls" not in str(e):
             raise e
 
-# SPA deep links: must come after all app URLs so /spa/api/... routes win.
-from freppledb.spa import views as spa_views
-
+# Old /spa/* URLs redirect to the same path without the prefix.
 urlpatterns += [
-    path("spa/<path:subpath>", spa_views.shell_view, name="shell_subpath"),
+    path("spa/", RedirectView.as_view(url="/")),
+    path("spa/<path:subpath>", spa_views.spa_redirect_view, name="spa_redirect"),
 ]
 
 # Admin pages, and the Javascript i18n library.
@@ -81,3 +83,9 @@ urlpatterns += [
     path("api-auth/", include("rest_framework.urls", namespace="rest_framework")),
 ]
 urlpatterns += rest_api_router.urls
+
+# SPA deep links for client-only routes and unknown paths (Vue shows NotFound).
+# Must come last so backend URLs and /spa/api/... routes win.
+urlpatterns += [
+    path("<path:subpath>", spa_views.shell_view, name="shell_subpath"),
+]

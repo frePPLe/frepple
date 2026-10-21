@@ -396,7 +396,6 @@ class OverviewReport(GridPivot):
     A report allowing easy editing of forecast numbers.
     """
 
-    template = "forecast/forecast.html"
     report_type = "pivot"
     renderer = "forecast"
     title = _("forecast report")
@@ -1200,8 +1199,6 @@ class OrderReport(DemandList):
 
 
 class ConstraintReport(constraint.BaseReport):
-    template = "forecast/constraint_forecast.html"
-
     detailmodel = Forecast
 
     detail_post_title = _("why short or late?")
@@ -1216,7 +1213,6 @@ class ConstraintReport(constraint.BaseReport):
 
 
 class PeggingReport(pegging.ReportByDemand):
-    template = "forecast/pegging.html"
     detailmodel = Forecast
     detail_post_title = _("plan detail")
     help_url = "user-interface/plan-analysis/demand-gantt-report.html"

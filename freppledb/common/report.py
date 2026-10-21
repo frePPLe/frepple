@@ -82,7 +82,7 @@ from django.db.models.fields.related import RelatedField
 from django.forms.models import modelform_factory
 from django.http import HttpResponse, StreamingHttpResponse, HttpResponseNotFound
 from django.http import Http404, HttpResponseNotAllowed, HttpResponseForbidden
-from django.http import JsonResponse, HttpResponseRedirect
+from django.http import JsonResponse
 from django.shortcuts import render
 from django.utils import translation
 from django.utils.dateparse import parse_duration, parse_time
@@ -767,7 +767,7 @@ class GridReport(View):
         """True when the SPA renders this report natively.
 
         Mirrors the dispatch predicate in the SPA ReportView (and the meta
-        report_type). Used to redirect legacy HTML visits to the SPA.
+        report_type). Used to serve the SPA shell for HTML visits.
         """
         report_type = cls.spa_report_type()
         if report_type == "grid":
@@ -776,7 +776,7 @@ class GridReport(View):
             return getattr(cls, "renderer", None) in SPA_PIVOT_RENDERERS
         if report_type == "operationplan":
             # Table and kanban render natively in the SPA, so plain browser
-            # visits redirect to the /spa/ mirror. Calendar modes stay
+            # visits serve the shell. Calendar modes stay
             # server-rendered with the legacy AngularJS template on plain
             # (non-SPA) paths; the SPA shell consumes ?format=meta and
             # renders its native Vue calendar. Explicit ?mode=gantt requests
@@ -2329,9 +2329,8 @@ class GridReport(View):
                 response["Cache-Control"] = "no-cache, no-store"
                 return response
             # Native reports are served by the SPA by default: a plain browser
-            # (HTML) navigation is redirected to the in-shell mirror. The
-            # predicate mirrors the SPA dispatch, so the redirect target always
-            # renders natively (no redirect loop). Non-native screens keep the
+            # (HTML) navigation serves the SPA shell at the same URL. The
+            # predicate mirrors the SPA dispatch. Non-native screens keep the
             # server-rendered page.
             if (
                 request.method == "GET"
@@ -2339,10 +2338,20 @@ class GridReport(View):
                 and cls.is_spa_native(mode)
                 and request.GET.get("_server") != "1"
             ):
-                target = "%s/spa%s" % (request.prefix or "", request.path)
-                if request.GET:
-                    target += "?%s" % request.GET.urlencode()
-                return HttpResponseRedirect(target)
+                from freppledb.common.spamenus import get_menu_version
+
+                db = getattr(request, "database", DEFAULT_DB_ALIAS)
+                return render(
+                    request,
+                    "spa/shell.html",
+                    {
+                        "theme": getattr(request, "theme", settings.DEFAULT_THEME),
+                        "shell_base": f"{getattr(request, 'prefix', '') or ''}",
+                        "debug": bool(settings.DEBUG),
+                        "version": __version__,
+                        "menu_version": get_menu_version(db),
+                    },
+                )
             return render(request, cls.template, context)
         elif fmt == "json":
             # Return JSON data to fill the grid.

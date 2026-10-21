@@ -49,7 +49,6 @@ class OverviewReportWithoutForecast(GridPivot):
     A report showing the independent demand for each item.
     """
 
-    template = "output/demand.html"
     report_type = "pivot"
     renderer = "demand"
     title = _("Demand report")
@@ -282,7 +281,6 @@ class OverviewReportWithForecast(GridPivot):
     A report showing the independent demand for each item.
     """
 
-    template = "output/demand_forecast.html"
     report_type = "pivot"
     renderer = "demand_forecast"
     title = _("Demand report")

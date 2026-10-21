@@ -116,20 +116,28 @@ class SpaShellTest(TestCase):
 
     def test_shell_anonymous_reachable(self):
         # The shell view itself is not login-gated; middleware handles auth.
-        response = self.client.get("/spa/")
+        response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
 
     def test_shell_contents(self):
-        response = self.client.get("/spa/")
+        response = self.client.get("/")
         body = response.content.decode()
         self.assertIn("window.__SPA__", body)
         self.assertIn("spa/main.js", body)
         self.assertIn("spa-theme-bootstrap", body)
 
     def test_shell_deep_link(self):
-        response = self.client.get("/spa/data/input/item/")
+        response = self.client.get("/data/input/item/")
         self.assertEqual(response.status_code, 200)
         self.assertIn("window.__SPA__", response.content.decode())
+
+    def test_old_spa_urls_redirect(self):
+        response = self.client.get("/spa/")
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response["Location"].endswith("/"))
+        response = self.client.get("/spa/data/input/item/")
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response["Location"].endswith("/data/input/item/"))
 
 
 class SpaMenuSignalsTest(TestCase):

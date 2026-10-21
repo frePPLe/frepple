@@ -161,7 +161,7 @@ class PlaywrightTest(StaticLiveServerTestCase):
         if self.page.is_visible('input[name="username"]'):
             if self.page.locator('input[name="next"]').count():
                 self.page.eval_on_selector(
-                    'input[name="next"]', "el => { el.value = '/spa/'; }"
+                    'input[name="next"]', "el => { el.value = '/'; }"
                 )
             self.page.fill('input[name="username"]', "admin")
             self.page.fill('input[name="password"]', "admin")

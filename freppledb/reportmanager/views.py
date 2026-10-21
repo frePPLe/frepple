@@ -38,7 +38,6 @@ from django.http import (
     JsonResponse,
     HttpResponseForbidden,
     HttpResponseNotAllowed,
-    HttpResponseRedirect,
     HttpResponseServerError,
     Http404,
 )
@@ -109,7 +108,6 @@ def getSchema(request):
 
 
 class ReportList(GridReport):
-    template = "reportmanager/reportlist.html"
     spa_renderer = "reportlist"
     title = _("my reports")
     model = SQLReport
@@ -219,7 +217,6 @@ class ReportList(GridReport):
 
 
 class ReportManager(GridReport):
-    template = "reportmanager/reportmanager.html"
     reportkey = "reportmanager.reportmanager"
     help_url = "user-interface/report-manager.html"
     default_sort = None
@@ -676,14 +673,14 @@ class ReportManager(GridReport):
             if not request.user.has_perm("reportmanager.add_sqlreport"):
                 return HttpResponseForbidden("<h1>%s</h1>" % _("Permission denied"))
 
-        # A plain browser navigation is redirected to the in-shell editor; data
+        # A plain browser navigation serves the in-shell editor; data
         # requests (?format=...) and ajax keep going to the report machinery.
         if not request.GET.get("format") and request.headers.get(
             "x-requested-with"
         ) != "XMLHttpRequest":
-            return HttpResponseRedirect(
-                "%s/spa%s" % (request.prefix or "", request.path)
-            )
+            from freppledb.spa.views import shell_view
+
+            return shell_view(request)
 
         # restrict the download size
         fmt = request.GET.get("format", None)

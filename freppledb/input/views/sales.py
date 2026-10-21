@@ -205,7 +205,6 @@ class ItemList(GridReport):
 
 
 class DemandList(GridReport):
-    template = "input/demand.html"
     spa_renderer = "demand"
     title = _("sales orders")
     model = Demand
@@ -585,7 +584,6 @@ class DemandList(GridReport):
 
 
 class DeliveryOrderList(GridReport):
-    template = "input/deliveryorder.html"
     spa_renderer = "deliveryorder"
     title = _("delivery orders")
     model = DeliveryOrder

@@ -82,13 +82,17 @@ function normalize(url) {
   return url.startsWith('/') ? url : '/' + url
 }
 
-/** Strip the scenario prefix and any shell base to get a router path. */
+/** Strip the scenario prefix to get a router path. */
 function spaPath(url) {
   let path = normalize(url)
   if (prefix.value && (path === prefix.value || path.startsWith(prefix.value + '/'))) {
     path = path.slice(prefix.value.length) || '/'
   }
-  return path.replace(/^\/spa/, '') || '/'
+  // Backward compat for old /spa/* bookmarks.
+  if (path === '/spa' || path.startsWith('/spa/')) {
+    path = path.slice('/spa'.length) || '/'
+  }
+  return path
 }
 
 function go(shellPath) {
@@ -98,7 +102,7 @@ function go(shellPath) {
 function selectDatabase(dbName) {
   if (!dbName || dbName === currentScenario.value.name) return
   const targetPrefix = dbName === 'default' ? '' : `/${dbName}`
-  window.location.href = `${targetPrefix}/spa/`
+  window.location.href = `${targetPrefix}/`
 }
 
 function openHelp(url) {

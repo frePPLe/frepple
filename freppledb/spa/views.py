@@ -35,7 +35,7 @@ from django.conf import settings
 from django.contrib import messages as django_messages
 from django.contrib.auth.decorators import login_required
 from django.db import DEFAULT_DB_ALIAS
-from django.http import HttpResponseNotAllowed, JsonResponse
+from django.http import HttpResponseNotAllowed, HttpResponseRedirect, JsonResponse
 from django.shortcuts import render
 from django.utils.translation import gettext_lazy as _
 
@@ -507,9 +507,19 @@ def shell_view(request, subpath=None):
         "spa/shell.html",
         {
             "theme": getattr(request, "theme", settings.DEFAULT_THEME),
-            "shell_base": f"{getattr(request, 'prefix', '') or ''}/spa",
+            "shell_base": f"{getattr(request, 'prefix', '') or ''}",
             "debug": bool(settings.DEBUG),
             "version": __version__,
             "menu_version": get_menu_version(db),
         },
     )
+
+
+def spa_redirect_view(request, subpath=None):
+    """Redirect old /spa/* URLs to the same path without the prefix."""
+    prefix = getattr(request, "prefix", "") or ""
+    target = "%s/%s" % (prefix, (subpath or "").lstrip("/"))
+    qs = request.META.get("QUERY_STRING", "")
+    if qs:
+        target += "?%s" % qs
+    return HttpResponseRedirect(target)

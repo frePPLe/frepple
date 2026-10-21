@@ -39,7 +39,6 @@ class OverviewReport(GridPivot):
     A report showing the loading of each resource.
     """
 
-    template = "output/resource.html"
     report_type = "pivot"
     renderer = "resource"
     title = _("Resource report")

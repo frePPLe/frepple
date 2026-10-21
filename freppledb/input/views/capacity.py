@@ -483,7 +483,6 @@ class ResourceSkillList(GridReport):
 
 
 class ResourceDetail(OperationPlanMixin):
-    template = "input/operationplanreport.html"
     title = _("resource detail")
     model = OperationPlanResource
     permissions = (("view_resource_report", "Can view resource report"),)

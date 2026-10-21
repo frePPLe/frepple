@@ -1,27 +1,28 @@
 /*
- * Rewrite shell-scoped data requests back to the backend origin.
+ * Rewrite old shell-scoped data requests back to the backend origin.
  *
- * Legacy report bundles (e.g. the operationplan detail app) build their data
- * URLs from `location.pathname`, which inside the SPA is the shell route
- * ("/spa/<backend path>") instead of the canonical backend path. Such XHR /
- * fetch requests would hit the SPA shell and receive HTML instead of JSON.
- *
- * This interceptor maps same-origin XHR/fetch requests whose path is under
- * the shell base back to the backend path (stripping the base and keeping the
- * query string). Browser navigations are unaffected.
+ * The shell now lives at the site root, so location.pathname is already the
+ * canonical backend path and no rewrite is needed. This interceptor only
+ * handles old bookmarks that still contain the "/spa" prefix
+ * ("/spa/<backend path>" -> "<backend path>"), keeping the query string.
+ * Browser navigations are unaffected.
  */
 
-const BASE = (window.__SPA__ && window.__SPA__.base) || '/spa'
+const BASE = (window.__SPA__ && typeof window.__SPA__.base === 'string') ? window.__SPA__.base : ''
 // Scenario prefix ("" or "/<db>") so the rewritten URL stays in-scenario.
-const PREFIX = BASE.endsWith('/spa') ? BASE.slice(0, -'/spa'.length) : ''
+const PREFIX = (() => {
+  const b = BASE.endsWith('/') && BASE.length > 1 ? BASE.slice(0, -1) : BASE
+  return b === '/' ? '' : b
+})()
 
 function backendUrlFor(url) {
   try {
     const u = new URL(url, window.location.href)
     if (u.origin !== window.location.origin) return null
-    if (u.pathname === BASE) return PREFIX + '/' + u.search + u.hash
-    if (u.pathname.startsWith(BASE + '/')) {
-      const sub = u.pathname.slice(BASE.length) || '/'
+    const spaBase = PREFIX + '/spa'
+    if (u.pathname === spaBase) return PREFIX + '/' + u.search + u.hash
+    if (u.pathname.startsWith(spaBase + '/')) {
+      const sub = u.pathname.slice(spaBase.length) || '/'
       // Never rewrite the SPA's own API namespace (bootstrap, ...).
       if (sub === '/api/' || sub.startsWith('/api/')) return null
       return PREFIX + sub + u.search + u.hash

@@ -1,4 +1,12 @@
-import { ensureD3 } from '../../../../../spa/frontend/src/d3/client.js'
+import {
+  activeD3,
+  activeGraph,
+  resolveSingleElement,
+  resolveTargets,
+  measureSingle,
+  measureWidth,
+  clearScopedSvgs,
+} from '../../../../../spa/frontend/src/d3/scoped.js'
 /*
  * Inventory (buffer) pivot renderer.
  *
@@ -17,10 +25,11 @@ const COLORS = {
   backlog: 'var(--frepple-color-backlog, #000000)',
 }
 
-export function createBufferRenderer({ prefix = '', t = (s) => s } = {}) {
+export function createBufferRenderer({ prefix = '', t = (s) => s, d3: injectedD3 = null, graph: injectedGraph = null } = {}) {
   const field_by_id = {}
   const id_by_field = {}
   let timebuckets = []
+  let mountRoot = null
   let crossList = []
   let crossIdx = []
 
@@ -241,20 +250,24 @@ export function createBufferRenderer({ prefix = '', t = (s) => s } = {}) {
     return `&nbsp;<a href="${href}"><span class='context cross fa fa-caret-right'></span></a>`
   }
 
-  function drawGraphs(jsondata) {
-    const d3 = ensureD3()
+  function drawGraphs(jsondata, hostEl = null) {
+    if (hostEl) mountRoot = hostEl
+    const root = hostEl || mountRoot
+    const d3 = activeD3(injectedD3)
     if (!d3) return
+    const graph = activeGraph(injectedGraph)
     window.jQuery('#curerror').html('')
-    const single = !!document.getElementById('graph')
+    const singleEl = resolveSingleElement(root)
+    const single = !!singleEl
     const margin = single
       ? { top: 0, right: 100, bottom: 30, left: 70 }
       : { top: 0, right: 0, bottom: 0, left: 70 }
-    const container = single ? document.getElementById('graph') : null
-    const width = Math.max(
-      window.jQuery(single ? '#graph' : '#grid_graph').width() - margin.left - margin.right,
-      0
-    )
-    const height = (single ? window.jQuery('#graph').height() : 80) - margin.top - margin.bottom
+    const container = single ? singleEl : null
+    const measured = single
+      ? measureSingle(singleEl, '#graph', '#graph')
+      : { width: measureWidth(root, '#grid_graph'), height: 80 }
+    const width = Math.max(measured.width - margin.left - margin.right, 0)
+    const height = measured.height - margin.top - margin.bottom
 
     const fields = new Set()
     for (const i of crossIdx) fields.add(crossList[i].key)
@@ -267,11 +280,11 @@ export function createBufferRenderer({ prefix = '', t = (s) => s } = {}) {
     }
     const x = d3.scale.ordinal().domain(domain_x).rangeRoundBands([0, width], 0)
     const x_width = x.rangeBand()
-    if (!single && window.graph && window.graph.header) window.graph.header(margin.left, x)
+    if (!single && graph && graph.header) graph.header(margin.left, x)
 
     const y = d3.scale.linear().rangeRound([height, 0])
 
-    const targets = single ? [container] : window.jQuery('#grid').find('.graph').toArray()
+    const targets = single ? [container] : resolveTargets({ hostEl: root, singleEl, single })
     targets.forEach((target, index) => {
       window.jQuery(target).html('')
       const svg = d3
@@ -417,10 +430,10 @@ export function createBufferRenderer({ prefix = '', t = (s) => s } = {}) {
             })
             .on('mouseenter', function (dd) {
               const tip = tooltipHtml(dd, timebuckets[dd.bucket])
-              if (window.graph && window.graph.showTooltip) window.graph.showTooltip(tip)
+              if (graph && graph.showTooltip) graph.showTooltip(tip)
             })
-            .on('mouseleave', () => window.graph && window.graph.hideTooltip())
-            .on('mousemove', () => window.graph && window.graph.moveTooltip())
+            .on('mouseleave', () => graph && graph.hideTooltip())
+            .on('mousemove', () => graph && graph.moveTooltip())
         })
 
       addLine(svg, data, fields, 'total_backlog', 'total_backlog', COLORS.backlog, x, y, x_width)
@@ -429,11 +442,11 @@ export function createBufferRenderer({ prefix = '', t = (s) => s } = {}) {
       else if (fields.has('endoh')) addLine(svg, data, fields, 'endoh', 'endinv', COLORS.inventory, x, y, x_width)
 
       const yAxis = d3.svg.axis().scale(y).orient('left').tickFormat(d3.format('s'))
-      if (!single) {
+      if (!single && graph && graph.miniAxis) {
         svg
           .append('g')
           .attr('class', 'miniaxis')
-          .call(window.graph.miniAxis.bind(yAxis))
+          .call(graph.miniAxis.bind(yAxis))
       } else {
         svg.append('g').attr('class', 'y axis').call(yAxis)
         if (min_y < 0 && max_y > 0)
@@ -494,7 +507,7 @@ export function createBufferRenderer({ prefix = '', t = (s) => s } = {}) {
 
   function addLine(svg, data, fields, key, field, color, x, y, x_width) {
     if (!fields.has(key)) return
-    const d3 = ensureD3()
+    const d3 = activeD3(injectedD3)
     if (!d3) return
     const line = d3.svg
       .line()
@@ -584,5 +597,23 @@ export function createBufferRenderer({ prefix = '', t = (s) => s } = {}) {
     return tip
   }
 
-  return { init, crosses, drawGraphs, id_by_field, field_by_id }
+  function mount(el, data) {
+    mountRoot = el || null
+    if (data) drawGraphs(data, el)
+  }
+
+  function update(data) {
+    if (data) drawGraphs(data, mountRoot)
+  }
+
+  function destroy(el) {
+    try {
+      clearScopedSvgs(el || mountRoot)
+    } catch (e) {
+      /* ignore */
+    }
+    mountRoot = null
+  }
+
+  return { init, crosses, drawGraphs, mount, update, destroy, id_by_field, field_by_id }
 }

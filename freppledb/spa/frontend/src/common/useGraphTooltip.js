@@ -21,40 +21,53 @@
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
  */
 
+import { useD3 } from '../composables/useD3.js'
+import { createGraphTooltipHelper } from './utils.js'
+
+// Vue-idiomatic tooltip accessor. Uses the injected D3 v3 instance via
+// useD3() with a classic window.d3 fallback, so server-rendered pages keep
+// working. Prefer passing the returned helpers into renderers over calling
+// window.d3 / window.graph directly.
 export function useGraphTooltip() {
+  const { d3, resolveGraph } = useD3()
+
+  function activeD3() {
+    return d3.value || (typeof window !== 'undefined' ? window.d3 : null)
+  }
+
+  function activeHelper() {
+    const instance = activeD3()
+    if (!instance) {
+      return { showTooltip: () => {}, hideTooltip: () => {}, moveTooltip: () => {} }
+    }
+    return createGraphTooltipHelper(instance)
+  }
+
   function showTooltip(txt) {
-    var tt = window.d3.select("#tooltip");
-    if (tt.empty())
-      tt = window.d3.select("body")
-        .append("div")
-        .attr("id", "tooltip")
-        .attr("role", "tooltip")
-        .attr("class", "card p-2")
-        .style("position", "absolute");
-    tt.html('' + txt).style('display', 'block');
-    moveTooltip();
+    const graph = resolveGraph()
+    if (graph && typeof graph.showTooltip === 'function') {
+      graph.showTooltip(txt)
+      return
+    }
+    activeHelper().showTooltip(txt)
   }
 
   function hideTooltip() {
-    window.d3.select("#tooltip").style('display', 'none');
-    if (window.d3.event) window.d3.event.stopPropagation();
+    const graph = resolveGraph()
+    if (graph && typeof graph.hideTooltip === 'function') {
+      graph.hideTooltip()
+      return
+    }
+    activeHelper().hideTooltip()
   }
 
   function moveTooltip() {
-    var xpos = window.d3.event.pageX + 5;
-    var ypos = window.d3.event.pageY - 28;
-    var xlimit = $(window).width() - $("#tooltip").width() - 20;
-    var ylimit = $(window).height() - $("#tooltip").height() - 20;
-    if (xpos > xlimit) {
-      xpos = xlimit;
-      ypos = window.d3.event.pageY + 5;
+    const graph = resolveGraph()
+    if (graph && typeof graph.moveTooltip === 'function') {
+      graph.moveTooltip()
+      return
     }
-    if (ypos > ylimit)
-      ypos = window.d3.event.pageY - $("#tooltip").height() - 25;
-    window.d3.select("#tooltip")
-      .style('left', xpos + "px")
-      .style('top', ypos + "px");
-    if (window.d3.event) window.d3.event.stopPropagation();
+    activeHelper().moveTooltip()
   }
 
   return { showTooltip, hideTooltip, moveTooltip };

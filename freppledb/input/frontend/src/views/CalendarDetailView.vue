@@ -9,10 +9,12 @@
   >
     <template #before-table>
       <div class="row">
-        <div id="focusgraph" style="clear: both; height: 210px; padding: 10px"></div>
+        <!-- Focus/context charts: owned by Vue via template refs. The renderer
+             mounts scoped to these elements instead of getElementById. -->
+        <div ref="focusGraphEl" data-d3-focus id="focusgraph" style="clear: both; height: 210px; padding: 10px"></div>
       </div>
       <div class="row">
-        <div id="contextgraph" style="clear: both; height: 50px; padding: 10px"></div>
+        <div ref="contextGraphEl" data-d3-context id="contextgraph" style="clear: both; height: 50px; padding: 10px"></div>
       </div>
       <form v-if="hasAddPerm">
         <div class="row mt-1 gy-3 align-items-center flex-wrap justify-content-evenly" style="max-width: 1400px">
@@ -61,6 +63,7 @@
 import { ref, computed, onBeforeUnmount } from 'vue'
 import { FreppleGrid } from '@spa'
 import { useSpaStore } from '@spa'
+import { useD3 } from '@spa'
 import { createCalendarDetailRenderer } from '../charts/calendardetail'
 import { apiFetch } from '@spa'
 import { t, capfirst } from '@spa'
@@ -72,6 +75,10 @@ const props = defineProps({
 })
 
 const store = useSpaStore()
+const { d3, graph } = useD3()
+// Template refs own the D3 focus/context containers.
+const focusGraphEl = ref(null)
+const contextGraphEl = ref(null)
 const hasAddPerm = computed(() => !!(props.meta.permissions && props.meta.permissions.hasaddperm))
 
 const weekdays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
@@ -107,8 +114,22 @@ function onGridReady() {
   renderer = createCalendarDetailRenderer({
     t,
     onViewChange: updateAddForm,
+    d3: d3.value,
+    graph: graph.value || (typeof window !== 'undefined' ? window.graph : null),
   })
+  // Mount scoped to the template refs; falls back to #focusgraph/#contextgraph
+  // ids for classic compat.
+  if (typeof renderer.mount === 'function') {
+    renderer.mount(
+      { focus: focusGraphEl.value, context: contextGraphEl.value },
+      { events: extra.events || [] }
+    )
+  }
   renderer.init(extra.events || [], horizonStart, horizonEnd)
+  // Re-bind to the refs after init (init redraws into resolved elements).
+  if (typeof renderer.mount === 'function') {
+    renderer.mount({ focus: focusGraphEl.value, context: contextGraphEl.value })
+  }
 }
 
 function onRowSelected() {
@@ -169,6 +190,17 @@ async function onAdd() {
 }
 
 onBeforeUnmount(() => {
-  if (renderer) renderer.destroy()
+  if (renderer) {
+    try {
+      renderer.destroy({ focus: focusGraphEl.value, context: contextGraphEl.value })
+    } catch (e) {
+      try {
+        renderer.destroy()
+      } catch (e2) {
+        /* ignore */
+      }
+    }
+    renderer = null
+  }
 })
 </script>

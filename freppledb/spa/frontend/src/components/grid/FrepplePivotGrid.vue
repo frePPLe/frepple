@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div ref="rootEl">
     <!-- Report title + filter bar -->
     <div class="row mt-3">
       <div class="col">
@@ -140,8 +140,10 @@
       </div>
     </div>
 
-    <!-- Single entity graph -->
-    <div v-if="single" id="graph" style="clear: both; height: 400px; padding: 10px"></div>
+    <!-- Single entity graph: owned by Vue via template ref, drawn by the
+         injected D3 v3 renderer (see mount/destroy). Keeps id="graph" for
+         classic CSS/jqGrid compat. -->
+    <div v-if="single" ref="singleGraphEl" id="graph" data-d3-single style="clear: both; height: 400px; padding: 10px"></div>
 
     <!-- Grid -->
     <div class="row">
@@ -158,11 +160,12 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { computed, onMounted, onBeforeUnmount, nextTick, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSpaStore } from '../../stores/spaStore'
 import { createPivotRenderer } from '../../charts/pivot/registry'
 import { publishPreferences } from '../../common/preferences'
+import { useD3 } from '../../composables/useD3.js'
 import { t, capfirst } from '../../i18n'
 
 const props = defineProps({
@@ -174,6 +177,11 @@ const props = defineProps({
 
 const store = useSpaStore()
 const router = useRouter()
+// Template refs own the chart DOM; renderers draw scoped to rootEl instead
+// of document.getElementById / $('#grid').
+const rootEl = ref(null)
+const singleGraphEl = ref(null)
+const { d3, graph, refresh: refreshD3 } = useD3()
 
 const report = computed(() => props.meta.report || {})
 const permissions = computed(() => props.meta.permissions || {})
@@ -296,6 +304,10 @@ function installGlobals() {
     dateStyleWithHours: !!props.meta.date_style_with_hours,
     store,
     extra: props.meta.extra || {},
+    // Vue-idiomatic D3: injected v3 instance + classic window.graph fallback
+    // (kept for server-rendered pages). Renderers must not read window.d3.
+    d3: d3.value,
+    graph: graph.value || (typeof window !== 'undefined' ? window.graph : null),
   }
   if (props.rendererFactory) renderer = props.rendererFactory(rendererOptions)
   else renderer = createPivotRenderer(props.meta.renderer, rendererOptions)
@@ -422,7 +434,17 @@ function displayGrid() {
     opts.search = true
   }
 
-  if (showGraph && renderer) opts.loadComplete = (data) => renderer.drawGraphs(data)
+  // Scoped to the component root (template ref): the renderer draws into
+  // rootEl / [data-d3-single] instead of document globals.
+  if (showGraph && renderer)
+    opts.loadComplete = (data) => {
+      try {
+        if (typeof renderer.mount === 'function') renderer.mount(rootEl.value, data)
+        else renderer.drawGraphs(data, rootEl.value)
+      } catch (e) {
+        console.error('Failed to draw pivot graphs', e)
+      }
+    }
 
   $('#grid').jqGrid(opts)
 
@@ -474,6 +496,7 @@ function onKeyDownSearch(ev) {
 
 onMounted(async () => {
   await nextTick()
+  refreshD3()
   installGlobals()
   if (single.value) sizeSingleGraph()
   displayGrid()
@@ -493,10 +516,10 @@ onMounted(async () => {
 
 function sizeSingleGraph() {
   const $ = window.jQuery
-  const graph = document.getElementById('graph')
-  if (!graph) return
+  const graphEl = singleGraphEl.value || (rootEl.value?.querySelector?.('#graph') ?? document.getElementById('graph'))
+  if (!graphEl) return
   const h = $(window).height()
-  $('#graph')
+  $(graphEl)
     .width($(window).width() - 60)
     .height(h > 800 || h < 550 ? (mode.value === 'graph' ? 360 : 400) : h - 450)
 }
@@ -520,6 +543,12 @@ onBeforeUnmount(() => {
     }
     window.pivotTooltipList = []
   }
+  try {
+    renderer?.destroy?.(rootEl.value)
+  } catch (e) {
+    /* ignore */
+  }
+  renderer = null
   try {
     if ($('#grid').data('jqGrid')) $('#grid').jqGrid('GridDestroy')
   } catch (e) {

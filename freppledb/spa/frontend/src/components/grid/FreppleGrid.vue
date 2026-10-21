@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div ref="rootEl">
     <!-- Report title + filter bar -->
     <div class="row mt-3">
       <div class="col">
@@ -245,6 +245,7 @@ import { useSpaStore } from '../../stores/spaStore'
 import { hasTreeRenderer, createTreeRenderer } from '../../charts/tree/registry'
 import { hasGridRenderer, createGridRenderer } from '../../charts/grid/registry'
 import { publishPreferences } from '../../common/preferences'
+import { useD3 } from '../../composables/useD3.js'
 import { t, capfirst } from '../../i18n'
 
 const props = defineProps({
@@ -259,6 +260,10 @@ const props = defineProps({
 const emit = defineEmits(['row-selected', 'grid-ready'])
 
 const store = useSpaStore()
+// Component root owns chart DOM; tree renderers draw scoped to it instead
+// of document.getElementById('svggraph').
+const rootEl = ref(null)
+const { d3, graph, refresh: refreshD3 } = useD3()
 
 const report = computed(() => props.meta.report || {})
 const preferences = computed(() => props.meta.preferences || {})
@@ -339,6 +344,8 @@ function installGlobals() {
     treeRenderer.value = createTreeRenderer(props.meta.report_type, {
       prefix: store.prefix,
       t,
+      d3: d3.value,
+      graph: graph.value || (typeof window !== 'undefined' ? window.graph : null),
     })
     if (treeRenderer.value && treeRenderer.value.globals) {
       Object.assign(window, treeRenderer.value.globals)
@@ -460,7 +467,8 @@ function displayGrid() {
       }
       $('#curerror').html('')
       if (treeRenderer.value && treeRenderer.value.afterLoad) {
-        treeRenderer.value.afterLoad(data)
+        // Pass the component root so force graphs scope to the template ref.
+        treeRenderer.value.afterLoad(data, rootEl.value)
       }
       window.upload.restoreSelection()
     },
@@ -711,10 +719,20 @@ function setupDragUpload() {
 
 onMounted(async () => {
   await nextTick()
+  refreshD3()
   installGlobals()
   displayGrid()
   if (treeRenderer.value && treeRenderer.value.init) {
     treeRenderer.value.init()
+  }
+  // If the tree renderer supports mount(), bind it to the component root so
+  // D3Chart-style lifecycle applies even for jqGrid-driven data.
+  if (treeRenderer.value && typeof treeRenderer.value.mount === 'function' && rootEl.value) {
+    try {
+      treeRenderer.value.mount(rootEl.value, null)
+    } catch (e) {
+      /* data arrives via loadComplete */
+    }
   }
   setupResize()
   setupDragUpload()
@@ -729,6 +747,12 @@ onBeforeUnmount(() => {
     }
     window.gridTooltipList = []
   }
+  try {
+    treeRenderer.value?.destroy?.(rootEl.value)
+  } catch (e) {
+    /* ignore */
+  }
+  treeRenderer.value = null
   if (resizeObserver) {
     resizeObserver.disconnect()
     resizeObserver = null

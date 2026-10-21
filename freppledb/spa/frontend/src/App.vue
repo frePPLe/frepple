@@ -32,7 +32,12 @@ import NavBar from './components/NavBar.vue'
 import BreadcrumbsBar from './components/BreadcrumbsBar.vue'
 import TimeBucketsModal from './components/TimeBucketsModal.vue'
 import { useSpaStore } from './stores/spaStore'
+import { provideD3 } from './composables/useD3.js'
 import { t } from './i18n'
+
+// Provide D3 v3 globals once for the whole SPA. Classic server-rendered
+// pages keep using window.d3 / window.graph directly.
+provideD3()
 
 const store = useSpaStore()
 const isLoading = computed(() => store.loading)

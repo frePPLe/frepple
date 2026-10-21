@@ -1,4 +1,8 @@
-import { ensureD3 } from '../../../../spa/frontend/src/d3/client.js'
+import {
+  activeD3,
+  activeGraph,
+  clearScopedSvgs,
+} from '../../../../spa/frontend/src/d3/scoped.js'
 /*
  * Calendar detail D3 renderer.
  *
@@ -9,7 +13,7 @@ import { ensureD3 } from '../../../../spa/frontend/src/d3/client.js'
  * brush for the visible range, and a focus chart with the value line and
  * per-bucket hover rectangles that sync with the grid selection.
  */
-export function createCalendarDetailRenderer({ t = (s) => s, onViewChange = null } = {}) {
+export function createCalendarDetailRenderer({ t = (s) => s, onViewChange = null, d3: injectedD3 = null, graph: injectedGraph = null } = {}) {
   let events = []
   let horizonstart = new Date()
   let horizonend = new Date()
@@ -25,10 +29,34 @@ export function createCalendarDetailRenderer({ t = (s) => s, onViewChange = null
   let zoom_end = null
   let onResize = null
 
-  const d3 = () => ensureD3()
+  let focusRoot = null
+  let contextRoot = null
 
-  const ctxEl = () => document.getElementById('contextgraph')
-  const focusEl = () => document.getElementById('focusgraph')
+  const d3 = () => activeD3(injectedD3)
+  const activeGraphInstance = () => activeGraph(injectedGraph)
+
+  function resolveEl(kind) {
+    const root = kind === 'focus' ? focusRoot : contextRoot
+    if (root) {
+      // D3Chart wrapper passes the container element; PathView/CalendarDetail
+      // template refs pass the exact node. Support both plus mountArgs objects.
+      if (root.nodeType === 1) {
+        if (root.matches?.('#focusgraph,#contextgraph,[data-d3-focus],[data-d3-context]')) return root
+        const sel = kind === 'focus' ? '#focusgraph,[data-d3-focus]' : '#contextgraph,[data-d3-context]'
+        const found = root.querySelector?.(sel)
+        if (found) return found
+        // Single wrapper element hosting both charts: use it directly.
+        return root
+      }
+      if (typeof root === 'object' && root.el?.nodeType === 1) return root.el
+    }
+    if (typeof document !== 'undefined')
+      return document.getElementById(kind === 'focus' ? 'focusgraph' : 'contextgraph')
+    return null
+  }
+
+  const ctxEl = () => resolveEl('context')
+  const focusEl = () => resolveEl('focus')
   const elWidth = (el) => (el ? el.clientWidth : 0)
   const elHeight = (el) => (el ? el.clientHeight : 0)
   const clearEl = (el) => {
@@ -129,13 +157,22 @@ export function createCalendarDetailRenderer({ t = (s) => s, onViewChange = null
       .attr('height', height / 2)
   }
 
-  function drawFocusGraph() {
+  function drawFocusGraph(selectedRowsOverride = null) {
     const d = d3()
     if (!d || !d.scale || typeof d.scale.linear !== 'function') return
     const el = focusEl()
     const width = elWidth(el)
     const height = elHeight(el)
-    const selectedRows = window.jQuery('#grid').jqGrid('getGridParam', 'selarrrow') || []
+    const graph = activeGraphInstance()
+    let selectedRows = selectedRowsOverride
+    if (!selectedRows && typeof window !== 'undefined' && window.jQuery) {
+      try {
+        selectedRows = window.jQuery('#grid').jqGrid('getGridParam', 'selarrrow') || []
+      } catch (e) {
+        selectedRows = []
+      }
+    }
+    selectedRows = selectedRows || []
 
     clearEl(el)
     const svg = d
@@ -200,30 +237,43 @@ export function createCalendarDetailRenderer({ t = (s) => s, onViewChange = null
       .attr('opacity', (ev) => (selectedRows.includes('' + ev[4]) ? 0.2 : 0))
       .attr('clip-path', 'url(#clip)')
       .on('mouseenter', function (ev) {
-        window.jQuery('#grid').jqGrid('resetSelection')
-        if (ev[4]) window.jQuery('#grid').jqGrid('setSelection', ev[4], false)
-        const gettext = window.gettext || ((s) => s)
-        const datetimeformat = window.datetimeformat
+        if (typeof window !== 'undefined' && window.jQuery) {
+          try {
+            window.jQuery('#grid').jqGrid('resetSelection')
+            if (ev[4]) window.jQuery('#grid').jqGrid('setSelection', ev[4], false)
+          } catch (e) {
+            /* grid not mounted (D3Chart-only usage) */
+          }
+        }
+        const gettext = (typeof window !== 'undefined' && window.gettext) || ((s) => s)
+        const datetimeformat = typeof window !== 'undefined' ? window.datetimeformat : undefined
+        const moment = typeof window !== 'undefined' ? window.moment : null
+        const fmtDate = (v) => (moment ? moment(v).format(datetimeformat) : String(v))
+        const interpolate =
+          (typeof window !== 'undefined' && window.interpolate) ||
+          ((s, args) => args.reduce((acc, a) => acc.replace('%s', a), s))
         if (ev[4])
-          window.graph.showTooltip(
-            window.interpolate(gettext('Between %s<br>and %s<br>the entry %s<br>sets value %s'), [
-              window.moment(ev[0]).format(datetimeformat),
-              window.moment(ev[1]).format(datetimeformat),
-              ev[4],
-              ev[5],
-            ])
-          )
+          graph &&
+            graph.showTooltip(
+              interpolate(gettext('Between %s<br>and %s<br>the entry %s<br>sets value %s'), [
+                fmtDate(ev[0]),
+                fmtDate(ev[1]),
+                ev[4],
+                ev[5],
+              ])
+            )
         else
-          window.graph.showTooltip(
-            window.interpolate(gettext('Between %s<br>and %s<br>the default value %s is set'), [
-              window.moment(ev[0]).format(datetimeformat),
-              window.moment(ev[1]).format(datetimeformat),
-              ev[5],
-            ])
-          )
+          graph &&
+            graph.showTooltip(
+              interpolate(gettext('Between %s<br>and %s<br>the default value %s is set'), [
+                fmtDate(ev[0]),
+                fmtDate(ev[1]),
+                ev[5],
+              ])
+            )
       })
-      .on('mouseleave', () => window.graph.hideTooltip())
-      .on('mousemove', () => window.graph.moveTooltip())
+      .on('mouseleave', () => graph && graph.hideTooltip())
+      .on('mousemove', () => graph && graph.moveTooltip())
 
     const yAxis = d.svg.axis().scale(y).orient('left').ticks(4).tickFormat(d.format('s'))
     svg.append('g').attr('class', 'y axis').call(yAxis)
@@ -241,7 +291,11 @@ export function createCalendarDetailRenderer({ t = (s) => s, onViewChange = null
       .scale(x)
       .orient('bottom')
       .tickValues(ticks)
-      .tickFormat((val) => window.moment(new Date(val)).format(window.dateformat))
+      .tickFormat((val) => {
+        const m = typeof window !== 'undefined' ? window.moment : null
+        if (m) return m(new Date(val)).format(typeof window !== 'undefined' ? window.dateformat : undefined)
+        return new Date(val).toLocaleDateString()
+      })
     svg.append('g').attr('class', 'x axis').attr('transform', 'translate(0,' + (height - 30) + ')').call(xAxis)
 
     zoom = d.behavior
@@ -273,6 +327,44 @@ export function createCalendarDetailRenderer({ t = (s) => s, onViewChange = null
   }
 
   return {
+    // Vue-idiomatic mount: D3Chart passes the container element (or an object
+    // { focus, context }). Classic pages keep calling init() with globals.
+    mount(rootEl, data = null, mountArgs = null) {
+      const roots = mountArgs || data
+      if (rootEl) {
+        if (rootEl.nodeType === 1) {
+          // Single wrapper: host both charts inside it if it has no children ids.
+          focusRoot = rootEl.querySelector?.('[data-d3-focus],#focusgraph') || rootEl
+          contextRoot = rootEl.querySelector?.('[data-d3-context],#contextgraph') || rootEl
+          if (focusRoot === contextRoot && rootEl.childElementCount > 1) {
+            focusRoot = rootEl.children[0]
+            contextRoot = rootEl.children[1] || rootEl
+          }
+        } else if (typeof rootEl === 'object') {
+          if (rootEl.focus) focusRoot = rootEl.focus
+          if (rootEl.context) contextRoot = rootEl.context
+          if (rootEl.focusEl) focusRoot = rootEl.focusEl
+          if (rootEl.contextEl) contextRoot = rootEl.contextEl
+        }
+      }
+      if (roots && typeof roots === 'object') {
+        if (roots.focus) focusRoot = roots.focus
+        if (roots.context) contextRoot = roots.context
+        if (roots.events) {
+          setEvents(roots.events)
+          return
+        }
+      }
+      if (data && data.events) {
+        setEvents(data.events)
+        return
+      }
+      redraw()
+    },
+    update(data) {
+      if (data && data.events) setEvents(data.events)
+      else redraw()
+    },
     init(eventsIn, horizonStart, horizonEnd) {
       events = eventsIn || []
       horizonstart = horizonStart
@@ -287,10 +379,16 @@ export function createCalendarDetailRenderer({ t = (s) => s, onViewChange = null
       redraw()
       notifyView()
       onResize = () => redraw()
-      window.jQuery(window).resize(onResize)
+      try {
+        if (typeof window !== 'undefined' && window.jQuery) window.jQuery(window).resize(onResize)
+        else if (typeof window !== 'undefined') window.addEventListener('resize', onResize)
+      } catch (e) {
+        /* ignore */
+      }
       void t
     },
     drawFocus: drawFocusGraph,
+    drawGraphs: drawFocusGraph,
     redraw,
     /** Replace the timeline after the data changed, keeping the view range. */
     setEvents(eventsIn) {
@@ -302,8 +400,28 @@ export function createCalendarDetailRenderer({ t = (s) => s, onViewChange = null
       parseEvents()
       redraw()
     },
-    destroy() {
-      if (onResize) window.jQuery(window).off('resize', onResize)
+    destroy(rootEl = null) {
+      if (onResize) {
+        try {
+          if (typeof window !== 'undefined' && window.jQuery) window.jQuery(window).off('resize', onResize)
+          else window.removeEventListener('resize', onResize)
+        } catch (e) {
+          /* ignore */
+        }
+        onResize = null
+      }
+      try {
+        clearScopedSvgs(rootEl || focusRoot)
+        clearScopedSvgs(rootEl || contextRoot)
+        if (!rootEl) {
+          clearScopedSvgs(typeof document !== 'undefined' ? document.getElementById('focusgraph') : null)
+          clearScopedSvgs(typeof document !== 'undefined' ? document.getElementById('contextgraph') : null)
+        }
+      } catch (e) {
+        /* ignore */
+      }
+      focusRoot = null
+      contextRoot = null
     },
   }
 }

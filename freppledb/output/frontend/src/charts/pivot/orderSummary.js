@@ -1,4 +1,12 @@
-import { ensureD3 } from '../../../../../spa/frontend/src/d3/client.js'
+import {
+  activeD3,
+  activeGraph,
+  resolveSingleElement,
+  resolveTargets,
+  measureSingle,
+  measureWidth,
+  clearScopedSvgs,
+} from '../../../../../spa/frontend/src/d3/scoped.js'
 /*
  * Purchase / distribution order summary pivot renderer.
  * Port of output/purchase_order_summary.html and
@@ -23,9 +31,10 @@ const CONFIG = {
   },
 }
 
-export function createOrderSummaryRenderer({ prefix = '', t = (s) => s, kind = 'purchase' } = {}) {
+export function createOrderSummaryRenderer({ prefix = '', t = (s) => s, kind = 'purchase', d3: injectedD3 = null, graph: injectedGraph = null } = {}) {
   const cfg = CONFIG[kind] || CONFIG.purchase
   let timebuckets = []
+  let mountRoot = null
   let crossIdx = []
   let fields = {}
 
@@ -88,13 +97,16 @@ export function createOrderSummaryRenderer({ prefix = '', t = (s) => s, kind = '
     return result
   }
 
-  function drawGraphs(jsondata) {
-    const d3 = ensureD3()
+  function drawGraphs(jsondata, hostEl = null) {
+    if (hostEl) mountRoot = hostEl
+    const root = hostEl || mountRoot
+    const d3 = activeD3(injectedD3)
     if (!d3) return
+    const graph = activeGraph(injectedGraph)
     const $ = window.jQuery
     $('#curerror').html('')
     const margin = { top: 0, right: 0, bottom: 0, left: 50 }
-    const width = Math.max($('#grid_graph').width() - margin.left - margin.right, 0)
+    const width = Math.max(measureWidth(root, '#grid_graph') - margin.left - margin.right, 0)
     const height = 80 - margin.top - margin.bottom
 
     const domain_x = []
@@ -105,11 +117,11 @@ export function createOrderSummaryRenderer({ prefix = '', t = (s) => s, kind = '
     }
     const x = d3.scale.ordinal().domain(domain_x).rangeRoundBands([0, width], 0)
     const x_width = x.rangeBand()
-    if (window.graph && window.graph.header) window.graph.header(margin.left, x)
+    if (graph && graph.header) graph.header(margin.left, x)
     const y = d3.scale.linear().rangeRound([height, 0])
     void bucketnamelength
 
-    $('#grid')
+    $(root || '#grid')
       .find('.graph')
       .each(function (index) {
         $(this).html('')
@@ -209,7 +221,7 @@ export function createOrderSummaryRenderer({ prefix = '', t = (s) => s, kind = '
               .attr('fill-opacity', 0)
               .on('click', nav(startUrl))
               .on('mouseenter', function () {
-                window.graph.showTooltip(
+                graph && graph.showTooltip(
                   '<div style="text-align:center; font-weight:bold">' +
                     b.name +
                     '</div>' +
@@ -222,8 +234,8 @@ export function createOrderSummaryRenderer({ prefix = '', t = (s) => s, kind = '
                     '</td></tr></table>'
                 )
               })
-              .on('mouseleave', () => window.graph.hideTooltip())
-              .on('mousemove', () => window.graph.moveTooltip())
+              .on('mouseleave', () => graph && graph.hideTooltip())
+              .on('mousemove', () => graph && graph.moveTooltip())
           })
 
         if (5 in fields) {
@@ -235,9 +247,27 @@ export function createOrderSummaryRenderer({ prefix = '', t = (s) => s, kind = '
         }
 
         const yAxis = d3.svg.axis().scale(y).orient('left').tickFormat(d3.format('s'))
-        svg.append('g').attr('class', 'miniaxis').call(window.graph.miniAxis.bind(yAxis))
+        svg.append('g').attr('class', 'miniaxis').call(graph.miniAxis.bind(yAxis))
       })
   }
 
-  return { init, crosses, drawGraphs }
+    function mount(el, data) {
+    mountRoot = el || null
+    if (data) drawGraphs(data, el)
+  }
+
+  function update(data) {
+    if (data) drawGraphs(data, mountRoot)
+  }
+
+  function destroy(el) {
+    try {
+      clearScopedSvgs(el || mountRoot)
+    } catch (e) {
+      /* ignore */
+    }
+    mountRoot = null
+  }
+
+  return { init, crosses, drawGraphs, mount, update, destroy }
 }

@@ -227,10 +227,9 @@ function createGraphTooltipHelper(d3Instance) {
       if (ypos > ylimit) {
         ypos = d3Instance.event.pageY - tooltipEl.node().offsetHeight - 25;
       }
-      tooltipEl.style({
-        left: xpos + 'px',
-        top: ypos + 'px'
-      });
+      // D3 v3: single-property style() calls (no .style(object) overload).
+      tooltipEl.style('left', xpos + 'px');
+      tooltipEl.style('top', ypos + 'px');
       d3Instance.event.stopPropagation();
     }
   };

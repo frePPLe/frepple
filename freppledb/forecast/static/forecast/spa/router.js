@@ -1,7 +1,7 @@
-import { openBlock as n, createBlock as _, unref as r, withCtx as F, createElementVNode as p, createElementBlock as u, createTextVNode as P, toDisplayString as w, withModifiers as x, createCommentVNode as C, ref as b, onMounted as V, onBeforeUnmount as q, withDirectives as N, vShow as O } from "vue";
-import { FreppleGrid as T, useReportScreen as B, NotFound as D, t as g, useSpaStore as G, apiGet as j, fetchReportPreferences as I, requestWidget as R, publishPreferences as M, PivotReportView as K, GridReportView as L } from "@spa";
-import { useRoute as U } from "vue-router";
-const W = {
+import { ref as w, openBlock as n, createBlock as b, unref as r, withCtx as F, createElementVNode as p, createElementBlock as u, createTextVNode as P, toDisplayString as g, withModifiers as x, createCommentVNode as C, onMounted as V, onBeforeUnmount as q, withDirectives as N, vShow as O } from "vue";
+import { FreppleGrid as T, useReportScreen as B, NotFound as D, t as y, useSpaStore as G, apiGet as j, fetchReportPreferences as I, requestWidget as R, publishPreferences as M, PivotReportView as H, GridReportView as K } from "@spa";
+import { useRoute as L } from "vue-router";
+const U = {
   __name: "PathView",
   props: {
     meta: { type: Object, required: !0 },
@@ -9,54 +9,58 @@ const W = {
     search: { type: String, default: "" }
   },
   setup(s) {
-    return (a, o) => (n(), _(r(T), {
+    const a = w(null);
+    return (o, f) => (n(), b(r(T), {
       meta: s.meta,
       origin: s.origin,
       search: s.search
     }, {
-      "before-table": F(() => [...o[0] || (o[0] = [
+      "before-table": F(() => [
         p("div", {
+          ref_key: "graphHost",
+          ref: a,
+          "data-d3-path": "",
           id: "svggraph",
           style: { clear: "both", height: "400px", padding: "10px", overflow: "auto" }
-        }, null, -1)
-      ])]),
+        }, null, 512)
+      ]),
       _: 1
     }, 8, ["meta", "origin", "search"]));
   }
-}, Y = {
+}, W = {
   key: 0,
   class: "text-center mt-5"
-}, z = {
+}, Y = {
   key: 2,
   class: "alert alert-danger m-3",
   role: "alert"
-}, A = {
+}, z = {
   __name: "PathReportView",
   setup(s) {
-    const { meta: a, loading: o, error: v, isNotFound: f, reload: i, origin: c, search: y } = B(["path"]);
+    const { meta: a, loading: o, error: f, isNotFound: m, reload: i, origin: c, search: _ } = B(["path"]);
     return (k, l) => (n(), u("div", null, [
-      r(o) ? (n(), u("div", Y, [...l[1] || (l[1] = [
+      r(o) ? (n(), u("div", W, [...l[1] || (l[1] = [
         p("div", {
           class: "spinner-border",
           role: "status",
           "aria-hidden": "true"
         }, null, -1)
-      ])])) : r(f) ? (n(), _(r(D), { key: 1 })) : r(v) ? (n(), u("div", z, [
-        P(w(r(g)("Failed to load this report.")) + " ", 1),
+      ])])) : r(m) ? (n(), b(r(D), { key: 1 })) : r(f) ? (n(), u("div", Y, [
+        P(g(r(y)("Failed to load this report.")) + " ", 1),
         p("a", {
           href: "",
           class: "text-decoration-underline ms-2",
-          onClick: l[0] || (l[0] = x((...h) => r(i) && r(i)(...h), ["prevent"]))
-        }, w(r(g)("Retry")), 1)
-      ])) : r(a) ? (n(), _(W, {
+          onClick: l[0] || (l[0] = x((...v) => r(i) && r(i)(...v), ["prevent"]))
+        }, g(r(y)("Retry")), 1)
+      ])) : r(a) ? (n(), b(U, {
         key: 3,
         meta: r(a),
         origin: r(c),
-        search: r(y)
+        search: r(_)
       }, null, 8, ["meta", "origin", "search"])) : C("", !0)
     ]));
   }
-}, H = {
+}, A = {
   key: 0,
   class: "text-center mt-5"
 }, J = {
@@ -66,9 +70,9 @@ const W = {
 }, Q = "freppledb.forecast.planning", X = "/static/forecast/main.js", Z = "/static/forecast/main.css", E = {
   __name: "ForecastEditorView",
   setup(s) {
-    const a = U(), o = G(), v = b(null), f = b(!1), i = b(null);
+    const a = L(), o = G(), f = w(null), m = w(!1), i = w(null);
     let c = !1;
-    function y(e) {
+    function _(e) {
       return new Promise((t, $) => {
         if (document.querySelector(`script[data-forecast-editor="${e}"]`)) {
           t();
@@ -86,45 +90,45 @@ const W = {
     function l(e, t) {
       window.measures = e.measures || {}, window.bucketsperyear = e.bucketsperyear || [], window.currentbucket = e.currentbucket || "", window.currentdate = e.currentdate || "", window.language = o.language, window.service_token = e.token || "", window.service_url = e.proxied ? `/svc/${o.database}/` : `${location.protocol}//${e.port}/`, M({ preferences: t, favorites: t.favorites || {} });
     }
-    async function h() {
-      f.value = !0, i.value = null;
+    async function v() {
+      m.value = !0, i.value = null;
       try {
         k(Z);
         const [e, t] = await Promise.all([
           j(`${a.path}?format=json`, o),
           I(o, Q),
-          y(X)
+          _(X)
         ]);
         l(e, t), e.title && o.pushCrumb(e.title, a.fullPath), await R("forecast:mount-request", "forecast:mounted", {
-          target: v.value
+          target: f.value
         }), c = !0;
       } catch (e) {
         i.value = e, c = !1;
       } finally {
-        f.value = !1;
+        m.value = !1;
       }
     }
-    return V(h), q(() => {
+    return V(v), q(() => {
       c && (c = !1, R("forecast:unmount-request", "forecast:unmounted", {}, 2e3).catch(() => {
       }));
     }), (e, t) => (n(), u("div", null, [
-      f.value ? (n(), u("div", H, [...t[0] || (t[0] = [
+      m.value ? (n(), u("div", A, [...t[0] || (t[0] = [
         p("div", {
           class: "spinner-border",
           role: "status",
           "aria-hidden": "true"
         }, null, -1)
       ])])) : i.value ? (n(), u("div", J, [
-        P(w(r(g)("The forecast editor could not be loaded.")) + " ", 1),
+        P(g(r(y)("The forecast editor could not be loaded.")) + " ", 1),
         p("a", {
           href: "",
           class: "text-decoration-underline ms-2",
-          onClick: x(h, ["prevent"])
-        }, w(r(g)("Retry")), 1)
+          onClick: x(v, ["prevent"])
+        }, g(r(y)("Retry")), 1)
       ])) : C("", !0),
       N(p("div", {
         ref_key: "host",
-        ref: v
+        ref: f
       }, null, 512), [
         [O, !i.value]
       ])
@@ -133,12 +137,12 @@ const W = {
 }, S = (s, a, o) => ({
   path: s,
   name: a,
-  component: K,
+  component: H,
   meta: { app: "forecast", reportKey: o }
-}), m = (s, a, o) => ({
+}), h = (s, a, o) => ({
   path: s,
   name: a,
-  component: L,
+  component: K,
   meta: { app: "forecast", reportKey: o }
 }), ee = [
   // The forecast report.
@@ -160,18 +164,18 @@ const W = {
     meta: { app: "forecast" }
   },
   // Forecast master data and the demand forecast.
-  m("/data/forecast/forecast/", "forecast-list", "freppledb.forecast.views.ForecastList"),
-  m("/data/forecast/measure/", "forecast-measure-list", "freppledb.forecast.views.MeasureList"),
-  m("/forecast/demand/", "forecast-demand-list", "freppledb.forecast.views.OrderReport"),
+  h("/data/forecast/forecast/", "forecast-list", "freppledb.forecast.views.ForecastList"),
+  h("/data/forecast/measure/", "forecast-measure-list", "freppledb.forecast.views.MeasureList"),
+  h("/forecast/demand/", "forecast-demand-list", "freppledb.forecast.views.OrderReport"),
   // The forecast constraint report.
-  m("/constraintforecast/:name(.+)/", "forecast-constraint", "freppledb.forecast.views.ConstraintReport"),
+  h("/constraintforecast/:name(.+)/", "forecast-constraint", "freppledb.forecast.views.ConstraintReport"),
   // The pegging tree of a forecast.
-  m("/demandpegging/forecast/:name(.+)/", "forecast-demandpegging", "freppledb.forecast.views.PeggingReport"),
+  h("/demandpegging/forecast/:name(.+)/", "forecast-demandpegging", "freppledb.forecast.views.PeggingReport"),
   // The supply path of a forecast.
   {
     path: "/supplypath/forecast/:name(.+)/",
     name: "forecast-supplypath",
-    component: A,
+    component: z,
     meta: { app: "forecast", reportKey: "freppledb.forecast.views.UpstreamForecastPath" }
   }
 ], te = "/spa/api/forecast/context/", ne = { app: "forecast", routes: ee, contextPath: te };

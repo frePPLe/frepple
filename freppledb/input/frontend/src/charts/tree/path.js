@@ -1,4 +1,8 @@
-import { ensureD3 } from '../../../../../spa/frontend/src/d3/client.js'
+import {
+  activeD3,
+  activeGraph,
+  clearScopedSvgs,
+} from '../../../../../spa/frontend/src/d3/scoped.js'
 /*
  * Supply path / where-used renderer.
  *
@@ -11,7 +15,7 @@ import { ensureD3 } from '../../../../../spa/frontend/src/d3/client.js'
  * table rendered by <FreppleGrid> through the rows of the ?format=json data.
  */
 
-export function createPathRenderer({ prefix = '' } = {}) {
+export function createPathRenderer({ prefix = '', d3: injectedD3 = null, graph: injectedGraph = null } = {}) {
   let nodes = []
   let links = []
   let operations = {}
@@ -32,8 +36,21 @@ export function createPathRenderer({ prefix = '' } = {}) {
   const collapsed_downstream = {}
   const visible_nodes = {}
 
-  const d3 = () => ensureD3()
-  const el = () => document.getElementById('svggraph')
+  let mountRoot = null
+
+  const d3 = () => activeD3(injectedD3)
+  const activeGraphInstance = () => activeGraph(injectedGraph)
+  const el = () => {
+    if (mountRoot) {
+      // D3Chart wrapper or PathView template ref.
+      if (mountRoot.matches?.('#svggraph,[data-d3-single]')) return mountRoot
+      const found = mountRoot.querySelector?.('#svggraph,[data-d3-path]')
+      if (found) return found
+      return mountRoot
+    }
+    if (typeof document !== 'undefined') return document.getElementById('svggraph')
+    return null
+  }
 
   function isOperationNode(d) {
     return (
@@ -734,10 +751,17 @@ export function createPathRenderer({ prefix = '' } = {}) {
         window.location.href = `${prefix}/detail/input/${detailType(n)}/${window.admin_escape(n.name)}/`
       })
       .on('mouseenter', function (n) {
-        if (window.graph && window.graph.showTooltip) window.graph.showTooltip(n.tooltip || n.name)
+        const g = activeGraphInstance()
+        if (g && g.showTooltip) g.showTooltip(n.tooltip || n.name)
       })
-      .on('mouseleave', () => window.graph && window.graph.hideTooltip())
-      .on('mousemove', () => window.graph && window.graph.moveTooltip())
+      .on('mouseleave', () => {
+        const g = activeGraphInstance()
+        if (g) g.hideTooltip()
+      })
+      .on('mousemove', () => {
+        const g = activeGraphInstance()
+        if (g) g.moveTooltip()
+      })
       .call(force.drag)
 
     shapes
@@ -869,20 +893,53 @@ export function createPathRenderer({ prefix = '' } = {}) {
     id: 'path',
     globals: { reslistfmt },
     init() {},
-    afterLoad(data) {
+    mount(hostEl, data) {
+      if (hostEl) mountRoot = hostEl
+      if (data) {
+        try {
+          build(data)
+        } catch (e) {
+          console.error('Failed to draw the supply path graph', e)
+        }
+      }
+    },
+    update(data) {
+      if (data) {
+        try {
+          build(data)
+        } catch (e) {
+          console.error('Failed to draw the supply path graph', e)
+        }
+      }
+    },
+    afterLoad(data, hostEl = null) {
+      if (hostEl) mountRoot = hostEl
       try {
         build(data)
       } catch (e) {
         console.error('Failed to draw the supply path graph', e)
       }
     },
-    destroy() {
+    destroy(hostEl = null) {
       if (force) force.stop()
-      if (svgRoot) svgRoot.remove()
+      if (svgRoot) {
+        try {
+          svgRoot.remove()
+        } catch (e) {
+          /* ignore */
+        }
+      }
+      try {
+        clearScopedSvgs(hostEl || mountRoot)
+      } catch (e) {
+        /* ignore */
+      }
       shapes = null
       path = null
       level_controls = null
       svgRoot = null
+      graphGroup = null
+      if (!hostEl || hostEl === mountRoot) mountRoot = null
     },
   }
 }

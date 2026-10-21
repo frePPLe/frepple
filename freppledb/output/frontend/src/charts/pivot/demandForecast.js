@@ -1,12 +1,21 @@
-import { ensureD3 } from '../../../../../spa/frontend/src/d3/client.js'
+import {
+  activeD3,
+  activeGraph,
+  resolveSingleElement,
+  resolveTargets,
+  measureSingle,
+  measureWidth,
+  clearScopedSvgs,
+} from '../../../../../spa/frontend/src/d3/scoped.js'
 /*
  * Demand pivot renderer with forecast.
  * Port of freppledb/output/templates/output/demand_forecast.html.
  * Cross order: 0 forecast, 1 orders, 2 demand, 3 supply,
  * 4 backlog_orders, 5 backlog_forecast, 6 backlog, 7 reasons.
  */
-export function createDemandForecastRenderer({ prefix = '', t = (s) => s } = {}) {
+export function createDemandForecastRenderer({ prefix = '', t = (s) => s, d3: injectedD3 = null, graph: injectedGraph = null } = {}) {
   let timebuckets = []
+  let mountRoot = null
   let crossIdx = []
   let fields = {}
 
@@ -63,17 +72,24 @@ export function createDemandForecastRenderer({ prefix = '', t = (s) => s } = {})
     return result
   }
 
-  function drawGraphs(jsondata) {
-    const d3 = ensureD3()
+  function drawGraphs(jsondata, hostEl = null) {
+    if (hostEl) mountRoot = hostEl
+    const root = hostEl || mountRoot
+    const d3 = activeD3(injectedD3)
     if (!d3) return
+    const graph = activeGraph(injectedGraph)
     const $ = window.jQuery
     $('#curerror').html('')
-    const single = !!document.getElementById('graph')
+    const singleEl = resolveSingleElement(root)
+    const single = !!singleEl
     const margin = single
       ? { top: 0, right: 100, bottom: 30, left: 50 }
       : { top: 0, right: 0, bottom: 0, left: 50 }
-    const width = Math.max($(single ? '#graph' : '#grid_graph').width() - margin.left - margin.right, 0)
-    const height = (single ? $('#graph').height() : 80) - margin.top - margin.bottom
+    const measured = single
+      ? measureSingle(singleEl, '#graph', '#graph')
+      : { width: measureWidth(root, '#grid_graph'), height: 80 }
+    const width = Math.max(measured.width - margin.left - margin.right, 0)
+    const height = measured.height - margin.top - margin.bottom
 
     const domain_x = []
     let bucketnamelength = 0
@@ -83,10 +99,10 @@ export function createDemandForecastRenderer({ prefix = '', t = (s) => s } = {})
     }
     const x = d3.scale.ordinal().domain(domain_x).rangeRoundBands([0, width], 0)
     const x_width = x.rangeBand()
-    if (!single && window.graph && window.graph.header) window.graph.header(margin.left, x)
+    if (!single && graph && graph.header) graph.header(margin.left, x)
     const y = d3.scale.linear().rangeRound([height, 0])
 
-    const targets = single ? [document.getElementById('graph')] : $('#grid').find('.graph').toArray()
+    const targets = resolveTargets({ hostEl: root, singleEl, single })
     targets.forEach((target, index) => {
       $(target).html('')
       const svg = d3
@@ -174,10 +190,10 @@ export function createDemandForecastRenderer({ prefix = '', t = (s) => s } = {})
                 for (const r of d.reasons) txt += '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'
                 txt += '</table>'
               }
-              window.graph.showTooltip(txt)
+              graph && graph.showTooltip(txt)
             })
-            .on('mouseleave', () => window.graph.hideTooltip())
-            .on('mousemove', () => window.graph.moveTooltip())
+            .on('mouseleave', () => graph && graph.hideTooltip())
+            .on('mousemove', () => graph && graph.moveTooltip())
         })
 
       if (6 in fields || 4 in fields || 5 in fields) {
@@ -189,8 +205,8 @@ export function createDemandForecastRenderer({ prefix = '', t = (s) => s } = {})
       }
 
       const yAxis = d3.svg.axis().scale(y).orient('left').tickFormat(d3.format('s'))
-      if (!single) {
-        svg.append('g').attr('class', 'miniaxis').call(window.graph.miniAxis.bind(yAxis))
+      if (!single && graph && graph.miniAxis) {
+        svg.append('g').attr('class', 'miniaxis').call(graph.miniAxis.bind(yAxis))
       } else {
         svg.append('g').attr('class', 'y axis').call(yAxis)
         const nth = Math.ceil((timebuckets.length / width) * bucketnamelength * 10) || 1
@@ -216,7 +232,25 @@ export function createDemandForecastRenderer({ prefix = '', t = (s) => s } = {})
     })
   }
 
-  return { init, crosses, drawGraphs }
+    function mount(el, data) {
+    mountRoot = el || null
+    if (data) drawGraphs(data, el)
+  }
+
+  function update(data) {
+    if (data) drawGraphs(data, mountRoot)
+  }
+
+  function destroy(el) {
+    try {
+      clearScopedSvgs(el || mountRoot)
+    } catch (e) {
+      /* ignore */
+    }
+    mountRoot = null
+  }
+
+  return { init, crosses, drawGraphs, mount, update, destroy }
 }
 
 function cap(s) {

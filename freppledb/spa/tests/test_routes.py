@@ -205,6 +205,8 @@ class SpaRouteTableTest(TestCase):
         "/forecast/itemtree/",
         "/forecast/locationtree/",
         "/forecast/customertree/",
+        # The schema browser of the SQL report editor.
+        "/reportmanager/schema/",
     }
 
     def test_every_native_report_has_a_route(self):

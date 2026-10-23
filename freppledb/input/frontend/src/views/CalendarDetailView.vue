@@ -8,13 +8,15 @@
     @row-selected="onRowSelected"
   >
     <template #before-table>
-      <div class="row">
-        <!-- Focus/context charts: owned by Vue via template refs. The renderer
-             mounts scoped to these elements instead of getElementById. -->
-        <div ref="focusGraphEl" data-d3-focus id="focusgraph" style="clear: both; height: 210px; padding: 10px"></div>
-      </div>
-      <div class="row">
-        <div ref="contextGraphEl" data-d3-context id="contextgraph" style="clear: both; height: 50px; padding: 10px"></div>
+      <div ref="chartHostEl">
+        <div class="row">
+          <!-- Focus/context charts: owned by Vue via template refs. The renderer
+               mounts scoped to these elements instead of getElementById. -->
+          <div ref="focusGraphEl" data-d3-focus id="focusgraph" style="clear: both; height: 210px; padding: 10px"></div>
+        </div>
+        <div class="row">
+          <div ref="contextGraphEl" data-d3-context id="contextgraph" style="clear: both; height: 50px; padding: 10px"></div>
+        </div>
       </div>
       <form v-if="hasAddPerm">
         <div class="row mt-1 gy-3 align-items-center flex-wrap justify-content-evenly" style="max-width: 1400px">
@@ -60,13 +62,9 @@
 </template>
 
 <script setup>
-import { ref, computed, onBeforeUnmount } from 'vue'
-import { FreppleGrid } from '@spa'
-import { useSpaStore } from '@spa'
-import { useD3 } from '@spa'
+import { ref, computed } from 'vue'
+import { FreppleGrid, useD3Chart, useSpaStore, apiFetch, t, capfirst } from '@spa'
 import { createCalendarDetailRenderer } from '../charts/calendardetail'
-import { apiFetch } from '@spa'
-import { t, capfirst } from '@spa'
 
 const props = defineProps({
   meta: { type: Object, required: true },
@@ -75,8 +73,8 @@ const props = defineProps({
 })
 
 const store = useSpaStore()
-const { d3, graph } = useD3()
 // Template refs own the D3 focus/context containers.
+const chartHostEl = ref(null)
 const focusGraphEl = ref(null)
 const contextGraphEl = ref(null)
 const hasAddPerm = computed(() => !!(props.meta.permissions && props.meta.permissions.hasaddperm))
@@ -88,8 +86,6 @@ const addEndDate = ref('')
 const addValue = ref('')
 const addStartTime = ref('00:00:00')
 const addEndTime = ref('23:59:59')
-
-let renderer = null
 
 function toDate(v, fallback) {
   if (!v) return fallback
@@ -107,33 +103,41 @@ function updateAddForm(viewstart, viewend) {
   addEndDate.value = dayInput(viewend)
 }
 
-function onGridReady() {
+function calendarContext() {
   const extra = props.meta.extra || {}
-  const horizonStart = toDate(props.meta.report_startdate, new Date())
-  const horizonEnd = toDate(props.meta.report_enddate, new Date())
-  renderer = createCalendarDetailRenderer({
-    t,
-    onViewChange: updateAddForm,
-    d3: d3.value,
-    graph: graph.value || (typeof window !== 'undefined' ? window.graph : null),
-  })
-  // Mount scoped to the template refs; falls back to #focusgraph/#contextgraph
-  // ids for classic compat.
-  if (typeof renderer.mount === 'function') {
-    renderer.mount(
-      { focus: focusGraphEl.value, context: contextGraphEl.value },
-      { events: extra.events || [] }
-    )
-  }
-  renderer.init(extra.events || [], horizonStart, horizonEnd)
-  // Re-bind to the refs after init (init redraws into resolved elements).
-  if (typeof renderer.mount === 'function') {
-    renderer.mount({ focus: focusGraphEl.value, context: contextGraphEl.value })
+  return {
+    events: extra.events || [],
+    horizonStart: toDate(props.meta.report_startdate, new Date()),
+    horizonEnd: toDate(props.meta.report_enddate, new Date()),
   }
 }
 
+// The charts mount on grid-ready, so the composable does not auto-mount; the
+// timeline (events + horizon) is fed through prepare() after the first mount.
+const { renderer, mount: mountChart } = useD3Chart({
+  el: chartHostEl,
+  autoResize: false,
+  enabled: false,
+  factory: ({ d3: library, graph: helpers }) =>
+    createCalendarDetailRenderer({
+      t,
+      onViewChange: updateAddForm,
+      d3: library,
+      graph: helpers,
+    }),
+  mountArgs: () => ({ focus: focusGraphEl.value, context: contextGraphEl.value }),
+  prepare: (instance) => {
+    const ctx = calendarContext()
+    instance.init(ctx.events, ctx.horizonStart, ctx.horizonEnd)
+  },
+})
+
+function onGridReady() {
+  mountChart()
+}
+
 function onRowSelected() {
-  if (renderer) renderer.drawFocus()
+  renderer.value?.drawFocus()
 }
 
 /**
@@ -149,7 +153,7 @@ async function refreshAll() {
         ? props.origin.slice(prefix.length)
         : props.origin
     const data = await apiFetch(`${path}?format=events`, {}, store)
-    if (renderer && data && data.events) renderer.setEvents(data.events)
+    if (renderer.value && data && data.events) renderer.value.setEvents(data.events)
   } catch (e) {
     console.error('Failed to refresh calendar events', e)
   }
@@ -157,7 +161,7 @@ async function refreshAll() {
 }
 
 async function onAdd() {
-  if (!renderer) return
+  if (!renderer.value) return
   const extra = props.meta.extra || {}
   const payload = [
     {
@@ -188,19 +192,4 @@ async function onAdd() {
     console.error('Failed to add calendar bucket', e)
   }
 }
-
-onBeforeUnmount(() => {
-  if (renderer) {
-    try {
-      renderer.destroy({ focus: focusGraphEl.value, context: contextGraphEl.value })
-    } catch (e) {
-      try {
-        renderer.destroy()
-      } catch (e2) {
-        /* ignore */
-      }
-    }
-    renderer = null
-  }
-})
 </script>

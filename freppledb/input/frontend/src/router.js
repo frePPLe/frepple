@@ -53,7 +53,6 @@ export const routes = [
   grid('/data/input/setupmatrix/', 'input-setupmatrix-list', 'freppledb.input.views.capacity.SetupMatrixList'),
   grid('/data/input/setuprule/', 'input-setuprule-list', 'freppledb.input.views.capacity.SetupRuleList'),
   grid('/data/input/skill/', 'input-skill-list', 'freppledb.input.views.capacity.SkillList'),
-  grid('/data/input/suboperation/', 'input-suboperation-list', 'freppledb.input.views.manufacturing.SubOperationList'),
   grid('/data/input/supplier/', 'input-supplier-list', 'freppledb.input.views.purchasing.SupplierList'),
   grid('/data/input/deliveryorder/item/:name(.+)/', 'input-deliveryorder-item', 'freppledb.input.views.sales.DeliveryOrderList'),
   grid('/data/input/deliveryorder/consumed/:a([^/]+)/:b([^/]+)/:c([^/]+)/:name(.+)/', 'input-deliveryorder-consumed', 'freppledb.input.views.sales.DeliveryOrderList'),

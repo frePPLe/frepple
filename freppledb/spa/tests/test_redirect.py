@@ -54,11 +54,6 @@ class SpaNativePredicateTest(TestCase):
 
         self.assertTrue(ItemList.is_spa_native())
 
-    def test_custom_template_grid_is_not_native(self):
-        from freppledb.reportmanager.views import ReportManager
-
-        self.assertFalse(ReportManager.is_spa_native())
-
     def test_reportlist_is_native(self):
         from freppledb.reportmanager.views import ReportList
 

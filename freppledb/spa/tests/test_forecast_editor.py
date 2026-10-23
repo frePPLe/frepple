@@ -74,8 +74,15 @@ class ForecastEditorContextTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("chair", response.json()["title"])
 
-    def test_classic_page_still_renders(self):
+    def test_plain_navigation_serves_the_shell(self):
         response = self.client.get("/forecast/editor/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("text/html", response["Content-Type"])
+        self.assertIn('id="spa-app"', response.content.decode())
+
+    def test_classic_page_still_renders(self):
+        # The classic page remains available as a fallback.
+        response = self.client.get("/forecast/editor/?_server=1")
         self.assertEqual(response.status_code, 200)
         self.assertIn("text/html", response["Content-Type"])
         body = response.content.decode()

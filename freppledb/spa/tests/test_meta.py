@@ -120,13 +120,17 @@ class GridReportMetaTest(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertIn("window.__SPA__", resp.content.decode())
 
-    def test_custom_template_report_falls_back(self):
-        # Reports that override the base grid template add custom JS and
-        # are classified as server-rendered ("html") until ported.
+    def test_reportmanager_is_native(self):
+        # The SQL editor is served by the SPA shell, and its report uses the
+        # base grid template, so it is classified as a native grid.
         from freppledb.reportmanager.views import ReportManager
 
-        self.assertEqual(ReportManager.spa_report_type(), "html")
-        self.assertFalse(ReportManager.is_spa_native())
+        self.assertEqual(ReportManager.spa_report_type(), "grid")
+        self.assertTrue(ReportManager.is_spa_native())
+        # A plain browser navigation serves the shell document directly.
+        resp = self.client.get("/reportmanager/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("window.__SPA__", resp.content.decode())
 
     def test_formatter_grid_meta(self):
         # A custom-template grid with a ported formatter renderer is native.

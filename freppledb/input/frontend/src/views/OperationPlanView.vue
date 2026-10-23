@@ -140,7 +140,7 @@
     <!-- Grid / kanban / calendar containers -->
     <div>
       <div class="row text-center">
-        <div id="content-main" class="col-md-12" style="min-height: 150px; margin-top: 0.7em">
+        <div id="content-main" class="col-md-12" style="min-height: 150px; margin-top: 0.7em; overflow: hidden">
           <div id="tablemode" :class="{ 'd-none': mode !== 'table' }">
             <table id="grid" class="table table-striped" style="background-color: white"></table>
             <div id="gridpager"></div>
@@ -149,6 +149,7 @@
             <calendar-board
               v-if="isCalendarMode"
               :key="'cal-' + boardKey"
+              :height="contentHeight"
               :report-path="reportPath"
               :search="search"
               :calendar-mode="calendarView"
@@ -162,7 +163,11 @@
           </div>
           <div id="kanban" :class="['row', { 'd-none': mode !== 'kanban' }]"></div>
         </div>
-        <span id="resize-handle" class="fa fa-bars handle" style="display: inline-block"></span>
+      </div>
+      <div class="row" style="text-align: center">
+        <div class="col">
+          <span id="resize-handle" class="fa fa-bars handle" style="display: inline-block; touch-action: none; cursor: ns-resize"></span>
+        </div>
       </div>
 
       <svg width="0" height="0">
@@ -219,6 +224,8 @@ const controller = useOperationPlanReport({
   store,
   t,
 })
+
+const contentHeight = controller.contentHeight
 
 const mode = controller.mode
 const widgetStatus = controller.widgetStatus

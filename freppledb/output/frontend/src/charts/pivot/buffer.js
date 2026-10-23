@@ -1,6 +1,4 @@
 import {
-  activeD3,
-  activeGraph,
   resolveSingleElement,
   resolveTargets,
   measureSingle,
@@ -10,7 +8,7 @@ import {
 /*
  * Inventory (buffer) pivot renderer.
  *
- * Faithful port of the `crosses` cell formatter and `drawGraphs` D3 chart
+ * Faithful port of the `crosses` cell formatter and `drawGraph` D3 chart
  * from freppledb/output/templates/output/buffer.html. All URLs point at the
  * canonical backend origin via the scenario-aware `prefix`.
  */
@@ -250,12 +248,12 @@ export function createBufferRenderer({ prefix = '', t = (s) => s, d3: injectedD3
     return `&nbsp;<a href="${href}"><span class='context cross fa fa-caret-right'></span></a>`
   }
 
-  function drawGraphs(jsondata, hostEl = null) {
+  function drawGraph(jsondata, hostEl = null) {
     if (hostEl) mountRoot = hostEl
     const root = hostEl || mountRoot
-    const d3 = activeD3(injectedD3)
+    const d3 = injectedD3
     if (!d3) return
-    const graph = activeGraph(injectedGraph)
+    const graph = injectedGraph
     window.jQuery('#curerror').html('')
     const singleEl = resolveSingleElement(root)
     const single = !!singleEl
@@ -507,7 +505,7 @@ export function createBufferRenderer({ prefix = '', t = (s) => s, d3: injectedD3
 
   function addLine(svg, data, fields, key, field, color, x, y, x_width) {
     if (!fields.has(key)) return
-    const d3 = activeD3(injectedD3)
+    const d3 = injectedD3
     if (!d3) return
     const line = d3.svg
       .line()
@@ -599,11 +597,11 @@ export function createBufferRenderer({ prefix = '', t = (s) => s, d3: injectedD3
 
   function mount(el, data) {
     mountRoot = el || null
-    if (data) drawGraphs(data, el)
+    if (data) drawGraph(data, el)
   }
 
   function update(data) {
-    if (data) drawGraphs(data, mountRoot)
+    if (data) drawGraph(data, mountRoot)
   }
 
   function destroy(el) {
@@ -615,5 +613,5 @@ export function createBufferRenderer({ prefix = '', t = (s) => s, d3: injectedD3
     mountRoot = null
   }
 
-  return { init, crosses, drawGraphs, mount, update, destroy, id_by_field, field_by_id }
+  return { init, crosses, mount, update, destroy, id_by_field, field_by_id }
 }

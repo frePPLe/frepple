@@ -165,7 +165,9 @@ import { useRouter } from 'vue-router'
 import { useSpaStore } from '../../stores/spaStore'
 import { createPivotRenderer } from '../../charts/pivot/registry'
 import { publishPreferences } from '../../common/preferences'
-import { useD3 } from '../../composables/useD3.js'
+import d3 from '../../d3/client.js'
+import graph, { configureGraph } from '../../d3/graph.js'
+import { createRenderer, destroyRenderer, mountRenderer } from '../../d3/lifecycle.js'
 import { t, capfirst } from '../../i18n'
 
 const props = defineProps({
@@ -181,7 +183,6 @@ const router = useRouter()
 // of document.getElementById / $('#grid').
 const rootEl = ref(null)
 const singleGraphEl = ref(null)
-const { d3, graph, refresh: refreshD3 } = useD3()
 
 const report = computed(() => props.meta.report || {})
 const permissions = computed(() => props.meta.permissions || {})
@@ -292,27 +293,33 @@ function installGlobals() {
   window.initialfilter = props.meta.filters || undefined
   window.default_sort = props.meta.default_sort || ''
   window.currency = ''
-  window.cross = evalArrayLiteral(
+  // The classic grid/pivot helpers read these from the window; the native
+  // pivot renderer gets the same values as arguments below.
+  const crosses = evalArrayLiteral(
     props.meta.cross_list ? '[' + props.meta.cross_list + ']' : '',
     []
   )
-  window.cross_idx = evalArrayLiteral(props.meta.cross_idx, [])
-  window.timebuckets = props.meta.timebuckets || []
+  const crossIndexes = evalArrayLiteral(props.meta.cross_idx, [])
+  const buckets = props.meta.timebuckets || []
+  window.cross = crosses
+  window.cross_idx = crossIndexes
+  window.timebuckets = buckets
+  configureGraph({ timebuckets: buckets, formatNumber: window.grid?.formatNumber })
   const rendererOptions = {
     prefix: store.prefix,
     t,
     dateStyleWithHours: !!props.meta.date_style_with_hours,
     store,
     extra: props.meta.extra || {},
-    // Vue-idiomatic D3: injected v3 instance + classic window.graph fallback
-    // (kept for server-rendered pages). Renderers must not read window.d3.
-    d3: d3.value,
-    graph: graph.value || (typeof window !== 'undefined' ? window.graph : null),
+    d3,
+    graph,
   }
-  if (props.rendererFactory) renderer = props.rendererFactory(rendererOptions)
-  else renderer = createPivotRenderer(props.meta.renderer, rendererOptions)
+  const factory =
+    props.rendererFactory ||
+    ((options) => createPivotRenderer(props.meta.renderer, options))
+  renderer = createRenderer(factory, rendererOptions)
   if (renderer) {
-    renderer.init(window.cross, window.cross_idx, window.timebuckets)
+    renderer.init(crosses, crossIndexes, buckets)
     if (typeof renderer.installGlobals === 'function') renderer.installGlobals()
   }
 }
@@ -439,8 +446,7 @@ function displayGrid() {
   if (showGraph && renderer)
     opts.loadComplete = (data) => {
       try {
-        if (typeof renderer.mount === 'function') renderer.mount(rootEl.value, data)
-        else renderer.drawGraphs(data, rootEl.value)
+        mountRenderer(renderer, rootEl.value, data)
       } catch (e) {
         console.error('Failed to draw pivot graphs', e)
       }
@@ -496,7 +502,6 @@ function onKeyDownSearch(ev) {
 
 onMounted(async () => {
   await nextTick()
-  refreshD3()
   installGlobals()
   if (single.value) sizeSingleGraph()
   displayGrid()
@@ -544,11 +549,12 @@ onBeforeUnmount(() => {
     window.pivotTooltipList = []
   }
   try {
-    renderer?.destroy?.(rootEl.value)
+    destroyRenderer(renderer, rootEl.value)
   } catch (e) {
     /* ignore */
   }
   renderer = null
+  configureGraph()
   try {
     if ($('#grid').data('jqGrid')) $('#grid').jqGrid('GridDestroy')
   } catch (e) {

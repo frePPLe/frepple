@@ -26,12 +26,7 @@ import { computed, onMounted, onUnmounted, watch, ref, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useOperationplansStore } from '@input/stores/operationplansStore.js';
 import { numberFormat, debounce, adminEscape, createGraphTooltipHelper } from '@common/utils.js';
-
-// d3 is loaded by the page: the SPA shell and the classic operationplan
-// template both include js/d3.min.js. Bundling our own copy would drag in
-// the d3 v3 UMD wrapper, which needs the global `this` (so the widget would
-// only run as a classic script) and leaks its top-level bindings as globals.
-const d3 = window.d3;
+import d3 from 'd3';
 
 const tooltip = createGraphTooltipHelper(d3);
 

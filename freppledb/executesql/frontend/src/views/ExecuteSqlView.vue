@@ -22,10 +22,15 @@
           spellcheck="false"
         ></textarea>
       </div>
-      <span
-        class="fa fa-bars handle"
-        style="display: inline-block; touch-action: none"
-      ></span>
+    </div>
+    <div class="row mb-3" style="text-align: center">
+      <div class="col">
+        <span
+          class="fa fa-bars handle"
+          style="display: inline-block; touch-action: none; cursor: ns-resize"
+          @pointerdown="startResize"
+        ></span>
+      </div>
     </div>
 
     <div class="row mb-3 form-group">
@@ -71,6 +76,9 @@ const running = ref(false)
 const statements = ref(null)
 let controller = null
 let saveTimeout = null
+const isResizing = ref(false)
+let resizeStartY = 0
+let resizeStartHeight = 0
 
 const textareaStyle = computed(() => ({
   height: height.value ? `${height.value}px` : null,
@@ -82,7 +90,8 @@ const textareaStyle = computed(() => ({
 async function load() {
   try {
     const prefs = await apiGet('/spa/api/executesql/', store)
-    sql.value = prefs.sql || ''
+    // Do not overwrite what the user typed while the preferences loaded.
+    if (!sql.value) sql.value = prefs.sql || ''
     height.value = prefs.height || null
   } catch (e) {
     /* ignore: start with an empty editor */
@@ -151,15 +160,41 @@ function onKeydown(e) {
   }
 }
 
+function startResize(e) {
+  isResizing.value = true
+  resizeStartY = e.clientY
+  resizeStartHeight = height.value || (statements.value ? statements.value.getBoundingClientRect().height : 0)
+  try {
+    e.target.setPointerCapture(e.pointerId)
+  } catch {
+    /* ignore */
+  }
+}
+
+function handleResizeMove(e) {
+  if (!isResizing.value) return
+  const newHeight = Math.max(100, resizeStartHeight + (e.clientY - resizeStartY))
+  height.value = newHeight
+}
+
+function handleResizeEnd() {
+  if (!isResizing.value) return
+  isResizing.value = false
+}
+
 onMounted(() => {
   load()
   window.addEventListener('keydown', onKeydown)
+  window.addEventListener('pointermove', handleResizeMove)
+  window.addEventListener('pointerup', handleResizeEnd)
 })
 
 watch([sql, height], scheduleSave)
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('pointermove', handleResizeMove)
+  window.removeEventListener('pointerup', handleResizeEnd)
   if (controller) controller.abort()
 })
 </script>

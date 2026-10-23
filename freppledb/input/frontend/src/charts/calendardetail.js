@@ -1,8 +1,6 @@
 import {
-  activeD3,
-  activeGraph,
   clearScopedSvgs,
-} from '../../../../spa/frontend/src/d3/scoped.js'
+} from '@spa'
 /*
  * Calendar detail D3 renderer.
  *
@@ -32,8 +30,6 @@ export function createCalendarDetailRenderer({ t = (s) => s, onViewChange = null
   let focusRoot = null
   let contextRoot = null
 
-  const d3 = () => activeD3(injectedD3)
-  const activeGraphInstance = () => activeGraph(injectedGraph)
 
   function resolveEl(kind) {
     const root = kind === 'focus' ? focusRoot : contextRoot
@@ -81,7 +77,7 @@ export function createCalendarDetailRenderer({ t = (s) => s, onViewChange = null
   }
 
   function drawContextGraph() {
-    const d = d3()
+    const d = injectedD3
     if (!d || !d.scale || typeof d.scale.linear !== 'function') return
     const el = ctxEl()
     const width = elWidth(el)
@@ -158,12 +154,12 @@ export function createCalendarDetailRenderer({ t = (s) => s, onViewChange = null
   }
 
   function drawFocusGraph(selectedRowsOverride = null) {
-    const d = d3()
+    const d = injectedD3
     if (!d || !d.scale || typeof d.scale.linear !== 'function') return
     const el = focusEl()
     const width = elWidth(el)
     const height = elHeight(el)
-    const graph = activeGraphInstance()
+    const graph = injectedGraph
     let selectedRows = selectedRowsOverride
     if (!selectedRows && typeof window !== 'undefined' && window.jQuery) {
       try {
@@ -351,18 +347,18 @@ export function createCalendarDetailRenderer({ t = (s) => s, onViewChange = null
         if (roots.focus) focusRoot = roots.focus
         if (roots.context) contextRoot = roots.context
         if (roots.events) {
-          setEvents(roots.events)
+          this.setEvents(roots.events)
           return
         }
       }
       if (data && data.events) {
-        setEvents(data.events)
+        this.setEvents(data.events)
         return
       }
       redraw()
     },
     update(data) {
-      if (data && data.events) setEvents(data.events)
+      if (data && data.events) this.setEvents(data.events)
       else redraw()
     },
     init(eventsIn, horizonStart, horizonEnd) {
@@ -388,8 +384,6 @@ export function createCalendarDetailRenderer({ t = (s) => s, onViewChange = null
       void t
     },
     drawFocus: drawFocusGraph,
-    drawGraphs: drawFocusGraph,
-    redraw,
     /** Replace the timeline after the data changed, keeping the view range. */
     setEvents(eventsIn) {
       events = eventsIn || []

@@ -1,21 +1,12 @@
-// Scoped helpers for D3 v3 pivot renderers.
-//
-// D3 v3 stays a classic global script. These helpers let renderers accept an
-// injected { d3, graph } plus a host element (template ref) while keeping the
-// classic window.d3 / window.graph / document.getElementById fallback so
-// server-rendered pages keep working.
-import { ensureD3, isD3Ready } from './client.js'
-
-export function activeD3(injected) {
-  if (injected && isD3Ready(injected)) return injected
-  return ensureD3()
-}
-
-export function activeGraph(injected) {
-  if (injected) return injected
-  if (typeof window !== 'undefined') return window.graph || null
-  return null
-}
+/*
+ * DOM helpers for the D3 v3 pivot/tree renderers.
+ *
+ * The charts no longer resolve the library themselves: they receive the
+ * d3/graph instance from the Vue layer (useD3Chart/lifecycle -> renderer
+ * factory). These helpers only deal with the host element and the
+ * measurement fallbacks, so a renderer works both with a template ref and
+ * with the classic document globals.
+ */
 
 export function resolveSingleElement(hostEl) {
   if (hostEl) {

@@ -26,6 +26,8 @@
 import {ref, watch, onMounted, onUnmounted, nextTick, computed} from 'vue';
 import {useForecastsStore} from "@/stores/forecastsStore.js";
 import { useI18n } from 'vue-i18n';
+import d3 from 'd3';
+import { createGraphTooltipHelper } from '@common/utils.js';
 
 const { t: ttt, locale, availableLocales } = useI18n({
   useScope: 'global',  // This is crucial for reactivity
@@ -45,7 +47,7 @@ const graphData = computed(() => {
 });
 
 const rows = store.tableRows;
-const d3 = window.d3;
+const tooltip = createGraphTooltipHelper(d3);
 
 // Window resize handler
 let resizeTimeout = null;
@@ -112,21 +114,15 @@ const formatNumber = (value) => {
 };
 
 const showTooltip = (content) => {
-  if (window.graph && window.graph.showTooltip) {
-    window.graph.showTooltip(content);
-  }
+  tooltip.showTooltip(content);
 };
 
 const hideTooltip = () => {
-  if (window.graph && window.graph.hideTooltip) {
-    window.graph.hideTooltip();
-  }
+  tooltip.hideTooltip();
 };
 
 const moveTooltip = () => {
-  if (window.graph && window.graph.moveTooltip) {
-    window.graph.moveTooltip();
-  }
+  tooltip.moveTooltip();
 };
 
 // Main render function

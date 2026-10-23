@@ -1,6 +1,4 @@
 import {
-  activeD3,
-  activeGraph,
   resolveSingleElement,
   resolveTargets,
   measureSingle,
@@ -220,12 +218,12 @@ export function createForecastRenderer({ prefix = '', t = (s) => s, store = null
 
   /* -------- graph -------- */
 
-  function drawGraphs(jsondata, hostEl = null) {
+  function drawGraph(jsondata, hostEl = null) {
     if (hostEl) mountRoot = hostEl
     const root = hostEl || mountRoot
-    const d3 = activeD3(injectedD3)
+    const d3 = injectedD3
     if (!d3) return
-    const graph = activeGraph(injectedGraph)
+    const graph = injectedGraph
     const $ = window.jQuery
     $('#curerror').html('')
     const singleEl = resolveSingleElement(root)
@@ -407,11 +405,11 @@ export function createForecastRenderer({ prefix = '', t = (s) => s, store = null
 
   function mount(el, data) {
     mountRoot = el || null
-    if (data) drawGraphs(data, el)
+    if (data) drawGraph(data, el)
   }
 
   function update(data) {
-    if (data) drawGraphs(data, mountRoot)
+    if (data) drawGraph(data, mountRoot)
   }
 
   function destroy(el) {
@@ -426,7 +424,6 @@ export function createForecastRenderer({ prefix = '', t = (s) => s, store = null
   return {
     init,
     crosses,
-    drawGraphs,
     mount,
     update,
     destroy,

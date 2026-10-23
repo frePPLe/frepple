@@ -238,6 +238,7 @@ const props = defineProps({
   horizonEnd: { type: String, default: null },
   editable: { type: Boolean, default: false },
   store: { type: Object, default: null },
+  height: { type: Number, default: null },
 })
 
 const calModeName = computed(() => 'calendar' + props.calendarMode)
@@ -353,6 +354,9 @@ function getScrollBarWidth() {
 }
 
 function getHeight(headerheight) {
+  if (props.height) {
+    return Math.max(150, props.height - headerheight)
+  }
   const prefs = (typeof window !== 'undefined' && window.preferences) || {}
   const $ = typeof window !== 'undefined' ? window.jQuery : undefined
   if (prefs.details && prefs.details !== 'bottom' && $) {

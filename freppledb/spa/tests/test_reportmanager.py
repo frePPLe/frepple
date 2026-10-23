@@ -56,19 +56,22 @@ class ReportManagerApiTest(TestCase):
         self.assertTrue(data["can_edit"])
 
     def test_saved_report_endpoint(self):
-        from freppledb.common.middleware import _thread_locals
+        from freppledb.common.middleware import _db_ctxvar
 
         admin = User.objects.using(DEFAULT_DB_ALIAS).get(username="admin")
         # SQLReport.save() refreshes its columns, which needs the database
-        # thread-local that the request middleware normally sets.
-        _thread_locals.database = DEFAULT_DB_ALIAS
-        report = SQLReport.objects.using(DEFAULT_DB_ALIAS).create(
-            name="My report",
-            sql="select 1",
-            description="demo",
-            public=False,
-            user=admin,
-        )
+        # context var that the request middleware normally sets.
+        token = _db_ctxvar.set(DEFAULT_DB_ALIAS)
+        try:
+            report = SQLReport.objects.using(DEFAULT_DB_ALIAS).create(
+                name="My report",
+                sql="select 1",
+                description="demo",
+                public=False,
+                user=admin,
+            )
+        finally:
+            _db_ctxvar.reset(token)
         response = self.client.get("/spa/api/reportmanager/?id=%s" % report.id)
         self.assertEqual(response.status_code, 200)
         data = json.loads(response.content.decode())

@@ -208,12 +208,11 @@ class VueSpaDetailTest(VueSpaBaseTest):
         if not raw:
             self.skipTest("no item in the fixture")
         name = quote(raw)
-        # The detail page has no route: the shell answers with a 404.
-        self.spa.boot(f"/detail/input/item/{name}/")
-        expect(self.page.locator(".alert-warning")).to_contain_text("Page not found")
-        # The server renders the admin form.
+        # The detail page is not an SPA route: the server renders the admin
+        # form directly, without the shell.
         self.page.goto(f"{self.live_server_url}/detail/input/item/{name}/")
         self.page.locator("form").first.wait_for(state="attached", timeout=20000)
+        self.assertEqual(self.page.locator("#spa-app").count(), 0)
 
 
 class VueSpaNotFoundTest(VueSpaBaseTest):
@@ -227,11 +226,12 @@ class VueSpaNotFoundTest(VueSpaBaseTest):
         self.assertIn("/this-url-does-not-exist/", self.page.url)
         self.assertNotIn("_server=1", self.page.url)
 
-    def test_admin_form_url_shows_not_found(self):
-        # The add form of an item is a server screen, it has no SPA route.
-        self.spa.boot("/data/input/item/add/")
-        expect(self.page.locator(".alert-warning")).to_contain_text("Page not found")
-        self.assertNotIn("_server=1", self.page.url)
+    def test_admin_form_is_server_rendered(self):
+        # The add form of an item is a server screen, it has no SPA route:
+        # Django renders the form directly, without the shell.
+        self.page.goto(f"{self.live_server_url}/data/input/item/add/")
+        self.page.locator("form").first.wait_for(state="attached", timeout=20000)
+        self.assertEqual(self.page.locator("#spa-app").count(), 0)
 
 
 class VueSpaInboxTest(VueSpaBaseTest):
@@ -525,17 +525,15 @@ class VueSpaForecastEditorTest(VueSpaBaseTest):
         self.assertIn("/forecast/editor/", self.page.url)
 
     def test_in_app_navigation_from_operationplan(self):
-        # Regression: the operationplan widget is a classic script whose
-        # top-level bindings become globals, and one of them is named "d3".
-        # It used to clobber the d3 of the shell, so navigating in-app to the
-        # editor crashed its graph with "scale is undefined".
+        # d3 is a module dependency, not a global: neither the shell nor a
+        # hosted widget may publish window.d3. This used to be the cause of a
+        # crash when navigating from the operationplan screen (whose widget
+        # leaked a helper named "d3") to the forecast editor.
         self.spa.boot("/data/input/manufacturingorder/")
         self.spa.wait_for_grid_init()
-        # The shell's d3 survived the operationplan screen.
         self.assertEqual(
-            self.page.evaluate("() => window.d3 && window.d3.version"), "3.3.9"
+            self.page.evaluate("() => typeof window.d3"), "undefined"
         )
-        self.assertTrue(self.page.evaluate("() => !!(window.d3 && window.d3.scale)"))
         # Navigate in the shell (no page reload) to the forecast editor.
         group = self.spa.menu_groups.first
         group.locator("a.nav-link").click()
@@ -546,7 +544,7 @@ class VueSpaForecastEditorTest(VueSpaBaseTest):
         expect(self.page.locator("#forecasttable")).to_be_visible(timeout=30000)
         self.assertIn("/forecast/editor/", self.page.url)
         self.assertEqual(
-            self.page.evaluate("() => window.d3 && window.d3.version"), "3.3.9"
+            self.page.evaluate("() => typeof window.d3"), "undefined"
         )
 
 

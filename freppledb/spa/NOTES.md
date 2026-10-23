@@ -97,17 +97,48 @@ context from `/forecast/editor/?format=json` and its preferences from
 `freppledb/forecast/frontend/src/assets/editor.css` and is linked by both
 pages (`/static/forecast/main.css`).
 
-Caveat: both bundles are loaded as **ES modules**, so their top-level
-bindings stay private. Charting does not bundle d3: the widget uses the d3
-the page loads (`js/d3.min.js`, included by the SPA shell and by the classic
-operationplan template) - bundling d3 v3 would require classic-script
-semantics and leak its bindings as globals. A test pins that the d3 of the
-shell survives the operationplan screen and that the forecast editor renders
-after an in-app navigation.
+A browser navigation to `/forecast/editor/` serves the shell (like the
+reports and the report manager); `?_server=1` keeps the classic widget page
+reachable, and `?format=json` returns the context.
+
+D3 is a module dependency: the pnpm package `d3@3.5.17`, imported once in
+`d3/client.js` and imported from there by every screen (relatively inside the
+spa frontend, `import { d3 } from '@spa'` in the app packages). There is no
+provide/inject seam: a module import is already shared and testable. The
+header/tooltip helper that used to be a global in frepple.js lives in
+`d3/graph.js`; its data-dependent parts (time buckets, number formatter) are
+configured per screen with `configureGraph()`, so no Vue code reads
+`window.timebuckets` or `window.grid`.
+
+Vue owns the chart lifecycle. Renderers implement `mount(el, data?, args?)`,
+`update(data)` and `destroy(el?)`; `d3/lifecycle.js` is the single seam that
+calls them, and `useD3Chart()` (with `D3Chart.vue` as its declarative
+wrapper) adds the template ref, `ResizeObserver`, data watching and
+unmount cleanup. Feature methods (`init`, `crosses`, `setEvents`,
+`drawFocus`, `installGlobals`, `globals`) stay with the screen that owns the
+renderer.
+
+Remaining window globals (`reportkey`, `initialfilter`, `default_sort`,
+`currency`, `cross`/`cross_idx`/`timebuckets`, `actions`, the horizon/view
+dates, `grid.pivotcolumns`, the tree formatters) are the classic
+frepple.js/jqGrid contract: frepple.js reads them by identifier. They are
+published by `installGlobals()` in `FreppleGrid`/`FrepplePivotGrid` and by
+`useOperationPlanReport`, and are not used by the d3 renderers.
+
+d3 v3 is a UMD bundle that reads the global `this` at module level;
+`freppledb/spa/frontend/d3Interop.js` binds its wrapper call to `globalThis`
+at build time (shell, shared and both widget builds). The legacy dashboard
+widget snippets run through `useWidgetSnippet()` and receive `d3`/`graph` as
+parameters of their `new Function` scope. The two standalone widget pages
+(`ForecastGraph.vue`, `InventoryGraphCard.vue`) keep their own d3 import:
+their bundles are not part of the SPA. The widget bundles carry their own
+d3, so the classic pages that embed them no longer load
+`static/js/d3.min.js`. Tests pin that `window.d3` stays undefined and that
+only `d3/client.js` names the package on the SPA side.
 
 ## Tests
 
-`./frepplectl.py test freppledb.spa --noinput` → 140 tests OK.
+`./frepplectl.py test freppledb.spa --noinput` → 146 tests OK.
 
 The boundary is pinned by:
 

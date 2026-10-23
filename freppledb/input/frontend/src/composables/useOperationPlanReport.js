@@ -54,6 +54,7 @@ export function useOperationPlanReport({ meta, origin, store, t }) {
   let loaded = false
   const widgetStatus = ref('idle')
   const widgetError = ref(null)
+  const contentHeight = ref(null)
   let widgetGen = 0
 
   const serviceUrl = meta.extra && meta.extra.proxied
@@ -558,26 +559,58 @@ export function useOperationPlanReport({ meta, origin, store, t }) {
     if (window.preferences && window.preferences.height) {
       const h = Math.max(150, Math.floor(window.preferences.height))
       $('#content-main').css('height', h + 'px')
+      contentHeight.value = h
       setTimeout(setHeights, 100)
+    } else {
+      contentHeight.value = Math.max(150, $('#content-main').height() || 220)
     }
     wireButtons()
     setActiveButton(mode === 'table' ? 'gridmode' : mode === 'kanban' ? 'kanbanmode' : 'calendarmode')
     setVisibleByMode(mode)
+    // Native vertical resize (no jQuery resizable).
     try {
-      $('#content-main').resizable({
-        handleSelector: '#resize-handle',
-        resizeWidth: false,
-        resizeHeight: true,
-        onDrag: setHeights,
-        onDragEnd: function () {
+      const handle = document.getElementById('resize-handle')
+      const contentMain = document.getElementById('content-main')
+      if (handle && contentMain) {
+        let resizing = false
+        let startY = 0
+        let startHeight = 0
+        const onMove = (e) => {
+          if (!resizing) return
+          const newHeight = Math.max(150, startHeight + (e.clientY - startY))
+          contentMain.style.height = newHeight + 'px'
+          contentHeight.value = newHeight
+          setHeights()
+        }
+        const onUp = () => {
+          if (!resizing) return
+          resizing = false
           if (typeof window.preferences !== 'undefined') {
-            window.preferences.height = Math.floor($('#content-main').height())
+            window.preferences.height = Math.floor(contentMain.getBoundingClientRect().height)
           }
+          contentHeight.value = Math.floor(contentMain.getBoundingClientRect().height)
           if (window.grid && typeof window.grid.saveColumnConfiguration === 'function') {
             window.grid.saveColumnConfiguration()
           }
-        },
-      })
+          window.removeEventListener('pointermove', onMove)
+          window.removeEventListener('pointerup', onUp)
+        }
+        const onDown = (e) => {
+          resizing = true
+          startY = e.clientY
+          startHeight = contentMain.getBoundingClientRect().height
+          try { e.target.setPointerCapture(e.pointerId) } catch { /* ignore */ }
+          window.addEventListener('pointermove', onMove)
+          window.addEventListener('pointerup', onUp)
+        }
+        handle.addEventListener('pointerdown', onDown)
+        // store cleanup
+        window.__opPlanResizeCleanup = () => {
+          handle.removeEventListener('pointerdown', onDown)
+          window.removeEventListener('pointermove', onMove)
+          window.removeEventListener('pointerup', onUp)
+        }
+      }
     } catch (err) {
       console.warn('Failed to bind resizable', err)
     }
@@ -675,7 +708,8 @@ export function useOperationPlanReport({ meta, origin, store, t }) {
     clearTimeout(resizing)
     try { await requestWidget(OP_UNMOUNT, OP_UNMOUNTED, {}, 2000) } catch (e) { /* ignore */ }
     try {
-      if ($('#content-main').data && $('#content-main').data('resizable')) $('#content-main').resizable('destroy')
+      if (typeof window.__opPlanResizeCleanup === 'function') window.__opPlanResizeCleanup()
+      delete window.__opPlanResizeCleanup
     } catch (e) { /* ignore */ }
     try { $('#content-main').off('.rsz') } catch (e) { /* ignore */ }
     try {
@@ -688,5 +722,5 @@ export function useOperationPlanReport({ meta, origin, store, t }) {
     loaded = false
   }
 
-  return { init, destroy, mode: modeRef, editable, getDirtyData, widgetStatus, widgetError }
+  return { init, destroy, mode: modeRef, editable, getDirtyData, widgetStatus, widgetError, contentHeight }
 }

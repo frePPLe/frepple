@@ -230,11 +230,18 @@
 
     <!-- Grid -->
     <div class="row" id="main-row" style="text-align: center">
-      <div id="content-main" class="col" style="min-height: 150px; margin-top: 0.7em">
+      <div id="content-main" class="col" style="min-height: 150px; margin-top: 0.7em; overflow: hidden">
         <table id="grid" class="table table-striped" style="background-color: white"></table>
         <div id="gridpager"></div>
       </div>
-      <span id="resize-handle" class="fa fa-bars handle" style="display: none"></span>
+    </div>
+    <div style="text-align: center">
+      <span
+        id="resize-handle"
+        class="fa fa-bars handle"
+        :style="{ display: canResize ? 'inline-block' : 'none', touchAction: 'none', cursor: 'ns-resize' }"
+        @pointerdown="startResize"
+      ></span>
     </div>
   </div>
 </template>
@@ -245,7 +252,9 @@ import { useSpaStore } from '../../stores/spaStore'
 import { hasTreeRenderer, createTreeRenderer } from '../../charts/tree/registry'
 import { hasGridRenderer, createGridRenderer } from '../../charts/grid/registry'
 import { publishPreferences } from '../../common/preferences'
-import { useD3 } from '../../composables/useD3.js'
+import d3 from '../../d3/client.js'
+import graph, { configureGraph } from '../../d3/graph.js'
+import { destroyRenderer, mountRenderer, updateRenderer } from '../../d3/lifecycle.js'
 import { t, capfirst } from '../../i18n'
 
 const props = defineProps({
@@ -263,11 +272,17 @@ const store = useSpaStore()
 // Component root owns chart DOM; tree renderers draw scoped to it instead
 // of document.getElementById('svggraph').
 const rootEl = ref(null)
-const { d3, graph, refresh: refreshD3 } = useD3()
 
 const report = computed(() => props.meta.report || {})
 const preferences = computed(() => props.meta.preferences || {})
 const variableHeight = computed(() => report.value.variableheight !== false)
+const canResize = computed(
+  () =>
+    !!report.value.height &&
+    (!variableHeight.value ||
+      !preferences.value.details ||
+      preferences.value.details === 'bottom'),
+)
 const permissions = computed(() => props.meta.permissions || {})
 const actions = computed(() => props.meta.actions || [])
 const title = computed(() => capfirst(props.meta.title || ''))
@@ -298,6 +313,10 @@ const favoritesSnippet = computed(() => {
 let resizing = null
 let resizeObserver = null
 let onWindowResize = null
+const isResizing = ref(false)
+let resizeStartY = 0
+let resizeStartHeight = 0
+let resizeContentMain = null
 const treeRenderer = ref(null)
 const showTreeZoom = computed(() => !!(treeRenderer.value && treeRenderer.value.zoom))
 
@@ -316,6 +335,10 @@ function buildColModel() {
 
 function installGlobals() {
   window.reportkey = props.meta.reportkey
+  configureGraph({
+    timebuckets: props.meta.timebuckets || [],
+    formatNumber: window.grid?.formatNumber,
+  })
   publishPreferences(props.meta)
   window.initialfilter = props.meta.filters || undefined
   window.default_sort = props.meta.default_sort || ''
@@ -344,8 +367,8 @@ function installGlobals() {
     treeRenderer.value = createTreeRenderer(props.meta.report_type, {
       prefix: store.prefix,
       t,
-      d3: d3.value,
-      graph: graph.value || (typeof window !== 'undefined' ? window.graph : null),
+      d3,
+      graph,
     })
     if (treeRenderer.value && treeRenderer.value.globals) {
       Object.assign(window, treeRenderer.value.globals)
@@ -466,10 +489,8 @@ function displayGrid() {
         }
       }
       $('#curerror').html('')
-      if (treeRenderer.value && treeRenderer.value.afterLoad) {
-        // Pass the component root so force graphs scope to the template ref.
-        treeRenderer.value.afterLoad(data, rootEl.value)
-      }
+      // The tree renderer scopes to the template ref mounted in onMounted().
+      if (treeRenderer.value) updateRenderer(treeRenderer.value, data)
       window.upload.restoreSelection()
     },
     customSortOperations: {
@@ -576,19 +597,7 @@ function displayGrid() {
   const curfilter = $('#curfilter')
   window.grid.getFilterGroup($('#grid'), window.initialfilter, true, curfilter)
 
-  if (
-    report.value.height &&
-    (!variableHeight.value || !preferences.value.details || preferences.value.details !== 'bottom')
-  ) {
-    $('#grid').gridResize({
-      handles: 's',
-      minHeight: report.value.height,
-      resize: () => {
-        clearTimeout(resizing)
-        resizing = setTimeout(() => window.grid.saveColumnConfiguration(), 200)
-      },
-    })
-  }
+  /* resizing is handled by the native #resize-handle below */
 }
 
 function selectionBefore(rowid, e) {
@@ -688,6 +697,38 @@ function setupResize() {
   $(window).bind('resize', onWindowResize)
 }
 
+function startResize(e) {
+  if (!canResize.value) return
+  isResizing.value = true
+  resizeStartY = e.clientY
+  resizeContentMain = document.getElementById('content-main')
+  resizeStartHeight = resizeContentMain ? resizeContentMain.getBoundingClientRect().height : 0
+  try {
+    e.target.setPointerCapture(e.pointerId)
+  } catch {
+    /* ignore */
+  }
+}
+
+function handleResizeMove(e) {
+  if (!isResizing.value || !resizeContentMain) return
+  const newHeight = Math.max(150, resizeStartHeight + (e.clientY - resizeStartY))
+  resizeContentMain.style.height = newHeight + 'px'
+  const $grid = window.jQuery?.('#grid')
+  if ($grid && typeof $grid.setGridHeight === 'function') $grid.setGridHeight(newHeight - 52)
+}
+
+function handleResizeEnd() {
+  if (!isResizing.value) return
+  isResizing.value = false
+  resizeContentMain = null
+  try {
+    window.grid?.saveColumnConfiguration?.()
+  } catch {
+    /* ignore */
+  }
+}
+
 function setupDragUpload() {
   if (!(permissions.value.hasaddperm)) return
   if (typeof window.isDragnDropUploadCapable === 'function' && !window.isDragnDropUploadCapable()) return
@@ -719,23 +760,24 @@ function setupDragUpload() {
 
 onMounted(async () => {
   await nextTick()
-  refreshD3()
   installGlobals()
   displayGrid()
   if (treeRenderer.value && treeRenderer.value.init) {
     treeRenderer.value.init()
   }
-  // If the tree renderer supports mount(), bind it to the component root so
-  // D3Chart-style lifecycle applies even for jqGrid-driven data.
-  if (treeRenderer.value && typeof treeRenderer.value.mount === 'function' && rootEl.value) {
+  // Bind the tree renderer to the component root; its data arrives through
+  // loadComplete -> update().
+  if (treeRenderer.value && rootEl.value) {
     try {
-      treeRenderer.value.mount(rootEl.value, null)
+      mountRenderer(treeRenderer.value, rootEl.value)
     } catch (e) {
       /* data arrives via loadComplete */
     }
   }
   setupResize()
   setupDragUpload()
+  window.addEventListener('pointermove', handleResizeMove)
+  window.addEventListener('pointerup', handleResizeEnd)
   emit('grid-ready')
 })
 
@@ -748,7 +790,7 @@ onBeforeUnmount(() => {
     window.gridTooltipList = []
   }
   try {
-    treeRenderer.value?.destroy?.(rootEl.value)
+    destroyRenderer(treeRenderer.value, rootEl.value)
   } catch (e) {
     /* ignore */
   }
@@ -757,6 +799,8 @@ onBeforeUnmount(() => {
     resizeObserver.disconnect()
     resizeObserver = null
   }
+  window.removeEventListener('pointermove', handleResizeMove)
+  window.removeEventListener('pointerup', handleResizeEnd)
   if (onWindowResize) {
     $(window).unbind('resize', onWindowResize)
     onWindowResize = null

@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import { d3Interop } from '../d3Interop.js'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'node:url'
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -19,7 +20,7 @@ export default defineConfig({
       },
     },
   },
-  plugins: [vue()],
+  plugins: [d3Interop(), vue()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('../src', import.meta.url)),

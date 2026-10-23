@@ -1,6 +1,4 @@
 import {
-  activeD3,
-  activeGraph,
   clearScopedSvgs,
 } from '../../../../../spa/frontend/src/d3/scoped.js'
 /*
@@ -38,8 +36,6 @@ export function createPathRenderer({ prefix = '', d3: injectedD3 = null, graph: 
 
   let mountRoot = null
 
-  const d3 = () => activeD3(injectedD3)
-  const activeGraphInstance = () => activeGraph(injectedGraph)
   const el = () => {
     if (mountRoot) {
       // D3Chart wrapper or PathView template ref.
@@ -386,7 +382,7 @@ export function createPathRenderer({ prefix = '', d3: injectedD3 = null, graph: 
   }
 
   function clickedLevelCollapseControl(d, direction) {
-    d3().event.stopPropagation()
+    injectedD3.event.stopPropagation()
     toggleCollapsedLevel(d.level, direction)
   }
 
@@ -454,7 +450,7 @@ export function createPathRenderer({ prefix = '', d3: injectedD3 = null, graph: 
 
   function drawPaths() {
     if (!path) return
-    const d = d3()
+    const d = injectedD3
     path.attr('d', function (l) {
       const s = l.source
       const t = l.target
@@ -486,7 +482,7 @@ export function createPathRenderer({ prefix = '', d3: injectedD3 = null, graph: 
   // ---- graph build + render ----
 
   function build(jsondata) {
-    const d = d3()
+    const d = injectedD3
     const host = el()
     if (!d || !host) return
     nodes = []
@@ -751,15 +747,15 @@ export function createPathRenderer({ prefix = '', d3: injectedD3 = null, graph: 
         window.location.href = `${prefix}/detail/input/${detailType(n)}/${window.admin_escape(n.name)}/`
       })
       .on('mouseenter', function (n) {
-        const g = activeGraphInstance()
+        const g = injectedGraph
         if (g && g.showTooltip) g.showTooltip(n.tooltip || n.name)
       })
       .on('mouseleave', () => {
-        const g = activeGraphInstance()
+        const g = injectedGraph
         if (g) g.hideTooltip()
       })
       .on('mousemove', () => {
-        const g = activeGraphInstance()
+        const g = injectedGraph
         if (g) g.moveTooltip()
       })
       .call(force.drag)
@@ -820,7 +816,7 @@ export function createPathRenderer({ prefix = '', d3: injectedD3 = null, graph: 
   }
 
   function buildLevelControls(width) {
-    const d = d3()
+    const d = injectedD3
     const level_list = []
     for (const lvl in realdepth_levels) level_list.push(parseFloat(lvl))
     level_list.sort((a, b) => a - b)
@@ -892,7 +888,6 @@ export function createPathRenderer({ prefix = '', d3: injectedD3 = null, graph: 
   return {
     id: 'path',
     globals: { reslistfmt },
-    init() {},
     mount(hostEl, data) {
       if (hostEl) mountRoot = hostEl
       if (data) {
@@ -910,14 +905,6 @@ export function createPathRenderer({ prefix = '', d3: injectedD3 = null, graph: 
         } catch (e) {
           console.error('Failed to draw the supply path graph', e)
         }
-      }
-    },
-    afterLoad(data, hostEl = null) {
-      if (hostEl) mountRoot = hostEl
-      try {
-        build(data)
-      } catch (e) {
-        console.error('Failed to draw the supply path graph', e)
       }
     },
     destroy(hostEl = null) {

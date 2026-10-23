@@ -210,7 +210,7 @@ export function createPeggingRenderer({ prefix = '', t = (s) => s } = {}) {
         .css('overflow-x', 'scroll')
         .scroll(() => window.gantt && window.gantt.scroll())
     },
-    afterLoad(data) {
+    update(data) {
       window.jQuery('#curerror').html('')
       if (data.rows && data.rows.length === 0) {
         window.jQuery('#content-main').replaceWith(

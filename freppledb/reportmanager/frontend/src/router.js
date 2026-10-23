@@ -1,7 +1,18 @@
 import ReportManagerView from './views/ReportManagerView.vue'
 import { GridReportView } from '@spa'
+const editor = (path, name, reportKey) => ({
+  path,
+  name,
+  component: ReportManagerView,
+  meta: { app: 'reportmanager', reportKey },
+})
+
 export const routes = [
-  { path: '/reportmanager/:id?', name: 'reportmanager', component: ReportManagerView, meta: { app: 'reportmanager', reportKey: 'freppledb.reportmanager.views.ReportManager' } },
+  // The SQL editor: a new report, an existing report, and the classic
+  // "add report" url (which opens the same editor on a blank report).
+  editor('/reportmanager/', 'reportmanager', 'freppledb.reportmanager.views.ReportManager'),
+  editor('/reportmanager/:id(.+)/', 'reportmanager-detail', 'freppledb.reportmanager.views.ReportManager'),
+  editor('/data/reportmanager/sqlreport/add/', 'reportmanager-add', 'freppledb.reportmanager.views.ReportManager'),
   // The list of saved SQL reports.
   { path: '/data/reportmanager/sqlreport/', name: 'reportmanager-sqlreport-list', component: GridReportView, meta: { app: 'reportmanager', reportKey: 'freppledb.reportmanager.views.ReportList' } },
 ]

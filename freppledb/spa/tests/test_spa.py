@@ -127,6 +127,10 @@ class SpaShellTest(TestCase):
         self.assertIn("spa-theme-bootstrap", body)
 
     def test_shell_deep_link(self):
+        # A report url serves the shell document for a browser navigation.
+        # The report view itself stays login protected.
+        ensure_admin()
+        self.assertTrue(self.client.login(username="admin", password="admin"))
         response = self.client.get("/data/input/item/")
         self.assertEqual(response.status_code, 200)
         self.assertIn("window.__SPA__", response.content.decode())

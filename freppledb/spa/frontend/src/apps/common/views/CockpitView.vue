@@ -122,19 +122,18 @@
 </template>
 
 <script setup>
-import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { useSpaStore } from '@spa'
-import { apiFetch, apiGet, apiPost } from '@spa'
+import { nextTick, onMounted, ref } from 'vue'
+import { useSpaStore, useWidgetSnippet } from '@spa'
+import { apiFetch, apiPost } from '@spa'
 import { t, capfirst } from '@spa'
 
 const store = useSpaStore()
+const { loadWidget, loadWidgets } = useWidgetSnippet()
 const rows = ref([])
 const hidden = ref([])
 const loading = ref(true)
 const error = ref(null)
 const customizeOpen = ref(-1)
-const timers = []
-let alive = true
 
 function colClass(width) {
   return `col-12 col-md-${width || 12}`
@@ -145,59 +144,8 @@ function widgetClass(size) {
   return `col-12 col-md-${map[size] || 4}`
 }
 
-/**
- * Execute a widget's javascript snippet (legacy parity).
- *
- * The snippets are written for classic inline <script> tags where multiple
- * widgets would collide on top-level `const`/`let`. Running them through
- * `new Function` gives each its own scope while leaving undeclared
- * assignments global, exactly like the original inline scripts.
- */
-function runScript(code) {
-  if (!code) return
-  new Function(code)()
-}
-
-async function loadWidget(w) {
-  if (w.asynchronous) {
-    try {
-      w.html = await apiGet(`/widget/${w.name}/${w.args || ''}`, store)
-    } catch (e) {
-      w.html = capfirst(t('failed'))
-    }
-  }
-  if (!alive) return
-  await nextTick()
-  // The dashboard may have been unmounted (e.g. navigation) while the widget
-  // body was loading; running the script then would target missing elements.
-  if (!alive) return
-  try {
-    runScript(w.javascript)
-  } catch (e) {
-    console.error(`widget ${w.name} script failed`, e)
-  }
-  if (w.asynchronous && w.repeat) {
-    const timer = setInterval(async () => {
-      if (!alive) return
-      try {
-        const data = await apiGet(`/widget/${w.name}/${w.args || ''}`, store)
-        if (!alive) return
-        runScript(w.javascript_before_repeat)
-        w.html = data
-        await nextTick()
-        if (!alive) return
-        runScript(w.javascript_after_repeat)
-      } catch (e) {
-        /* keep the previous body on a transient failure */
-      }
-    }, 5000)
-    timers.push(timer)
-  }
-}
-
-async function loadWidgets() {
-  const all = rows.value.flatMap((r) => r.cols.flatMap((c) => c.widgets))
-  await Promise.all(all.map((w) => loadWidget(w)))
+function widgets() {
+  return rows.value.flatMap((r) => r.cols.flatMap((c) => c.widgets))
 }
 
 async function load() {
@@ -205,13 +153,12 @@ async function load() {
   error.value = null
   try {
     const data = await apiFetch('/spa/api/cockpit/', {}, store)
-    if (!alive) return
     rows.value = data.rows || []
     hidden.value = data.hidden || []
     if (typeof data.currency !== 'undefined') window.currency = data.currency
     loading.value = false
     await nextTick()
-    await loadWidgets()
+    await loadWidgets(widgets())
   } catch (e) {
     error.value = e
     loading.value = false
@@ -275,11 +222,6 @@ function showBucket() {
 }
 
 onMounted(load)
-
-onBeforeUnmount(() => {
-  alive = false
-  while (timers.length) clearInterval(timers.pop())
-})
 </script>
 
 <style scoped>

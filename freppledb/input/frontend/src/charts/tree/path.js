@@ -13,7 +13,11 @@ import {
  * table rendered by <FreppleGrid> through the rows of the ?format=json data.
  */
 
-export function createPathRenderer({ prefix = '', d3: injectedD3 = null, graph: injectedGraph = null } = {}) {
+export function createPathRenderer({
+  prefix = '',
+  t = (s) => s,
+  d3: injectedD3 = null,
+} = {}) {
   let nodes = []
   let links = []
   let operations = {}
@@ -30,11 +34,73 @@ export function createPathRenderer({ prefix = '', d3: injectedD3 = null, graph: 
   let level_controls = null
   let force = null
   let zoomBehavior = null
+  let controlsGroup = null
+  let zoomState = { translate: [0, 0], scale: 1 }
+  let hostObserver = null
+  let hostResizeTimer = null
+  let rowHoverTimer = null
+  let rowHoverRow = null
+  let rowHoverBound = false
   const collapsed_upstream = {}
   const collapsed_downstream = {}
   const visible_nodes = {}
 
   let mountRoot = null
+
+  // The app router bundles are built in library mode and carry no CSS, and
+  // the shell document does not link the SPA stylesheet: the graph styles of
+  // path.html are injected once here instead.
+  function ensurePathStyles() {
+    if (typeof document === 'undefined') return
+    if (document.getElementById('frepple-path-styles')) return
+    const style = document.createElement('style')
+    style.id = 'frepple-path-styles'
+    style.textContent = `
+#svggraph {
+  background-color: var(--bs-card-bg);
+  cursor: default;
+  user-select: none;
+}
+#svggraph svg {
+  cursor: move;
+}
+.collapse-control {
+  cursor: pointer;
+  pointer-events: all;
+}
+.collapse-control-icon {
+  stroke: #475569;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  pointer-events: all;
+}
+#buffer-tooltip {
+  position: fixed;
+  pointer-events: none;
+  white-space: pre;
+  z-index: 9999;
+  display: none;
+}
+@keyframes path-node-shake {
+  0%, 100% { transform: var(--node-translate) rotate(0deg); }
+  15% { transform: var(--node-translate) rotate(-3deg); }
+  30% { transform: var(--node-translate) rotate(3deg); }
+  45% { transform: var(--node-translate) rotate(-2deg); }
+  60% { transform: var(--node-translate) rotate(2deg); }
+  75% { transform: var(--node-translate) rotate(-1deg); }
+}
+g.path-node-highlight rect.bg-rect,
+g.path-node-highlight ellipse.bg-ellipse {
+  stroke: #f59e0b !important;
+  stroke-width: 3px !important;
+  filter: url(#glowfilter) !important;
+}
+g.path-node-highlight {
+  animation: path-node-shake 0.5s ease;
+}
+`
+    document.head.appendChild(style)
+  }
 
   const el = () => {
     if (mountRoot) {
@@ -111,6 +177,298 @@ export function createPathRenderer({ prefix = '', d3: injectedD3 = null, graph: 
     if (d.type === 'resource') return 'resource'
     if (d.type === 'buffer') return 'buffer'
     return 'operation'
+  }
+
+  // ---- hover feedback: tooltip, grid row highlight, pan and shake ----
+
+  function tooltipElement() {
+    if (typeof document === 'undefined') return null
+    return document.getElementById('buffer-tooltip')
+  }
+
+  function rowOperationText(rowData) {
+    if (!rowData || !rowData.operation || typeof document === 'undefined') return ''
+    const div = document.createElement('div')
+    div.innerHTML = rowData.operation
+    return (div.textContent || '').trim()
+  }
+
+  function gridApi() {
+    const jq = typeof window !== 'undefined' ? window.jQuery : null
+    if (!jq) return { jq: null, grid: null, ids: [] }
+    const grid = jq('#grid')
+    if (!grid.length) return { jq, grid: null, ids: [] }
+    try {
+      return { jq, grid, ids: grid.jqGrid('getDataIDs') || [] }
+    } catch (e) {
+      return { jq, grid: null, ids: [] }
+    }
+  }
+
+  function clearRowHighlight() {
+    const jq = typeof window !== 'undefined' ? window.jQuery : null
+    if (jq) jq('#grid').find('.table-success').removeClass('table-success')
+  }
+
+  function highlightRows(names) {
+    const { jq, grid, ids } = gridApi()
+    if (!jq || !grid) return
+    let first = null
+    for (const id of ids) {
+      const text = rowOperationText(grid.jqGrid('getRowData', id))
+      if (text && names.indexOf(text) >= 0) {
+        const row = grid.find('#' + jq.escapeSelector(String(id)))
+        row.addClass('table-success')
+        if (!first) first = row
+      }
+    }
+    if (!first) return
+    const body = first.closest('.ui-jqgrid-bdiv')
+    if (!body.length) return
+    const rowOffset = first[0].offsetTop
+    const scrollTop = body.scrollTop()
+    const bodyH = body.height()
+    const rowH = first.outerHeight()
+    if (rowOffset < scrollTop || rowOffset + rowH > scrollTop + bodyH) {
+      body.stop().animate({ scrollTop: rowOffset - bodyH / 2 + rowH / 2 }, 200)
+    }
+  }
+
+  function showNodeTooltip(node) {
+    const tip = tooltipElement()
+    if (tip) {
+      tip.textContent = node.tooltip ? node.tooltip.join('\n') : node.name
+      tip.style.display = 'block'
+    }
+    highlightRows(node.operationNames || [node.name])
+  }
+
+  function positionNodeTooltip() {
+    const tip = tooltipElement()
+    const jq = typeof window !== 'undefined' ? window.jQuery : null
+    const ev = injectedD3.event
+    if (!tip || !jq || !ev) return
+    const tipW = jq(tip).outerWidth()
+    const tipH = jq(tip).outerHeight()
+    let x = ev.clientX + 10
+    let y = ev.clientY - 32
+    if (x + tipW > window.innerWidth) x = ev.clientX - tipW - 10
+    if (y + tipH > window.innerHeight) y = ev.clientY - tipH - 8
+    if (y < 0) y = ev.clientY + 16
+    tip.style.left = x + 'px'
+    tip.style.top = y + 'px'
+  }
+
+  function hideNodeTooltip() {
+    const tip = tooltipElement()
+    if (tip) tip.style.display = 'none'
+    clearRowHighlight()
+  }
+
+  function panToNode(target) {
+    if (!svgRoot || !zoomBehavior) return
+    const vbAttr = svgRoot.attr('viewBox')
+    if (!vbAttr) return
+    const [vbX, vbY, vbW, vbH] = vbAttr.split(/[\s,]+/).map(Number)
+    const scale = zoomState.scale || 1
+    const [tx, ty] = zoomState.translate || [0, 0]
+    const nx = target.x * scale + tx
+    const ny = target.y * scale + ty
+    const margin = 60
+    if (
+      nx > vbX + margin &&
+      nx < vbX + vbW - margin &&
+      ny > vbY + margin &&
+      ny < vbY + vbH - margin
+    )
+      return
+    const newTx = vbX + vbW / 2 - target.x * scale
+    const newTy = vbY + vbH / 2 - target.y * scale
+    zoomBehavior.translate([newTx, newTy])
+    zoomState = { translate: [newTx, newTy], scale }
+    const transform = 'translate(' + newTx + ',' + newTy + ') scale(' + scale + ')'
+    for (const group of [graphGroup, controlsGroup]) {
+      if (group) group.transition().duration(300).attr('transform', transform)
+    }
+  }
+
+  function highlightNode(node, operationText) {
+    if (!shapes) return
+    shapes.each(function (data) {
+      if (!data) return
+      const matches =
+        data.id === node.id ||
+        (data.operationNames && data.operationNames.indexOf(operationText) >= 0)
+      if (!matches) return
+      const selection = injectedD3.select(this)
+      this.style.setProperty(
+        '--node-translate',
+        selection.attr('transform') || 'translate(0,0)'
+      )
+      selection.classed('path-node-highlight', true)
+    })
+  }
+
+  function clearNodeHighlight() {
+    if (shapes) injectedD3.selectAll('g.path-node-highlight').classed('path-node-highlight', false)
+  }
+
+  function hoverRow(row) {
+    const jq = typeof window !== 'undefined' ? window.jQuery : null
+    if (!jq) return
+    const rowData = jq('#grid').jqGrid('getRowData', jq(row).attr('id'))
+    const operationText = rowOperationText(rowData)
+    if (!operationText || !(operationText in operations)) return
+    const target = nodes[operations[operationText]]
+    if (!target) return
+    panToNode(target)
+    highlightNode(target, operationText)
+  }
+
+  function onRowEnter(ev) {
+    const row = ev.currentTarget
+    if (rowHoverTimer) clearTimeout(rowHoverTimer)
+    rowHoverRow = row
+    rowHoverTimer = setTimeout(() => {
+      rowHoverTimer = null
+      if (rowHoverRow === row) hoverRow(row)
+    }, 1000)
+  }
+
+  function onRowLeave() {
+    if (rowHoverTimer) {
+      clearTimeout(rowHoverTimer)
+      rowHoverTimer = null
+    }
+    rowHoverRow = null
+    clearNodeHighlight()
+  }
+
+  function bindRowHover() {
+    const jq = typeof window !== 'undefined' ? window.jQuery : null
+    if (!jq || rowHoverBound) return
+    jq(document).on('mouseenter.pathRenderer', '#grid tr.jqgrow', onRowEnter)
+    jq(document).on('mouseleave.pathRenderer', '#grid tr.jqgrow', onRowLeave)
+    rowHoverBound = true
+  }
+
+  function unbindRowHover() {
+    const jq = typeof window !== 'undefined' ? window.jQuery : null
+    if (!jq || !rowHoverBound) return
+    jq(document).off('mouseenter.pathRenderer', '#grid tr.jqgrow')
+    jq(document).off('mouseleave.pathRenderer', '#grid tr.jqgrow')
+    rowHoverBound = false
+  }
+
+  // ---- viewport fit and live resize ----
+
+  function hostMetrics() {
+    const target = el()
+    if (!target) return null
+    const style = typeof getComputedStyle === 'function' ? getComputedStyle(target) : null
+    const padX = style
+      ? (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0)
+      : 0
+    const padY = style
+      ? (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0)
+      : 0
+    return {
+      el: target,
+      width: Math.max(200, (target.clientWidth || 800) - padX),
+      height: Math.max(150, (target.clientHeight || 400) - padY),
+    }
+  }
+
+  function nodeHalfBox(n) {
+    let halfW = n.halfW || 52
+    let halfH = n.halfH || 14
+    if (
+      (n.type === 'routing' || n.type === 'alternate' || n.type === 'split') &&
+      n.numsuboperations > 0
+    ) {
+      if (n.type === 'alternate' || n.type === 'split')
+        halfH = 13 * (2 + n.numsuboperations)
+      else halfH = 13 * 1.4
+    }
+    return [halfW, halfH]
+  }
+
+  function fitGraphToHost() {
+    if (!svgRoot) return
+    const metrics = hostMetrics()
+    if (!metrics) return
+    let minX = Infinity
+    let maxX = -Infinity
+    let minY = Infinity
+    let maxY = -Infinity
+    for (const n of nodes) {
+      if (!visible_nodes[n.id]) continue
+      const [halfW, halfH] = nodeHalfBox(n)
+      if (n.x - halfW < minX) minX = n.x - halfW
+      if (n.x + halfW > maxX) maxX = n.x + halfW
+      if (n.y - halfH < minY) minY = n.y - halfH
+      if (n.y + halfH > maxY) maxY = n.y + halfH
+    }
+    if (!isFinite(minX) || !isFinite(minY)) return
+    // Leave room for the level controls, drawn 40px above the topmost node.
+    minY -= 50
+    const pad = 40
+    let vbX = minX - pad
+    let vbY = minY - pad
+    let vbW = maxX - minX + 2 * pad
+    let vbH = maxY - minY + 2 * pad
+    const aspect = metrics.width / metrics.height
+    if (vbW / vbH < aspect) {
+      const newW = vbH * aspect
+      vbX -= (newW - vbW) / 2
+      vbW = newW
+    } else {
+      const newH = vbW / aspect
+      vbY -= (newH - vbH) / 2
+      vbH = newH
+    }
+    svgRoot
+      .attr('width', metrics.width)
+      .attr('height', metrics.height)
+      .attr('viewBox', vbX + ' ' + vbY + ' ' + vbW + ' ' + vbH)
+    metrics.el.scrollTop = 0
+    metrics.el.scrollLeft = 0
+  }
+
+  function resize() {
+    if (!svgRoot) return
+    const metrics = hostMetrics()
+    if (!metrics) return
+    svgRoot.attr('width', metrics.width)
+    fitGraphToHost()
+  }
+
+  function disconnectHostObserver() {
+    if (hostResizeTimer) {
+      clearTimeout(hostResizeTimer)
+      hostResizeTimer = null
+    }
+    if (!hostObserver) return
+    try {
+      hostObserver.disconnect()
+    } catch (e) {
+      /* ignore */
+    }
+    hostObserver = null
+  }
+
+  function observeHost() {
+    disconnectHostObserver()
+    const target = el()
+    if (!target || typeof ResizeObserver === 'undefined') return
+    hostObserver = new ResizeObserver(() => {
+      if (hostResizeTimer) clearTimeout(hostResizeTimer)
+      hostResizeTimer = setTimeout(() => {
+        hostResizeTimer = null
+        resize()
+      }, 120)
+    })
+    hostObserver.observe(target)
   }
 
   // ---- collapse helpers (ported from path.html) ----
@@ -539,8 +897,12 @@ export function createPathRenderer({ prefix = '', d3: injectedD3 = null, graph: 
             id: count,
             level,
             name: opName,
+            operationNames: [opName],
             item: row.item || opName,
-            tooltip: opName,
+            tooltip:
+              row.type === 'purchase'
+                ? [opName.replace(' from ', ' from:\n') + ' (' + (row.priority || 1) + ')']
+                : [opName],
             weight: 1,
             type: nodetype,
             parent: parentoper,
@@ -551,6 +913,13 @@ export function createPathRenderer({ prefix = '', d3: injectedD3 = null, graph: 
             y: 1000 + count,
             charge: parentoper > -1 ? 0 : -200,
           }) - 1
+      } else if (nodetype === 'itemsupplier') {
+        const parts = opName.split(' from ')
+        const merged =
+          (parts.length > 1 ? parts[1] : opName) + ' (' + (row.priority || 1) + ')'
+        const node = nodes[operindex]
+        if (node.tooltip.indexOf(merged) < 0) node.tooltip.push(merged)
+        if (node.operationNames.indexOf(opName) < 0) node.operationNames.push(opName)
       }
       operations[opName] = nodes[operindex].id
 
@@ -682,7 +1051,9 @@ export function createPathRenderer({ prefix = '', d3: injectedD3 = null, graph: 
     maxlevel = sortedLevels.length > 0 ? (sortedLevels.length - 1) * 0.5 : maxlevel
 
     host.innerHTML = ''
-    const width = host.clientWidth || 800
+    ensurePathStyles()
+    const metrics = hostMetrics()
+    const width = metrics ? metrics.width : host.clientWidth || 800
     const height = 2000
 
     width_level = width / (maxlevel - minlevel + 1)
@@ -698,7 +1069,12 @@ export function createPathRenderer({ prefix = '', d3: injectedD3 = null, graph: 
       .links(links)
       .start()
 
-    svgRoot = d.select(host).append('svg').attr('width', width).attr('height', height)
+    svgRoot = d
+      .select(host)
+      .append('svg')
+      .attr('width', width)
+      .attr('height', height)
+      .attr('preserveAspectRatio', 'xMinYMin meet')
     graphGroup = svgRoot.append('g')
 
     const defs = svgRoot.append('defs')
@@ -746,17 +1122,16 @@ export function createPathRenderer({ prefix = '', d3: injectedD3 = null, graph: 
         if (d.event && d.event.defaultPrevented) return
         window.location.href = `${prefix}/detail/input/${detailType(n)}/${window.admin_escape(n.name)}/`
       })
-      .on('mouseenter', function (n) {
-        const g = injectedGraph
-        if (g && g.showTooltip) g.showTooltip(n.tooltip || n.name)
+      .on('mouseover', function (n) {
+        showNodeTooltip(n)
       })
-      .on('mouseleave', () => {
-        const g = injectedGraph
-        if (g) g.hideTooltip()
+      .on('mousemove', function () {
+        positionNodeTooltip()
       })
-      .on('mousemove', () => {
-        const g = injectedGraph
-        if (g) g.moveTooltip()
+      .on('mouseout', function () {
+        const ev = injectedD3.event
+        if (ev && ev.relatedTarget && this.contains(ev.relatedTarget)) return
+        hideNodeTooltip()
       })
       .call(force.drag)
 
@@ -803,16 +1178,22 @@ export function createPathRenderer({ prefix = '', d3: injectedD3 = null, graph: 
     zoomBehavior = d.behavior
       .zoom()
       .scaleExtent([0.2, 4])
-      .on('zoom', () =>
-        graphGroup.attr(
-          'transform',
-          `translate(${d.event.translate}) scale(${d.event.scale})`
-        )
-      )
+      .on('zoom', () => {
+        zoomState = {
+          translate: [d.event.translate[0], d.event.translate[1]],
+          scale: d.event.scale,
+        }
+        const transform =
+          'translate(' + zoomState.translate + ') scale(' + zoomState.scale + ')'
+        graphGroup.attr('transform', transform)
+        if (controlsGroup) controlsGroup.attr('transform', transform)
+      })
     svgRoot.call(zoomBehavior).on('dblclick.zoom', null)
 
     applyVisibilityFilters()
-    host.scrollTop = 900
+    bindRowHover()
+    observeHost()
+    fitGraphToHost()
   }
 
   function buildLevelControls(width) {
@@ -831,8 +1212,8 @@ export function createPathRenderer({ prefix = '', d3: injectedD3 = null, graph: 
         show_downstream: li > 0,
       })
 
-    level_controls = svgRoot
-      .append('svg:g')
+    controlsGroup = svgRoot.append('svg:g')
+    level_controls = controlsGroup
       .selectAll('g.level-control')
       .data(data)
       .enter()
@@ -850,6 +1231,17 @@ export function createPathRenderer({ prefix = '', d3: injectedD3 = null, graph: 
       .style('fill', '#f1f5f9')
       .style('stroke', '#94a3b8')
       .style('stroke-width', '1.5')
+      .on('click', (dd) => clickedLevelCollapseControl(dd, 'upstream'))
+      .append('svg:title')
+      .text(t('Collapse/expand upstream'))
+    level_controls
+      .append('svg:line')
+      .attr('class', 'collapse-control collapse-control-icon level-upstream-horizontal')
+      .attr('x1', -16)
+      .attr('y1', 0)
+      .attr('x2', -8)
+      .attr('y2', 0)
+      .style('display', (dd) => (dd.show_upstream ? null : 'none'))
       .on('click', (dd) => clickedLevelCollapseControl(dd, 'upstream'))
     level_controls
       .append('svg:line')
@@ -870,6 +1262,17 @@ export function createPathRenderer({ prefix = '', d3: injectedD3 = null, graph: 
       .style('fill', '#f1f5f9')
       .style('stroke', '#94a3b8')
       .style('stroke-width', '1.5')
+      .on('click', (dd) => clickedLevelCollapseControl(dd, 'downstream'))
+      .append('svg:title')
+      .text(t('Collapse/expand downstream'))
+    level_controls
+      .append('svg:line')
+      .attr('class', 'collapse-control collapse-control-icon level-downstream-horizontal')
+      .attr('x1', 8)
+      .attr('y1', 0)
+      .attr('x2', 16)
+      .attr('y2', 0)
+      .style('display', (dd) => (dd.show_downstream ? null : 'none'))
       .on('click', (dd) => clickedLevelCollapseControl(dd, 'downstream'))
     level_controls
       .append('svg:line')
@@ -907,7 +1310,17 @@ export function createPathRenderer({ prefix = '', d3: injectedD3 = null, graph: 
         }
       }
     },
+    resize,
     destroy(hostEl = null) {
+      unbindRowHover()
+      disconnectHostObserver()
+      if (rowHoverTimer) {
+        clearTimeout(rowHoverTimer)
+        rowHoverTimer = null
+      }
+      rowHoverRow = null
+      hideNodeTooltip()
+      clearNodeHighlight()
       if (force) force.stop()
       if (svgRoot) {
         try {
@@ -924,8 +1337,10 @@ export function createPathRenderer({ prefix = '', d3: injectedD3 = null, graph: 
       shapes = null
       path = null
       level_controls = null
+      controlsGroup = null
       svgRoot = null
       graphGroup = null
+      zoomState = { translate: [0, 0], scale: 1 }
       if (!hostEl || hostEl === mountRoot) mountRoot = null
     },
   }

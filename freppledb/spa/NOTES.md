@@ -118,6 +118,16 @@ unmount cleanup. Feature methods (`init`, `crosses`, `setEvents`,
 `drawFocus`, `installGlobals`, `globals`) stay with the screen that owns the
 renderer.
 
+The supply path / where-used graph (`input/frontend/src/charts/tree/path.js`)
+keeps classic parity beyond drawing: it fits the visible nodes into the graph
+panel through a computed `viewBox`, draws the per-level +/- collapse controls
+(hover/click/zoom) and lets the user resize the panel with the bottom drag
+handle. Node hover shows the instant `#buffer-tooltip` and highlights the
+matching grid rows; hovering a grid row pans to the node and plays the shake
+highlight after the classic one-second delay. The graph styles from
+`input/path.html` are injected once by the renderer (`#frepple-path-styles`),
+because the app router bundles are built in library mode and carry no CSS.
+
 Remaining window globals (`reportkey`, `initialfilter`, `default_sort`,
 `currency`, `cross`/`cross_idx`/`timebuckets`, `actions`, the horizon/view
 dates, `grid.pivotcolumns`, the tree formatters) are the classic
@@ -138,7 +148,7 @@ only `d3/client.js` names the package on the SPA side.
 
 ## Tests
 
-`./frepplectl.py test freppledb.spa --noinput` → 146 tests OK.
+`./frepplectl.py test freppledb.spa --noinput` → 150 tests OK.
 
 The boundary is pinned by:
 

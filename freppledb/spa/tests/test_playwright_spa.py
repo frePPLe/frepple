@@ -665,6 +665,167 @@ class VueSpaPathTest(VueSpaBaseTest):
             self.skipTest("no item with a multi-level supply path in the fixture")
 
 
+    def _boot_first_path_with_graph(
+        self, require_controls=False, require_operation=False
+    ):
+        """Boot the supply path of the first item that draws a graph."""
+        from urllib.parse import quote
+        from freppledb.input.models import Item
+
+        names = list(Item.objects.using("default").values_list("name", flat=True)[:40])
+        if not names:
+            self.skipTest("no item in the fixture")
+        for raw in names:
+            self.spa.boot(f"/supplypath/item/{quote(raw)}/")
+            try:
+                self.page.locator("#svggraph svg").first.wait_for(
+                    state="attached", timeout=10000
+                )
+            except Exception:
+                continue
+            if self.page.locator("#grid tr.jqgrow").count() == 0:
+                continue
+            if (
+                require_controls
+                and self.page.locator(".level-upstream:visible").count() == 0
+            ):
+                continue
+            if require_operation:
+                has_operation = self.page.evaluate(
+                    """() => [...document.querySelectorAll('#svggraph g.path-node')]
+                        .some((n) => n.__data__ && String(n.__data__.type).startsWith('operation'))"""
+                )
+                if not has_operation:
+                    continue
+            return raw
+        self.skipTest("no suitable supply path in the fixture")
+
+    def test_supplypath_graph_fits_viewport(self):
+        self._boot_first_path_with_graph(require_controls=True)
+        svg = self.page.locator("#svggraph svg").first
+        view_box = svg.get_attribute("viewBox")
+        self.assertTrue(view_box, "the supply path graph needs a viewBox")
+        self.assertEqual(len(view_box.split()), 4)
+        # The +/- strokes of the collapse buttons are drawn.
+        self.assertGreater(
+            self.page.locator(".level-upstream-horizontal").count(), 0
+        )
+        self.assertGreater(
+            self.page.locator(".level-downstream-horizontal").count(), 0
+        )
+        # All visible collapse controls fit inside the graph host.
+        host = self.page.locator("#svggraph").bounding_box()
+        controls = self.page.locator(".level-upstream, .level-downstream")
+        visible = 0
+        for i in range(controls.count()):
+            control = controls.nth(i)
+            if not control.is_visible():
+                continue
+            box = control.bounding_box()
+            if not box:
+                continue
+            visible += 1
+            self.assertGreaterEqual(box["x"], host["x"] - 1)
+            self.assertLessEqual(
+                box["x"] + box["width"], host["x"] + host["width"] + 1
+            )
+            self.assertGreaterEqual(box["y"], host["y"] - 1)
+            self.assertLessEqual(
+                box["y"] + box["height"], host["y"] + host["height"] + 1
+            )
+        self.assertGreater(visible, 0, "no visible collapse control")
+
+    def test_supplypath_graph_panel_is_resizable(self):
+        self._boot_first_path_with_graph()
+        host = self.page.locator("#svggraph")
+        before = host.bounding_box()["height"]
+        handle = self.page.locator("#graph-resize-handle")
+        handle.wait_for(state="visible", timeout=10000)
+        box = handle.bounding_box()
+        x = box["x"] + box["width"] / 2
+        y = box["y"] + box["height"] / 2
+        self.page.mouse.move(x, y)
+        self.page.mouse.down()
+        self.page.mouse.move(x, y + 120, steps=6)
+        self.page.mouse.up()
+        self.page.wait_for_timeout(600)
+        after = host.bounding_box()["height"]
+        self.assertGreaterEqual(after, before + 100)
+        svg = self.page.locator("#svggraph svg").first
+        self.assertGreater(float(svg.get_attribute("height")), 0)
+        self.assertTrue(svg.get_attribute("viewBox"))
+
+    def test_supplypath_node_tooltip_and_row_highlight(self):
+        self._boot_first_path_with_graph(require_operation=True)
+        index = self.page.evaluate(
+            """() => [...document.querySelectorAll('#svggraph g.path-node')]
+                .findIndex(
+                    (n) => n.__data__ && String(n.__data__.type).startsWith('operation')
+                )"""
+        )
+        if index < 0:
+            self.skipTest("no operation node in the graph")
+        self.page.locator("#svggraph g.path-node").nth(index).hover()
+        self.page.wait_for_timeout(500)
+        tooltip = self.page.locator("#buffer-tooltip")
+        self.assertTrue(tooltip.is_visible(), "the node tooltip is not shown")
+        self.assertGreater(len(tooltip.inner_text()), 0)
+        self.assertGreater(
+            self.page.locator("#grid tr.table-success").count(),
+            0,
+            "hovering a node must highlight its grid rows",
+        )
+        self.page.mouse.move(5, 5)
+        self.page.wait_for_timeout(400)
+        self.assertFalse(tooltip.is_visible())
+        self.assertEqual(self.page.locator("#grid tr.table-success").count(), 0)
+
+    def test_supplypath_row_hover_highlights_node(self):
+        self._boot_first_path_with_graph()
+        indexes = self.page.evaluate(
+            """() => {
+                const jq = window.jQuery;
+                const grid = jq ? jq('#grid') : null;
+                if (!grid || !grid.length) return [];
+                let ids = [];
+                try {
+                    ids = grid.jqGrid('getDataIDs') || [];
+                } catch (e) {
+                    return [];
+                }
+                const result = [];
+                for (let i = 0; i < ids.length; i++) {
+                    const data = grid.jqGrid('getRowData', ids[i]);
+                    if (data && data.operation && data.operation.trim())
+                        result.push(i);
+                }
+                return result.slice(0, 12);
+            }"""
+        )
+        if not indexes:
+            self.skipTest("no operation row in the supply path grid")
+        rows = self.page.locator("#grid tr.jqgrow")
+        highlighted = False
+        for index in indexes:
+            row = rows.nth(index)
+            try:
+                row.hover()
+            except Exception:
+                continue
+            self.page.wait_for_timeout(1400)
+            if self.page.locator("#svggraph g.path-node-highlight").count() > 0:
+                highlighted = True
+                break
+        self.assertTrue(
+            highlighted, "hovering a grid row must highlight its graph node"
+        )
+        self.page.mouse.move(5, 5)
+        self.page.wait_for_timeout(400)
+        self.assertEqual(
+            self.page.locator("#svggraph g.path-node-highlight").count(), 0
+        )
+
+
 class VueSpaCalendarDetailTest(VueSpaBaseTest):
     """Phase 5b - calendar detail focus/context charts and bucket grid."""
 

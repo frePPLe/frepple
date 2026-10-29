@@ -328,7 +328,7 @@ function cardsFor(day, cat) {
     .filter(
       (ev) =>
         (!grouping.value || (ev[grouping.value] || '') === (cat || '')) &&
-        displayEvent(ev, day, calendarmode.value),
+        displayEvent(ev, day, calendarmode.value, range.value),
     )
     .sort(sortByStart)
 }

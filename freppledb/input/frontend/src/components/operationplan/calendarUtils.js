@@ -313,7 +313,7 @@ export function isEnd(opplan, dt) {
 }
 
 /** Legacy `displayEvent` for the calendar display mode. */
-export function displayEvent(opplan, dt, calendarmode) {
+export function displayEvent(opplan, dt, calendarmode, range = null) {
   const day = dt instanceof Date ? dt : dt.date
   const s = eventStart(opplan)
   const e = eventEnd(opplan)
@@ -333,12 +333,31 @@ export function displayEvent(opplan, dt, calendarmode) {
       const end = adjustedEnd()
       return (s ? sameDay(new Date(s), day) : false) || (end ? sameDay(end, day) : false)
     }
+    case 'duration': {
+      // only insert the opplan into day cells it actually
+      // spans; reproduce that here so it is not repeated on every day.
+      const rangeStart = range && range.start ? new Date(range.start) : null
+      const effectiveStart = s
+        ? new Date(s)
+        : rangeStart
+          ? new Date(rangeStart)
+          : null
+      if (!effectiveStart) return false
+      const clampedStart = rangeStart && effectiveStart < rangeStart ? new Date(rangeStart) : effectiveStart
+      const end = e ? new Date(e) : new Date(effectiveStart)
+      let adjusted = end
+      if (end > effectiveStart) adjusted = new Date(end.getTime() - 1)
+      const startDay = startOfDay(clampedStart)
+      const endDay = startOfDay(adjusted)
+      const dayStart = startOfDay(new Date(day))
+      return dayStart.getTime() >= startDay.getTime() && dayStart.getTime() <= endDay.getTime()
+    }
     default:
       return true
   }
 }
 
-/** True when an event overlaps the visible range (legacy processCard guard). */
+/** True when an event overlaps the visible range. */
 export function overlapsRange(opplan, range) {
   const s = eventStart(opplan) ? new Date(eventStart(opplan)) : null
   const e = eventEnd(opplan) ? new Date(eventEnd(opplan)) : null

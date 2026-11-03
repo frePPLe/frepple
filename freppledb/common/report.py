@@ -2010,6 +2010,21 @@ class GridReport(View):
         if page:
             yield '"page":%d,\n' % page
         yield '"records":%d,\n' % recs
+        # Embed meta and preferences so the SPA can refresh its cache without
+        # separate API calls.
+        _ctx = getattr(request, "_report_context", None)
+        if _ctx is not None:
+            try:
+                _meta = cls._meta_payload(request, _ctx, args, kwargs)
+                yield '"meta":%s,\n' % json.dumps(_meta)
+            except Exception:
+                pass
+        _prefs = getattr(request, "prefs", None)
+        if _prefs is not None:
+            try:
+                yield '"preferences":%s,\n' % json.dumps(_prefs)
+            except Exception:
+                pass
         if hasattr(cls, "extraJSON"):
             # Hook to insert extra fields to the json
             tmp = cls.extraJSON(request)
@@ -2207,7 +2222,8 @@ class GridReport(View):
             ):
                 cls.canDuplicate = False
 
-        if not fmt or fmt == "meta":
+        if not fmt or fmt in ("meta", "json"):
+            # Build report context (for meta payload and HTML rendering)
             # Return HTML page, or JSON metadata for the SPA grid wrapper
             if not hasattr(request, "crosses"):
                 cross_idx = None
@@ -2337,32 +2353,60 @@ class GridReport(View):
                 response = JsonResponse(cls._meta_payload(request, context, args, kwargs))
                 response["Cache-Control"] = "no-cache, no-store"
                 return response
-            # Native reports are served by the SPA by default: a plain browser
-            # (HTML) navigation serves the SPA shell at the same URL. The
-            # predicate mirrors the SPA dispatch. Non-native screens keep the
-            # server-rendered page.
-            if (
-                request.method == "GET"
-                and not is_popup
-                and cls.is_spa_native(mode)
-                and request.GET.get("_server") != "1"
-            ):
-                from freppledb.common.spamenus import get_menu_version
+            if fmt != "json":
+                # Native reports are served by the SPA by default: a plain browser
+                # (HTML) navigation serves the SPA shell at the same URL. The
+                # predicate mirrors the SPA dispatch. Non-native screens keep the
+                # server-rendered page.
+                if (
+                    request.method == "GET"
+                    and not is_popup
+                    and cls.is_spa_native(mode)
+                    and request.GET.get("_server") != "1"
+                ):
+                    from freppledb.common.spamenus import get_menu_version
 
-                db = getattr(request, "database", DEFAULT_DB_ALIAS)
-                return render(
-                    request,
-                    "spa/shell.html",
-                    {
-                        "theme": getattr(request, "theme", settings.DEFAULT_THEME),
-                        "shell_base": f"{getattr(request, 'prefix', '') or ''}",
-                        "debug": bool(settings.DEBUG),
-                        "version": __version__,
-                        "menu_version": get_menu_version(db),
-                    },
-                )
-            return render(request, cls.template, context)
-        elif fmt == "json":
+                    db = getattr(request, "database", DEFAULT_DB_ALIAS)
+                    report_bootstrap_json = None
+                    try:
+                        prefs = getattr(request, "prefs", None)
+                        if prefs is None:
+                            prefs = context.get("preferences")
+                        if prefs is None:
+                            reportkey_cur = context.get("reportkey") or reportkey
+                            prefs = request.user.getPreference(reportkey_cur, database=request.database)
+                        bootstrap = {
+                            "meta": cls._meta_payload(request, context, args, kwargs),
+                            "preferences": prefs or {},
+                        }
+                        report_bootstrap_json = json.dumps(bootstrap)
+                    except Exception:
+                        report_bootstrap_json = None
+                    return render(
+                        request,
+                        "spa/shell.html",
+                        {
+                            "theme": getattr(request, "theme", settings.DEFAULT_THEME),
+                            "shell_base": f"{getattr(request, 'prefix', '') or ''}",
+                            "debug": bool(settings.DEBUG),
+                            "version": __version__,
+                            "menu_version": get_menu_version(db),
+                            "report_bootstrap_json": report_bootstrap_json,
+                        },
+                    )
+            if fmt != "json":
+                return render(request, cls.template, context)
+        if fmt == "json":
+            # Return JSON data to fill the grid.
+            # Stash the context so _generate_json_data can embed meta/preferences.
+            request._report_context = context
+            response = StreamingHttpResponse(
+                content_type="application/json; charset=%s" % settings.DEFAULT_CHARSET,
+                streaming_content=cls._generate_json_data(request, *args, **kwargs),
+            )
+            response["Cache-Control"] = "no-cache, no-store"
+            return response
+        elif fmt in ("spreadsheetlist", "spreadsheettable", "spreadsheet"):
             # Return JSON data to fill the grid.
             response = StreamingHttpResponse(
                 content_type="application/json; charset=%s" % settings.DEFAULT_CHARSET,
@@ -3900,6 +3944,22 @@ class GridPivot(GridReport):
         yield '{"total":%d,\n' % total_pages
         yield '"page":%d,\n' % page
         yield '"records":%d,\n' % recs
+        # Embed meta and preferences so the SPA can refresh its cache without
+        # separate API calls.
+        _ctx = getattr(request, "_report_context", None)
+        if _ctx is not None:
+            try:
+                _meta = cls._meta_payload(request, _ctx, args, kwargs)
+                yield '"meta":%s,\n' % json.dumps(_meta)
+            except Exception:
+                pass
+        _prefs = getattr(request, "prefs", None)
+        if _prefs is not None:
+            try:
+                yield '"preferences":%s,\n' % json.dumps(_prefs)
+            except Exception:
+                pass
+
         yield '"rows":[\n'
 
         # Generate output

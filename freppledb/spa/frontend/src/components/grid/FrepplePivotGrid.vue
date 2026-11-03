@@ -445,6 +445,16 @@ function displayGrid() {
   // rootEl / [data-d3-single] instead of document globals.
   if (showGraph && renderer)
     opts.loadComplete = (data) => {
+      // Refresh cached meta/preferences from the data response.
+      try {
+        if (data && data.meta) store.setReportMeta(props.origin, data.meta)
+      } catch (e) { /* ignore */ }
+      try {
+        if (data && data.preferences) {
+          store.preferences = { ...(store.preferences || {}), [props.meta.reportkey]: data.preferences }
+          publishPreferences({ preferences: data.preferences, favorites: (data.preferences.favorites || {}) })
+        }
+      } catch (e) { /* ignore */ }
       try {
         mountRenderer(renderer, rootEl.value, data)
       } catch (e) {

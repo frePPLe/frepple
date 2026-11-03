@@ -136,10 +136,11 @@ export const useOperationplansStore = defineStore('operationplans', {
 
   actions: {
     setMode(newMode) {
+      // Clear unsaved edits and the selection without triggering kanban reloads
+      this.undo(false, false);
       this.mode = newMode;
       window.mode = newMode;
       setPreferences({ mode: newMode });
-      this.undo();
     },
 
     setCalendarMode(newCalendarMode) {
@@ -495,7 +496,7 @@ export const useOperationplansStore = defineStore('operationplans', {
       this.exporting = status;
     },
 
-    undo(skipSavedEvent = false) {
+    undo(skipSavedEvent = false, reloadKanban = true) {
       // Preserve reference before clearing for refresh after save
       const savedRef =
         this.operationplan?.reference || this.operationplan?.operationplan__reference;
@@ -512,7 +513,7 @@ export const useOperationplansStore = defineStore('operationplans', {
       if (!skipSavedEvent && rootEl && savedRef) {
         rootEl.dispatchEvent(new CustomEvent('saved', { detail: { reference: savedRef } }));
       }
-      if (this.mode === 'kanban') {
+      if (this.mode === 'kanban' && reloadKanban) {
         this.loadKanbanData();
       }
     },

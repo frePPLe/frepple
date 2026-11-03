@@ -28,6 +28,8 @@ export const useSpaStore = defineStore('spa', {
     horizon: { buckets: [], user: {} },
     unreadMessages: 0,
     messages: [],
+    preferences: {},
+    reportMeta: {},
     breadcrumbs: initialBreadcrumbs(),
     loaded: false,
     loading: false,
@@ -75,6 +77,7 @@ export const useSpaStore = defineStore('spa', {
       this.horizon = data.horizon || this.horizon
       this.unreadMessages = data.unread_messages || 0
       this.messages = data.messages || []
+      this.preferences = data.preferences || this.preferences || {}
       applyTheme(this.ui.theme)
     },
 
@@ -156,8 +159,24 @@ export const useSpaStore = defineStore('spa', {
       this.horizon = { ...this.horizon, user: { ...this.horizon.user, ...formValues } }
     },
 
+    getReportMeta(path) {
+      return (this.reportMeta && this.reportMeta[path]) || null
+    },
+    setReportMeta(path, meta) {
+      if (!path || !meta) return
+      this.reportMeta = { ...(this.reportMeta || {}), [path]: meta }
+    },
     async saveSettings(payload) {
-      return apiPost('/settings/', payload, this)
+      const result = await apiPost('/settings/', payload, this)
+      // Keep the local cache in sync with what was just saved.
+      if (payload && typeof payload === 'object') {
+        const prefs = { ...(this.preferences || {}) }
+        for (const key of Object.keys(payload)) {
+          prefs[key] = { ...(prefs[key] || {}), ...(payload[key] || {}) }
+        }
+        this.preferences = prefs
+      }
+      return result
     },
   },
 })

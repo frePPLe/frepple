@@ -16,7 +16,7 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useSpaStore } from '../stores/spaStore'
-import { useReportMeta } from './useReportMeta'
+import { useReportMeta, getEmbeddedBootstrap, consumeEmbeddedBootstrap } from './useReportMeta'
 import { apiFetch } from '../api/client'
 
 /**
@@ -28,6 +28,19 @@ import { apiFetch } from '../api/client'
  */
 export async function fetchReportPreferences(store, reportKey) {
   if (!reportKey) return {}
+  // Check the store cache (populated from the bootstrap) first.
+  if (store && store.preferences && store.preferences[reportKey]) {
+    return store.preferences[reportKey]
+  }
+  // Check the embedded bootstrap (initial page load) next.
+  try {
+    const embedded = getEmbeddedBootstrap()
+    if (embedded && embedded.preferences && embedded.preferences[reportKey]) {
+      return embedded.preferences[reportKey]
+    }
+  } catch (e) {
+    // ignore
+  }
   try {
     const data = await apiFetch(
       '/settings/?reportkey=' + encodeURIComponent(reportKey),
@@ -62,6 +75,18 @@ export function useReportScreen(expectedTypes) {
     const reportKey = route.meta.reportKey
     if (!reportKey) {
       preferences.value = null
+      return
+    }
+    // Read embedded bootstrap lazily.
+    const embeddedBootstrap = getEmbeddedBootstrap()
+    if (embeddedBootstrap && Object.prototype.hasOwnProperty.call(embeddedBootstrap, 'preferences')) {
+      preferences.value = embeddedBootstrap.preferences || {}
+      preferencesLoading.value = false
+      try {
+        consumeEmbeddedBootstrap()
+      } catch (e) {
+        // ignore
+      }
       return
     }
     preferencesLoading.value = true

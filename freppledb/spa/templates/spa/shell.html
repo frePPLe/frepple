@@ -32,6 +32,10 @@
 <body>
     <div id="spa-app"></div>
 
+    {% if report_bootstrap_json %}
+    <script type="application/json" id="frepple-report-bootstrap">{{ report_bootstrap_json|safe }}</script>
+    {% endif %}
+
     <script>
         window.__SPA__ = {
             base: "{{ shell_base|escapejs }}",

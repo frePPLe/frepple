@@ -478,6 +478,17 @@ function displayGrid() {
       }
     },
     loadComplete: function (data) {
+      // Refresh cached meta/preferences from the data response so the store
+      // stays in sync with the backend without separate API calls.
+      try {
+        if (data && data.meta) store.setReportMeta(props.origin, data.meta)
+      } catch (e) { /* ignore */ }
+      try {
+        if (data && data.preferences) {
+          store.preferences = { ...(store.preferences || {}), [props.meta.reportkey]: data.preferences }
+          publishPreferences({ preferences: data.preferences, favorites: (data.preferences.favorites || {}) })
+        }
+      } catch (e) { /* ignore */ }
       if (props.meta.message_when_empty) {
         $('#grid_empty_message').remove()
         if (data.records === 0 && $(this).getGridParam('postData').filters === undefined) {

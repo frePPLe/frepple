@@ -6,7 +6,8 @@
   "scripts": {
     "i18n:compile": "vue-i18n-extract compile",
     "dev": "vite",
-    "build": "vite build && vite build --config vite.widget.config.js",
+    "build": "pnpm vite build",
+    "build:debug": "pnpm vite build --mode debug",
     "preview": "vite preview",
     "lint": "eslint . --fix",
     "format": "prettier --write src/"
@@ -16,8 +17,7 @@
     "dev": "^0.1.5",
     "pinia": "^3.0.4",
     "vue": "^3.5.43",
-    "vue-i18n": "^11.4.13",
-    "vue-router": "^4.6.4"
+    "vue-i18n": "^11.4.14"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

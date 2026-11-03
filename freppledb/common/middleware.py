@@ -62,19 +62,6 @@ _request_ctxvar = contextvars.ContextVar("request", default=None)
 _db_ctxvar = contextvars.ContextVar("database", default=None)
 
 
-class HTTPAuthenticationMiddleware:
-    def __init__(self, get_response):
-        warn(
-            "The HTTPAuthenticationMiddleware class is deprecated. You can safely remove it from your djangosettings.py file without loss of functionality",
-            DeprecationWarning,
-        )
-        self.get_response = get_response
-
-    def __call__(self, request):
-        response = self.get_response(request)
-        return response
-
-
 class LocaleMiddleware(DjangoLocaleMiddleware):
     """
     This middleware extends the Django default locale middleware with the user
@@ -213,7 +200,6 @@ class MultiDBMiddleware:
                     authmethod = None
                 if authmethod == "basic":
                     # Basic authentication
-                    request.api = True  # API requests don't start the web service
                     auth_header_split = (
                         base64.b64decode(auth_header_split[1])
                         .decode("iso-8859-1")
@@ -226,6 +212,7 @@ class MultiDBMiddleware:
                         # Active user
                         login(request, user)
                         request.user = user
+                        request.api = True
                 elif authmethod == "bearer" or webtoken:
                     # JWT webtoken or APIkey authentication
                     decoded = None
@@ -304,6 +291,8 @@ class MultiDBMiddleware:
                             request.session["branding"] = decoded["branding"] == True
                         if decoded.get("xframe_options_exempt", True):
                             request.session["xframe_options_exempt"] = True
+                    if not webtoken:
+                        request.api = True
             except Exception as e:
                 logger.warning(
                     "silently ignoring exception in http authentication: %s" % e
@@ -385,6 +374,7 @@ class MultiDBMiddleware:
                         "/accounts/logout/",
                         "/data/logout/",
                         "/data/jsi18n/",
+                        "/preferences/",
                     )
                 )
             ):

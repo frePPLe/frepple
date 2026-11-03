@@ -51,10 +51,11 @@ from io import StringIO, BytesIO
 import urllib
 from openpyxl import load_workbook, Workbook
 from openpyxl.utils import get_column_letter
-from openpyxl.cell import WriteOnlyCell
+from openpyxl.cell import WriteOnlyCell as WriteOnlyCellStd
 from openpyxl.styles import NamedStyle, PatternFill
-from dateutil.parser import parse
+from openpyxl.utils.exceptions import IllegalCharacterError
 from openpyxl.comments import Comment as CellComment
+from dateutil.parser import parse
 
 from django.apps import apps
 from django.core.cache import cache
@@ -123,8 +124,20 @@ logger = logging.getLogger(__name__)
 # They should be excluded from bulk import, export and erasing actions.
 EXCLUDE_FROM_BULK_OPERATIONS = (Group, User, Comment, APIKey)
 
-
 separatorpattern = re.compile(r"[\s\-_]+")
+
+
+def WriteOnlyCell(ws=None, value=None):
+    """
+    OpenPyXL throws an exception when writing illegal characters to a cell.
+    We filter out the illegal characters instead.
+    """
+    try:
+        return WriteOnlyCellStd(ws=ws, value=value)
+    except IllegalCharacterError:
+        from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
+
+        return WriteOnlyCellStd(ws=ws, value=ILLEGAL_CHARACTERS_RE.sub("", value))
 
 
 @CharField.register_lookup
@@ -499,17 +512,6 @@ class GridFieldBoolNullable(GridFieldChoice):
         super().__init__(name, **kwargs)
 
 
-def getCurrency():
-    try:
-        cur = Parameter.getValue("currency").split(",")
-        if len(cur) < 2:
-            return ("", " %s" % escape(cur[0]))
-        else:
-            return ("%s " % escape(cur[0]), " %s" % escape(cur[1]))
-    except Exception:
-        return ("", " $")
-
-
 def getCurrentDate(database=DEFAULT_DB_ALIAS, lastplan=False):
     if lastplan:
         try:
@@ -537,9 +539,12 @@ class GridFieldCurrency(GridField):
     )
 
     def extra(self):
-        cur = getCurrency()
         return '"formatoptions":%s' % json.dumps(
-            {"prefix": cur[0], "suffix": cur[1], "defaultvalue": ""}
+            {
+                "prefix": settings.CURRENCY[0],
+                "suffix": settings.CURRENCY[1],
+                "defaultvalue": "",
+            }
         )
 
     width = 80
@@ -2266,7 +2271,11 @@ class GridReport(View):
                 "sidx": sidx,
                 "default_sort": cls.defaultSortString(request),
                 "is_popup": is_popup,
-                "filters": json.loads(filters) if filters else None,
+                "filters": (
+                    filters
+                    if isinstance(filters, dict)
+                    else json.loads(filters) if filters else None
+                ),
                 "args": args,
                 "bucketnames": bucketnames,
                 "model": cls.model,

@@ -28,7 +28,6 @@ from io import BytesIO
 import json
 from openpyxl import load_workbook, Workbook
 from openpyxl.utils import get_column_letter
-from openpyxl.cell import WriteOnlyCell
 from openpyxl.styles import NamedStyle, PatternFill
 from openpyxl.comments import Comment as CellComment
 import os
@@ -70,6 +69,7 @@ from django.core.management import get_commands, call_command
 
 from freppledb import __version__
 from freppledb.admin import data_site
+from freppledb.common.auth import csrf_or_api
 from freppledb.common.dataload import parseExcelWorksheet
 from freppledb.common.models import Scenario, HierarchyModel, Parameter
 from freppledb.common.report import (
@@ -85,8 +85,7 @@ from freppledb.common.report import (
     sizeof_fmt,
 )
 from freppledb.common.utils import get_databases
-
-from freppledb.common.utils import forceWsgiReload
+from freppledb.common.report import WriteOnlyCell
 from freppledb.common.views import sendStaticFile
 from .utils import updateScenarioCount, ReloadScheduler
 from .models import Task, ScheduledTask, DataExport
@@ -293,7 +292,7 @@ class TaskReport(GridReport):
             return '"lastcompleted":0,\n'
 
 
-@csrf_exempt
+@csrf_or_api
 @staff_member_required
 def APITask(request, action):
     try:
@@ -324,6 +323,11 @@ def APITask(request, action):
                     "logfile": t.logfile,
                 }
         elif action == "cancel":
+            if request.method not in ("POST", "PUT"):
+                return HttpResponseNotAllowed(
+                    ["POST", "PUT"],
+                    content="Only POST and PUT request methods are allowed",
+                )
             response = {}
             with transaction.atomic(using=request.database):
                 args = request.GET.getlist("id")
@@ -361,7 +365,7 @@ def APITask(request, action):
                 )
                 if not task:
                     response = {"message": f"Task {taskid} not found"}
-                elif not task.logfile:
+                elif not task.logfile or task.logfile.endswith(".dump"):
                     response = {"message": f"Task {taskid} has no logfile"}
                 else:
                     return sendStaticFile(
@@ -1239,7 +1243,7 @@ def scenario_add(request):
         elif error_code == 4:
             return HttpResponse("Invalid format of djangosettings.py file", status=401)
         else:
-            return HttpResponse("An unknown error occured", status=400)
+            return HttpResponse("Error dropping or creating the database", status=400)
     except Exception as e:
         logger.error("Error adding scenario: %s" % e)
         return HttpResponse(e, status=400)
@@ -1463,11 +1467,14 @@ def exportWorkbook(request):
                 fld = 0
                 for f in rec:
                     cells.append(
-                        _getCellValue(
-                            f,
-                            field=modelfields[fld],
-                            exportConfig=exportConfig,
-                            excel_duration_in_days=excel_duration_in_days,
+                        WriteOnlyCell(
+                            ws,
+                            _getCellValue(
+                                f,
+                                field=modelfields[fld],
+                                exportConfig=exportConfig,
+                                excel_duration_in_days=excel_duration_in_days,
+                            ),
                         )
                     )
                     fld += 1

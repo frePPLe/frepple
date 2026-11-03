@@ -21,35 +21,32 @@ The changes are:
 {% block extrahead %}
 <script src="{{STATIC_URL}}js/jquery-3.6.0.min.js"></script>
 <script>
+
+let deferredInstallPrompt;
+
 $(function() {
   $("#login-form").on('submit', function() {
     $("#id_password").val($.trim($("#id_password").val()));
   });
 
-  if (navigator && 'serviceWorker' in navigator)
-     navigator.serviceWorker.register("{{STATIC_URL}}js/serviceworker.js");
-
-  let deferredInstallPrompt;
-
-  const installAppButton = document.getElementById("installAppButton");
-  if (installAppButton)
-    installAppButton.addEventListener('click', async () => {
-        if (deferredInstallPrompt) {
-          deferredInstallPrompt.prompt();
-          deferredInstallPrompt = null;
-          document.getElementById("installApp").classList.add("d-none");
-        }
-    });
+  document.getElementById("installAppButton").addEventListener('click', async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt = null;
+      document.getElementById("installApp").classList.add("d-none");
+    }
+  });
 
   window.addEventListener("beforeinstallprompt", event => {
-      event.preventDefault();
-      deferredInstallPrompt = event;
-      if (window.matchMedia('(display-mode: standalone)').matches)
-         document.getElementById("installApp").classList.add("d-none");
-      else
-         document.getElementById("installApp").classList.remove("d-none");
-   });
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    if (window.matchMedia('(display-mode: standalone)').matches)
+       document.getElementById("installApp").classList.add("d-none");
+    else
+       document.getElementById("installApp").classList.remove("d-none");
+  });
 });
+
 </script>
 {% endblock %}
 

@@ -44,7 +44,6 @@ import json
 from freppledb import __version__, edition
 from freppledb.common.dashboard import Dashboard
 from freppledb.common.models import Bucket, Notification, User
-from freppledb.common.report import getCurrency
 from freppledb.common.spamenus import (
     MENU_VERSION_HEADER,
     build_menu_data,
@@ -172,6 +171,29 @@ def _horizon_payload(request):
     }
 
 
+def _preferences_payload(request):
+    """All report preference documents for the current user and database.
+
+    Returns a mapping of report key -> preference document, merging global
+    (user is null) preferences with the personal ones of the user.
+    """
+    from freppledb.common.models import UserPreference
+
+    db = getattr(request, "database", DEFAULT_DB_ALIAS)
+    u = request.user
+    prefs = {}
+    # Global preferences first.
+    for p in UserPreference.objects.using(db).filter(user__isnull=True):
+        prefs[p.property] = dict(p.value) if isinstance(p.value, dict) else (p.value or {})
+    # User-specific override.
+    for p in UserPreference.objects.using(db).filter(user=u):
+        if p.property in prefs and isinstance(prefs[p.property], dict) and isinstance(p.value, dict):
+            prefs[p.property].update(p.value)
+        else:
+            prefs[p.property] = dict(p.value) if isinstance(p.value, dict) else (p.value or {})
+    return prefs
+
+
 @login_required
 def bootstrap_view(request):
     """Everything the SPA shell needs on first load / scenario switch."""
@@ -202,6 +224,7 @@ def bootstrap_view(request):
         "horizon": _horizon_payload(request),
         "unread_messages": _unread_messages(request),
         "messages": _flash_messages(request),
+        "preferences": _preferences_payload(request),
     }
     response = JsonResponse(payload)
     response[MENU_VERSION_HEADER] = str(payload["menu_version"])
@@ -316,7 +339,7 @@ def cockpit_view(request):
             {"name": k, "title": str(getattr(v, "title", k))}
             for k, v in hidden.items()
         ],
-        "currency": getCurrency(),
+        "currency": settings.CURRENCY,
     }
     return JsonResponse(payload)
 

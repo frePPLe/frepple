@@ -193,6 +193,9 @@ class Widget:
         client browser.
         It returns a string for synchronous widgets.
         It returns a HTTPResponse object for asynchronous widgets.
+      - Class attribute "repeat" enables periodic refreshing of asynchronous
+        widgets. The refresh period is controlled by the class attribute
+        'repeat_interval', in milliseconds (default 5000).
       - Class attribute 'url' optionally defines a url to a report with a more
         complete content than can be displayed in the dashboard widget.
       - Class attribute "size" specifies the desired size of the widget.
@@ -207,6 +210,7 @@ class Widget:
     permissions = ()
     asynchronous = False  # Asynchroneous widget
     repeat = False  # Asynchronous widgets can be set to automatically refresh
+    repeat_interval = 5000  # Refresh period in milliseconds for repeat widgets
     url = None  # URL opened when the header is clicked
     size = "md"
     exporturl = False  # Enable or disable a download icon

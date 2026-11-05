@@ -1,4 +1,4 @@
-import { nextTick, onBeforeUnmount } from 'vue'
+import { nextTick, onBeforeUnmount, toRaw } from 'vue'
 import { apiGet } from '../api/client.js'
 import { useSpaStore } from '../stores/spaStore.js'
 import { t, capfirst } from '../i18n.js'
@@ -20,7 +20,11 @@ import graph from '../d3/graph.js'
  */
 export function useWidgetSnippet() {
   const store = useSpaStore()
-  const timers = []
+  // Keyed by the raw widget object so lookups work whether the caller holds
+  // the raw object or its reactive proxy.
+  const timers = new Map()
+  // Widgets explicitly stopped while a load was still in flight.
+  const stopped = new WeakSet()
   let alive = true
 
   function runScript(code) {
@@ -28,8 +32,95 @@ export function useWidgetSnippet() {
     new Function('d3', 'graph', code)(d3, graph)
   }
 
+  function clearTimer(widget) {
+    const key = toRaw(widget)
+    const timer = timers.get(key)
+    if (timer) {
+      clearInterval(timer)
+      timers.delete(key)
+    }
+  }
+
+  function stopWidget(widget) {
+    stopped.add(toRaw(widget))
+    clearTimer(widget)
+  }
+
+  function stopAll() {
+    for (const [key, timer] of timers) {
+      stopped.add(key)
+      clearInterval(timer)
+    }
+    timers.clear()
+  }
+
+  /*
+   * Legacy repeat widgets used one inline <script> block: the state a
+   * `javascript_before_repeat` snippet declared with `var` was still visible
+   * in `javascript_after_repeat`. Running the two snippets through separate
+   * new Function calls would lose that state (the runplan widget keeps the
+   * checkbox selection this way). Build one function body around both
+   * snippets so they share a scope again.
+   */
+  function repeatRunner(widget) {
+    const url = `/widget/${widget.name}/${widget.args || ''}`
+    const source =
+      'return async function refreshWidget() {\n' +
+      (widget.javascript_before_repeat || '') +
+      '\n' +
+      '  const __widgetData = await apiGet(' +
+      JSON.stringify(url) +
+      ', store);\n' +
+      '  if (!isAlive()) return;\n' +
+      '  widget.html = __widgetData;\n' +
+      '  await nextTick();\n' +
+      '  if (!isAlive()) return;\n' +
+      (widget.javascript_after_repeat || '') +
+      '\n' +
+      '};\n'
+    return new Function(
+      'd3',
+      'graph',
+      'apiGet',
+      'store',
+      'nextTick',
+      'isAlive',
+      'widget',
+      source
+    )(d3, graph, apiGet, store, nextTick, () => alive, widget)
+  }
+
+  function scheduleRepeat(widget) {
+    const key = toRaw(widget)
+    if (stopped.has(key)) return
+    const configured = Number(widget.repeat_interval)
+    const interval =
+      Number.isFinite(configured) && configured > 0
+        ? Math.max(1000, configured)
+        : 5000
+    let refresh
+    try {
+      refresh = repeatRunner(widget)
+    } catch (e) {
+      console.error(`widget ${widget.name} repeat script failed to compile`, e)
+      return
+    }
+    const timer = setInterval(() => {
+      if (!alive) return
+      refresh().catch(() => {
+        /* keep the previous body on a transient failure */
+      })
+    }, interval)
+    timers.set(key, timer)
+  }
+
   async function loadWidget(widget) {
     if (!alive) return
+    const key = toRaw(widget)
+    // Loading again (retry, drag, re-add) must not leave a second poller
+    // running for the same widget.
+    stopped.delete(key)
+    clearTimer(widget)
     if (widget.asynchronous) {
       try {
         widget.html = await apiGet(`/widget/${widget.name}/${widget.args || ''}`, store)
@@ -45,23 +136,8 @@ export function useWidgetSnippet() {
     } catch (e) {
       console.error(`widget ${widget.name} script failed`, e)
     }
-    if (widget.asynchronous && widget.repeat) {
-      const timer = setInterval(async () => {
-        if (!alive) return
-        try {
-          const data = await apiGet(`/widget/${widget.name}/${widget.args || ''}`, store)
-          if (!alive) return
-          runScript(widget.javascript_before_repeat)
-          widget.html = data
-          await nextTick()
-          if (!alive) return
-          runScript(widget.javascript_after_repeat)
-        } catch (e) {
-          /* keep the previous body on a transient failure */
-        }
-      }, 5000)
-      timers.push(timer)
-    }
+    // The widget may have been removed while its body was loading.
+    if (widget.asynchronous && widget.repeat) scheduleRepeat(widget)
   }
 
   async function loadWidgets(widgets) {
@@ -70,8 +146,8 @@ export function useWidgetSnippet() {
 
   onBeforeUnmount(() => {
     alive = false
-    while (timers.length) clearInterval(timers.pop())
+    stopAll()
   })
 
-  return { runScript, loadWidget, loadWidgets }
+  return { runScript, loadWidget, loadWidgets, stopWidget, stopAll }
 }

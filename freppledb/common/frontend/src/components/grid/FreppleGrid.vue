@@ -656,7 +656,7 @@ function showDelete() {
   window.grid.showDelete(props.origin)
 }
 function showBucket() {
-  window.grid.showBucket()
+  store.showTimeBuckets()
 }
 function showExport() {
   window.grid.showExport(true, props.meta.scenario_permissions)

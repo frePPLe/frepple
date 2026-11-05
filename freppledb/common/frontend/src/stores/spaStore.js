@@ -26,6 +26,7 @@ export const useSpaStore = defineStore('spa', {
     menuVersion: (window.__SPA__ && window.__SPA__.menu_version) || 0,
     webservice: { proxied: true, port: null, token: null, database: null },
     horizon: { buckets: [], user: {} },
+    timeBucketsVisible: false,
     unreadMessages: 0,
     messages: [],
     preferences: {},
@@ -141,12 +142,19 @@ export const useSpaStore = defineStore('spa', {
       this.breadcrumbs = Array.isArray(crumbs) ? crumbs : []
     },
 
+    showTimeBuckets() {
+      this.timeBucketsVisible = true
+    },
+
+    hideTimeBuckets() {
+      this.timeBucketsVisible = false
+    },
+
     /**
      * Persist the time-bucket horizon for the current user (same endpoint
      * the legacy subtemplate_timebuckets.html posts to).
      */
-    async saveHorizon(formValues) {
-      const body = new URLSearchParams(formValues).toString()
+    async saveHorizon(formValues) {      const body = new URLSearchParams(formValues).toString()
       await apiFetch(
         '/horizon/',
         {

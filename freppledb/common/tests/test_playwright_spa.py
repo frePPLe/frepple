@@ -349,6 +349,294 @@ class VueSpaCockpitTest(VueSpaBaseTest):
         self.assertEqual(after, before - 1)
         self.assertEqual(self.page.url, url_before)
 
+    def _wait_for_sortable(self):
+        """Wait until the cockpit drag handlers are attached."""
+        self.page.wait_for_function(
+            """() => {
+                const list = document.querySelector('#dashboard .widget-list');
+                return !!list && Object.keys(list).some((key) =>
+                    key.toLowerCase().includes('sortable'));
+            }""",
+            timeout=20000,
+        )
+
+    def _drag_widget(self, source_slot, target_slot):
+        """Drag a widget slot onto the bottom half of another slot."""
+        box = target_slot.bounding_box()
+        self.assertIsNotNone(box, "the drag target should be visible")
+        source_slot.locator(".widget-handle").hover()
+        self.page.mouse.down()
+        self.page.mouse.move(
+            box["x"] + box["width"] / 2,
+            box["y"] + box["height"] * 0.8,
+            steps=10,
+        )
+        self.page.mouse.up()
+        self.page.wait_for_timeout(300)
+
+    def _widget_names(self):
+        return self.page.locator("#dashboard [data-cockpit-widget]").evaluate_all(
+            "els => els.map((el) => el.getAttribute('data-cockpit-widget'))"
+        )
+
+    def _first_row_with_widgets(self, minimum=1):
+        rows = self.page.locator("#dashboard [data-cockpit-row]")
+        for index in range(rows.count()):
+            row = rows.nth(index)
+            if row.locator(".widget-slot").count() >= minimum:
+                return row
+        return None
+
+    def _expect_cockpit_save(self):
+        return self.page.expect_response(
+            lambda response: "/spa/api/cockpit/" in response.url
+            and response.request.method == "POST",
+            timeout=10000,
+        )
+
+    def test_cockpit_drag_reorders_without_duplicating(self):
+        self.spa.boot("/")
+        expect(self.page.locator("#dashboard")).to_be_visible(timeout=20000)
+        self._wait_for_sortable()
+        row = self._first_row_with_widgets(2)
+        if row is None:
+            self.skipTest("no cockpit row with two widgets")
+        rowname = row.get_attribute("data-cockpit-row")
+        slots = row.locator(".widget-slot")
+        names_before = row.locator("[data-cockpit-widget]").evaluate_all(
+            "els => els.map((el) => el.getAttribute('data-cockpit-widget'))"
+        )
+        total_before = self.page.locator("#dashboard [data-cockpit-widget]").count()
+        with self._expect_cockpit_save():
+            self._drag_widget(slots.nth(0), slots.nth(1))
+        names_after = row.locator("[data-cockpit-widget]").evaluate_all(
+            "els => els.map((el) => el.getAttribute('data-cockpit-widget'))"
+        )
+        self.assertEqual(
+            self.page.locator("#dashboard [data-cockpit-widget]").count(),
+            total_before,
+            "the drag must not duplicate widgets",
+        )
+        self.assertEqual(sorted(names_after), sorted(names_before))
+        self.assertNotEqual(
+            names_after, names_before, "the drag should reorder widgets"
+        )
+
+        # The new order of the row survives a reload.
+        self.page.reload()
+        expect(self.page.locator("#dashboard")).to_be_visible(timeout=20000)
+        reloaded_row = self.page.locator(
+            f'#dashboard [data-cockpit-row="{rowname}"]'
+        ).first
+        reloaded = reloaded_row.locator("[data-cockpit-widget]").evaluate_all(
+            "els => els.map((el) => el.getAttribute('data-cockpit-widget'))"
+        )
+        self.assertEqual(reloaded, names_after)
+
+    def test_cockpit_drag_across_rows_does_not_duplicate(self):
+        self.spa.boot("/")
+        expect(self.page.locator("#dashboard")).to_be_visible(timeout=20000)
+        self._wait_for_sortable()
+        rows = self.page.locator("#dashboard [data-cockpit-row]")
+        source_index = next(
+            (
+                index
+                for index in range(rows.count())
+                if rows.nth(index).locator(".widget-slot").count() > 0
+            ),
+            None,
+        )
+        if source_index is None:
+            self.skipTest("the dashboard needs a row with a widget")
+        target_index = next(
+            (
+                index
+                for index in range(rows.count())
+                if index != source_index
+                and rows.nth(index).locator(".widget-slot").count() > 0
+            ),
+            None,
+        )
+        if target_index is None:
+            self.skipTest("the dashboard needs two rows with widgets")
+        source_row = rows.nth(source_index)
+        target_row = rows.nth(target_index)
+        names_before = self._widget_names()
+        with self._expect_cockpit_save():
+            self._drag_widget(
+                source_row.locator(".widget-slot").first,
+                target_row.locator(".widget-slot").first,
+            )
+        names_after = self._widget_names()
+        self.assertEqual(
+            len(names_after), len(names_before), "the drag must not duplicate widgets"
+        )
+        self.assertEqual(
+            len(set(names_after)), len(names_after), "a widget may not appear twice"
+        )
+        self.assertEqual(sorted(names_after), sorted(names_before))
+
+        self.page.reload()
+        expect(self.page.locator("#dashboard")).to_be_visible(timeout=20000)
+        self.assertEqual(self._widget_names(), names_after)
+
+    def test_cockpit_add_widget_hydrates_definition(self):
+        self.spa.boot("/")
+        expect(self.page.locator("#dashboard")).to_be_visible(timeout=20000)
+        self._wait_for_sortable()
+        row = self.page.locator("#dashboard [data-cockpit-row]").first
+        row.locator(".fa-wrench").click()
+        dialog = self.page.locator(".modal.show")
+        dialog.wait_for(state="visible")
+        dialog.locator(".widget-dropdown > button").click()
+        items = dialog.locator(".widget-dropdown .dropdown-item")
+        if items.count() == 0:
+            self.skipTest("no hidden widget to add")
+        items.first.click()
+        names_before = set(self._widget_names())
+        with self.page.expect_response(
+            lambda response: "/spa/api/cockpit/widget/" in response.url,
+            timeout=10000,
+        ) as response_info:
+            dialog.get_by_role("button", name="Save").click()
+        self.assertEqual(response_info.value.status, 200)
+        added = set(self._widget_names()) - names_before
+        self.assertEqual(len(added), 1, "exactly one widget should be added")
+        card = self.page.locator('#dashboard [data-cockpit-widget="%s"]' % added.pop())
+        expect(card).to_be_visible()
+        # The definition from the endpoint replaced the stub, so the body is
+        # populated instead of staying empty.
+        expect(card.locator(".card-body")).not_to_have_text("", timeout=20000)
+
+    def test_cockpit_customize_dialog_is_visible_for_every_row(self):
+        self.page.set_viewport_size({"width": 1280, "height": 800})
+        self.spa.boot("/")
+        expect(self.page.locator("#dashboard")).to_be_visible(timeout=20000)
+        self._wait_for_sortable()
+        rows = self.page.locator("#dashboard [data-cockpit-row]")
+        self.assertGreater(rows.count(), 0)
+        for index in range(rows.count()):
+            rows.nth(index).locator(".fa-wrench").click()
+            dialog = self.page.locator(".modal.show")
+            dialog.wait_for(state="visible")
+            # Let the fade/slide-in transition finish before measuring.
+            self.page.wait_for_timeout(450)
+            self.assertEqual(self.page.locator(".modal.show").count(), 1)
+            box = dialog.locator(".modal-dialog").bounding_box()
+            self.assertIsNotNone(box)
+            viewport = self.page.evaluate("window.innerHeight")
+            self.assertGreaterEqual(box["y"], 0)
+            self.assertLessEqual(
+                box["y"] + box["height"],
+                viewport + 1,
+                "the customize dialog must open inside the viewport",
+            )
+            self.assertLess(
+                box["y"], 100, "the customize dialog should open near the top"
+            )
+            self.assertLess(
+                box["height"],
+                viewport * 0.75,
+                "the dialog should size to its content, not fill the viewport",
+            )
+            dialog.locator(".btn-close").click()
+            expect(self.page.locator(".modal.show")).to_have_count(0)
+
+    def test_cockpit_timebuckets_modal_opens(self):
+        self.spa.boot("/")
+        expect(self.page.locator("#dashboard")).to_be_visible(timeout=20000)
+        row = self.page.locator("#dashboard [data-cockpit-row]").first
+        row.locator(".fa-clock-o").click()
+        dialog = self.page.locator(".modal.show")
+        dialog.wait_for(state="visible")
+        self.assertIn(
+            "time buckets", dialog.locator(".modal-title").inner_text().lower()
+        )
+        # It is the Vue dialog now, not the legacy Bootstrap #timebuckets node.
+        self.assertEqual(self.page.locator("#timebuckets").count(), 0)
+        self.page.wait_for_timeout(450)
+        box = dialog.locator(".modal-dialog").bounding_box()
+        self.assertIsNotNone(box)
+        self.assertLess(box["y"], 100, "the time-buckets dialog should be near the top")
+        dialog.get_by_role("button", name="Cancel").click()
+        expect(self.page.locator(".modal.show")).to_have_count(0)
+
+    def test_cockpit_timebuckets_saves(self):
+        self.spa.boot("/")
+        expect(self.page.locator("#dashboard")).to_be_visible(timeout=20000)
+        self.page.locator("#dashboard [data-cockpit-row]").first.locator(
+            ".fa-clock-o"
+        ).click()
+        dialog = self.page.locator(".modal.show")
+        dialog.wait_for(state="visible")
+        before = dialog.locator("input[name='horizonbefore']")
+        value = int(before.input_value() or 0)
+        before.fill(str(1 if value == 0 else value - 1))
+        with self.page.expect_response(
+            lambda response: "/horizon/" in response.url,
+            timeout=15000,
+        ) as response_info:
+            dialog.get_by_role("button", name="OK").click()
+        self.assertEqual(response_info.value.status, 200)
+
+    def test_cockpit_closed_repeat_widget_stops_polling(self):
+        self.spa.boot("/")
+        expect(self.page.locator("#dashboard")).to_be_visible(timeout=20000)
+        widget = self.page.locator("#dashboard [data-cockpit-widget='execute']")
+        if widget.count() == 0:
+            self.skipTest("the execute widget is not on the dashboard")
+        with self._expect_cockpit_save():
+            widget.locator(".panel-close").click()
+        urls = []
+        self.page.on(
+            "request",
+            lambda request: (
+                urls.append(request.url) if "/widget/execute/" in request.url else None
+            ),
+        )
+        self.page.wait_for_timeout(6000)
+        self.assertEqual(urls, [], "a removed repeat widget must stop polling")
+
+    def test_cockpit_repeat_widgets_refresh_without_reload(self):
+        self.spa.boot("/")
+        expect(self.page.locator("#dashboard")).to_be_visible(timeout=20000)
+        if self.page.locator("#dashboard [data-cockpit-widget='execute']").count() == 0:
+            self.skipTest("the execute widget is not on the dashboard")
+        self.page.evaluate("window.__noReloadMarker = 'kept'")
+        urls = []
+        self.page.on(
+            "request",
+            lambda request: (
+                urls.append(request.url) if "/widget/" in request.url else None
+            ),
+        )
+        boxes = self.page.locator(
+            "#dashboard [data-cockpit-widget='execute'] .card-body input[type='checkbox']"
+        )
+        if boxes.count():
+            boxes.first.evaluate("el => { el.checked = true }")
+        # The legacy cockpit polls repeat widgets every 5 seconds.
+        self.page.wait_for_timeout(6500)
+        self.assertGreaterEqual(
+            len([url for url in urls if "/widget/execute/" in url]),
+            1,
+            "the execute widget should poll the server",
+        )
+        self.assertEqual(
+            self.page.evaluate("window.__noReloadMarker"),
+            "kept",
+            "the refresh must not reload the page",
+        )
+        if self.page.locator(
+            "#dashboard [data-cockpit-widget='execute'] .card-body input[type='checkbox']"
+        ).count():
+            self.assertTrue(
+                self.page.locator(
+                    "#dashboard [data-cockpit-widget='execute'] .card-body input[type='checkbox']"
+                ).first.is_checked(),
+                "checkbox state should survive a repeat refresh",
+            )
+
 
 class VueSpaGridTest(VueSpaBaseTest):
     """Phase 2 - standard GridReport views."""
@@ -570,6 +858,20 @@ class VueSpaPivotTest(VueSpaBaseTest):
                 self.assertIsInstance(meta["timebuckets"], list)
                 self.assertIsInstance(meta["cross_list"], str)
                 self.assertIsInstance(meta["cross_idx"], str)
+
+    def test_pivot_timebuckets_modal_opens(self):
+        self.spa.boot("/buffer/")
+        self.spa.wait_for_grid_init()
+        button = self.page.locator("#bucketconfig")
+        expect(button).to_be_visible(timeout=20000)
+        button.click()
+        dialog = self.page.locator(".modal.show")
+        dialog.wait_for(state="visible")
+        self.assertIn(
+            "time buckets", dialog.locator(".modal-title").inner_text().lower()
+        )
+        dialog.get_by_role("button", name="Cancel").click()
+        expect(self.page.locator(".modal.show")).to_have_count(0)
 
     def test_pivots_render_without_errors(self):
         for route, _ in self.PIVOTS:

@@ -47,6 +47,18 @@ const props = defineProps({
     type: String,
     default: 'info', // 'error', 'warning', 'info'
     validator: (value) => ['error', 'warning', 'info'].includes(value)
+  },
+  closable: {
+    type: Boolean,
+    default: false
+  },
+  scrollable: {
+    type: Boolean,
+    default: true
+  },
+  centered: {
+    type: Boolean,
+    default: false
   }
 });
 
@@ -74,21 +86,32 @@ const handleBackdropClick = (event) => {
 
 <template>
   <div>
+  <Transition name="modal-fade">
   <div v-if="isVisible"
        class="modal fade show"
        style="display: block; z-index: 10000"
        tabindex="-1"
        role="dialog"
        @click="handleBackdropClick">
-    <div class="modal-dialog">
+    <div class="modal-dialog" :class="{ 'modal-dialog-centered': centered }">
       <div class="modal-content">
         <!-- Modal Header -->
         <div class="modal-header">
           <h5 class="modal-title">{{ title }}</h5>
+          <button
+            v-if="closable"
+            type="button"
+            class="btn-close"
+            aria-label="Close"
+            @click="closeDialog"
+          ></button>
         </div>
 
         <!-- Modal Body -->
-        <div class="modal-body" style="max-height: 350px; overflow: auto;">
+        <div
+          class="modal-body"
+          :style="scrollable ? { maxHeight: '350px', overflow: 'auto' } : null"
+        >
           <div v-if="message" class="mb-3">
             <p class="mb-0">{{ message }}</p>
           </div>
@@ -115,8 +138,43 @@ const handleBackdropClick = (event) => {
       </div>
     </div>
   </div>
+  </Transition>
 
   <!-- Modal backdrop -->
-  <div v-if="isVisible" class="modal-backdrop fade show"></div>
+  <Transition name="modal-backdrop-fade">
+    <div v-if="isVisible" class="modal-backdrop fade show"></div>
+  </Transition>
   </div>
 </template>
+
+<style scoped>
+.modal-fade-enter-active,
+.modal-fade-leave-active {
+  transition: opacity 0.3s linear;
+}
+
+.modal-fade-enter-from,
+.modal-fade-leave-to {
+  opacity: 0;
+}
+
+.modal-fade-enter-active .modal-dialog,
+.modal-fade-leave-active .modal-dialog {
+  transition: transform 0.3s ease-out;
+}
+
+.modal-fade-enter-from .modal-dialog,
+.modal-fade-leave-to .modal-dialog {
+  transform: translateY(-50px);
+}
+
+.modal-backdrop-fade-enter-active,
+.modal-backdrop-fade-leave-active {
+  transition: opacity 0.15s linear;
+}
+
+.modal-backdrop-fade-enter-from,
+.modal-backdrop-fade-leave-to {
+  opacity: 0;
+}
+</style>

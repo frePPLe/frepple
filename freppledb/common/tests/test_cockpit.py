@@ -69,6 +69,41 @@ class CockpitApiTest(TestCase):
             for col in row["cols"]:
                 self.assertIn("width", col)
 
+    def test_widget_payload_exposes_repeat_interval(self):
+        data = self._get()
+        widgets = {
+            w["name"]: w
+            for row in data["rows"]
+            for col in row["cols"]
+            for w in col["widgets"]
+        }
+        for widget in widgets.values():
+            self.assertIn("repeat", widget)
+            self.assertIn("repeat_interval", widget)
+        if "execute" in widgets:
+            self.assertTrue(widgets["execute"]["repeat"])
+            self.assertEqual(widgets["execute"]["repeat_interval"], 5000)
+        if "forecast" in widgets:
+            self.assertFalse(widgets["forecast"]["repeat"])
+
+    def test_widget_definition_endpoint(self):
+        response = self.client.get("/spa/api/cockpit/widget/?name=forecast")
+        self.assertEqual(response.status_code, 200)
+        widget = json.loads(response.content.decode())
+        self.assertEqual(widget["name"], "forecast")
+        for field in (
+            "size",
+            "asynchronous",
+            "repeat",
+            "repeat_interval",
+            "javascript",
+        ):
+            self.assertIn(field, widget)
+        self.assertFalse(widget["repeat"])
+
+        response = self.client.get("/spa/api/cockpit/widget/?name=does_not_exist")
+        self.assertEqual(response.status_code, 404)
+
     def test_post_persists_layout(self):
         layout = {
             "rows": [

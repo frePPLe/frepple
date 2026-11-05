@@ -109,6 +109,7 @@
           @click="showBucket"
           data-bs-placement="top"
           v-tooltip="capfirst(t('set time horizon'))"
+          id="bucketconfig"
         >
           <span class="fa fa-clock-o"></span>
         </button>
@@ -486,7 +487,7 @@ function undo() {
   window.upload.undo()
 }
 function showBucket() {
-  window.grid.showBucket()
+  store.showTimeBuckets()
 }
 function showExport() {
   window.grid.showExport(false, props.meta.scenario_permissions)

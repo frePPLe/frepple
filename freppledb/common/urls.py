@@ -127,6 +127,11 @@ if mode == "webserver":
         # SPA API endpoints (moved from freppledb.spa)
         path("spa/api/bootstrap/", views.bootstrap_view, name="spa_bootstrap"),
         path("spa/api/cockpit/", views.cockpit_view, name="spa_cockpit"),
+        path(
+            "spa/api/cockpit/widget/",
+            views.cockpit_widget_view,
+            name="spa_cockpit_widget",
+        ),
         path("spa/api/execute/", views.execute_view, name="spa_execute"),
         path("spa/api/executesql/", views.executesql_view, name="spa_executesql"),
         path("spa/api/apps/", views.apps_view, name="spa_apps"),

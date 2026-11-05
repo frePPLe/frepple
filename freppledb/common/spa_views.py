@@ -247,6 +247,16 @@ def _widget_payload(request, w):
             url,
             "&format=spreadsheet" if "?" in url else "?format=spreadsheet",
         )
+    try:
+        repeat_interval = int(
+            _widget_attr(
+                w,
+                "repeat_interval",
+                getattr(settings, "DASHBOARD_REFRESH_INTERVAL", 5000),
+            )
+        )
+    except (TypeError, ValueError):
+        repeat_interval = 5000
     return {
         "name": w.name,
         "title": title,
@@ -257,6 +267,7 @@ def _widget_payload(request, w):
         "export_url": export_url,
         "asynchronous": bool(w.asynchronous),
         "repeat": bool(getattr(w, "repeat", False)),
+        "repeat_interval": repeat_interval,
         "args": args,
         "javascript": str(_widget_attr(w, "javascript")),
         "javascript_before_repeat": str(_widget_attr(w, "javascript_before_repeat")),
@@ -320,6 +331,24 @@ def cockpit_view(request):
         "currency": settings.CURRENCY,
     }
     return JsonResponse(payload)
+
+
+@login_required
+def cockpit_widget_view(request):
+    """Definition of one widget, used when adding it to the cockpit layout.
+
+    The cockpit GET only returns the displayed widgets together with the
+    name/title of the hidden ones. Adding a hidden widget needs its full
+    definition (size, asynchronous flag, javascript, arguments) without
+    waiting for the layout to be persisted first.
+    """
+    if request.method != "GET":
+        return HttpResponseNotAllowed(["GET"])
+    name = request.GET.get("name")
+    widget = Dashboard.buildList().get(name)
+    if not widget or not widget.has_permission(request.user, request.database):
+        return JsonResponse({"error": "not found"}, status=404)
+    return JsonResponse(_widget_payload(request, widget()))
 
 
 @login_required

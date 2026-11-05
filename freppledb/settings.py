@@ -402,6 +402,10 @@ if DEFAULT_THEME not in THEMES:
 # The default number of records to pull from the server as a page
 DEFAULT_PAGESIZE = 100
 
+# Default refresh period (milliseconds) for dashboard widgets with repeat=True.
+# A widget class can override it with a `repeat_interval` attribute.
+DASHBOARD_REFRESH_INTERVAL = 5000
+
 # Configuration of the default dashboard
 DEFAULT_DASHBOARD = [
     {

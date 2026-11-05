@@ -7,6 +7,10 @@ activities. It is an efficient starting point for the common activities.
 
 The home screen is configurable by every user to meet his/her requirements and taste.
 
+Widgets that show live task state (the generate-plan and group-tasks widgets)
+refresh themselves in place every few seconds. The refresh does not reload the
+page and preserves the current form state of the widget.
+
 .. image:: _images/cockpit.png
    :alt: Home screen
 

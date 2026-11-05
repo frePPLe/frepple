@@ -1,7 +1,7 @@
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { d3Interop } from '../../spa/frontend/d3Interop.js'
+import { d3Interop } from '../../common/frontend/d3Interop.js'
 import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import { resolve, dirname } from 'path';
@@ -52,7 +52,7 @@ export default defineConfig(
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
-        '@common': fileURLToPath(new URL('../../spa/frontend/src/common', import.meta.url)),
+        '@common': fileURLToPath(new URL('../../common/frontend/src/common', import.meta.url)),
         '@translations': fileURLToPath(new URL('src/i18n/translations', import.meta.url))
       },
     },

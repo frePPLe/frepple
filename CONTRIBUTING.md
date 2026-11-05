@@ -58,7 +58,7 @@
 
 * End-to-end tests for the single-page application (Playwright + Google Chrome):
 
-  The suite lives in `freppledb/spa/tests/test_playwright_spa.py` and covers
+  The suite lives in `freppledb/common/tests/test_playwright_spa.py` and covers
   the SPA shell, the standard grids, the pivot reports and the operationplan
   report with its native calendar. It runs against a fresh test database
   seeded with the `manufacturing_demo` fixture, so no manual data setup is
@@ -74,7 +74,7 @@
   Run the suite (the devcontainer has Chrome pre-installed):
 
   ```
-  ./frepplectl.py test freppledb.spa.tests.test_playwright_spa --keepdb -v 2
+  ./frepplectl.py test freppledb.common.tests.test_playwright_spa --keepdb -v 2
   ```
 
   The browser runs headless by default. Set `PLAYWRIGHT_HEADFUL=true` to watch

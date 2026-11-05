@@ -55,7 +55,7 @@ class ExecuteSQL(View):
     @classmethod
     def get(reportclass, request, *args, **kwargs):
         # The SPA renders this screen natively at the same URL.
-        from freppledb.spa.views import shell_view
+        from freppledb.common.spa_views import shell_view
 
         return shell_view(request)
 

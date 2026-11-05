@@ -211,8 +211,6 @@ class AppsView(View):
         if not request.user.is_superuser:
             return HttpResponseForbidden("<h1>%s</h1>" % _("Permission denied"))
         # The SPA renders this screen natively at the same URL.
-        from freppledb.spa.views import shell_view
-
         return shell_view(request)
 
     @classmethod
@@ -1168,8 +1166,6 @@ def inbox(request):
             return JsonResponse(response)
     else:
         # The SPA renders this screen natively at the same URL.
-        from freppledb.spa.views import shell_view
-
         return shell_view(request)
 
 
@@ -1340,3 +1336,7 @@ class APIKeyList(GridReport):
             editable=False,
         ),
     )
+
+# SPA views (moved from freppledb.spa)
+from freppledb.common.spa_views import *  # noqa
+

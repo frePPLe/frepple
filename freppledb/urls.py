@@ -30,7 +30,7 @@ from django.views.i18n import JavaScriptCatalog
 
 from freppledb.admin import data_site
 from freppledb.common.api.router import rest_api_router
-from freppledb.spa import views as spa_views
+from freppledb.common import views as spa_views
 
 urlpatterns = [
     # Redirect admin index page /data/ to /

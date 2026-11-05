@@ -29,7 +29,7 @@ renders both calendars with the same fixture and compares the `#calendar`
 region pixel by pixel.
 
 Run with:
-    ./frepplectl.py test freppledb.spa.tests.test_calendar_parity --keepdb -v 2
+    ./frepplectl.py test freppledb.common.tests.test_calendar_parity --keepdb -v 2
 
 Set CALENDAR_SHOT_DIR to keep the captured PNGs (defaults to
 /tmp/opencode/calendar_parity).
@@ -42,7 +42,7 @@ from django.core import management
 
 from freppledb.common.models import Bucket
 from freppledb.common.tests.playwrightsetup import PlaywrightTest, noPlaywright
-from freppledb.spa.tests.playwrightpages.spapage import SpaPage
+from freppledb.common.tests.playwrightpages.spapage import SpaPage
 
 SHOT_DIR = os.environ.get("CALENDAR_SHOT_DIR", "/tmp/opencode/calendar_parity")
 

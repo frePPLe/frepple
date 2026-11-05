@@ -124,6 +124,14 @@ if mode == "webserver":
             ResetPasswordRequestView.as_view(),
             name="reset_password",
         ),
+        # SPA API endpoints (moved from freppledb.spa)
+        path("spa/api/bootstrap/", views.bootstrap_view, name="spa_bootstrap"),
+        path("spa/api/cockpit/", views.cockpit_view, name="spa_cockpit"),
+        path("spa/api/execute/", views.execute_view, name="spa_execute"),
+        path("spa/api/executesql/", views.executesql_view, name="spa_executesql"),
+        path("spa/api/apps/", views.apps_view, name="spa_apps"),
+        path("spa/api/reportmanager/", views.reportmanager_view, name="spa_reportmanager"),
+        path("spa/api/inbox/", views.inbox_view, name="spa_inbox"),
     ]
 
     rest_api_router.register(

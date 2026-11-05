@@ -598,7 +598,7 @@ class EncodedCSVReader:
 
 
 # Pivot renderers implemented natively by the SPA.
-# KEEP IN SYNC with freppledb/spa/frontend/src/charts/pivot/registry.js
+# KEEP IN SYNC with freppledb/common/frontend/src/charts/pivot/registry.js
 # (a test asserts the two lists match).
 SPA_PIVOT_RENDERERS = frozenset(
     {
@@ -621,7 +621,7 @@ SPA_NATIVE_REPORT_TYPES = frozenset({"pegging", "calendardetail", "path"})
 # Grid formatter renderers implemented natively by the SPA. Reports that
 # override the base grid template only to inject extra cell formatters can
 # set ``spa_renderer`` to one of these ids to become native grids.
-# KEEP IN SYNC with freppledb/spa/frontend/src/charts/grid/registry.js
+# KEEP IN SYNC with freppledb/common/frontend/src/charts/grid/registry.js
 SPA_GRID_RENDERERS = frozenset(
     {
         "problem",

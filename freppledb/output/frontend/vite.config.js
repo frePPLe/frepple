@@ -22,7 +22,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
-      '@spa': fileURLToPath(new URL('../../spa/frontend/src', import.meta.url)),
+      '@spa': fileURLToPath(new URL('../../common/frontend/src', import.meta.url)),
       '@output': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },

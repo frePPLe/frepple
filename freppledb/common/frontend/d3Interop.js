@@ -28,7 +28,7 @@ export function d3Interop() {
       if (!start.startsWith(OPENING) || at === -1) {
         throw new Error(
           `d3Interop: unexpected d3 wrapper in ${id}. ` +
-            'Update freppledb/spa/frontend/d3Interop.js for this d3 version.',
+            'Update freppledb/common/frontend/d3Interop.js for this d3 version.',
         )
       }
       return {

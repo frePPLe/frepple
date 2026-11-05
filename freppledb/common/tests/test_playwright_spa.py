@@ -24,7 +24,7 @@
 Playwright end-to-end tests for the frePPLe Vue single-page application.
 
 Run with:
-    ./frepplectl.py test freppledb.spa.tests.test_playwright_spa --keepdb -v 2
+    ./frepplectl.py test freppledb.common.tests.test_playwright_spa --keepdb -v 2
 
 Each phase test class covers one migration phase:
   - Shell / bootstrap (phase 1)
@@ -43,7 +43,7 @@ from playwright.sync_api import expect
 
 from freppledb.common.models import Bucket
 from freppledb.common.tests.playwrightsetup import PlaywrightTest, noPlaywright
-from freppledb.spa.tests.playwrightpages.spapage import SpaPage
+from freppledb.common.tests.playwrightpages.spapage import SpaPage
 
 
 @unittest.skipIf(noPlaywright, "Playwright tests are disabled")

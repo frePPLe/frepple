@@ -22,7 +22,7 @@
 #
 """Page object for the Vue single-page application shell and its reports."""
 
-from freppledb.spa.tests.playwrightpages.spalocators import SpaLocators
+from freppledb.common.tests.playwrightpages.spalocators import SpaLocators
 
 
 class SpaPage(SpaLocators):

@@ -702,7 +702,7 @@ class ReportManager(GridReport):
         if not request.GET.get("format") and request.headers.get(
             "x-requested-with"
         ) != "XMLHttpRequest":
-            from freppledb.spa.views import shell_view
+            from freppledb.common.spa_views import shell_view
 
             return shell_view(request)
 

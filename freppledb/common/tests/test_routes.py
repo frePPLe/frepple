@@ -53,7 +53,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 # The route table of every Django app that owns a Vue frontend.
 ROUTE_TABLES = [
-    "freppledb/spa/frontend/src/apps/common/router.js",
+    "freppledb/common/frontend/src/apps/common/router.js",
     "freppledb/input/frontend/src/router.js",
     "freppledb/output/frontend/src/router.js",
     "freppledb/forecast/frontend/src/router.js",
@@ -314,19 +314,19 @@ class SpaRendererRegistryTest(TestCase):
 
     def test_pivot_renderers_match(self):
         keys = self.renderer_keys(
-            "freppledb/spa/frontend/src/charts/pivot/registry.js"
+            "freppledb/common/frontend/src/charts/pivot/registry.js"
         )
         self.assertEqual(keys, set(SPA_PIVOT_RENDERERS))
 
     def test_grid_renderers_match(self):
         keys = self.renderer_keys(
-            "freppledb/spa/frontend/src/charts/grid/registry.js"
+            "freppledb/common/frontend/src/charts/grid/registry.js"
         )
         self.assertEqual(keys, set(SPA_GRID_RENDERERS))
 
     def test_tree_renderers_cover_the_native_tree_reports(self):
         keys = self.renderer_keys(
-            "freppledb/spa/frontend/src/charts/tree/registry.js"
+            "freppledb/common/frontend/src/charts/tree/registry.js"
         )
         # The calendardetail report has its own screen, the other native
         # report types are rendered as a tree grid.

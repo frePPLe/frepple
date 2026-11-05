@@ -29,7 +29,6 @@ from django.test import TestCase
 
 from freppledb.common.spamenus import (
     MENU_VERSION_HEADER,
-    connect_menu_signals,
     get_menu_models,
     get_menu_version,
     mark_menu_stale,
@@ -155,7 +154,8 @@ class SpaMenuSignalsTest(TestCase):
         self.assertIsNone(cache.get(populated_tables_key(DEFAULT_DB_ALIAS)))
 
     def test_signals_connected(self):
-        connect_menu_signals()
+        # The signals are wired by the app config at startup: do not connect
+        # them here or a missing startup wiring would go unnoticed.
         models = get_menu_models()
         self.assertTrue(models)
         model = sorted(models, key=lambda m: m._meta.label)[0]

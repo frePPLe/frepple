@@ -4,7 +4,7 @@
 // import it from here (relatively inside the spa frontend, from `@spa` in the
 // app packages): d3 is a plain module, not a global. The bundle interop that
 // makes d3 v3 usable as an ES module lives in
-// freppledb/spa/frontend/d3Interop.js.
+// freppledb/common/frontend/d3Interop.js.
 //
 // d3 v3 is kept on purpose: the chart code is written against its API
 // (d3.scale.ordinal, d3.svg.axis, d3.event, ...).

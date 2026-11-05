@@ -1337,6 +1337,6 @@ class APIKeyList(GridReport):
         ),
     )
 
-# SPA views (moved from freppledb.spa)
+# SPA views
 from freppledb.common.spa_views import *  # noqa
 

@@ -69,3 +69,17 @@ class CommonConfig(AppConfig):
             )
 
         user_logged_in.disconnect(dispatch_uid="update_last_login")
+
+        # Menu staleness: any save/delete on a menu-relevant model bumps the
+        # database menu version so the SPA shell refreshes its navbar across
+        # tabs.
+        from freppledb.common import spamenus
+
+        try:
+            spamenus.connect_menu_signals()
+        except Exception as e:  # never break startup on menu wiring
+            import logging
+
+            logging.getLogger(__name__).warning(
+                "Could not connect SPA menu signals: %s", e
+            )

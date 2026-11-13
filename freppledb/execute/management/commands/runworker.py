@@ -146,7 +146,9 @@ def runTask(task, database):
             for i in shlex.split(task.arguments or ""):
                 if "=" in i:
                     key, val = i.split("=")
-                    kwargs[key.strip("--").replace("-", "_")] = val
+                    param_name = key.strip("--").replace("-", "_")
+                    if param_name not in {"database", "user", "task"}:
+                        kwargs[param_name] = val
                 else:
                     args.append(i)
         child = multiprocessing.get_context("spawn").Process(
@@ -322,7 +324,7 @@ class Command(BaseCommand):
         totallogs = 0
         filelist = []
         for x in os.listdir(settings.FREPPLE_LOGDIR):
-            if x.endswith((".log", ".dump")):
+            if x.endswith((".log", ".log.gz", ".dump")):
                 filename = os.path.join(settings.FREPPLE_LOGDIR, x)
                 # needs try/catch because log files may still be open or being used
                 try:

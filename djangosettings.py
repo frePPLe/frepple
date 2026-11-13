@@ -45,7 +45,7 @@ ADMINS = (
 SECRET_KEY = "%@mzit!i8b*$zc&6oev96=RANDOMSTRING"
 
 # Make this unique, and don't share it with anybody.
-SECRET_WEBTOKEN_KEY = SECRET_KEY
+AUTH_SECRET_KEY = SECRET_KEY
 
 # When using TCP sockets specify the hostname, the ip4 or ip6 addresshere.
 # Leave as an empty string to use Unix domain socket ("local" lines in pg_hba.conf).
@@ -71,47 +71,50 @@ POSTGRES_PASSWORD = os.environ.get("POSTGRES_PASSWORD") or "frepple"
 # permissions of the user specified above. Which can be handy, but is not secure.
 POSTGRES_REPORTING_USER = os.environ.get("POSTGRES_REPORTING_USER") or "report_role"
 
-APPS = (
+APPS = [
     {"name": "daphne", "status": "required"},
     {"name": "django.contrib.auth", "status": "required"},
     {"name": "django.contrib.contenttypes", "status": "required"},
     {"name": "django.contrib.messages", "status": "required"},
-    {"name": "django.contrib.staticfiles", "status": "required"},
     {"name": "freppledb.boot", "status": "required"},
-    # {"path": pathlib.Path(os.path.join(FREPPLE_APP, "apps"))},
-    {"name": "freppledb.odoo", "status": "optional"},
-    # {"name": "freppledb.erpconnection", "status": "optional"},
+    # Project specific apps are discovered from the next 2 folders
+    {"path": os.path.join(FREPPLE_APP, "freppleapps"), "status": "optional"},
+    {
+        "path": "/usr/share/frepple/python_packages",
+        "status": "optional",
+    },
     {"name": "freppledb.wizard", "status": "optional_and_default"},
     {"name": "freppledb.input", "status": "required"},
     {"name": "freppledb.forecast", "status": "optional_and_default"},
-    {"name": "freppledb.output", "status": "required"},
+    {"name": "freppledb.odoo", "status": "optional"},
+    {"name": "freppledb.erpconnection", "status": "optional"},
     {"name": "freppledb.metrics", "status": "optional_and_default"},
-    {"name": "freppledb.execute", "status": "required"},
     {"name": "freppledb.webservice", "status": "required"},
+    {"name": "freppledb.output", "status": "required"},
+    {"name": "freppledb.execute", "status": "required"},
     {"name": "freppledb.common", "status": "required"},
     {"name": "django_filters", "status": "required"},
     {"name": "rest_framework", "status": "required"},
     {"name": "django.contrib.admin", "status": "required"},
     {"name": "freppledb.archive", "status": "required"},
     {"name": "freppledb.reportmanager", "status": "optional_and_default"},
+    {"name": "django.contrib.staticfiles", "status": "required"},
     {"name": "freppledb.executesql", "status": "optional"},
-)
+]
 
-# Read database configurable settings
-globals().update(
-    readDatabaseParameters(
-        APPS,
-        database=f"{POSTGRES_DB_PREFIX}{'_test' if TESTING else ''}0",
-        host=POSTGRES_HOST,
-        port=POSTGRES_PORT,
-        user=POSTGRES_USER,
-        password=POSTGRES_PASSWORD,
-    )
-)
-
+# Minimum and maximum number of scenarios.
 MIN_NUMBER_OF_SCENARIOS = 2
 MAX_NUMBER_OF_SCENARIOS = 30
-SCENARIOS = max(MIN_NUMBER_OF_SCENARIOS, min(SCENARIOS, MAX_NUMBER_OF_SCENARIOS))
+
+# The default number of scenarios.
+# Once the database is initialized we read the setting from the database.
+SCENARIOS = 3
+
+# Scenario names.
+# Keep the first scenario as "default".
+SCENARIO_NAMES = [
+    "default" if i == 0 else f"scenario{i}" for i in range(MAX_NUMBER_OF_SCENARIOS)
+]
 
 # Google analytics code to report usage statistics to.
 # The value None disables this feature.
@@ -121,33 +124,33 @@ GOOGLE_ANALYTICS = None
 # Configuring them here is more secure and eases automated deployments.
 ODOO_URL = {
     "default" if i == 0 else f"scenario{i}": os.environ.get("ODOO_URL", None)
-    for i in range(SCENARIOS)
+    for i in range(MAX_NUMBER_OF_SCENARIOS)
 }
 ODOO_DB = {
     "default" if i == 0 else f"scenario{i}": os.environ.get("ODOO_DB", None)
-    for i in range(SCENARIOS)
+    for i in range(MAX_NUMBER_OF_SCENARIOS)
 }
 ODOO_USER = {
     "default" if i == 0 else f"scenario{i}": os.environ.get("ODOO_USER", None)
-    for i in range(SCENARIOS)
+    for i in range(MAX_NUMBER_OF_SCENARIOS)
 }
 ODOO_COMPANY = {
     "default" if i == 0 else f"scenario{i}": os.environ.get("ODOO_COMPANY", None)
-    for i in range(SCENARIOS)
+    for i in range(MAX_NUMBER_OF_SCENARIOS)
 }
 ODOO_SINGLECOMPANY = {
     "default" if i == 0 else f"scenario{i}": os.environ.get("ODOO_SINGLECOMPANY", None)
-    for i in range(SCENARIOS)
+    for i in range(MAX_NUMBER_OF_SCENARIOS)
 }
 ODOO_PASSWORDS = {
     "default" if i == 0 else f"scenario{i}": os.environ.get("ODOO_PASSWORD", None)
-    for i in range(SCENARIOS)
+    for i in range(MAX_NUMBER_OF_SCENARIOS)
 }
 
 # If passwords are set in this file they will be used instead of the ones set in the database parameters table
 OPENBRAVO_PASSWORDS = {
     "default" if i == 0 else f"scenario{i}": os.environ.get("OPENBRAVO_PASSWORD", "")
-    for i in range(SCENARIOS)
+    for i in range(MAX_NUMBER_OF_SCENARIOS)
 }
 
 if "FREPPLE_TIME_ZONE" in os.environ:

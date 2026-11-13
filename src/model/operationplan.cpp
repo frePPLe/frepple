@@ -330,18 +330,9 @@ Object* OperationPlan::createOperationPlan(const MetaClass*,
   // Execute the proper action
   switch (action) {
     case Action::REMOVE:
-      if (opplan) {
-        // Send out the notification to subscribers
-        if (opplan->getType().raiseEvent(opplan, SIG_REMOVE))
-          // Delete it
-          delete opplan;
-        else {
-          // The callbacks disallowed the deletion!
-          ostringstream ch;
-          ch << "Can't delete operationplan with reference " << id;
-          throw DataException(ch.str());
-        }
-      } else {
+      if (opplan)
+        delete opplan;
+      else {
         ostringstream ch;
         ch << "Operationplan with reference " << id << " doesn't exist";
         throw DataException(ch.str());
@@ -701,10 +692,6 @@ Object* OperationPlan::createOperationPlan(const MetaClass*,
     opplan = static_cast<Operation*>(operval)->createOperationPlan(
         quantity, start, end, batch, nullptr, nullptr, 0, false, id,
         quantity_completed, status, &assigned_resources);
-    if (!opplan->getType().raiseEvent(opplan, SIG_ADD)) {
-      delete opplan;
-      throw DataException("Can't create operationplan");
-    }
   }
 
   // Special case: if the operation plan is locked, we need to
@@ -2107,9 +2094,12 @@ PyObject* OperationPlan::create(PyTypeObject*, PyObject*, PyObject* kwds) {
       Py_ssize_t pos = 0;
       while (PyDict_Next(kwds, &pos, &key, &value)) {
         PythonData field(value);
-        PyObject* key_utf8 = PyUnicode_AsUTF8String(key);
-        DataKeyword attr(PyBytes_AsString(key_utf8));
-        Py_DECREF(key_utf8);
+        const char* key_utf8 = PyUnicode_AsUTF8(key);
+        if (!key_utf8) {
+          Py_DECREF(x);
+          return nullptr;
+        }
+        DataKeyword attr(key_utf8);
         if (!attr.isA(Tags::operation) && !attr.isA(Tags::id) &&
             !attr.isA(Tags::reference) && !attr.isA(Tags::action) &&
             !attr.isA(Tags::type) && !attr.isA(Tags::start) &&

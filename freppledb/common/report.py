@@ -2106,7 +2106,7 @@ class GridReport(View):
                 return HttpResponseNotFound("Files must have the same type.")
         else:
             # Saving after inline edits
-            return cls.parseJSONupload(request)
+            return cls.parseJSONupload(request, *args, **kwargs)
 
     @classmethod
     def _validate_crosses(cls, request, prefs):
@@ -2513,7 +2513,7 @@ class GridReport(View):
         raise Http404("This report doesn't support the calendar format")
 
     @classmethod
-    def parseJSONupload(cls, request):
+    def parseJSONupload(cls, request, *args, **kwargs):
         # Check permissions
         if not cls.model or not cls.editable:
             return HttpResponseForbidden(_("Permission denied"))
@@ -2527,6 +2527,15 @@ class GridReport(View):
         data = json.JSONDecoder().decode(
             request.read().decode(request.encoding or settings.DEFAULT_CHARSET)
         )
+        if callable(cls.basequeryset):
+            queryset = cls.basequeryset(request, *args, **kwargs)
+        elif cls.basequeryset is not None:
+            queryset = cls.basequeryset
+        elif cls.model is not None:
+            objs = cls.model.objects.all()
+        else:
+            raise ValueError("Bulk updates require a base queryset or model")
+        queryset = queryset.using(request.database)
         with transaction.atomic(using=request.database, savepoint=False):
             content_type_id = ContentType.objects.get_for_model(
                 cls.model, for_concrete_model=False
@@ -2649,10 +2658,11 @@ class GridReport(View):
                             comment = "Changed %s." % get_text_list(
                                 list(fields.keys()), "and"
                             )
+                            objs = queryset
                             if "pk" in data["update"]:
-                                cls.model.objects.all().using(request.database).filter(
-                                    pk__in=data["update"]["pk"]
-                                ).update(**fields)
+                                objs.filter(pk__in=data["update"]["pk"]).update(
+                                    **fields
+                                )
                                 for o in data["update"]["pk"]:
                                     Comment(
                                         user_id=request.user.id,
@@ -2663,7 +2673,6 @@ class GridReport(View):
                                         comment=comment,
                                     ).save(using=request.database)
                             else:
-                                objs = cls.model.objects.all().using(request.database)
                                 flt = cls._get_q_filter(
                                     request, data["update"].get("filter", [])
                                 )
@@ -2690,7 +2699,7 @@ class GridReport(View):
                     for key in rec["delete"]:
                         sid = transaction.savepoint(using=request.database)
                         try:
-                            obj = cls.model.objects.using(request.database).get(pk=key)
+                            obj = queryset.get(pk=key)
                             Comment(
                                 user_id=request.user.id,
                                 content_type_id=content_type_id,
@@ -2716,7 +2725,7 @@ class GridReport(View):
                     for key in rec["copy"]:
                         sid = transaction.savepoint(using=request.database)
                         try:
-                            obj = cls.model.objects.using(request.database).get(pk=key)
+                            obj = queryset.get(pk=key)
                             orig_repr = force_str(obj)
                             if isinstance(cls.model._meta.pk, CharField):
                                 # The primary key is a string
@@ -2767,9 +2776,7 @@ class GridReport(View):
                     pk = rec["id"]
                     sid = transaction.savepoint(using=request.database)
                     try:
-                        obj = cls.model.objects.using(request.database).get(
-                            pk=rec["id"]
-                        )
+                        obj = queryset.get(pk=rec["id"])
                         del rec["id"]
                         for i in rec:
                             if (
@@ -3290,7 +3297,7 @@ class GridReport(View):
         return cls._rowsByName[name]
 
     @staticmethod
-    def _filter_ne(query, reportrow, data, database=DEFAULT_DB_ALIAS):
+    def _filter_ne(query, reportrow, data, database=DEFAULT_DB_ALIAS, tzoffset=0):
         if isinstance(
             reportrow, (GridFieldCurrency, GridFieldInteger, GridFieldNumber)
         ):
@@ -3305,6 +3312,15 @@ class GridReport(View):
                     return ~models.Q(**{"%s__iexact" % reportrow.field_name: c[0]})
             return ~models.Q(
                 **{"%s__iexact" % reportrow.field_name: smart_str(data).strip()}
+            )
+        elif isinstance(reportrow, (GridFieldLocalDateTime, GridFieldLastModified)):
+            return ~models.Q(
+                **{
+                    f"{reportrow.field_name}__{"" if settings.DATE_STYLE_WITH_HOURS else "date__"}exact": parseLocalizedDateTime(
+                        data, hours_allowed=settings.DATE_STYLE_WITH_HOURS
+                    )
+                    - tzoffset
+                }
             )
         elif isinstance(reportrow, GridFieldDateTime):
             return ~models.Q(
@@ -3328,7 +3344,7 @@ class GridReport(View):
             )
 
     @staticmethod
-    def _filter_bn(query, reportrow, data, database=DEFAULT_DB_ALIAS):
+    def _filter_bn(query, reportrow, data, database=DEFAULT_DB_ALIAS, tzoffset=0):
         if isinstance(reportrow, GridFieldChoice):
             # Comparison with the translated choices only
             accepted = []
@@ -3345,7 +3361,7 @@ class GridReport(View):
             )
 
     @staticmethod
-    def _filter_en(query, reportrow, data, database=DEFAULT_DB_ALIAS):
+    def _filter_en(query, reportrow, data, database=DEFAULT_DB_ALIAS, tzoffset=0):
         if isinstance(reportrow, GridFieldChoice):
             # Comparison with the translated choices only
             accepted = []
@@ -3362,7 +3378,7 @@ class GridReport(View):
             )
 
     @staticmethod
-    def _filter_nc(query, reportrow, data, database=DEFAULT_DB_ALIAS):
+    def _filter_nc(query, reportrow, data, database=DEFAULT_DB_ALIAS, tzoffset=0):
         if isinstance(
             reportrow, (GridFieldCurrency, GridFieldInteger, GridFieldNumber)
         ):
@@ -3385,7 +3401,7 @@ class GridReport(View):
             )
 
     @staticmethod
-    def _filter_ni(query, reportrow, data, database=DEFAULT_DB_ALIAS):
+    def _filter_ni(query, reportrow, data, database=DEFAULT_DB_ALIAS, tzoffset=0):
         if isinstance(reportrow, GridFieldChoice):
             # Comparison also with the translated choices
             accepted = []
@@ -3406,7 +3422,7 @@ class GridReport(View):
             )
 
     @staticmethod
-    def _filter_in(query, reportrow, data, database=DEFAULT_DB_ALIAS):
+    def _filter_in(query, reportrow, data, database=DEFAULT_DB_ALIAS, tzoffset=0):
         if isinstance(reportrow, GridFieldChoice):
             # Comparison also with the translated choices
             accepted = []
@@ -3427,7 +3443,7 @@ class GridReport(View):
             )
 
     @staticmethod
-    def _filter_eq(query, reportrow, data, database=DEFAULT_DB_ALIAS):
+    def _filter_eq(query, reportrow, data, database=DEFAULT_DB_ALIAS, tzoffset=0):
         if isinstance(
             reportrow, (GridFieldCurrency, GridFieldInteger, GridFieldNumber)
         ):
@@ -3442,6 +3458,15 @@ class GridReport(View):
                     return models.Q(**{"%s__iexact" % reportrow.field_name: c[0]})
             return models.Q(
                 **{"%s__iexact" % reportrow.field_name: smart_str(data).strip()}
+            )
+        elif isinstance(reportrow, (GridFieldLocalDateTime, GridFieldLastModified)):
+            return models.Q(
+                **{
+                    f"{reportrow.field_name}__{"" if settings.DATE_STYLE_WITH_HOURS else "date__"}exact": parseLocalizedDateTime(
+                        data, hours_allowed=settings.DATE_STYLE_WITH_HOURS
+                    )
+                    - tzoffset
+                }
             )
         elif isinstance(reportrow, GridFieldDateTime):
             return models.Q(
@@ -3463,7 +3488,7 @@ class GridReport(View):
             )
 
     @staticmethod
-    def _filter_bw(query, reportrow, data, database=DEFAULT_DB_ALIAS):
+    def _filter_bw(query, reportrow, data, database=DEFAULT_DB_ALIAS, tzoffset=0):
         if isinstance(reportrow, GridFieldChoice):
             # Comparison with the translated choices only
             accepted = []
@@ -3480,8 +3505,17 @@ class GridReport(View):
             )
 
     @staticmethod
-    def _filter_gt(query, reportrow, data, database=DEFAULT_DB_ALIAS):
-        if isinstance(reportrow, GridFieldDateTime):
+    def _filter_gt(query, reportrow, data, database=DEFAULT_DB_ALIAS, tzoffset=0):
+        if isinstance(reportrow, (GridFieldLocalDateTime, GridFieldLastModified)):
+            return models.Q(
+                **{
+                    f"{reportrow.field_name}__{"" if settings.DATE_STYLE_WITH_HOURS else "date__"}gt": parseLocalizedDateTime(
+                        data, hours_allowed=settings.DATE_STYLE_WITH_HOURS
+                    )
+                    - tzoffset
+                }
+            )
+        elif isinstance(reportrow, GridFieldDateTime):
             return models.Q(
                 **{
                     f"{reportrow.field_name}__{"" if settings.DATE_STYLE_WITH_HOURS else "date__"}gt": parseLocalizedDateTime(
@@ -3496,8 +3530,17 @@ class GridReport(View):
         return models.Q(**{f"{reportrow.field_name}__gt": smart_str(data).strip()})
 
     @staticmethod
-    def _filter_gte(query, reportrow, data, database=DEFAULT_DB_ALIAS):
-        if isinstance(reportrow, GridFieldDateTime):
+    def _filter_gte(query, reportrow, data, database=DEFAULT_DB_ALIAS, tzoffset=0):
+        if isinstance(reportrow, (GridFieldLocalDateTime, GridFieldLastModified)):
+            return models.Q(
+                **{
+                    f"{reportrow.field_name}__{"" if settings.DATE_STYLE_WITH_HOURS else "date__"}gte": parseLocalizedDateTime(
+                        data, hours_allowed=settings.DATE_STYLE_WITH_HOURS
+                    )
+                    - tzoffset
+                }
+            )
+        elif isinstance(reportrow, GridFieldDateTime):
             return models.Q(
                 **{
                     f"{reportrow.field_name}__{"" if settings.DATE_STYLE_WITH_HOURS else "date__"}gte": parseLocalizedDateTime(
@@ -3512,8 +3555,17 @@ class GridReport(View):
         return models.Q(**{"%s__gte" % reportrow.field_name: smart_str(data).strip()})
 
     @staticmethod
-    def _filter_lt(query, reportrow, data, database=DEFAULT_DB_ALIAS):
-        if isinstance(reportrow, GridFieldDateTime):
+    def _filter_lt(query, reportrow, data, database=DEFAULT_DB_ALIAS, tzoffset=0):
+        if isinstance(reportrow, (GridFieldLocalDateTime, GridFieldLastModified)):
+            return models.Q(
+                **{
+                    f"{reportrow.field_name}__{"" if settings.DATE_STYLE_WITH_HOURS else "date__"}lt": parseLocalizedDateTime(
+                        data, hours_allowed=settings.DATE_STYLE_WITH_HOURS
+                    )
+                    - tzoffset
+                }
+            )
+        elif isinstance(reportrow, GridFieldDateTime):
             return models.Q(
                 **{
                     f"{reportrow.field_name}__{"" if settings.DATE_STYLE_WITH_HOURS else "date__"}lt": parseLocalizedDateTime(
@@ -3528,8 +3580,17 @@ class GridReport(View):
         return models.Q(**{"%s__lt" % reportrow.field_name: smart_str(data).strip()})
 
     @staticmethod
-    def _filter_lte(query, reportrow, data, database=DEFAULT_DB_ALIAS):
-        if isinstance(reportrow, GridFieldDateTime):
+    def _filter_lte(query, reportrow, data, database=DEFAULT_DB_ALIAS, tzoffset=0):
+        if isinstance(reportrow, (GridFieldLocalDateTime, GridFieldLastModified)):
+            return models.Q(
+                **{
+                    f"{reportrow.field_name}__{"" if settings.DATE_STYLE_WITH_HOURS else "date__"}lte": parseLocalizedDateTime(
+                        data, hours_allowed=settings.DATE_STYLE_WITH_HOURS
+                    )
+                    - tzoffset
+                }
+            )
+        elif isinstance(reportrow, GridFieldDateTime):
             return models.Q(
                 **{
                     f"{reportrow.field_name}__{"" if settings.DATE_STYLE_WITH_HOURS else "date__"}lte": parseLocalizedDateTime(
@@ -3544,7 +3605,7 @@ class GridReport(View):
         return models.Q(**{"%s__lte" % reportrow.field_name: smart_str(data).strip()})
 
     @staticmethod
-    def _filter_ew(query, reportrow, data, database=DEFAULT_DB_ALIAS):
+    def _filter_ew(query, reportrow, data, database=DEFAULT_DB_ALIAS, tzoffset=0):
         if isinstance(reportrow, GridFieldChoice):
             # Comparison with the translated choices
             accepted = []
@@ -3561,7 +3622,7 @@ class GridReport(View):
             )
 
     @staticmethod
-    def _filter_cn(query, reportrow, data, database=DEFAULT_DB_ALIAS):
+    def _filter_cn(query, reportrow, data, database=DEFAULT_DB_ALIAS, tzoffset=0):
         if isinstance(reportrow, GridFieldChoice):
             # Comparison with the translated choices
             accepted = []
@@ -3578,19 +3639,19 @@ class GridReport(View):
             )
 
     @staticmethod
-    def _filter_win(query, reportrow, data, database=DEFAULT_DB_ALIAS):
+    def _filter_win(query, reportrow, data, database=DEFAULT_DB_ALIAS, tzoffset=0):
         limit = date.today() + timedelta(int(float(smart_str(data))))
         return models.Q(**{"%s__lte" % reportrow.field_name: limit})
 
     @staticmethod
-    def _filter_isnull(query, reportrow, data, database=DEFAULT_DB_ALIAS):
+    def _filter_isnull(query, reportrow, data, database=DEFAULT_DB_ALIAS, tzoffset=0):
         if data.lower() in ["0", "false", force_str(_("false"))]:
             return models.Q(**{"%s__isnull" % reportrow.field_name: False})
         else:
             return models.Q(**{"%s__isnull" % reportrow.field_name: True})
 
     @staticmethod
-    def _filter_ico(query, reportrow, data, database=DEFAULT_DB_ALIAS):
+    def _filter_ico(query, reportrow, data, database=DEFAULT_DB_ALIAS, tzoffset=0):
         # rebuild hierarchy
         if issubclass(reportrow.model, HierarchyModel):
             reportrow.model.rebuildHierarchy(database)
@@ -3701,7 +3762,11 @@ class GridReport(View):
                 else:
                     q_filters.append(
                         cls._filter_map_jqgrid_django[op](
-                            q_filters, reportrow, data, request.database
+                            q_filters,
+                            reportrow,
+                            data,
+                            request.database,
+                            GridReport.getTimezoneOffset(request),
                         )
                     )
             except Exception as e:

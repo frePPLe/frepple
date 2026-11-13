@@ -214,6 +214,14 @@ class Comment_admin(MultiDBModelAdmin):
     model = Comment
     save_on_top = True
 
+    def get_urls(self):
+        # Hide the urls for the change and delete actions
+        return [
+            url
+            for url in super().get_urls()
+            if url.name not in {f"common_comment_change", f"common_comment_delete"}
+        ]
+
 
 @admin.register(Follower, site=data_site)
 class Follower_admin(MultiDBModelAdmin):
@@ -317,6 +325,9 @@ class APIKey_admin(MultiDBModelAdmin):
             "permission": "common.change_apikey",
         }
     ]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).filter(user=request.user)
 
     def get_changeform_initial_data(self, request):
         max_life = getattr(settings, "APIKEY_MAX_LIFE", 10000)

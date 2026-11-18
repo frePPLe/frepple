@@ -181,6 +181,37 @@ def _preferences_payload(request):
     return prefs
 
 
+# SPA frontends contributed by each Django app. The shell dynamically imports
+# the ``entry`` module to register the app's routes. Entries must stay in sync
+# with each app's ``frontend/vite.config.js`` ``base`` + ``outDir``.
+SPA_APPS = [
+    {"label": "input", "django_app": "freppledb.input", "entry": "/static/input/spa/router.js", "order": 100},
+    {"label": "output", "django_app": "freppledb.output", "entry": "/static/output/spa/router.js", "order": 200},
+    {"label": "forecast", "django_app": "freppledb.forecast", "entry": "/static/forecast/spa/router.js", "order": 300},
+    {"label": "execute", "django_app": "freppledb.execute", "entry": "/static/execute/spa/router.js", "order": 400},
+    {"label": "executesql", "django_app": "freppledb.executesql", "entry": "/static/executesql/spa/router.js", "order": 500},
+    {"label": "reportmanager", "django_app": "freppledb.reportmanager", "entry": "/static/reportmanager/spa/router.js", "order": 600},
+]
+
+
+def get_spa_apps(request=None):
+    """SPA apps the shell should load, filtered by installed Django apps.
+
+    Uninstalled (optional and not enabled) apps have no static files, so
+    requesting their ``router.js`` 404s as HTML and dynamic ``import()``
+    fails with a MIME-type error. Filtering here prevents the request.
+    """
+    installed = set(getattr(settings, "INSTALLED_APPS", []))
+    apps = [a for a in SPA_APPS if a["django_app"] in installed]
+    if request is not None:
+        try:
+            if not getattr(request.user, "is_superuser", False):
+                apps = [a for a in apps if a["label"] != "executesql"]
+        except Exception:
+            pass
+    return apps
+
+
 @login_required
 def bootstrap_view(request):
     db = getattr(request, "database", DEFAULT_DB_ALIAS)
@@ -211,6 +242,7 @@ def bootstrap_view(request):
         "unread_messages": _unread_messages(request),
         "messages": _flash_messages(request),
         "preferences": _preferences_payload(request),
+        "spa_apps": get_spa_apps(request),
     }
     response = JsonResponse(payload)
     response[MENU_VERSION_HEADER] = str(payload["menu_version"])

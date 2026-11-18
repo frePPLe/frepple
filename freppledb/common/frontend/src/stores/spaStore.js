@@ -30,6 +30,7 @@ export const useSpaStore = defineStore('spa', {
     unreadMessages: 0,
     messages: [],
     preferences: {},
+    spaApps: [],
     reportMeta: {},
     breadcrumbs: initialBreadcrumbs(),
     loaded: false,
@@ -79,6 +80,7 @@ export const useSpaStore = defineStore('spa', {
       this.unreadMessages = data.unread_messages || 0
       this.messages = data.messages || []
       this.preferences = data.preferences || this.preferences || {}
+      this.spaApps = data.spa_apps || data.spaApps || this.spaApps || []
       applyTheme(this.ui.theme)
     },
 
@@ -104,8 +106,13 @@ export const useSpaStore = defineStore('spa', {
         this.menu = data.menu || this.menu
         this.menuVersion = data.menu_version || this.menuVersion
         this.unreadMessages = data.unread_messages ?? this.unreadMessages
+        if (data.spa_apps || data.spaApps) {
+          this.spaApps = data.spa_apps || data.spaApps
+        }
+        return data
       } catch (error) {
         console.warn('Failed to refresh the navigation menu', error)
+        throw error
       }
     },
 

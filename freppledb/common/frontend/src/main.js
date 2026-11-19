@@ -4,6 +4,7 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import { createSpaRouter } from './router'
 import { useSpaStore } from './stores/spaStore'
+import { onJsonResponse } from './api/client'
 import { installRequestRewriter } from './interceptRequests'
 import { tooltip } from '@common/directives/tooltip.js'
 import './assets/spa.css'
@@ -17,6 +18,14 @@ app.use(pinia)
 
 const spa = useSpaStore()
 spa.seedFromWindow(window.__SPA__)
+
+// Keep the navbar in sync with data responses: the backend attaches a fresh
+// menu (and spa apps) whenever our version is stale, so every navigation
+// that fetches data can also update the menu — no extra requests, no polling.
+onJsonResponse((payload, store) => {
+  const target = store || spa
+  if (target && typeof target.syncMenu === 'function') target.syncMenu(payload)
+})
 
 // Load the bootstrap payload before mounting so the router base, theme and
 // menu are known. A failure still mounts the app: the login redirect (401)

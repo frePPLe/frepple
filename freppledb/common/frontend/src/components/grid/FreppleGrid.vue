@@ -397,6 +397,17 @@ function displayGrid() {
     url: dataUrl(),
     datatype: 'json',
     jsonReader: { repeatitems: false },
+    loadBeforeSend: function (xhr) {
+      // Tell the backend which menu version we have, so it can push a
+      // fresh menu together with the data when we are stale.
+      try {
+        if (xhr && store.menuVersion != null) {
+          xhr.setRequestHeader('X-Menu-Version', String(store.menuVersion))
+        }
+      } catch (e) {
+        /* ignore */
+      }
+    },
     colModel: buildColModel(),
     rowNum: props.meta.pagesize,
     rowList: [
@@ -488,6 +499,11 @@ function displayGrid() {
           store.preferences = { ...(store.preferences || {}), [props.meta.reportkey]: data.preferences }
           publishPreferences({ preferences: data.preferences, favorites: (data.preferences.favorites || {}) })
         }
+      } catch (e) { /* ignore */ }
+      // Same mechanism as preferences: a data response can carry a fresher
+      // navigation menu (e.g. after a planning run created new data).
+      try {
+        if (store.syncMenu) store.syncMenu(data)
       } catch (e) { /* ignore */ }
       if (props.meta.message_when_empty) {
         $('#grid_empty_message').remove()

@@ -100,9 +100,13 @@ export const useSpaStore = defineStore('spa', {
       }
     },
 
-    async refreshMenu() {
+    async refreshMenu(signal) {
       try {
-        const data = await apiFetch('/spa/api/bootstrap/', {}, this)
+        const data = await apiFetch(
+          '/spa/api/bootstrap/',
+          signal ? { signal } : {},
+          this,
+        )
         this.menu = data.menu || this.menu
         this.menuVersion = data.menu_version || this.menuVersion
         this.unreadMessages = data.unread_messages ?? this.unreadMessages
@@ -128,6 +132,29 @@ export const useSpaStore = defineStore('spa', {
     setTheme(theme) {
       this.ui = { ...this.ui, theme }
       applyTheme(theme)
+    },
+
+    /**
+     * Apply a menu pushed together with a data response (same mechanism as
+     * the per-report preferences sync). Returns true when the shell state
+     * changed. Best-effort: never throws.
+     */
+    syncMenu(payload) {
+      try {
+        if (!payload || typeof payload !== 'object') return false
+        const version =
+          payload.menu_version != null ? payload.menu_version : payload.menuVersion
+        if (typeof version !== 'number' || !(version > (this.menuVersion || 0))) {
+          return false
+        }
+        if (payload.menu) this.menu = payload.menu
+        this.menuVersion = version
+        const apps = payload.spa_apps || payload.spaApps
+        if (apps) this.spaApps = apps
+        return true
+      } catch {
+        return false
+      }
     },
 
     pushCrumb(title, url) {

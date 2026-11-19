@@ -107,15 +107,33 @@ function sleep(ms) {
 // Retry an async probe until it returns truthy. Backend WSGI reloads and
 // migrations can make requests fail transiently (502/404); those are
 // swallowed and retried until the timeout expires.
-async function pollUntil(probe, { timeout = 60000, interval = 1500 } = {}) {
+//
+// A probe that neither resolves nor rejects (e.g. a request sent into a
+// restarting backend) must not wedge the loop: every attempt is bounded and
+// its fetch aborted, turning a hung request into a normal retry.
+// The poll state machine: stage 1 needs two consecutive confirmations (a
+// worker that has not reloaded yet can still serve the old state once),
+// and the catch block deliberately does NOT refetch (a stale worker would
+// regress the confirmed UI state).
+async function pollUntil(
+  probe,
+  { timeout = 120000, interval = 1500, attemptTimeout = 20000 } = {},
+) {
   const deadline = Date.now() + timeout
   let lastError = null
   for (;;) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null
+    const timer =
+      ctrl && attemptTimeout > 0
+        ? setTimeout(() => ctrl.abort(), attemptTimeout)
+        : null
     try {
-      const result = await probe()
+      const result = await probe(ctrl ? ctrl.signal : undefined)
       if (result) return result
     } catch (e) {
       lastError = e
+    } finally {
+      if (timer) clearTimeout(timer)
     }
     if (Date.now() >= deadline) {
       throw lastError || new Error('Timed out waiting for the server')
@@ -173,13 +191,17 @@ async function updateApp(app, action) {
       { method: 'POST', body: JSON.stringify({ app: app.name, action }) },
       store,
     )
+    // The POST returns just as the backend starts its reload, so polling
+    // immediately would hit the dead window on purpose. Give the server a
+    // head start before the first probe.
+    await sleep(4000)
     // Stage 1: wait until the apps endpoint reflects the change. This
     // survives the transient failures of the backend reload/migrate.
     // Two consecutive confirmations are required: a worker that has not
     // reloaded yet can still serve the old state once.
     let confirmed = 0
-    const data = await pollUntil(async () => {
-      const d = await apiGet('/spa/api/apps/', store)
+    const data = await pollUntil(async (signal) => {
+      const d = await apiGet('/spa/api/apps/', store, signal ? { signal } : {})
       const current = (d.apps || []).find((a) => a.name === app.name)
       if (!current || !!current.installed !== wantInstalled) {
         confirmed = 0
@@ -193,28 +215,22 @@ async function updateApp(app, action) {
     edition.value = data.edition || edition.value
     superuser.value = !!data.superuser
     // Stage 2: refresh the navbar menu and the known SPA apps.
-    await pollUntil(
-      async () => {
-        await store.refreshMenu()
-        return true
-      },
-      { interval: 1500, timeout: 60000 },
-    )
+    await pollUntil(async (signal) => {
+      await store.refreshMenu(signal)
+      return true
+    })
     // Stage 3: sync the client-side route table for SPA apps, without a
     // full page reload.
     if (hasSpaFrontend) {
       if (wantInstalled) {
-        await pollUntil(
-          async () => {
-            const known = (store.spaApps || []).some((a) => a.label === label)
-            if (!known) {
-              await store.refreshMenu()
-              return null
-            }
-            return true
-          },
-          { interval: 1500, timeout: 60000 },
-        )
+        await pollUntil(async (signal) => {
+          const known = (store.spaApps || []).some((a) => a.label === label)
+          if (!known) {
+            await store.refreshMenu(signal)
+            return null
+          }
+          return true
+        })
         await addAppRoutes(label)
       } else {
         removeAppRoutes(label)

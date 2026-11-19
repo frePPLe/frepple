@@ -334,6 +334,17 @@ function displayGrid() {
     url: dataUrl(),
     datatype: 'json',
     jsonReader: { repeatitems: false },
+    loadBeforeSend: function (xhr) {
+      // Tell the backend which menu version we have, so it can push a
+      // fresh menu together with the data when we are stale.
+      try {
+        if (xhr && store.menuVersion != null) {
+          xhr.setRequestHeader('X-Menu-Version', String(store.menuVersion))
+        }
+      } catch (e) {
+        /* ignore */
+      }
+    },
     colModel: buildPivotColModel(),
     rowNum: props.meta.pagesize,
     rowList: [
@@ -456,12 +467,26 @@ function displayGrid() {
           publishPreferences({ preferences: data.preferences, favorites: (data.preferences.favorites || {}) })
         }
       } catch (e) { /* ignore */ }
+      // Same mechanism as preferences: a data response can carry a fresher
+      // navigation menu (e.g. after a planning run created new data).
+      try {
+        if (store.syncMenu) store.syncMenu(data)
+      } catch (e) { /* ignore */ }
       try {
         mountRenderer(renderer, rootEl.value, data)
       } catch (e) {
         console.error('Failed to draw pivot graphs', e)
       }
     }
+  else {
+    // Table mode has no renderer hook: still let pushed menu updates
+    // through, like the preferences sync above.
+    opts.loadComplete = (data) => {
+      try {
+        if (store.syncMenu) store.syncMenu(data)
+      } catch (e) { /* ignore */ }
+    }
+  }
 
   $('#grid').jqGrid(opts)
 

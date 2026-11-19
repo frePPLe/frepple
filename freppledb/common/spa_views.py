@@ -42,6 +42,7 @@ from freppledb.common.spamenus import (
     MENU_VERSION_HEADER,
     build_menu_data,
     get_menu_version,
+    menu_sync_payload,
 )
 from freppledb.webservice.utils import getWebServiceContext
 
@@ -362,6 +363,7 @@ def cockpit_view(request):
         ],
         "currency": settings.CURRENCY,
     }
+    payload.update(menu_sync_payload(request))
     return JsonResponse(payload)
 
 
@@ -404,12 +406,12 @@ def execute_view(request):
         return out
 
     ctx = TaskReport.extra_context(request)
-    return JsonResponse(
-        {
-            "column1": serialize(ctx.get("commandlist1", [])),
-            "column2": serialize(ctx.get("commandlist2", [])),
-        }
-    )
+    payload = {
+        "column1": serialize(ctx.get("commandlist1", [])),
+        "column2": serialize(ctx.get("commandlist2", [])),
+    }
+    payload.update(menu_sync_payload(request))
+    return JsonResponse(payload)
 
 
 @login_required
@@ -420,26 +422,26 @@ def executesql_view(request):
         request.user.getPreference("executesql.executesql", database=request.database)
         or {}
     )
-    return JsonResponse(
-        {
-            "sql": prefs.get("sql", "") or "",
-            "height": prefs.get("height") or None,
-        }
-    )
+    payload = {
+        "sql": prefs.get("sql", "") or "",
+        "height": prefs.get("height") or None,
+    }
+    payload.update(menu_sync_payload(request))
+    return JsonResponse(payload)
 
 
 @login_required
 def apps_view(request):
     from freppledb.common.views import AppsView
 
-    return JsonResponse(
-        {
-            "title": str(_("apps")),
-            "edition": "%s %s" % (edition, __version__),
-            "superuser": bool(request.user.is_superuser),
-            "apps": AppsView.build_app_list(),
-        }
-    )
+    payload = {
+        "title": str(_("apps")),
+        "edition": "%s %s" % (edition, __version__),
+        "superuser": bool(request.user.is_superuser),
+        "apps": AppsView.build_app_list(),
+    }
+    payload.update(menu_sync_payload(request))
+    return JsonResponse(payload)
 
 
 @login_required
@@ -466,7 +468,9 @@ def reportmanager_view(request):
     can_edit = request.user.has_perm(
         "reportmanager.add_sqlreport"
     ) or request.user.has_perm("reportmanager.change_sqlreport")
-    return JsonResponse({"report": report, "can_edit": bool(can_edit)})
+    payload = {"report": report, "can_edit": bool(can_edit)}
+    payload.update(menu_sync_payload(request))
+    return JsonResponse(payload)
 
 
 @login_required
@@ -530,24 +534,24 @@ def inbox_view(request):
             }
         )
 
-    return JsonResponse(
-        {
-            "unread": unread,
-            "empty": empty,
-            "page": page.number,
-            "num_pages": paginator.num_pages,
-            "has_previous": page.has_previous(),
-            "has_next": page.has_next(),
-            "previous_page_number": page.previous_page_number()
-            if page.has_previous()
-            else 1,
-            "next_page_number": page.next_page_number()
-            if page.has_next()
-            else paginator.num_pages,
-            "page_range": list(paginator.page_range),
-            "messages": messages_payload,
-        }
-    )
+    payload = {
+        "unread": unread,
+        "empty": empty,
+        "page": page.number,
+        "num_pages": paginator.num_pages,
+        "has_previous": page.has_previous(),
+        "has_next": page.has_next(),
+        "previous_page_number": page.previous_page_number()
+        if page.has_previous()
+        else 1,
+        "next_page_number": page.next_page_number()
+        if page.has_next()
+        else paginator.num_pages,
+        "page_range": list(paginator.page_range),
+        "messages": messages_payload,
+    }
+    payload.update(menu_sync_payload(request))
+    return JsonResponse(payload)
 
 
 def shell_view(request, subpath=None):

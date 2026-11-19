@@ -20,6 +20,32 @@ function loginUrl() {
 }
 
 /**
+ * Handlers invoked with every parsed JSON payload, e.g. to keep shell-level
+ * caches (navigation menu) in sync with data the backend already computed.
+ * Handlers must be best-effort: exceptions are swallowed by the caller.
+ */
+const jsonResponseHandlers = []
+
+export function onJsonResponse(handler) {
+  if (typeof handler === 'function') jsonResponseHandlers.push(handler)
+  return () => {
+    const i = jsonResponseHandlers.indexOf(handler)
+    if (i !== -1) jsonResponseHandlers.splice(i, 1)
+  }
+}
+
+function notifyJsonResponse(payload, store) {
+  if (!payload || typeof payload !== 'object') return
+  for (const handler of jsonResponseHandlers.slice()) {
+    try {
+      handler(payload, store)
+    } catch {
+      /* best-effort only */
+    }
+  }
+}
+
+/**
  * Fetch a backend path (absolute, starting with "/") honoring the current
  * scenario prefix held by the bootstrap store.
  *
@@ -32,6 +58,12 @@ export async function apiFetch(path, options = {}, store = null) {
   const url = prefix + path
   const method = (options.method || 'GET').toUpperCase()
   const headers = { 'X-Requested-With': 'XMLHttpRequest', ...(options.headers || {}) }
+
+  // Tell the backend which menu version we have, so it can push a fresh
+  // menu together with the data when we are stale (no polling needed).
+  if (store && store.menuVersion != null && !headers['X-Menu-Version']) {
+    headers['X-Menu-Version'] = String(store.menuVersion)
+  }
 
   if (options.body && !headers['Content-Type'] && typeof options.body === 'string') {
     headers['Content-Type'] = 'application/json'
@@ -60,7 +92,11 @@ export async function apiFetch(path, options = {}, store = null) {
   }
 
   const contentType = response.headers.get('content-type') || ''
-  if (contentType.includes('application/json')) return response.json()
+  if (contentType.includes('application/json')) {
+    const payload = await response.json()
+    notifyJsonResponse(payload, store)
+    return payload
+  }
   return response.text()
 }
 

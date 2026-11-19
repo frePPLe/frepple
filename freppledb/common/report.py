@@ -44,6 +44,8 @@ import logging
 import math
 import operator
 import json
+
+from django.core.serializers.json import DjangoJSONEncoder
 import random
 import re
 from time import timezone, localtime, sleep
@@ -2025,6 +2027,20 @@ class GridReport(View):
                 yield '"preferences":%s,\n' % json.dumps(_prefs)
             except Exception:
                 pass
+        # Embed the menu so the SPA navbar stays in sync without separate
+        # API calls. The menu is only attached when the client is stale.
+        try:
+            from freppledb.common.spamenus import menu_sync_payload
+
+            _menu = menu_sync_payload(request)
+            yield '"menu_version":%d,\n' % _menu["menu_version"]
+            if "menu" in _menu:
+                yield '"menu":%s,\n' % json.dumps(_menu["menu"], cls=DjangoJSONEncoder)
+                yield '"spa_apps":%s,\n' % json.dumps(
+                    _menu.get("spa_apps", []), cls=DjangoJSONEncoder
+                )
+        except Exception:
+            pass
         if hasattr(cls, "extraJSON"):
             # Hook to insert extra fields to the json
             tmp = cls.extraJSON(request)
@@ -4024,6 +4040,20 @@ class GridPivot(GridReport):
                 yield '"preferences":%s,\n' % json.dumps(_prefs)
             except Exception:
                 pass
+        # Embed the menu so the SPA navbar stays in sync without separate
+        # API calls. The menu is only attached when the client is stale.
+        try:
+            from freppledb.common.spamenus import menu_sync_payload
+
+            _menu = menu_sync_payload(request)
+            yield '"menu_version":%d,\n' % _menu["menu_version"]
+            if "menu" in _menu:
+                yield '"menu":%s,\n' % json.dumps(_menu["menu"], cls=DjangoJSONEncoder)
+                yield '"spa_apps":%s,\n' % json.dumps(
+                    _menu.get("spa_apps", []), cls=DjangoJSONEncoder
+                )
+        except Exception:
+            pass
 
         yield '"rows":[\n'
 

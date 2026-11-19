@@ -261,7 +261,11 @@ MEDIA_EXTENSIONS = (
 # Number of seconds a browser can cache uploaded content
 MEDIA_MAX_AGE = 12 * 3600
 
-LOGOUT_REDIRECT_URL = "/data/login/"
+# Default login page. Projects overriding authentication (e.g. Auth0/Entra)
+# set LOGIN_URL in djangosettings.py; get_login_url() in
+# freppledb/common/middleware.py respects that override.
+LOGIN_URL = "/data/login/"
+LOGIN_REDIRECT_URL = "/"
 
 # Mail settings
 # DEFAULT_FROM_EMAIL #if not pass from_email to send_mail func.

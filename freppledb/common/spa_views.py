@@ -28,6 +28,7 @@ SPA shell views.
 from django.conf import settings
 from django.contrib import messages as django_messages
 from django.contrib.auth.decorators import login_required
+from django.contrib.admin.views.decorators import staff_member_required
 from django.db import DEFAULT_DB_ALIAS
 from django.http import HttpResponseNotAllowed, HttpResponseRedirect, JsonResponse
 from django.shortcuts import render
@@ -554,6 +555,7 @@ def inbox_view(request):
     return JsonResponse(payload)
 
 
+@staff_member_required
 def shell_view(request, subpath=None):
     db = getattr(request, "database", DEFAULT_DB_ALIAS)
     return render(

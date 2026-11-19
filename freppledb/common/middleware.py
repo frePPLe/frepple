@@ -49,12 +49,49 @@ from django.utils import translation, timezone
 from django.utils.translation import get_supported_language_variant
 from django.utils.translation import gettext_lazy as _
 
+from urllib.parse import urlparse
+
 from freppledb.common.models import User, APIKey
 from freppledb.common.utils import get_databases
 
 import logging
 
 logger = logging.getLogger(__name__)
+
+
+def get_login_url(next_url=None):
+    """Single source of truth for the login URL.
+
+    Prefers an explicit LOGIN_URL override (e.g. Auth0/Entra docs), else
+    falls back to the admin login (which serves /data/login/).
+    The base carries no scenario prefix; `next_url` already does.
+    """
+    from django.shortcuts import resolve_url
+    from django.urls import NoReverseMatch, reverse
+
+    base = None
+    cfg = getattr(settings, "LOGIN_URL", None)
+    if cfg and cfg != "/accounts/login/":
+        try:
+            base = resolve_url(cfg)
+        except Exception:
+            base = cfg
+    if not base:
+        for name in ("data:login", "admin:login"):
+            try:
+                base = reverse(name)
+                break
+            except NoReverseMatch:
+                continue
+    if not base:
+        base = "/data/login/"
+    if next_url:
+        return f"{base}?{urlencode({'next': next_url})}"
+    return base
+
+
+def get_login_path():
+    return urlparse(get_login_url()).path
 
 
 # Context variables make the current request and database visible throughout the application.
@@ -238,7 +275,7 @@ class MultiDBMiddleware:
                                 if params:
                                     next += f"?{params.urlencode()}"
                                 return HttpResponseRedirect(
-                                    f"/data/login/?{urlencode({"next": next})}"
+                                    get_login_url(next)
                                 )
                             except jwt.exceptions.InvalidTokenError as e:
                                 pass
@@ -272,7 +309,7 @@ class MultiDBMiddleware:
                                 messages.add_message(
                                     request, messages.ERROR, "Unknown user"
                                 )
-                                return HttpResponseRedirect("/data/login/")
+                                return HttpResponseRedirect(get_login_url())
                     else:
                         # Not a JWT token. Might be an APIKey.
                         try:
@@ -322,12 +359,36 @@ class MultiDBMiddleware:
                         _("Your session has expired. Please login again to continue."),
                     )
                     if request.headers.get("x-requested-with") == "XMLHttpRequest":
-                        return HttpResponse(
+                        resp = HttpResponse(
                             status=401,
                             content=_(
                                 "Your session has expired. Please login again to continue."
                             ),
                         )
+                        # Backend owns the login URL: point XHR callers at it.
+                        # Prefer the page (Referer) for ?next=, else the API url.
+                        try:
+                            ref = request.headers.get("referer")
+                            if ref:
+                                rp = urlparse(ref)
+                                host = request.get_host().split(":")[0]
+                                if rp.netloc.split(":")[0] in ("", host):
+                                    nxt = rp.path
+                                    if rp.query:
+                                        nxt += f"?{rp.query}"
+                                else:
+                                    nxt = None
+                            else:
+                                nxt = None
+                        except Exception:
+                            nxt = None
+                        if not nxt:
+                            nxt = f"{request.prefix}{request.path}"
+                            qs = request.META.get("QUERY_STRING", "")
+                            if qs:
+                                nxt += f"?{qs}"
+                        resp["X-Login-URL"] = get_login_url(nxt)
+                        return resp
                     else:
                         return HttpResponseRedirect(request.path_info)
                 else:
@@ -370,7 +431,7 @@ class MultiDBMiddleware:
                     request.database == DEFAULT_DB_ALIAS
                     and request.path
                     in (
-                        "/data/login/",
+                        get_login_path(),
                         "/accounts/logout/",
                         "/data/logout/",
                         "/data/jsi18n/",
@@ -406,6 +467,22 @@ class MultiDBMiddleware:
 
         # Request processing
         response = self.get_response(request)
+        if (
+            request.headers.get("x-requested-with") == "XMLHttpRequest"
+            and response.status_code in (302, 303)
+        ):
+            # Auth redirects must not be silently followed by fetch:
+            # surface them as 401 with the backend-owned login URL.
+            try:
+                loc = response.get("Location", "")
+                if loc and urlparse(loc).path == get_login_path():
+                    conv = HttpResponse(status=401)
+                    conv["X-Login-URL"] = loc
+                    if not response.streaming:
+                        _request_ctxvar.set(None)
+                    return conv
+            except Exception:
+                pass
         if not response.streaming:
             # Note: Streaming response get the request field cleared in the
             # request_finished signal handler

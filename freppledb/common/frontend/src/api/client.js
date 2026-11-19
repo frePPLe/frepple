@@ -15,10 +15,6 @@ export function getCsrfToken() {
   return ''
 }
 
-function loginUrl() {
-  return '/data/login/?next=' + encodeURIComponent(location.pathname + location.search)
-}
-
 /**
  * Handlers invoked with every parsed JSON payload, e.g. to keep shell-level
  * caches (navigation menu) in sync with data the backend already computed.
@@ -80,8 +76,22 @@ export async function apiFetch(path, options = {}, store = null) {
   })
 
   if (response.status === 401) {
-    window.location.href = loginUrl()
+    // Session expired. The backend owns the login URL: prefer the
+    // X-Login-URL header when present, else reload so a full navigation
+    // lets the server 302 to login with the correct ?next=<page>.
+    const target = response.headers.get('X-Login-URL')
+    if (target) window.location.href = target
+    else window.location.reload()
     throw new Error('Session expired')
+  }
+  if (response.redirected) {
+    // A login redirect fetch silently followed (HTML login page instead
+    // of the expected payload): reload so the server redirect wins.
+    const ct = (response.headers.get('content-type') || '').toLowerCase()
+    if (ct.includes('text/html')) {
+      window.location.reload()
+      throw new Error('Session expired')
+    }
   }
   if (!response.ok) {
     const detail = await response.text().catch(() => '')

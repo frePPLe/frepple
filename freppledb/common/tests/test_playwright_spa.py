@@ -251,32 +251,42 @@ class VueSpaExecuteTest(VueSpaBaseTest):
         self.assertEqual(
             self.page.locator("#loaddatafile").input_value(), "manufacturing_demo"
         )
-        # Clicking launch submits the same form POST as the Django page.
-        # Fulfill locally: the parity under test is the request contract,
-        # without running the real load (which would wipe the test database).
+        # Clicking launch submits the same form POST as the Django page, but
+        # stays in the SPA: no navigation, the grid and cards refresh in
+        # place. Fulfill locally: the parity under test is the request
+        # contract, without running the real load (which would wipe the
+        # test database).
         captured = {}
 
         def fulfill(route):
             request = route.request
             captured["url"] = request.url
             captured["method"] = request.method
-            captured["data"] = request.post_data or ""
+            try:
+                captured["data"] = request.post_data_buffer.decode("utf-8", "ignore")
+            except Exception:
+                captured["data"] = request.post_data or ""
             route.fulfill(status=200, content_type="text/plain", body="OK")
 
         self.page.route("**/execute/launch/loaddata/", fulfill)
         try:
-            with self.page.expect_navigation(timeout=20000):
+            url_before = self.page.url
+            with self.page.expect_request("**/execute/launch/loaddata/"):
                 self.page.locator("#load").click()
         finally:
             self.page.unroute("**/execute/launch/loaddata/")
+        self.assertEqual(
+            self.page.url, url_before, "launch must not navigate away (SPA)"
+        )
         self.assertTrue(
             captured.get("url", "").endswith("/execute/launch/loaddata/"),
             "launch must POST to the same URL as the Django page",
         )
         self.assertEqual(captured.get("method"), "POST")
-        fields = parse_qs(captured.get("data", ""))
-        self.assertEqual(fields.get("fixture"), ["manufacturing_demo"])
-        self.assertIn("csrfmiddlewaretoken", fields)
+        data = captured.get("data", "")
+        self.assertIn('name="fixture"', data)
+        self.assertIn("manufacturing_demo", data)
+        self.assertIn("csrfmiddlewaretoken", data)
 
     def test_execute_renders_grid_and_commands(self):
         meta = self.meta("/execute/")

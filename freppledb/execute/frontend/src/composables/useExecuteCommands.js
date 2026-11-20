@@ -256,7 +256,7 @@ function downloadFromFolder(store, folder, filename) {
 
 export function useExecuteCommands(options = {}) {
   const store = useSpaStore()
-  const { onDataChanged } = options
+  const { onDataChanged, onCommandsChanged } = options
 
   const dialog = reactive({
     visible: false,
@@ -1022,6 +1022,40 @@ export function useExecuteCommands(options = {}) {
     if (card && card.querySelector('[data-email-file]')) validateEmailReport(card)
   }
 
+  function onCommandSubmit(event) {
+    const form = event.target
+    if (!form || form.tagName !== 'FORM') return
+    // Inline onsubmit guards (e.g. the empty-dataset check) already vetoed.
+    if (event.defaultPrevented) return
+    // The workbook export returns a spreadsheet file: only a native submit
+    // triggers the browser download.
+    if (form.action.includes('/execute/launch/exportworkbook/')) return
+    event.preventDefault()
+    fetch(form.action, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+        'X-CSRFToken': getCsrfToken(),
+      },
+      body: new FormData(form, event.submitter || undefined),
+    })
+      .then(async (response) => {
+        if (response.status === 401) {
+          window.location.reload()
+          return
+        }
+        if (!response.ok) {
+          throw new Error(
+            await response.text().catch(() => `Request failed (${response.status})`)
+          )
+        }
+        if (onDataChanged) onDataChanged()
+        if (onCommandsChanged) onCommandsChanged()
+      })
+      .catch((e) => alertDialog(t('Error'), (e && e.message) || String(e), 'error'))
+  }
+
   function onCommandDragOver(event) {
     const target = event.target
     if (!target || !target.closest) return
@@ -1072,6 +1106,7 @@ export function useExecuteCommands(options = {}) {
     onCommandClick,
     onCommandChange,
     onCommandInput,
+    onCommandSubmit,
     onCommandDragOver,
     onCommandDragEnter,
     onCommandDragLeave,

@@ -31,7 +31,7 @@
           {{ t("Sorry, You don't have any execute permissions...") }}
         </div>
       </div>
-      <div v-else class="row mb-2" id="commandlist" @click="onCommandClick" @change="onCommandChange" @input="onCommandInput" @dragover="onCommandDragOver" @dragenter="onCommandDragEnter" @dragleave="onCommandDragLeave" @drop="onCommandDrop">
+      <div v-else class="row mb-2" id="commandlist" @click="onCommandClick" @change="onCommandChange" @input="onCommandInput" @submit="onCommandSubmit" @dragover="onCommandDragOver" @dragenter="onCommandDragEnter" @dragleave="onCommandDragLeave" @drop="onCommandDrop">
         <div
           v-for="col in ['column1', 'column2']"
           :key="col"
@@ -124,12 +124,13 @@ const {
   onCommandClick,
   onCommandChange,
   onCommandInput,
+  onCommandSubmit,
   onCommandDragOver,
   onCommandDragEnter,
   onCommandDragLeave,
   onCommandDrop,
   setModelDependencies,
-} = useExecuteCommands({ onDataChanged: refreshGrid })
+} = useExecuteCommands({ onDataChanged: refreshGrid, onCommandsChanged: loadCommands })
 
 // The execute screen shows a grid: the metadata and the preferences of the
 // report are resolved by the shared report screen.

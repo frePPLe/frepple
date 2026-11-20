@@ -1,76 +1,76 @@
-import { reactive as $e, computed as Ne, openBlock as w, createElementBlock as S, createVNode as ee, Transition as Ee, withCtx as be, createElementVNode as x, normalizeClass as Ie, toDisplayString as _, createCommentVNode as L, normalizeStyle as Pe, renderSlot as Ce, ref as pe, onMounted as Ve, onBeforeUnmount as Ue, resolveDirective as je, unref as f, createBlock as Xe, createTextVNode as We, withModifiers as qe, Fragment as ye, withDirectives as Ae, renderList as De, vShow as Ye } from "vue";
-import { useSpaStore as Te, apiFetch as J, t as k, getCsrfToken as K, apiPost as ge, useReportScreen as Ge, NotFound as Qe, capfirst as F, FreppleGrid as Je } from "@spa";
+import { reactive as $e, computed as Ne, openBlock as w, createElementBlock as S, createVNode as ee, Transition as Ee, withCtx as be, createElementVNode as k, normalizeClass as Ie, toDisplayString as _, createCommentVNode as L, normalizeStyle as Pe, renderSlot as qe, ref as pe, onMounted as Ve, onBeforeUnmount as Ue, resolveDirective as je, unref as f, createBlock as Xe, createTextVNode as We, withModifiers as Ce, Fragment as ye, withDirectives as Ae, renderList as De, vShow as Ye } from "vue";
+import { useSpaStore as Te, apiFetch as J, t as x, getCsrfToken as K, apiPost as ge, useReportScreen as Ge, NotFound as Qe, capfirst as M, FreppleGrid as Je } from "@spa";
 let Re = {};
-function D(n) {
-  return n && n.closest ? n.closest("#commandlist .card") : null;
+function D(s) {
+  return s && s.closest ? s.closest("#commandlist .card") : null;
 }
-function Ke(n) {
-  const r = document.querySelector("#entity span");
-  r && (r.textContent = n);
+function Ke(s) {
+  const l = document.querySelector("#entity span");
+  l && (l.textContent = s);
   const d = document.getElementById("loaddatafile");
-  d && (d.value = n);
+  d && (d.value = s);
 }
-function Ze(n, r) {
+function Ze(s, l) {
   const d = document.querySelector("#weekstart1 span");
-  d && (d.textContent = n);
-  const i = document.getElementById("weekstart");
-  i && (i.value = String(r));
+  d && (d.textContent = s);
+  const c = document.getElementById("weekstart");
+  c && (c.value = String(l));
 }
-function et(n, r) {
-  if (n.classList.contains("chck_all")) {
-    const d = n.getAttribute("name"), i = d === "alldata" ? "data" : d === "alladmin" ? "admin" : null;
-    return i ? (r.querySelectorAll(`.chck_entity[data-tables="${i}"]`).forEach((m) => {
-      m.checked = n.checked;
+function et(s, l) {
+  if (s.classList.contains("chck_all")) {
+    const d = s.getAttribute("name"), c = d === "alldata" ? "data" : d === "alladmin" ? "admin" : null;
+    return c ? (l.querySelectorAll(`.chck_entity[data-tables="${c}"]`).forEach((m) => {
+      m.checked = s.checked;
     }), !0) : !1;
   }
-  if (n.classList.contains("chck_entity")) {
-    const d = n.getAttribute("data-tables"), i = [...r.querySelectorAll(`.chck_entity[data-tables="${d}"]`)], m = r.querySelector(
+  if (s.classList.contains("chck_entity")) {
+    const d = s.getAttribute("data-tables"), c = [...l.querySelectorAll(`.chck_entity[data-tables="${d}"]`)], m = l.querySelector(
       `.chck_all[name="${d === "data" ? "alldata" : "alladmin"}"]`
     );
-    return m && (m.checked = i.length > 0 && i.every((g) => g.checked)), !0;
+    return m && (m.checked = c.length > 0 && c.every((g) => g.checked)), !0;
   }
   return !1;
 }
-function _e(n) {
-  const r = n.querySelector("#erase");
-  if (!r) return;
-  const d = n.querySelector(".empty_entity[data-tables='data']:checked") || n.querySelector(".empty_entity[data-tables='admin']:checked") || n.querySelector(".empty_entity[data-tables='archive']:checked");
-  r.disabled = !d;
+function _e(s) {
+  const l = s.querySelector("#erase");
+  if (!l) return;
+  const d = s.querySelector(".empty_entity[data-tables='data']:checked") || s.querySelector(".empty_entity[data-tables='admin']:checked") || s.querySelector(".empty_entity[data-tables='archive']:checked");
+  l.disabled = !d;
 }
-function Fe(n, r, d = /* @__PURE__ */ new Set()) {
-  if (d.has(r)) return;
-  d.add(r);
-  const i = Re[r] || [];
-  if (!i.length) return;
-  const m = [...n.querySelectorAll(".empty_entity[data-tables='data']")].filter(
-    (g) => i.indexOf(g.value) >= 0
+function Fe(s, l, d = /* @__PURE__ */ new Set()) {
+  if (d.has(l)) return;
+  d.add(l);
+  const c = Re[l] || [];
+  if (!c.length) return;
+  const m = [...s.querySelectorAll(".empty_entity[data-tables='data']")].filter(
+    (g) => c.indexOf(g.value) >= 0
   );
   m.forEach((g) => {
     g.checked = !0;
-  }), m.forEach((g) => Fe(n, g.value, d));
+  }), m.forEach((g) => Fe(s, g.value, d));
 }
-function tt(n, r) {
-  if (n.classList.contains("empty_all")) {
-    const d = n.getAttribute("name"), i = d === "alldata" ? "data" : d === "alladmin" ? "admin" : d === "allhistory" ? "archive" : null;
-    return i ? (r.querySelectorAll(`.empty_entity[data-tables="${i}"]`).forEach((m) => {
-      m.checked = n.checked;
-    }), _e(r), !0) : !1;
+function tt(s, l) {
+  if (s.classList.contains("empty_all")) {
+    const d = s.getAttribute("name"), c = d === "alldata" ? "data" : d === "alladmin" ? "admin" : d === "allhistory" ? "archive" : null;
+    return c ? (l.querySelectorAll(`.empty_entity[data-tables="${c}"]`).forEach((m) => {
+      m.checked = s.checked;
+    }), _e(l), !0) : !1;
   }
-  if (n.classList.contains("empty_entity")) {
-    const d = n.getAttribute("data-tables"), i = d === "data" ? "alldata" : d === "admin" ? "alladmin" : "allhistory", m = [...r.querySelectorAll(`.empty_entity[data-tables="${d}"]`)], g = r.querySelector(`.empty_all[name="${i}"]`);
-    if (g && (g.checked = m.length > 0 && m.every((v) => v.checked)), n.checked && d === "data") {
-      const v = n.getAttribute("id") || "";
-      Fe(r, v.substring(6));
+  if (s.classList.contains("empty_entity")) {
+    const d = s.getAttribute("data-tables"), c = d === "data" ? "alldata" : d === "admin" ? "alladmin" : "allhistory", m = [...l.querySelectorAll(`.empty_entity[data-tables="${d}"]`)], g = l.querySelector(`.empty_all[name="${c}"]`);
+    if (g && (g.checked = m.length > 0 && m.every((v) => v.checked)), s.checked && d === "data") {
+      const v = s.getAttribute("id") || "";
+      Fe(l, v.substring(6));
     }
-    return _e(r), !0;
+    return _e(l), !0;
   }
   return !1;
 }
 const ot = /^([\w+-.%]+@[\w-.]+\.[A-Za-z]{2,},?)+$/;
-function Me(n) {
-  const d = [...n.querySelectorAll("[data-email-file]")].filter((C) => C.checked).map((C) => C.getAttribute("data-email-file")), i = n.querySelector("#report");
-  i && (i.value = d.join(","));
-  const m = n.querySelector("#emails"), g = n.querySelector("#emailreport");
+function Me(s) {
+  const d = [...s.querySelectorAll("[data-email-file]")].filter((C) => C.checked).map((C) => C.getAttribute("data-email-file")), c = s.querySelector("#report");
+  c && (c.value = d.join(","));
+  const m = s.querySelector("#emails"), g = s.querySelector("#emailreport");
   if (!m || !g) return;
   const v = m.value !== "" && ot.test(m.value);
   m.setAttribute(
@@ -91,59 +91,59 @@ function Me(n) {
     }
   g.disabled = !(d.length > 0 && v);
 }
-function nt(n, r) {
-  if (!r.querySelector("#emails")) return !1;
-  const d = r.querySelectorAll("[data-email-file]");
+function nt(s, l) {
+  if (!l.querySelector("#emails")) return !1;
+  const d = l.querySelectorAll("[data-email-file]");
   if (!d.length) return !1;
-  if (n.id === "allcheckboxes")
-    d.forEach((i) => {
-      i.checked = n.checked;
+  if (s.id === "allcheckboxes")
+    d.forEach((c) => {
+      c.checked = s.checked;
     });
-  else if (n.hasAttribute("data-email-file")) {
-    const i = r.querySelector("#allcheckboxes");
-    i && (i.checked = [...d].every((m) => m.checked));
+  else if (s.hasAttribute("data-email-file")) {
+    const c = l.querySelector("#allcheckboxes");
+    c && (c.checked = [...d].every((m) => m.checked));
   } else
     return !1;
-  return Me(r), !0;
+  return Me(l), !0;
 }
-function at(n, r) {
-  if (!r.querySelector("#upload_report")) return !1;
-  const d = r.querySelectorAll("[data-upload-file]");
+function at(s, l) {
+  if (!l.querySelector("#upload_report")) return !1;
+  const d = l.querySelectorAll("[data-upload-file]");
   if (!d.length) return !1;
-  if (n.id === "upload_allcheckboxes")
+  if (s.id === "upload_allcheckboxes")
     d.forEach((v) => {
-      v.checked = n.checked;
+      v.checked = s.checked;
     });
-  else if (n.hasAttribute("data-upload-file")) {
-    const v = r.querySelector("#upload_allcheckboxes");
+  else if (s.hasAttribute("data-upload-file")) {
+    const v = l.querySelector("#upload_allcheckboxes");
     v && (v.checked = [...d].every((E) => E.checked));
   } else
     return !1;
-  const i = [...d].filter((v) => v.checked).map((v) => v.getAttribute("data-upload-file")), m = r.querySelector("#upload_report");
-  m && (m.value = i.join(","));
-  const g = r.querySelector("#uploadreport");
-  return g && (g.disabled = i.length === 0), !0;
+  const c = [...d].filter((v) => v.checked).map((v) => v.getAttribute("data-upload-file")), m = l.querySelector("#upload_report");
+  m && (m.value = c.join(","));
+  const g = l.querySelector("#uploadreport");
+  return g && (g.disabled = c.length === 0), !0;
 }
-function O(n) {
-  const r = document.getElementById("scenariotoast");
-  if (!r) return;
-  const d = r.querySelector("span");
-  d && (d.textContent = n);
-  const i = window.bootstrap && window.bootstrap.Toast;
-  if (i)
+function N(s) {
+  const l = document.getElementById("scenariotoast");
+  if (!l) return;
+  const d = l.querySelector("span");
+  d && (d.textContent = s);
+  const c = window.bootstrap && window.bootstrap.Toast;
+  if (c)
     try {
-      i.getOrCreateInstance(r, { delay: 5e3 }).show();
+      c.getOrCreateInstance(l, { delay: 5e3 }).show();
     } catch {
     }
 }
-function he(n) {
-  return !n || n === "default" ? "" : `/${n}`;
+function he(s) {
+  return !s || s === "default" ? "" : `/${s}`;
 }
-function Z(n, r) {
+function Z(s, l) {
   const d = new URLSearchParams();
-  for (const [i, m] of Object.entries(r))
-    m != null && d.append(i, m);
-  return fetch(n, {
+  for (const [c, m] of Object.entries(l))
+    m != null && d.append(c, m);
+  return fetch(s, {
     method: "POST",
     credentials: "same-origin",
     headers: {
@@ -153,22 +153,22 @@ function Z(n, r) {
     body: d
   });
 }
-async function Le(n, r) {
-  const d = r && r.prefix || "", i = await Z(`${d}/execute/scenario_${n}/`, {}).catch(
+async function Le(s, l) {
+  const d = l && l.prefix || "", c = await Z(`${d}/execute/scenario_${s}/`, {}).catch(
     () => null
   );
-  if (i && i.status === 401) {
+  if (c && c.status === 401) {
     window.location.reload();
     return;
   }
-  i && i.ok ? (O(`Launched ${n} scenario task`), window.setTimeout(() => window.location.reload(), 1e3)) : O(`An error occurred while ${n}ing scenario`);
+  c && c.ok ? (N(`Launched ${s} scenario task`), window.setTimeout(() => window.location.reload(), 1e3)) : N(`An error occurred while ${s}ing scenario`);
 }
-function Be(n, r, d) {
-  const i = n && n.prefix || "", m = d === void 0 ? `${i}/execute/downloadfromfolder/${r}/` : `${i}/execute/downloadfromfolder/${r}/${encodeURIComponent(d)}/`;
+function Be(s, l, d) {
+  const c = s && s.prefix || "", m = d === void 0 ? `${c}/execute/downloadfromfolder/${l}/` : `${c}/execute/downloadfromfolder/${l}/${encodeURIComponent(d)}/`;
   window.open(m, "_blank");
 }
-function st(n = {}) {
-  const r = Te(), { onDataChanged: d } = n, i = $e({
+function st(s = {}) {
+  const l = Te(), { onDataChanged: d } = s, c = $e({
     visible: !1,
     title: "",
     message: "",
@@ -177,33 +177,33 @@ function st(n = {}) {
     resolve: null
   });
   function m(o, e, t = "error") {
-    i.title = o, i.message = e, i.type = t, i.confirmMode = !1, i.resolve = null, i.visible = !0;
+    c.title = o, c.message = e, c.type = t, c.confirmMode = !1, c.resolve = null, c.visible = !0;
   }
   function g(o, e) {
     return new Promise((t) => {
-      i.title = o, i.message = e, i.type = "warning", i.confirmMode = !0, i.resolve = t, i.visible = !0;
+      c.title = o, c.message = e, c.type = "warning", c.confirmMode = !0, c.resolve = t, c.visible = !0;
     });
   }
   function v(o) {
-    if (i.visible = !1, i.resolve) {
-      const e = i.resolve;
-      i.resolve = null, e(!!o);
+    if (c.visible = !1, c.resolve) {
+      const e = c.resolve;
+      c.resolve = null, e(!!o);
     }
   }
   function E() {
     return {
-      url: `${r && r.prefix || ""}/execute/launch/importworkbook/`,
+      url: `${l && l.prefix || ""}/execute/launch/importworkbook/`,
       success(e) {
         const t = document.getElementById("uploadResponse");
         t && (t.innerHTML = e, t.getAttribute("data-scrolled") !== "true" && (t.scrollTop = t.scrollHeight - t.clientHeight));
-        const s = document.getElementById("cancelbutton");
-        s && (s.textContent = k("Close"));
-        const a = document.getElementById("importbutton");
-        a && (a.style.display = "none");
+        const n = document.getElementById("cancelbutton");
+        n && (n.textContent = x("Close"));
+        const r = document.getElementById("importbutton");
+        r && (r.style.display = "none");
         const u = document.getElementById("animatedcog");
         u && (u.style.visibility = "hidden");
-        const l = document.getElementById("cancelimportbutton");
-        l && (l.style.display = "none");
+        const a = document.getElementById("cancelimportbutton");
+        a && (a.style.display = "none");
         const p = document.getElementById("copytoclipboard");
         p && document.queryCommandSupported && document.queryCommandSupported("copy") && (p.style.display = ""), d && d();
       },
@@ -212,10 +212,10 @@ function st(n = {}) {
           const t = document.getElementById("uploadResponse");
           if (!t || !e.currentTarget) return;
           t.innerHTML = e.currentTarget.response;
-          const s = t.querySelectorAll(".recordcount"), a = s[s.length - 1], u = t.querySelectorAll("[data-cnt]"), l = u[u.length - 1];
-          a && l && (a.textContent = k("%s records processed").replace(
+          const n = t.querySelectorAll(".recordcount"), r = n[n.length - 1], u = t.querySelectorAll("[data-cnt]"), a = u[u.length - 1];
+          r && a && (r.textContent = x("%s records processed").replace(
             "%s",
-            l.getAttribute("data-cnt")
+            a.getAttribute("data-cnt")
           )), t.getAttribute("data-scrolled") !== "true" && (t.setAttribute("data-scrolled", t.scrollHeight - t.clientHeight), t.scrollTop = t.scrollHeight - t.clientHeight);
         }
       },
@@ -226,10 +226,10 @@ function st(n = {}) {
         }
         const t = document.getElementById("cancelimportbutton");
         t && (t.style.display = "none");
-        const s = document.getElementById("copytoclipboard");
-        s && (s.style.display = "");
-        const a = document.getElementById("animatedcog");
-        a && (a.style.visibility = "hidden");
+        const n = document.getElementById("copytoclipboard");
+        n && (n.style.display = "");
+        const r = document.getElementById("animatedcog");
+        r && (r.style.visibility = "hidden");
         const u = document.getElementById("uploadResponse");
         u && (u.scrollTop = u.scrollHeight);
       }
@@ -237,56 +237,56 @@ function st(n = {}) {
   }
   async function C(o, e) {
     if (!e || !e.length) return;
-    const t = o.querySelector("#fileuploadform"), s = o.querySelector("#fileuploadlabel"), a = o.querySelector("#fileuploadmsg1"), u = o.querySelector("#fileuploadmsg2"), l = o.querySelector("#fileuploadmsg3"), p = new FormData(t || void 0);
+    const t = o.querySelector("#fileuploadform"), n = o.querySelector("#fileuploadlabel"), r = o.querySelector("#fileuploadmsg1"), u = o.querySelector("#fileuploadmsg2"), a = o.querySelector("#fileuploadmsg3"), p = new FormData(t || void 0);
     if (t) {
       const y = t.querySelector("#fileupload");
       y && y.files && y.files.length && p.delete("fileupload");
     }
     for (const y of e) p.append(y.name, y);
-    if (s && s.classList.add("d-none"), e.length === 1 && a) {
-      const y = a.querySelector("span");
-      y && (y.textContent = k("Uploading file %s").replace("%s", e[0].name)), a.classList.remove("d-none");
+    if (n && n.classList.add("d-none"), e.length === 1 && r) {
+      const y = r.querySelector("span");
+      y && (y.textContent = x("Uploading file %s").replace("%s", e[0].name)), r.classList.remove("d-none");
     } else if (u) {
       const y = u.querySelector("span");
-      y && (y.textContent = k("Uploading %s files").replace("%s", e.length)), u.classList.remove("d-none");
+      y && (y.textContent = x("Uploading %s files").replace("%s", e.length)), u.classList.remove("d-none");
     }
     try {
-      const y = r && r.prefix || "", q = await fetch(`${y}/execute/uploadtofolder/0/`, {
+      const y = l && l.prefix || "", q = await fetch(`${y}/execute/uploadtofolder/0/`, {
         method: "POST",
         credentials: "same-origin",
         headers: { "X-CSRFToken": K() },
         body: p
       });
       if (!q.ok) {
-        const X = await q.text().catch(() => "");
-        throw new Error(X || `Request failed (${q.status})`);
+        const I = await q.text().catch(() => "");
+        throw new Error(I || `Request failed (${q.status})`);
       }
       window.location.reload();
     } catch (y) {
-      if (a && a.classList.add("d-none"), u && u.classList.add("d-none"), l) {
-        const q = l.querySelector("span");
-        q && (q.innerHTML = y && y.message || ""), l.classList.remove("d-none");
+      if (r && r.classList.add("d-none"), u && u.classList.add("d-none"), a) {
+        const q = a.querySelector("span");
+        q && (q.innerHTML = y && y.message || ""), a.classList.remove("d-none");
       }
-      s && s.classList.remove("d-none");
+      n && n.classList.remove("d-none");
     }
   }
-  function N(o, e) {
-    const t = o.closest(".row"), s = t && t.getAttribute("data-file");
-    s && e.querySelectorAll(`[data-file="${CSS.escape(s)}"]`).forEach((a) => a.classList.toggle("d-none"));
-  }
-  function M(o) {
-    const e = o.querySelector(".add-export-extension"), t = o.querySelector(".add-export-type");
-    if (!e || !t) return;
-    const s = e.textContent.trim(), a = s === ".json" || s === ".json.gz", u = t.nextElementSibling ? t.nextElementSibling.querySelector('[data-value="report"]') : null, l = u && u.closest("li");
-    l && l.classList.toggle("d-none", a), a && t.getAttribute("data-value") === "report" && (t.textContent = "SQL query", t.setAttribute("data-value", "sql"), P(t));
-  }
-  function P(o) {
-    const e = o.getAttribute("data-value"), t = o.closest(".col");
-    t && t.querySelectorAll(".optional").forEach((s) => {
-      s.classList.toggle("d-none", s.getAttribute("data-type") !== e);
-    });
+  function P(o, e) {
+    const t = o.closest(".row"), n = t && t.getAttribute("data-file");
+    n && e.querySelectorAll(`[data-file="${CSS.escape(n)}"]`).forEach((r) => r.classList.toggle("d-none"));
   }
   function H(o) {
+    const e = o.querySelector(".add-export-extension"), t = o.querySelector(".add-export-type");
+    if (!e || !t) return;
+    const n = e.textContent.trim(), r = n === ".json" || n === ".json.gz", u = t.nextElementSibling ? t.nextElementSibling.querySelector('[data-value="report"]') : null, a = u && u.closest("li");
+    a && a.classList.toggle("d-none", r), r && t.getAttribute("data-value") === "report" && (t.textContent = "SQL query", t.setAttribute("data-value", "sql"), V(t));
+  }
+  function V(o) {
+    const e = o.getAttribute("data-value"), t = o.closest(".col");
+    t && t.querySelectorAll(".optional").forEach((n) => {
+      n.classList.toggle("d-none", n.getAttribute("data-type") !== e);
+    });
+  }
+  function z(o) {
     const e = o.closest(".dropdown"), t = e && e.querySelector(".dropdown-toggle");
     return t ? (t.textContent = o.textContent, t.setAttribute("data-value", o.getAttribute("data-value")), t) : null;
   }
@@ -297,42 +297,42 @@ function st(n = {}) {
   async function te(o, e) {
     const t = o.closest(".row");
     if (!t) return;
-    const s = t.querySelector(".add-export-name"), a = t.querySelector(".add-export-extension"), u = {
-      name: (s ? s.value : "") + (a ? a.textContent : ""),
+    const n = t.querySelector(".add-export-name"), r = t.querySelector(".add-export-extension"), u = {
+      name: (n ? n.value : "") + (r ? r.textContent : ""),
       type: B(t, ".add-export-type")
     };
     if (t.getAttribute("data-file") !== "adding-a-new-export" && (u.currentname = t.getAttribute("data-file")), u.type === "sql") {
-      const l = t.querySelector(".add-export-sql");
-      u.sql = l ? l.value : "";
+      const a = t.querySelector(".add-export-sql");
+      u.sql = a ? a.value : "";
     } else if (u.type === "report") {
       u.report = B(t, ".add-export-report"), u.bucket = B(t, ".add-export-bucket");
-      const l = t.querySelector(".add-export-horizon");
-      u.horizon = l ? l.value : "", u.horizonbucket = B(t, ".add-export-horizonbucket");
+      const a = t.querySelector(".add-export-horizon");
+      u.horizon = a ? a.value : "", u.horizonbucket = B(t, ".add-export-horizonbucket");
     } else u.type === "customreport" && (u.report = B(t, ".add-export-customreport"));
     try {
-      await ge("/execute/exports/", u, r), window.location.reload();
-    } catch (l) {
-      m(k("Error"), l && l.detail || String(l && l.message || l), "error");
+      await ge("/execute/exports/", u, l), window.location.reload();
+    } catch (a) {
+      m(x("Error"), a && a.detail || String(a && a.message || a), "error");
     }
   }
   async function oe(o) {
     const e = o.closest(".row"), t = e && e.getAttribute("data-file");
     if (t)
       try {
-        await ge("/execute/exports/", { delete: t }, r), window.location.reload();
-      } catch (s) {
-        m(k("Error"), s && s.detail || String(s && s.message || s), "error");
+        await ge("/execute/exports/", { delete: t }, l), window.location.reload();
+      } catch (n) {
+        m(x("Error"), n && n.detail || String(n && n.message || n), "error");
       }
   }
-  async function V(o, e) {
+  async function U(o, e) {
     const t = e === void 0;
     if (await g(
-      k("Delete file"),
-      t ? k("You are about to delete all files") : k("You are about to delete file %s").replace("%s", e)
+      x("Delete file"),
+      t ? x("You are about to delete all files") : x("You are about to delete file %s").replace("%s", e)
     ))
       try {
-        const a = r && r.prefix || "", l = await fetch(
-          `${a}/execute/deletefromfolder/${o}/${encodeURIComponent(t ? "AllFiles" : e)}/`,
+        const r = l && l.prefix || "", a = await fetch(
+          `${r}/execute/deletefromfolder/${o}/${encodeURIComponent(t ? "AllFiles" : e)}/`,
           {
             method: "DELETE",
             credentials: "same-origin",
@@ -342,11 +342,11 @@ function st(n = {}) {
             }
           }
         );
-        if (l.status === 401) {
+        if (a.status === 401) {
           window.location.reload();
           return;
         }
-        if (!l.ok) throw new Error(await l.text().catch(() => ""));
+        if (!a.ok) throw new Error(await a.text().catch(() => ""));
         window.location.reload();
       } catch {
       }
@@ -359,13 +359,13 @@ function st(n = {}) {
   }
   function ae(o) {
     const e = (u) => {
-      const l = o.querySelector(u);
-      return l ? l.value : "";
+      const a = o.querySelector(u);
+      return a ? a.value : "";
     }, t = (u) => {
-      const l = o.querySelector(u);
-      return l ? l.checked : !1;
-    }, s = [...o.querySelectorAll(".data-task")].flatMap((u) => {
-      const l = u.querySelector("[data-field='task-name']"), p = l && l.getAttribute("data-value");
+      const a = o.querySelector(u);
+      return a ? a.checked : !1;
+    }, n = [...o.querySelectorAll(".data-task")].flatMap((u) => {
+      const a = u.querySelector("[data-field='task-name']"), p = a && a.getAttribute("data-value");
       if (!p) return [];
       const y = u.querySelector("[data-field='task-arguments']"), q = u.querySelector("[data-field='task-abort-on-failure']");
       return [
@@ -375,13 +375,13 @@ function st(n = {}) {
           abort_on_failure: q ? q.checked : !1
         }
       ];
-    }), a = o.querySelector("[data-field='task-timezone']");
+    }), r = o.querySelector("[data-field='task-timezone']");
     return {
       name: e("[data-field='name']"),
       oldname: o.getAttribute("data-schedule-name") || "",
       email_failure: e("[data-field='email_failure']"),
       email_success: e("[data-field='email_success']"),
-      timezone: a ? a.textContent.trim() : "",
+      timezone: r ? r.textContent.trim() : "",
       data: {
         starttime: ne(e("[data-field='starttime']")),
         monday: t("[data-field='monday']"),
@@ -391,41 +391,49 @@ function st(n = {}) {
         friday: t("[data-field='friday']"),
         saturday: t("[data-field='saturday']"),
         sunday: t("[data-field='sunday']"),
-        tasks: s
+        tasks: n
       }
     };
   }
   async function $(o, e) {
     const t = o.closest("[data-schedule-name]");
     if (!t) return;
-    const s = ae(t);
+    const n = ae(t);
     try {
-      const a = await ge("/execute/scheduletasks/", s, r), u = t.previousElementSibling;
-      if (s.oldname === "") {
-        const l = e.querySelector("#scheduledtask_headertemplate");
-        if (l && u) {
-          const p = l.cloneNode(!0);
-          p.removeAttribute("id"), t.parentElement.insertBefore(p, t), p.classList.remove("d-none");
+      const r = await ge("/execute/scheduletasks/", n, l), u = typeof r == "string" ? r : "";
+      if (n.oldname === "") {
+        const a = e.querySelector("#scheduledtask_headertemplate");
+        if (a) {
+          const p = a.cloneNode(!0);
+          p.removeAttribute("id"), p.setAttribute("data-schedule-name", n.name);
+          const y = p.querySelector("[data-field='name']");
+          y && (y.textContent = n.name);
+          const q = p.querySelector("[data-field='next-run']");
+          q && (q.textContent = u);
+          const I = p.querySelector("input[name='schedule']");
+          I && (I.value = n.name), t.parentElement.insertBefore(p, t), p.classList.remove("d-none");
+        }
+      } else {
+        const a = t.previousElementSibling;
+        if (a) {
+          const p = a.querySelector("[data-field='name']");
+          p && (p.textContent = n.name);
+          const y = a.querySelector("[data-field='next-run']");
+          y && (y.textContent = u);
+          const q = a.querySelector("input[name='schedule']");
+          q && (q.value = n.name), a.setAttribute("data-schedule-name", n.name), a.classList.remove("d-none");
         }
       }
-      if (u) {
-        const l = u.querySelector("[data-field='name']");
-        l && (l.textContent = s.name);
-        const p = u.querySelector("[data-field='next-run']");
-        p && (p.textContent = typeof a == "string" ? a : "");
-        const y = u.querySelector("input[name='schedule']");
-        y && (y.value = s.name), u.setAttribute("data-schedule-name", s.name), u.classList.remove("d-none");
-      }
-      t.setAttribute("data-schedule-name", s.name), t.classList.add("d-none");
-    } catch (a) {
-      if (a && a.status === 401) {
+      t.setAttribute("data-schedule-name", n.name), t.classList.add("d-none");
+    } catch (r) {
+      if (r && r.status === 401) {
         window.location.reload();
         return;
       }
-      m(k("Error"), a && a.detail || String(a && a.message || a), "error");
+      m(x("Error"), r && r.detail || String(r && r.message || r), "error");
     }
   }
-  function I(o) {
+  function T(o) {
     const e = o.target;
     if (!e || !e.closest) return;
     const t = e.closest("#entityul a");
@@ -433,29 +441,29 @@ function st(n = {}) {
       Ke(t.textContent.trim());
       return;
     }
-    const s = e.closest("#weekstartul a");
-    if (s) {
-      const c = s.parentElement, h = c && c.parentElement ? [...c.parentElement.children] : [];
-      Ze(s.textContent.trim(), h.indexOf(c));
+    const n = e.closest("#weekstartul a");
+    if (n) {
+      const i = n.parentElement, h = i && i.parentElement ? [...i.parentElement.children] : [];
+      Ze(n.textContent.trim(), h.indexOf(i));
       return;
     }
-    const a = e.closest('[data-action="set-dropdown-value"]');
-    if (a) {
-      o.preventDefault(), H(a);
+    const r = e.closest('[data-action="set-dropdown-value"]');
+    if (r) {
+      o.preventDefault(), z(r);
       return;
     }
     const u = e.closest('[data-action="set-export-type"]');
     if (u) {
       o.preventDefault();
-      const c = H(u);
-      c && P(c);
+      const i = z(u);
+      i && V(i);
       return;
     }
-    const l = e.closest('[data-action="set-export-extension"]');
-    if (l) {
+    const a = e.closest('[data-action="set-export-extension"]');
+    if (a) {
       o.preventDefault();
-      const c = D(l), h = l.closest(".col"), b = h && h.querySelector(".add-export-extension");
-      b && (b.textContent = l.getAttribute("data-extension")), h ? M(h) : c && c.querySelectorAll(".col").forEach(M);
+      const i = D(a), h = a.closest(".col"), b = h && h.querySelector(".add-export-extension");
+      b && (b.textContent = a.getAttribute("data-extension")), h ? H(h) : i && i.querySelectorAll(".col").forEach(H);
       return;
     }
     const p = e.closest('[data-action="import-workbook"]');
@@ -470,8 +478,8 @@ function st(n = {}) {
     }
     const y = e.closest('[data-action="toggle-export"]');
     if (y) {
-      const c = D(y);
-      c && N(y, c);
+      const i = D(y);
+      i && P(y, i);
       return;
     }
     const q = e.closest('[data-action="save-export"]');
@@ -479,36 +487,36 @@ function st(n = {}) {
       o.preventDefault(), D(q) && te(q);
       return;
     }
-    const X = e.closest('[data-action="delete-export"]');
-    if (X) {
-      o.preventDefault(), oe(X);
+    const I = e.closest('[data-action="delete-export"]');
+    if (I) {
+      o.preventDefault(), oe(I);
       return;
     }
     const ie = e.closest('[data-action="download-export"]');
     if (ie) {
-      Be(r, ie.getAttribute("data-folder") || "1", ie.getAttribute("data-file") || void 0);
+      Be(l, ie.getAttribute("data-folder") || "1", ie.getAttribute("data-file") || void 0);
       return;
     }
     const W = e.closest('[data-action="delete-export-file"]');
     if (W) {
-      const c = W.hasAttribute("data-all");
-      V(
+      const i = W.hasAttribute("data-all");
+      U(
         W.getAttribute("data-folder") || "1",
-        c ? void 0 : W.getAttribute("data-file")
+        i ? void 0 : W.getAttribute("data-file")
       );
       return;
     }
     const ce = e.closest('[data-action="download-import"]');
     if (ce) {
-      Be(r, ce.getAttribute("data-folder") || "0", ce.getAttribute("data-file") || void 0);
+      Be(l, ce.getAttribute("data-folder") || "0", ce.getAttribute("data-file") || void 0);
       return;
     }
     const Y = e.closest('[data-action="delete-import"]');
     if (Y) {
-      const c = Y.hasAttribute("data-all"), h = c ? void 0 : Y.getAttribute("data-file"), b = c ? k("You are about to delete all files") : k("You are about to delete file %s").replace("%s", h || "");
-      g(k("Delete file"), b).then((A) => {
+      const i = Y.hasAttribute("data-all"), h = i ? void 0 : Y.getAttribute("data-file"), b = i ? x("You are about to delete all files") : x("You are about to delete file %s").replace("%s", h || "");
+      g(x("Delete file"), b).then((A) => {
         if (!A) return;
-        const He = r && r.prefix || "", ze = c ? "AllFiles" : h;
+        const He = l && l.prefix || "", ze = i ? "AllFiles" : h;
         fetch(
           `${He}/execute/deletefromfolder/${Y.getAttribute("data-folder") || "0"}/${encodeURIComponent(ze)}/`,
           {
@@ -532,37 +540,38 @@ function st(n = {}) {
     const ve = e.closest('[data-action="edit-schedule"]');
     if (ve) {
       o.preventDefault();
-      const c = ve.closest("[data-schedule-name]");
-      c && (c.classList.add("d-none"), c.nextElementSibling && c.nextElementSibling.classList.remove("d-none"));
+      const i = ve.closest("[data-schedule-name]");
+      i && (i.classList.add("d-none"), i.nextElementSibling && i.nextElementSibling.classList.remove("d-none"));
       return;
     }
-    const ke = e.closest('[data-action="close-schedule"]');
-    if (ke) {
-      o.preventDefault();
-      const c = ke.closest("[data-schedule-name]");
-      c && (c.classList.add("d-none"), c.previousElementSibling && c.previousElementSibling.classList.remove("d-none"));
-      return;
-    }
-    const xe = e.closest('[data-action="delete-schedule"]');
+    const xe = e.closest('[data-action="close-schedule"]');
     if (xe) {
       o.preventDefault();
-      const c = xe.closest("[data-schedule-name]");
-      if (!c) return;
-      const h = c.getAttribute("data-schedule-name") || "";
+      const i = xe.closest("[data-schedule-name]");
+      if (!i) return;
+      !i.getAttribute("data-schedule-name") && !i.getAttribute("id") ? i.remove() : i.getAttribute("data-schedule-name") && (i.classList.add("d-none"), i.previousElementSibling && i.previousElementSibling.classList.remove("d-none"));
+      return;
+    }
+    const ke = e.closest('[data-action="delete-schedule"]');
+    if (ke) {
+      o.preventDefault();
+      const i = ke.closest("[data-schedule-name]");
+      if (!i) return;
+      const h = i.getAttribute("data-schedule-name") || "";
       J(
         "/execute/scheduletasks/",
         { method: "DELETE", body: JSON.stringify({ name: h }) },
-        r
+        l
       ).then(
         () => {
-          c.previousElementSibling && c.previousElementSibling.remove(), c.remove();
+          i.previousElementSibling && i.previousElementSibling.remove(), i.remove();
         },
         (b) => {
           if (b && b.status === 401) {
             window.location.reload();
             return;
           }
-          m(k("Error"), b && b.detail || String(b && b.message || b), "error");
+          m(x("Error"), b && b.detail || String(b && b.message || b), "error");
         }
       );
       return;
@@ -570,7 +579,7 @@ function st(n = {}) {
     const de = e.closest('[data-action="add-schedule"]');
     if (de) {
       o.preventDefault();
-      const c = D(de), h = c && c.querySelector("#scheduledtask_template"), b = de.closest(".row");
+      const i = D(de), h = i && i.querySelector("#scheduledtask_template"), b = de.closest(".row");
       if (h && b) {
         const A = h.cloneNode(!0);
         A.removeAttribute("id"), b.parentElement.insertBefore(A, b), A.classList.remove("d-none");
@@ -580,22 +589,22 @@ function st(n = {}) {
     const we = e.closest('[data-action="delete-task"]');
     if (we) {
       o.preventDefault();
-      const c = we.closest(".data-task");
-      c && c.remove();
+      const i = we.closest(".data-task");
+      i && i.remove();
       return;
     }
     const G = e.closest('[data-action="move-task-down"]') || e.closest('[data-action="move-task-up"]');
     if (G) {
       o.preventDefault();
-      const c = G.closest(".data-task");
-      if (!c) return;
-      G.hasAttribute("data-action") && G.getAttribute("data-action") === "move-task-down" ? c.nextElementSibling && c.nextElementSibling.after(c) : c.previousElementSibling && c.previousElementSibling.before(c);
+      const i = G.closest(".data-task");
+      if (!i) return;
+      G.hasAttribute("data-action") && G.getAttribute("data-action") === "move-task-down" ? i.nextElementSibling && i.nextElementSibling.after(i) : i.previousElementSibling && i.previousElementSibling.before(i);
       return;
     }
     const ue = e.closest('[data-action="add-task"]');
     if (ue) {
       o.preventDefault();
-      const c = D(ue), h = c && c.querySelector("#scheduledtask_tasktemplate"), b = ue.closest(".row");
+      const i = D(ue), h = i && i.querySelector("#scheduledtask_tasktemplate"), b = ue.closest(".row");
       if (h && b) {
         const A = h.cloneNode(!0);
         A.removeAttribute("id"), b.parentElement.insertBefore(A, b), A.classList.remove("d-none");
@@ -605,21 +614,21 @@ function st(n = {}) {
     const fe = e.closest('[data-action="save-schedule"]');
     if (fe) {
       o.preventDefault();
-      const c = D(fe);
-      c && $(fe, c);
+      const i = D(fe);
+      i && $(fe, i);
       return;
     }
     const Q = e.closest(".scenariocopy");
     if (Q) {
       o.preventDefault();
-      const c = Q.getAttribute("data-source"), h = Q.getAttribute("data-bs-target");
-      Z(`${he(c)}/execute/launch/scenario_copy/`, {
+      const i = Q.getAttribute("data-source"), h = Q.getAttribute("data-bs-target");
+      Z(`${he(i)}/execute/launch/scenario_copy/`, {
         copy: 1,
-        source: c,
+        source: i,
         destination: h,
         dumpfile: Q.getAttribute("dumpfile")
       }).then(
-        () => O("Launched copy task"),
+        () => N("Launched copy task"),
         () => {
         }
       );
@@ -628,13 +637,13 @@ function st(n = {}) {
     const Se = e.closest(".scenariorelease");
     if (Se) {
       o.preventDefault();
-      const c = Se.getAttribute("data-bs-target"), h = he(c);
+      const i = Se.getAttribute("data-bs-target"), h = he(i);
       Z(`${h}/execute/launch/scenario_copy/`, {
         release: 1,
-        database: c
+        database: i
       }).then(
         () => {
-          O("Launched releasing task"), h === (r.prefix || "") && (window.location.href = "/");
+          N("Launched releasing task"), h === (l.prefix || "") && (window.location.href = "/");
         },
         () => {
         }
@@ -644,41 +653,41 @@ function st(n = {}) {
     const me = e.closest(".scenariopromote");
     if (me) {
       o.preventDefault();
-      const c = me.getAttribute("data-source");
-      Z(`${he(c)}/execute/launch/scenario_copy/`, {
+      const i = me.getAttribute("data-source");
+      Z(`${he(i)}/execute/launch/scenario_copy/`, {
         promote: 1,
-        source: c,
+        source: i,
         destination: me.getAttribute("data-bs-target")
       }).then(
-        () => O("Launched promotion task"),
+        () => N("Launched promotion task"),
         () => {
         }
       );
       return;
     }
-    const z = e.closest(".scenario_theme");
-    if (z) {
+    const O = e.closest(".scenario_theme");
+    if (O) {
       o.preventDefault();
-      const c = D(z), h = z.closest("[data-bs-target]"), b = h && h.getAttribute("data-bs-target");
+      const i = D(O), h = O.closest("[data-bs-target]"), b = h && h.getAttribute("data-bs-target");
       J(
         "/execute/launch/scenario_copy/",
         {
           method: "POST",
           body: new URLSearchParams({
             scenario: b || "",
-            theme: z.getAttribute("data-theme") || ""
+            theme: O.getAttribute("data-theme") || ""
           })
         },
-        r
+        l
       ).then(
         () => {
-          if (c) {
-            const A = c.querySelector(
+          if (i) {
+            const A = i.querySelector(
               `[data-bs-target="${b}"] .dropdown-toggle`
             );
-            A && (A.textContent = z.getAttribute("data-theme"));
+            A && (A.textContent = O.getAttribute("data-theme"));
           }
-          r.database === b && window.location.reload();
+          l.database === b && window.location.reload();
         },
         () => {
         }
@@ -686,27 +695,27 @@ function st(n = {}) {
       return;
     }
     if (e.closest("#addScenarioBtn")) {
-      o.preventDefault(), Le("add", r);
+      o.preventDefault(), Le("add", l);
       return;
     }
-    e.closest("#removeScenarioBtn") && (o.preventDefault(), Le("delete", r));
+    e.closest("#removeScenarioBtn") && (o.preventDefault(), Le("delete", l));
   }
-  function T(o) {
+  function R(o) {
     const e = o.target;
     if (!e) return;
     if (e.id === "loaddatacb2") {
-      const s = document.getElementById("emptyvar");
-      s && (s.value = e.checked);
+      const n = document.getElementById("emptyvar");
+      n && (n.value = e.checked);
       return;
     }
     if (e.id === "loaddatacb1") {
-      const s = document.getElementById("regeneratevar");
-      s && (s.value = e.checked);
+      const n = document.getElementById("regeneratevar");
+      n && (n.value = e.checked);
       return;
     }
     if (e.id === "fileupload") {
-      const s = D(e);
-      s && C(s, e.files);
+      const n = D(e);
+      n && C(n, e.files);
       return;
     }
     if (e.classList && e.classList.contains("scenariolabel")) {
@@ -720,7 +729,7 @@ function st(n = {}) {
             description: e.value || ""
           })
         },
-        r
+        l
       ).catch(() => {
       });
       return;
@@ -728,13 +737,13 @@ function st(n = {}) {
     const t = D(e);
     t && (et(e, t) || tt(e, t) || nt(e, t) || at(e, t));
   }
-  function U(o) {
+  function j(o) {
     const e = o.target;
     if (!e || e.id !== "emails") return;
     const t = D(e);
     t && t.querySelector("[data-email-file]") && Me(t);
   }
-  function R(o) {
+  function F(o) {
     const e = o.target;
     !e || !e.closest || e.closest(".drophere") && o.preventDefault();
   }
@@ -744,16 +753,16 @@ function st(n = {}) {
     const t = e.closest(".drophere");
     if (!t) return;
     o.preventDefault();
-    const s = t.querySelector("#addfiles2import");
-    s && s.classList.add("bg-info");
+    const n = t.querySelector("#addfiles2import");
+    n && n.classList.add("bg-info");
   }
   function re(o) {
     const e = o.target;
     if (!e || !e.closest) return;
     const t = e.closest(".drophere");
     if (!t) return;
-    const s = t.querySelector("#addfiles2import");
-    s && s.classList.remove("bg-info");
+    const n = t.querySelector("#addfiles2import");
+    n && n.classList.remove("bg-info");
   }
   function le(o) {
     const e = o.target;
@@ -761,29 +770,29 @@ function st(n = {}) {
     const t = e.closest(".drophere");
     if (!t) return;
     o.preventDefault(), o.stopPropagation();
-    const s = D(t), a = t.querySelector("#addfiles2import");
-    a && a.classList.remove("bg-info"), s && o.dataTransfer && o.dataTransfer.files && C(s, o.dataTransfer.files);
+    const n = D(t), r = t.querySelector("#addfiles2import");
+    r && r.classList.remove("bg-info"), n && o.dataTransfer && o.dataTransfer.files && C(n, o.dataTransfer.files);
   }
-  function j(o) {
+  function X(o) {
     Re = o && typeof o == "object" ? o : {};
   }
   return {
-    dialog: i,
+    dialog: c,
     closeDialog: v,
-    onCommandClick: I,
-    onCommandChange: T,
-    onCommandInput: U,
-    onCommandDragOver: R,
+    onCommandClick: T,
+    onCommandChange: R,
+    onCommandInput: j,
+    onCommandDragOver: F,
     onCommandDragEnter: se,
     onCommandDragLeave: re,
     onCommandDrop: le,
-    setModelDependencies: j
+    setModelDependencies: X
   };
 }
-const rt = (n, r) => {
-  const d = n.__vccOpts || n;
-  for (const [i, m] of r)
-    d[i] = m;
+const rt = (s, l) => {
+  const d = s.__vccOpts || s;
+  for (const [c, m] of l)
+    d[c] = m;
   return d;
 }, lt = { class: "modal-content" }, it = { class: "modal-header" }, ct = { class: "modal-title" }, dt = {
   key: 0,
@@ -817,7 +826,7 @@ const rt = (n, r) => {
       type: String,
       default: "info",
       // 'error', 'warning', 'info'
-      validator: (n) => ["error", "warning", "info"].includes(n)
+      validator: (s) => ["error", "warning", "info"].includes(s)
     },
     closable: {
       type: Boolean,
@@ -833,12 +842,12 @@ const rt = (n, r) => {
     }
   },
   emits: ["update:modelValue", "close"],
-  setup(n, { emit: r }) {
-    const d = n, i = r, m = Ne({
+  setup(s, { emit: l }) {
+    const d = s, c = l, m = Ne({
       get: () => d.modelValue,
-      set: (E) => i("update:modelValue", E)
+      set: (E) => c("update:modelValue", E)
     }), g = () => {
-      m.value = !1, i("close");
+      m.value = !1, c("close");
     }, v = (E) => {
       E.target === E.currentTarget && g();
     };
@@ -853,13 +862,13 @@ const rt = (n, r) => {
             role: "dialog",
             onClick: v
           }, [
-            x("div", {
-              class: Ie(["modal-dialog", { "modal-dialog-centered": n.centered }])
+            k("div", {
+              class: Ie(["modal-dialog", { "modal-dialog-centered": s.centered }])
             }, [
-              x("div", lt, [
-                x("div", it, [
-                  x("h5", ct, _(n.title), 1),
-                  n.closable ? (w(), S("button", {
+              k("div", lt, [
+                k("div", it, [
+                  k("h5", ct, _(s.title), 1),
+                  s.closable ? (w(), S("button", {
                     key: 0,
                     type: "button",
                     class: "btn-close",
@@ -867,20 +876,20 @@ const rt = (n, r) => {
                     onClick: g
                   })) : L("", !0)
                 ]),
-                x("div", {
+                k("div", {
                   class: "modal-body",
-                  style: Pe(n.scrollable ? { maxHeight: "350px", overflow: "auto" } : null)
+                  style: Pe(s.scrollable ? { maxHeight: "350px", overflow: "auto" } : null)
                 }, [
-                  n.message ? (w(), S("div", dt, [
-                    x("p", ut, _(n.message), 1)
+                  s.message ? (w(), S("div", dt, [
+                    k("p", ut, _(s.message), 1)
                   ])) : L("", !0),
-                  n.details ? (w(), S("div", ft, _(n.details), 1)) : L("", !0),
-                  Ce(E.$slots, "content", {}, void 0, !0)
+                  s.details ? (w(), S("div", ft, _(s.details), 1)) : L("", !0),
+                  qe(E.$slots, "content", {}, void 0, !0)
                 ], 4),
-                x("div", mt, [
-                  Ce(E.$slots, "actions", {}, () => [
-                    C[0] || (C[0] = x("div", null, null, -1)),
-                    x("button", {
+                k("div", mt, [
+                  qe(E.$slots, "actions", {}, () => [
+                    C[0] || (C[0] = k("div", null, null, -1)),
+                    k("button", {
                       type: "button",
                       class: "btn btn-primary",
                       onClick: g
@@ -908,140 +917,140 @@ const rt = (n, r) => {
   key: 2,
   class: "alert alert-danger m-3",
   role: "alert"
-}, vt = { class: "d-flex justify-content-end mb-1" }, kt = {
+}, vt = { class: "d-flex justify-content-end mb-1" }, xt = {
   class: "row",
   id: "tasks"
-}, xt = { class: "col" }, wt = {
+}, kt = { class: "col" }, wt = {
   key: 0,
   class: "row mb-2",
   id: "commandlist"
-}, St = { class: "col-12" }, Et = ["data-widget"], Ct = ["onClick"], qt = { class: "fs-5 me-auto card-title" }, At = ["onClick"], Dt = ["data-task", "innerHTML"], _t = { class: "d-flex gap-2 w-100" }, Lt = {
+}, St = { class: "col-12" }, Et = ["data-widget"], qt = ["onClick"], Ct = { class: "fs-5 me-auto card-title" }, At = ["onClick"], Dt = ["data-task", "innerHTML"], _t = { class: "d-flex gap-2 w-100" }, Lt = {
   __name: "ExecuteView",
-  setup(n) {
-    const r = Te(), {
+  setup(s) {
+    const l = Te(), {
       dialog: d,
-      closeDialog: i,
+      closeDialog: c,
       onCommandClick: m,
       onCommandChange: g,
       onCommandInput: v,
       onCommandDragOver: E,
       onCommandDragEnter: C,
-      onCommandDragLeave: N,
-      onCommandDrop: M,
-      setModelDependencies: P
-    } = st({ onDataChanged: j }), { meta: H, loading: B, error: te, isNotFound: oe, reload: V, origin: ne, search: ae } = Ge(["grid"]), $ = pe({ column1: [], column2: [] }), I = $e({}), T = pe(!0), U = pe(!1);
-    let R = null;
+      onCommandDragLeave: P,
+      onCommandDrop: H,
+      setModelDependencies: V
+    } = st({ onDataChanged: X }), { meta: z, loading: B, error: te, isNotFound: oe, reload: U, origin: ne, search: ae } = Ge(["grid"]), $ = pe({ column1: [], column2: [] }), T = $e({}), R = pe(!0), j = pe(!1);
+    let F = null;
     async function se() {
       try {
-        const s = await J("/spa/api/execute/", {}, r);
-        $.value = { column1: s.column1 || [], column2: s.column2 || [] }, P(s.models || {}), U.value = $.value.column1.length === 0 && $.value.column2.length === 0;
-        for (const a of ["column1", "column2"])
-          for (const u of $.value[a]) I[u.name] = !!u.collapsed;
+        const n = await J("/spa/api/execute/", {}, l);
+        $.value = { column1: n.column1 || [], column2: n.column2 || [] }, V(n.models || {}), j.value = $.value.column1.length === 0 && $.value.column2.length === 0;
+        for (const r of ["column1", "column2"])
+          for (const u of $.value[r]) T[u.name] = !!u.collapsed;
       } catch {
       }
     }
-    function re(s) {
-      I[s.name] = !I[s.name];
+    function re(n) {
+      T[n.name] = !T[n.name];
     }
-    function le(s) {
-      window.open("/static/doc/" + s);
+    function le(n) {
+      window.open("/static/doc/" + n);
     }
-    function j() {
+    function X() {
       window.jQuery("#grid").length && window.jQuery("#grid").trigger("reloadGrid", [{ current: !0 }]);
     }
     function o() {
-      e(), R = setInterval(j, 5e3), T.value = !0;
+      e(), F = setInterval(X, 5e3), R.value = !0;
     }
     function e() {
-      R && clearInterval(R), R = null, T.value = !1;
+      F && clearInterval(F), F = null, R.value = !1;
     }
     function t() {
-      T.value ? e() : o();
+      R.value ? e() : o();
     }
     return Ve(async () => {
       await se(), o();
-    }), Ue(e), (s, a) => {
+    }), Ue(e), (n, r) => {
       const u = je("tooltip");
       return w(), S("div", null, [
-        f(B) ? (w(), S("div", ht, [...a[13] || (a[13] = [
-          x("div", {
+        f(B) ? (w(), S("div", ht, [...r[13] || (r[13] = [
+          k("div", {
             class: "spinner-border",
             role: "status",
             "aria-hidden": "true"
           }, null, -1)
         ])])) : f(oe) ? (w(), Xe(f(Qe), { key: 1 })) : f(te) ? (w(), S("div", bt, [
-          We(_(f(k)("Failed to load this report.")) + " ", 1),
-          x("a", {
+          We(_(f(x)("Failed to load this report.")) + " ", 1),
+          k("a", {
             href: "",
             class: "text-decoration-underline ms-2",
-            onClick: a[0] || (a[0] = qe((...l) => f(V) && f(V)(...l), ["prevent"]))
-          }, _(f(k)("Retry")), 1)
-        ])) : f(H) ? (w(), S(ye, { key: 3 }, [
-          x("div", vt, [
+            onClick: r[0] || (r[0] = Ce((...a) => f(U) && f(U)(...a), ["prevent"]))
+          }, _(f(x)("Retry")), 1)
+        ])) : f(z) ? (w(), S(ye, { key: 3 }, [
+          k("div", vt, [
             Ae((w(), S("button", {
               class: "btn btn-sm btn-primary",
               id: "autorefresh",
               type: "button",
               onClick: t
             }, [
-              x("span", {
-                class: Ie(["fa", T.value ? "fa-pause" : "fa-refresh"])
+              k("span", {
+                class: Ie(["fa", R.value ? "fa-pause" : "fa-refresh"])
               }, null, 2)
             ])), [
-              [u, f(F)(f(k)("autorefresh"))]
+              [u, f(M)(f(x)("autorefresh"))]
             ])
           ]),
           ee(f(Je), {
-            meta: f(H),
+            meta: f(z),
             origin: f(ne),
             search: f(ae)
           }, null, 8, ["meta", "origin", "search"]),
-          x("div", kt, [
-            x("div", xt, [
-              x("h1", null, _(f(F)(f(k)("launch tasks"))), 1)
+          k("div", xt, [
+            k("div", kt, [
+              k("h1", null, _(f(M)(f(x)("launch tasks"))), 1)
             ])
           ]),
-          U.value ? (w(), S("div", wt, [
-            x("div", St, _(f(k)("Sorry, You don't have any execute permissions...")), 1)
+          j.value ? (w(), S("div", wt, [
+            k("div", St, _(f(x)("Sorry, You don't have any execute permissions...")), 1)
           ])) : (w(), S("div", {
             key: 1,
             class: "row mb-2",
             id: "commandlist",
-            onClick: a[1] || (a[1] = (...l) => f(m) && f(m)(...l)),
-            onChange: a[2] || (a[2] = (...l) => f(g) && f(g)(...l)),
-            onInput: a[3] || (a[3] = (...l) => f(v) && f(v)(...l)),
-            onDragover: a[4] || (a[4] = (...l) => f(E) && f(E)(...l)),
-            onDragenter: a[5] || (a[5] = (...l) => f(C) && f(C)(...l)),
-            onDragleave: a[6] || (a[6] = (...l) => f(N) && f(N)(...l)),
-            onDrop: a[7] || (a[7] = (...l) => f(M) && f(M)(...l))
+            onClick: r[1] || (r[1] = (...a) => f(m) && f(m)(...a)),
+            onChange: r[2] || (r[2] = (...a) => f(g) && f(g)(...a)),
+            onInput: r[3] || (r[3] = (...a) => f(v) && f(v)(...a)),
+            onDragover: r[4] || (r[4] = (...a) => f(E) && f(E)(...a)),
+            onDragenter: r[5] || (r[5] = (...a) => f(C) && f(C)(...a)),
+            onDragleave: r[6] || (r[6] = (...a) => f(P) && f(P)(...a)),
+            onDrop: r[7] || (r[7] = (...a) => f(H) && f(H)(...a))
           }, [
-            (w(), S(ye, null, De(["column1", "column2"], (l) => x("div", {
-              key: l,
+            (w(), S(ye, null, De(["column1", "column2"], (a) => k("div", {
+              key: a,
               class: "col-lg-6 col-12 widget-list"
             }, [
-              (w(!0), S(ye, null, De($.value[l], (p) => (w(), S("div", {
+              (w(!0), S(ye, null, De($.value[a], (p) => (w(), S("div", {
                 key: p.name,
                 class: "card mb-2 widget",
                 "data-widget": p.name
               }, [
-                x("div", {
+                k("div", {
                   class: "card-header d-flex align-items-center",
                   role: "button",
                   onClick: (y) => re(p)
                 }, [
-                  x("h5", qt, _(f(F)(p.title)), 1),
+                  k("h5", Ct, _(f(M)(p.title)), 1),
                   p.help_url ? (w(), S("span", {
                     key: 0,
                     class: "fa fa-question align-middle w-auto me-2",
-                    onClick: qe((y) => le(p.help_url), ["stop"])
+                    onClick: Ce((y) => le(p.help_url), ["stop"])
                   }, null, 8, At)) : L("", !0)
-                ], 8, Ct),
-                Ae(x("div", {
+                ], 8, qt),
+                Ae(k("div", {
                   class: "card-body collapse show",
                   "data-task": "#" + p.name,
                   innerHTML: p.html
                 }, null, 8, Dt), [
-                  [Ye, !I[p.name]]
+                  [Ye, !T[p.name]]
                 ])
               ], 8, Et))), 128))
             ])), 64))
@@ -1049,33 +1058,33 @@ const rt = (n, r) => {
         ], 64)) : L("", !0),
         ee(gt, {
           modelValue: f(d).visible,
-          "onUpdate:modelValue": a[11] || (a[11] = (l) => f(d).visible = l),
+          "onUpdate:modelValue": r[11] || (r[11] = (a) => f(d).visible = a),
           title: f(d).title,
           message: f(d).message,
           type: f(d).type,
           closable: "",
           scrollable: !1,
-          onClose: a[12] || (a[12] = (l) => f(i)(!1))
+          onClose: r[12] || (r[12] = (a) => f(c)(!1))
         }, {
           actions: be(() => [
-            x("div", _t, [
+            k("div", _t, [
               f(d).confirmMode ? (w(), S("button", {
                 key: 0,
                 type: "button",
                 class: "btn btn-secondary flex-fill",
-                onClick: a[8] || (a[8] = (l) => f(i)(!1))
-              }, _(f(F)(f(k)("Cancel"))), 1)) : L("", !0),
+                onClick: r[8] || (r[8] = (a) => f(c)(!1))
+              }, _(f(M)(f(x)("Cancel"))), 1)) : L("", !0),
               f(d).confirmMode ? (w(), S("button", {
                 key: 1,
                 type: "button",
                 class: "btn btn-danger flex-fill",
-                onClick: a[9] || (a[9] = (l) => f(i)(!0))
-              }, _(f(F)(f(k)("Confirm"))), 1)) : (w(), S("button", {
+                onClick: r[9] || (r[9] = (a) => f(c)(!0))
+              }, _(f(M)(f(x)("Confirm"))), 1)) : (w(), S("button", {
                 key: 2,
                 type: "button",
                 class: "btn btn-primary flex-fill",
-                onClick: a[10] || (a[10] = (l) => f(i)(!1))
-              }, _(f(F)(f(k)("Close"))), 1))
+                onClick: r[10] || (r[10] = (a) => f(c)(!1))
+              }, _(f(M)(f(x)("Close"))), 1))
             ])
           ]),
           _: 1

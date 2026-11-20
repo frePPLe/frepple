@@ -608,26 +608,39 @@ export function useExecuteCommands(options = {}) {
     if (!form) return
     const payload = collectScheduleData(form)
     try {
-      const nextRun = await apiPost('/execute/scheduletasks/', payload, store)
-      const header = form.previousElementSibling
+      const nextRunResponse = await apiPost('/execute/scheduletasks/', payload, store)
+      const nextRun =
+        typeof nextRunResponse === 'string' ? nextRunResponse : ''
       if (payload.oldname === '') {
+        // New schedule: its summary row is created only now, after a
+        // positive response. Never touch previousElementSibling here: for
+        // an add-flow form it is an unrelated (hidden) panel, not a header.
         const template = card.querySelector('#scheduledtask_headertemplate')
-        if (template && header) {
+        if (template) {
           const newrow = template.cloneNode(true)
           newrow.removeAttribute('id')
+          newrow.setAttribute('data-schedule-name', payload.name)
+          const nameEl = newrow.querySelector("[data-field='name']")
+          if (nameEl) nameEl.textContent = payload.name
+          const nextEl = newrow.querySelector("[data-field='next-run']")
+          if (nextEl) nextEl.textContent = nextRun
+          const scheduleInput = newrow.querySelector("input[name='schedule']")
+          if (scheduleInput) scheduleInput.value = payload.name
           form.parentElement.insertBefore(newrow, form)
           newrow.classList.remove('d-none')
         }
-      }
-      if (header) {
-        const nameEl = header.querySelector("[data-field='name']")
-        if (nameEl) nameEl.textContent = payload.name
-        const nextEl = header.querySelector("[data-field='next-run']")
-        if (nextEl) nextEl.textContent = typeof nextRun === 'string' ? nextRun : ''
-        const scheduleInput = header.querySelector("input[name='schedule']")
-        if (scheduleInput) scheduleInput.value = payload.name
-        header.setAttribute('data-schedule-name', payload.name)
-        header.classList.remove('d-none')
+      } else {
+        const header = form.previousElementSibling
+        if (header) {
+          const nameEl = header.querySelector("[data-field='name']")
+          if (nameEl) nameEl.textContent = payload.name
+          const nextEl = header.querySelector("[data-field='next-run']")
+          if (nextEl) nextEl.textContent = nextRun
+          const scheduleInput = header.querySelector("input[name='schedule']")
+          if (scheduleInput) scheduleInput.value = payload.name
+          header.setAttribute('data-schedule-name', payload.name)
+          header.classList.remove('d-none')
+        }
       }
       form.setAttribute('data-schedule-name', payload.name)
       form.classList.add('d-none')
@@ -780,7 +793,11 @@ export function useExecuteCommands(options = {}) {
     if (closeScheduleBtn) {
       event.preventDefault()
       const form = closeScheduleBtn.closest('[data-schedule-name]')
-      if (form) {
+      if (!form) return
+      if (!form.getAttribute('data-schedule-name') && !form.getAttribute('id')) {
+        // Unsaved add-flow form: remove it without a trace, no backend call.
+        form.remove()
+      } else if (form.getAttribute('data-schedule-name')) {
         form.classList.add('d-none')
         if (form.previousElementSibling) {
           form.previousElementSibling.classList.remove('d-none')

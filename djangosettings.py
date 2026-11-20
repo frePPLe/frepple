@@ -41,14 +41,10 @@ ADMINS = (
     # ('Your Name', 'your_email@domain.com'),
 )
 
-# ================= START UPDATED BLOCK =================
-# Make this unique, and keep it secret.
-# This key is used internally for cryptographic signing.
+# Make this unique, and don't share it with anybody.
 SECRET_KEY = "%@mzit!i8b*$zc&6oev96=RANDOMSTRING"
 
-# Make this unique.
-# This key is used for authentication purposes with other applications.
-# Only share this key with trusted applications.
+# Make this unique, and don't share it with anybody.
 AUTH_SECRET_KEY = SECRET_KEY
 
 # When using TCP sockets specify the hostname, the ip4 or ip6 addresshere.

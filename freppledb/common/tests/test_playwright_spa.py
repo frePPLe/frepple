@@ -155,6 +155,47 @@ class VueSpaShellTest(VueSpaBaseTest):
         self.assertNotIn("/spa/", api.get_attribute("href"))
         self.assertTrue(api.get_attribute("href").endswith("/api/"))
 
+    def test_menu_syncs_after_completed_task(self):
+        """A completed data task bumps the menu version; the next navigation
+        syncs the shell menu with the data, no extra request, no reload."""
+        from datetime import datetime
+
+        from django.db import DEFAULT_DB_ALIAS
+
+        from freppledb.execute.models import Task
+
+        self.spa.boot("/")
+        before = self.page.evaluate(
+            """() => {
+                const el = document.getElementById('spa-app');
+                const pinia = el && el.__vue_app__
+                    && el.__vue_app__.config.globalProperties.$pinia;
+                const spa = pinia && pinia.state.value.spa;
+                return (spa && spa.menuVersion) || 0;
+            }"""
+        )
+        # A finished runplan is exactly what the engine leaves behind; it is
+        # committed to the shared test database, so the live server sees it
+        # through the version endpoint with no stubbing involved.
+        now = datetime.now()
+        Task.objects.using(DEFAULT_DB_ALIAS).create(
+            name="runplan", status="Done", submitted=now, finished=now
+        )
+        # Navigate to a grid: its data fetch carries the menu along.
+        self.spa.boot("/data/input/item/")
+        self.page.wait_for_function(
+            """(before) => {
+                const el = document.getElementById('spa-app');
+                const pinia = el && el.__vue_app__
+                    && el.__vue_app__.config.globalProperties.$pinia;
+                const spa = pinia && pinia.state.value.spa;
+                return !!spa && spa.menuVersion > before;
+            }""",
+            arg=before,
+            timeout=60000,
+        )
+        self.assertIn("/data/input/item/", self.page.url)
+
 
 class VueSpaExecuteTest(VueSpaBaseTest):
     """Phase 7c - execute screen: task grid plus launch-task commands."""

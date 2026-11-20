@@ -22,11 +22,13 @@
 #
 
 import json
+import os
 
 from django.db import DEFAULT_DB_ALIAS
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
-from freppledb.common.models import User
+from freppledb.common.models import Parameter, User
+from freppledb.common.views import AppsView
 
 
 def ensure_admin():
@@ -60,3 +62,91 @@ class AppsApiTest(TestCase):
             self.assertIn("name", app)
             self.assertIn("installed", app)
             self.assertIn("summary", app)
+
+
+class AppsUpdateTest(TestCase):
+    """Real install/uninstall bookkeeping (real migrate, real reload touch).
+
+    Install spawns a real migrate subprocess and touches asgi_webserver.py
+    (mtime only); uninstall runs a real in-process migrate to zero.
+    executesql is used because it ships no migrations, so both are fast.
+    """
+
+    def _optional_apps(self):
+        try:
+            return (
+                Parameter.objects.using(DEFAULT_DB_ALIAS)
+                .get(pk="optional_apps")
+                .value
+                or ""
+            )
+        except Parameter.DoesNotExist:
+            return ""
+
+    def _run_with_test_env(self, func, *args, **kwargs):
+        """runCommand redirects spawned children to the test databases only
+        when FREPPLE_TEST is set: guarantee it around the real call."""
+        sentinel = object()
+        previous = os.environ.get("FREPPLE_TEST", sentinel)
+        os.environ["FREPPLE_TEST"] = "YES"
+        try:
+            return func(*args, **kwargs)
+        finally:
+            if previous is sentinel:
+                del os.environ["FREPPLE_TEST"]
+            else:
+                os.environ["FREPPLE_TEST"] = previous
+
+    def test_install_updates_optional_apps(self):
+        self.assertNotIn("freppledb.executesql", self._optional_apps())
+        self._run_with_test_env(
+            AppsView.updateApp, app="freppledb.executesql", action="install"
+        )
+        self.assertIn("freppledb.executesql", self._optional_apps())
+
+    def test_install_already_installed_rejected(self):
+        from django.conf import settings
+
+        with override_settings(
+            INSTALLED_APPS=list(settings.INSTALLED_APPS) + ["freppledb.executesql"]
+        ):
+            with self.assertRaises(Exception):
+                AppsView.updateApp(app="freppledb.executesql", action="install")
+
+    def test_uninstall_updates_optional_apps(self):
+        from django.conf import settings
+
+        Parameter.objects.using(DEFAULT_DB_ALIAS).update_or_create(
+            pk="optional_apps", defaults={"value": "freppledb.executesql"}
+        )
+        with override_settings(
+            INSTALLED_APPS=list(settings.INSTALLED_APPS) + ["freppledb.executesql"]
+        ):
+            AppsView.updateApp(app="freppledb.executesql", action="uninstall")
+        self.assertNotIn("freppledb.executesql", self._optional_apps())
+
+    def test_uninstall_not_installed_rejected(self):
+        with self.assertRaises(Exception):
+            AppsView.updateApp(app="freppledb.executesql", action="uninstall")
+
+    def test_unknown_app_rejected(self):
+        with self.assertRaises(Exception):
+            AppsView.updateApp(app="freppledb.does_not_exist", action="install")
+
+    def test_advertised_state_follows_installed_apps(self):
+        from django.conf import settings
+        from freppledb.common.spa_views import get_spa_apps
+
+        without = [a for a in AppsView.build_app_list()]
+        by_name = {a["name"]: a for a in without}
+        self.assertIn("freppledb.executesql", by_name)
+        self.assertFalse(by_name["freppledb.executesql"]["installed"])
+        self.assertNotIn(
+            "executesql", [a["label"] for a in get_spa_apps(request=None)]
+        )
+        with override_settings(
+            INSTALLED_APPS=list(settings.INSTALLED_APPS) + ["freppledb.executesql"]
+        ):
+            by_name = {a["name"]: a for a in AppsView.build_app_list()}
+            self.assertTrue(by_name["freppledb.executesql"]["installed"])
+            self.assertIn("executesql", [a["label"] for a in get_spa_apps(request=None)])

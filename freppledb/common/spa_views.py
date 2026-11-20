@@ -411,6 +411,12 @@ def execute_view(request):
         "column1": serialize(ctx.get("commandlist1", [])),
         "column2": serialize(ctx.get("commandlist2", [])),
     }
+    try:
+        from freppledb.common.templatetags import get_model_dependencies
+
+        payload["models"] = get_model_dependencies()
+    except Exception:
+        payload["models"] = {}
     payload.update(menu_sync_payload(request))
     return JsonResponse(payload)
 

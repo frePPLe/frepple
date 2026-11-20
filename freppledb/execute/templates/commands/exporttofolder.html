@@ -15,11 +15,11 @@
   <div class="col-2 text-center"><strong>{% trans 'changed'|capfirst %}</strong></div>
   <div class="col-auto text-center">
     <div class="btn btn-sm btn-primary" data-bs-toggle="tooltip" data-bs-placement="top"
-      data-bs-title="{% trans 'Download all files' %}" onClick="downloadExportFile(1)">
+      data-bs-title="{% trans 'Download all files' %}" data-action="download-export" data-folder="1">
       <span class="fa fa-arrow-down"></span>
     </div>
     <div class="btn btn-sm btn-danger deletefile" data-bs-toggle="tooltip" data-bs-placement="top"
-      data-bs-title="{% trans 'Delete all files' %}" onClick="deleteExportFile(1)">
+      data-bs-title="{% trans 'Delete all files' %}" data-action="delete-export-file" data-folder="1" data-all="1">
       <span class="fa fa-close"></span>
     </div>
     <div class="btn btn-sm invisible btn-primary">
@@ -34,14 +34,14 @@
   <div class="col-auto text-nowrap text-center">{{j.timestamp}}</div>
   <div class="col-auto text-center">
     <button class="btn btn-sm btn-primary downloadfile" data-bs-toggle="tooltip"{% if not j.timestamp %} disabled{% endif %}
-      data-bs-placement="top" data-bs-title="Download file" onClick="downloadExportFile(1, '{{j.name}}')">
+      data-bs-placement="top" data-bs-title="Download file" data-action="download-export" data-folder="1" data-file="{{j.name}}">
       <span class="fa fa-arrow-down"></span>
     </button>
     <button class="btn btn-sm btn-danger deletefile" data-bs-toggle="tooltip"{% if not j.timestamp %} disabled{% endif %}
-      data-bs-placement="top" data-bs-title="{% trans "Delete file" %}" onClick="deleteExportFile(1, '{{j.name}}')">
+      data-bs-placement="top" data-bs-title="{% trans "Delete file" %}" data-action="delete-export-file" data-folder="1" data-file="{{j.name}}">
       <span class="fa fa-close"></span>
     </button>
-    <div class="btn btn-sm btn-primary" onclick="toggleAddExport(true, this)"
+    <div class="btn btn-sm btn-primary" data-action="toggle-export"
       data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{% trans "Edit" %}">
       <span class="fa fa-edit" ></span>
     </div>
@@ -50,10 +50,10 @@
 <div class="row mb-3 d-none" data-file="{{j.name}}"
   style="border-style:solid; border-radius:10px; border-width:1px; margin:10px 0 10px 0">
     <div class="col-auto">
-      <button class="btn btn-primary w-100 text-capitalize" onclick="saveExport(this)" style="margin-top: 15px">
+      <button class="btn btn-primary w-100 text-capitalize" data-action="save-export" style="margin-top: 15px">
         {% trans "Save" %}
       </button>
-      <button class="btn btn-primary w-100 text-capitalize" onclick="deleteExport(this)" style="margin-top: 15px">
+      <button class="btn btn-primary w-100 text-capitalize" data-action="delete-export" style="margin-top: 15px">
         {% trans "delete" %}
       </button>
     </div>
@@ -66,11 +66,11 @@
                 <input type="text" class="form-control add-export-name" data-field="name" value="{{j.basename}}" placeholder="Unique name">
                 <button class="btn btn-outline-primary dropdown-toggle add-export-extension" type="button" data-bs-toggle="dropdown" aria-expanded="false">{{j.extension}}</button>
                 <ul class="dropdown-menu dropdown-menu-end">
-                  <li><a class="dropdown-item" onclick="setExportExtension(event.target, '.csv')">.csv</a></li>
-                  <li><a class="dropdown-item" onclick="setExportExtension(event.target, '.csv.gz')">.csv.gz</a></li>
-                  <li><a class="dropdown-item" onclick="setExportExtension(event.target, '.xlsx')">.xlsx</a></li>
-                  <li><a class="dropdown-item" onclick="setExportExtension(event.target, '.json')">.json</a></li>
-                  <li><a class="dropdown-item" onclick="setExportExtension(event.target, '.json.gz')">.json.gz</a></li>
+                  <li><a class="dropdown-item" data-action="set-export-extension" data-extension=".csv">.csv</a></li>
+                  <li><a class="dropdown-item" data-action="set-export-extension" data-extension=".csv.gz">.csv.gz</a></li>
+                  <li><a class="dropdown-item" data-action="set-export-extension" data-extension=".xlsx">.xlsx</a></li>
+                  <li><a class="dropdown-item" data-action="set-export-extension" data-extension=".json">.json</a></li>
+                  <li><a class="dropdown-item" data-action="set-export-extension" data-extension=".json.gz">.json.gz</a></li>
                 </ul>
             </div>
           </div>
@@ -83,9 +83,9 @@
                  {% if j.exporttype == "sql" %}SQL query{% elif j.exporttype == "report" %}Report{% elif j.exporttype == "customreport" %}Custom report{% else %}{% trans "Select export type" %}{% endif %}
                </button>
                <ul class="dropdown-menu w-100">
-                 <li><a class="dropdown-item" href="#" data-value="sql" onclick="setExportType(this, event)">SQL query</a></li>
-                 <li><a class="dropdown-item" href="#" data-value="report" onclick="setExportType(this, event)">Report</a></li>
-                 <li><a class="dropdown-item" href="#" data-value="customreport" onclick="setExportType(this, event)">Custom report</a></li>
+                 <li><a class="dropdown-item" href="#" data-value="sql" data-action="set-export-type">SQL query</a></li>
+                 <li><a class="dropdown-item" href="#" data-value="report" data-action="set-export-type">Report</a></li>
+                 <li><a class="dropdown-item" href="#" data-value="customreport" data-action="set-export-type">Custom report</a></li>
                </ul>
              </div>
           </div>
@@ -106,7 +106,7 @@
                  {% if j.reportid %}{% for r in customreports %}{% if j.reportid == r.1 %}{{r.0}}{% endif %}{% endfor %}{% else %}{% trans "Select report" %}{% endif %}
                </button>
                <ul class="dropdown-menu w-100">
-                 {% for r in customreports %}<li><a class="dropdown-item" href="#" data-value="{{r.1}}" onclick="var btn=$(this).closest('.dropdown').find('.dropdown-toggle');btn.text($(this).text()).attr('data-value',$(this).attr('data-value'));event.preventDefault();">{{r.0}}</a></li>{% endfor %}
+                 {% for r in customreports %}<li><a class="dropdown-item" href="#" data-value="{{r.1}}" data-action="set-dropdown-value">{{r.0}}</a></li>{% endfor %}
                </ul>
              </div>
           </div>
@@ -119,7 +119,7 @@
                  {% if j.report %}{% for r in reports %}{% if j.report == r.1 %}{{r.0}}{% endif %}{% endfor %}{% else %}{% trans "Select report" %}{% endif %}
                </button>
                <ul class="dropdown-menu w-100">
-                 {% for r in reports %}<li><a class="dropdown-item" href="#" data-value="{{r.1}}" onclick="var btn=$(this).closest('.dropdown').find('.dropdown-toggle');btn.text($(this).text()).attr('data-value',$(this).attr('data-value'));event.preventDefault();">{{r.0}}</a></li>{% endfor %}
+                 {% for r in reports %}<li><a class="dropdown-item" href="#" data-value="{{r.1}}" data-action="set-dropdown-value">{{r.0}}</a></li>{% endfor %}
                </ul>
              </div>
           </div>
@@ -132,11 +132,11 @@
                  {% firstof j.arguments.buckets 'week' %}
                </button>
                <ul class="dropdown-menu">
-                 <li><a class="dropdown-item" href="#" data-value="day" onclick="var btn=$(this).closest('.dropdown').find('.dropdown-toggle');btn.text($(this).text()).attr('data-value',$(this).attr('data-value'));event.preventDefault();">day</a></li>
-                 <li><a class="dropdown-item" href="#" data-value="week" onclick="var btn=$(this).closest('.dropdown').find('.dropdown-toggle');btn.text($(this).text()).attr('data-value',$(this).attr('data-value'));event.preventDefault();">week</a></li>
-                 <li><a class="dropdown-item" href="#" data-value="month" onclick="var btn=$(this).closest('.dropdown').find('.dropdown-toggle');btn.text($(this).text()).attr('data-value',$(this).attr('data-value'));event.preventDefault();">month</a></li>
-                 <li><a class="dropdown-item" href="#" data-value="quarter" onclick="var btn=$(this).closest('.dropdown').find('.dropdown-toggle');btn.text($(this).text()).attr('data-value',$(this).attr('data-value'));event.preventDefault();">quarter</a></li>
-                 <li><a class="dropdown-item" href="#" data-value="year" onclick="var btn=$(this).closest('.dropdown').find('.dropdown-toggle');btn.text($(this).text()).attr('data-value',$(this).attr('data-value'));event.preventDefault();">year</a></li>
+                 <li><a class="dropdown-item" href="#" data-value="day" data-action="set-dropdown-value">day</a></li>
+                 <li><a class="dropdown-item" href="#" data-value="week" data-action="set-dropdown-value">week</a></li>
+                 <li><a class="dropdown-item" href="#" data-value="month" data-action="set-dropdown-value">month</a></li>
+                 <li><a class="dropdown-item" href="#" data-value="quarter" data-action="set-dropdown-value">quarter</a></li>
+                 <li><a class="dropdown-item" href="#" data-value="year" data-action="set-dropdown-value">year</a></li>
                </ul>
              </div>
           </div>
@@ -150,18 +150,18 @@
                  {% firstof j.arguments.horizonunit 'week' %}
                </button>
                <ul class="dropdown-menu">
-                 <li><a class="dropdown-item" href="#" data-value="day" onclick="var btn=$(this).closest('.dropdown').find('.dropdown-toggle');btn.text($(this).text()).attr('data-value',$(this).attr('data-value'));event.preventDefault();">day</a></li>
-                 <li><a class="dropdown-item" href="#" data-value="week" onclick="var btn=$(this).closest('.dropdown').find('.dropdown-toggle');btn.text($(this).text()).attr('data-value',$(this).attr('data-value'));event.preventDefault();">week</a></li>
-                 <li><a class="dropdown-item" href="#" data-value="month" onclick="var btn=$(this).closest('.dropdown').find('.dropdown-toggle');btn.text($(this).text()).attr('data-value',$(this).attr('data-value'));event.preventDefault();">month</a></li>
-                 <li><a class="dropdown-item" href="#" data-value="quarter" onclick="var btn=$(this).closest('.dropdown').find('.dropdown-toggle');btn.text($(this).text()).attr('data-value',$(this).attr('data-value'));event.preventDefault();">quarter</a></li>
-                 <li><a class="dropdown-item" href="#" data-value="year" onclick="var btn=$(this).closest('.dropdown').find('.dropdown-toggle');btn.text($(this).text()).attr('data-value',$(this).attr('data-value'));event.preventDefault();">year</a></li>
+                 <li><a class="dropdown-item" href="#" data-value="day" data-action="set-dropdown-value">day</a></li>
+                 <li><a class="dropdown-item" href="#" data-value="week" data-action="set-dropdown-value">week</a></li>
+                 <li><a class="dropdown-item" href="#" data-value="month" data-action="set-dropdown-value">month</a></li>
+                 <li><a class="dropdown-item" href="#" data-value="quarter" data-action="set-dropdown-value">quarter</a></li>
+                 <li><a class="dropdown-item" href="#" data-value="year" data-action="set-dropdown-value">year</a></li>
                </ul>
              </div>
           </div>
         </div>
   </div>
   <div class="col-auto mt-3 mb-3">
-    <button type="button" class="btn-close float-end" onclick="toggleAddExport(false, this)"></button>
+    <button type="button" class="btn-close float-end" data-action="toggle-export"></button>
   </div>
 </div>
 {% endfor %}
@@ -169,7 +169,7 @@
 <!-- row for the plus icon to add an export -->
 <div class="row" data-file="adding-a-new-export">
   <div class="col-auto text-center ms-auto">
-      <div class="btn btn-sm btn-primary" id="export_add" onclick="toggleAddExport(true, this)" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{% trans "Add" %}">
+      <div class="btn btn-sm btn-primary" id="export_add" data-action="toggle-export" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{% trans "Add" %}">
       <span class="fa fa-plus"></span>
       </div>
   </div>
@@ -179,7 +179,7 @@
 <div class="row d-none" data-file="adding-a-new-export"
   style="border-style:solid; border-radius:10px; border-width:1px; margin:10px 0 10px 0">
     <div class="col-auto">
-      <button class="btn btn-primary w-100" onclick="saveExport(this)" style="margin-top: 15px">
+      <button class="btn btn-primary w-100" data-action="save-export" style="margin-top: 15px">
         {% trans "Save" %}
       </button>
     </div>
@@ -192,11 +192,11 @@
                 <input type="text" class="form-control add-export-name" data-field="name" value="" placeholder="Unique name">
                 <button class="btn btn-outline-primary dropdown-toggle add-export-extension" type="button" data-bs-toggle="dropdown" aria-expanded="false">.csv</button>
                 <ul class="dropdown-menu dropdown-menu-end">
-                  <li><a class="dropdown-item" onclick="setExportExtension(event.target, '.csv')">.csv</a></li>
-                  <li><a class="dropdown-item" onclick="setExportExtension(event.target, '.csv.gz')">.csv.gz</a></li>
-                  <li><a class="dropdown-item" onclick="setExportExtension(event.target, '.xlsx')">.xlsx</a></li>
-                  <li><a class="dropdown-item" onclick="setExportExtension(event.target, '.json')">.json</a></li>
-                  <li><a class="dropdown-item" onclick="setExportExtension(event.target, '.json.gz')">.json.gz</a></li>
+                  <li><a class="dropdown-item" data-action="set-export-extension" data-extension=".csv">.csv</a></li>
+                  <li><a class="dropdown-item" data-action="set-export-extension" data-extension=".csv.gz">.csv.gz</a></li>
+                  <li><a class="dropdown-item" data-action="set-export-extension" data-extension=".xlsx">.xlsx</a></li>
+                  <li><a class="dropdown-item" data-action="set-export-extension" data-extension=".json">.json</a></li>
+                  <li><a class="dropdown-item" data-action="set-export-extension" data-extension=".json.gz">.json.gz</a></li>
                 </ul>
             </div>
           </div>
@@ -209,9 +209,9 @@
                  {% trans "Select export type" %}
                </button>
                <ul class="dropdown-menu w-100">
-                 <li><a class="dropdown-item" href="#" data-value="sql" onclick="setExportType(this, event)">SQL query</a></li>
-                 <li><a class="dropdown-item" href="#" data-value="report" onclick="setExportType(this, event)">Report</a></li>
-                 <li><a class="dropdown-item" href="#" data-value="customreport" onclick="setExportType(this, event)">Custom report</a></li>
+                 <li><a class="dropdown-item" href="#" data-value="sql" data-action="set-export-type">SQL query</a></li>
+                 <li><a class="dropdown-item" href="#" data-value="report" data-action="set-export-type">Report</a></li>
+                 <li><a class="dropdown-item" href="#" data-value="customreport" data-action="set-export-type">Custom report</a></li>
                </ul>
              </div>
           </div>
@@ -232,7 +232,7 @@
                  {% trans "Select report" %}
                </button>
                <ul class="dropdown-menu w-100">
-                 {% for r in customreports %}<li><a class="dropdown-item" href="#" data-value="{{r.1}}" onclick="var btn=$(this).closest('.dropdown').find('.dropdown-toggle');btn.text($(this).text()).attr('data-value',$(this).attr('data-value'));event.preventDefault();">{{r.0}}</a></li>{% endfor %}
+                 {% for r in customreports %}<li><a class="dropdown-item" href="#" data-value="{{r.1}}" data-action="set-dropdown-value">{{r.0}}</a></li>{% endfor %}
                </ul>
              </div>
           </div>
@@ -245,7 +245,7 @@
                  {% trans "Select report" %}
                </button>
                <ul class="dropdown-menu w-100">
-                 {% for r in reports %}<li><a class="dropdown-item" href="#" data-value="{{r.1}}" onclick="var btn=$(this).closest('.dropdown').find('.dropdown-toggle');btn.text($(this).text()).attr('data-value',$(this).attr('data-value'));event.preventDefault();">{{r.0}}</a></li>{% endfor %}
+                 {% for r in reports %}<li><a class="dropdown-item" href="#" data-value="{{r.1}}" data-action="set-dropdown-value">{{r.0}}</a></li>{% endfor %}
                </ul>
              </div>
           </div>
@@ -258,11 +258,11 @@
                  week
                </button>
                <ul class="dropdown-menu">
-                 <li><a class="dropdown-item" href="#" data-value="day" onclick="var btn=$(this).closest('.dropdown').find('.dropdown-toggle');btn.text($(this).text()).attr('data-value',$(this).attr('data-value'));event.preventDefault();">day</a></li>
-                 <li><a class="dropdown-item" href="#" data-value="week" onclick="var btn=$(this).closest('.dropdown').find('.dropdown-toggle');btn.text($(this).text()).attr('data-value',$(this).attr('data-value'));event.preventDefault();">week</a></li>
-                 <li><a class="dropdown-item" href="#" data-value="month" onclick="var btn=$(this).closest('.dropdown').find('.dropdown-toggle');btn.text($(this).text()).attr('data-value',$(this).attr('data-value'));event.preventDefault();">month</a></li>
-                 <li><a class="dropdown-item" href="#" data-value="quarter" onclick="var btn=$(this).closest('.dropdown').find('.dropdown-toggle');btn.text($(this).text()).attr('data-value',$(this).attr('data-value'));event.preventDefault();">quarter</a></li>
-                 <li><a class="dropdown-item" href="#" data-value="year" onclick="var btn=$(this).closest('.dropdown').find('.dropdown-toggle');btn.text($(this).text()).attr('data-value',$(this).attr('data-value'));event.preventDefault();">year</a></li>
+                 <li><a class="dropdown-item" href="#" data-value="day" data-action="set-dropdown-value">day</a></li>
+                 <li><a class="dropdown-item" href="#" data-value="week" data-action="set-dropdown-value">week</a></li>
+                 <li><a class="dropdown-item" href="#" data-value="month" data-action="set-dropdown-value">month</a></li>
+                 <li><a class="dropdown-item" href="#" data-value="quarter" data-action="set-dropdown-value">quarter</a></li>
+                 <li><a class="dropdown-item" href="#" data-value="year" data-action="set-dropdown-value">year</a></li>
                </ul>
              </div>
           </div>
@@ -276,216 +276,18 @@
                  week
                </button>
                <ul class="dropdown-menu">
-                 <li><a class="dropdown-item" href="#" data-value="day" onclick="var btn=$(this).closest('.dropdown').find('.dropdown-toggle');btn.text($(this).text()).attr('data-value',$(this).attr('data-value'));event.preventDefault();">day</a></li>
-                 <li><a class="dropdown-item" href="#" data-value="week" onclick="var btn=$(this).closest('.dropdown').find('.dropdown-toggle');btn.text($(this).text()).attr('data-value',$(this).attr('data-value'));event.preventDefault();">week</a></li>
-                 <li><a class="dropdown-item" href="#" data-value="month" onclick="var btn=$(this).closest('.dropdown').find('.dropdown-toggle');btn.text($(this).text()).attr('data-value',$(this).attr('data-value'));event.preventDefault();">month</a></li>
-                 <li><a class="dropdown-item" href="#" data-value="quarter" onclick="var btn=$(this).closest('.dropdown').find('.dropdown-toggle');btn.text($(this).text()).attr('data-value',$(this).attr('data-value'));event.preventDefault();">quarter</a></li>
-                 <li><a class="dropdown-item" href="#" data-value="year" onclick="var btn=$(this).closest('.dropdown').find('.dropdown-toggle');btn.text($(this).text()).attr('data-value',$(this).attr('data-value'));event.preventDefault();">year</a></li>
+                 <li><a class="dropdown-item" href="#" data-value="day" data-action="set-dropdown-value">day</a></li>
+                 <li><a class="dropdown-item" href="#" data-value="week" data-action="set-dropdown-value">week</a></li>
+                 <li><a class="dropdown-item" href="#" data-value="month" data-action="set-dropdown-value">month</a></li>
+                 <li><a class="dropdown-item" href="#" data-value="quarter" data-action="set-dropdown-value">quarter</a></li>
+                 <li><a class="dropdown-item" href="#" data-value="year" data-action="set-dropdown-value">year</a></li>
                </ul>
              </div>
           </div>
         </div>
   </div>
   <div class="col-auto mt-3 mb-3">
-    <button type="button" class="btn-close float-end" onclick="toggleAddExport(false, this)"></button>
+    <button type="button" class="btn-close float-end" data-action="toggle-export"></button>
   </div>
 </div>
 
-<script>
-function deleteExportFile(folder, filename) {
-  $.jgrid.hideModal("#searchmodfbox_grid");
-  var dialogcontent;
-  if (typeof filename === 'undefined') {
-    dialogcontent = "{% trans 'You are about to delete all files' %}";
-    filename = 'AllFiles';
-  } else {
-    dialogcontent = interpolate(gettext("You are about to delete file %s"), [filename]);
-  }
-
-  $("#popup").html('<div class="modal-dialog">'+
-    '<div class="modal-content">'+
-      '<div class="modal-header">'+
-        '<h5 class="modal-title">{% trans 'Delete file' %}</h5>'+
-        '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>' +
-      '</div>'+
-      '<div class="modal-body"><p>'+
-      dialogcontent +
-      '</p></div>'+
-      '<div class="modal-footer justify-content-between">'+
-        '<input type="submit" id="cancelbutton" role="button" class="btn btn-primary pull-left" data-bs-dismiss="modal" value="{% trans 'Cancel' %}">'+
-        '<input type="submit" id="confirmbutton" role="button" class="btn btn-danger float-end" value="{% trans 'Confirm' %}">'+
-      '</div>'+
-    '</div>'+
-  '</div>' );
-  showModal('popup');
-
-  $('#confirmbutton').on('click', function() {
-    $.ajax({
-      url: "{{request.prefix}}/execute/deletefromfolder/" + folder + "/" + filename + "/",
-      type: ("delete").toUpperCase(),
-      success: function () {
-        if (filename === 'AllFiles') {
-          $("#popup .modal-body>p").text("{% trans 'All data files were deleted' %}");
-        } else {
-          $("#popup .modal-body>p").text(interpolate(gettext("File %s was deleted"), [filename]));
-        }
-        $('#confirmbutton').hide();
-        $('#cancelbutton').attr('value', "{% trans 'Close' %}");
-        $('#cancelbutton').one('click', function() {location.reload();});
-      },
-      error: function (result, stat, errorThrown) {
-        if (result.status == 401) {
-          location.reload();
-          return;
-        }
-        var filelist = result.responseText.split(' / ');
-        var elem = $("#popup .modal-body>p");
-        if (filelist.length === 1) {
-          elem.text(interpolate(gettext("File %s was not deleted"), [filename]));
-        } else {
-          for (var i = 1; i < filelist.length; i++) {
-            if (i === 1) {
-              elem.text(interpolate(gettext("File %s was not deleted"), [filelist[i]]));
-            } else {
-              elem.parent().append('<p>'+interpolate(gettext("File %s was not deleted"), [filelist[i]])+'</p>');
-            }
-          }
-        }
-        $("#popup .modal-body>p").addClass('alert alert-danger');
-        $('#confirmbutton').hide();
-        $('#cancelbutton').attr('value', "{% trans 'Close' %}");
-        $('#cancelbutton').one('click', function() {$("#popup").hide();});
-        }
-    })
-  })
-}
-
-function downloadExportFile(folder, filename) {
-  $.jgrid.hideModal("#searchmodfbox_grid");
-  if (typeof filename === 'undefined')
-    window.open("{{request.prefix}}/execute/downloadfromfolder/" + folder + "/", '_blank');
-  else
-  	window.open("{{request.prefix}}/execute/downloadfromfolder/" + folder + "/" + filename + '/', '_blank');
-}
-
-function toggleAddExport(show, el) {
-  var name = $(el).closest(".row").attr("data-file");
-  var root = $(el).closest(".card-body");
-  root.find("[data-file='" + name + "']").toggleClass("d-none");
-}
-
-function updateExportTypeOptions(myform) {
-  var extension = myform.find(".add-export-extension").first().text().trim();
-  var typeBtn = myform.find(".add-export-type").first();
-  var hideReport = extension === ".json" || extension === ".json.gz";
-  var reportItem = typeBtn.next(".dropdown-menu").find("[data-value='report']").parent();
-
-  reportItem.toggleClass("d-none", hideReport);
-  if (hideReport && typeBtn.attr("data-value") === "report") {
-    typeBtn.text("SQL query").attr("data-value", "sql");
-    changeExportType(typeBtn.get(0));
-  }
-}
-
-function setExportType(el, event) {
-  var btn = $(el).closest('.dropdown').find('.dropdown-toggle');
-  btn.text($(el).text()).attr('data-value', $(el).attr('data-value'));
-  changeExportType(btn.get(0));
-  event.preventDefault();
-}
-
-function setExportExtension(el, extension) {
-  var myform = $(el).closest(".col");
-  myform.find(".add-export-extension").first().text(extension);
-  updateExportTypeOptions(myform);
-}
-
-function saveExport(el) {
-  var myform = $(el).closest(".row");
-  var getBtnVal = function(cls) {
-    var btn = myform.find(cls).first();
-    return btn.length ? btn.attr("data-value") : null;
-  };
-  var data = {
-      "name": myform.find(".add-export-name").first().val()
-         + myform.find(".add-export-extension").first().html(),
-      "type": getBtnVal(".add-export-type")
-      };
-  if (myform.attr("data-file") != "adding-a-new-export") {
-    data["currentname"] = myform.attr("data-file");
-  }
-  if (data["type"]  == "sql") {
-    data["sql"] = myform.find(".add-export-sql").first().val();
-  } else if (data["type"]  == "report") {
-    data["report"] = getBtnVal(".add-export-report");
-    data["bucket"] = getBtnVal(".add-export-bucket");
-    data["horizon"] = myform.find(".add-export-horizon").first().val();
-    data["horizonbucket"] = getBtnVal(".add-export-horizonbucket");
-  } else if (data["type"] == "customreport") {
-    data["report"] = getBtnVal(".add-export-customreport");
-  }
-  $.ajax({
-    url: "{{request.prefix}}/execute/exports/",
-    data: JSON.stringify(data),
-    type: "POST",
-    contentType: "application/json",
-    success: function () {
-      location.reload();
-    },
-    error: function (jqXHR, stat, errorThrown) {
-      $('#popup').html('<div class="modal-dialog">'+
-          '<div class="modal-content">'+
-            '<div class="modal-header bg-danger">'+
-              '<h5 class="modal-title">'+ gettext("Error")+'</h5>'+
-              '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>' +              '</div>'+
-            '<div class="modal-body"><p>'+
-              jqXHR.responseText+
-            '</p></div>'+
-          '</div>'+
-      '</div>' );
-      showModal('popup');
-    }
-  });
-  event.preventDefault();
-}
-
-function deleteExport(el) {
-  var name = $(el).closest(".row").attr("data-file");
-  $.ajax({
-      url: "{{request.prefix}}/execute/exports/",
-      data: JSON.stringify({"delete": name}),
-      type: "POST",
-      contentType: "application/json",
-      success: function () {
-        location.reload();
-      },
-      error: function (jqXHR, stat, errorThrown) {
-        $('#popup').html('<div class="modal-dialog">'+
-            '<div class="modal-content">'+
-              '<div class="modal-header bg-danger">'+
-                '<h5 class="modal-title">'+ gettext("Error")+'</h5>'+
-                '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>' +              '</div>'+
-              '<div class="modal-body"><p>'+
-                jqXHR.responseText+
-              '</p></div>'+
-            '</div>'+
-        '</div>' );
-        showModal('popup');
-      }
-  });
-}
-
-function changeExportType(el) {
-  var t = $(el).attr("data-value");
-  var myform = $(el).closest(".col");
-  myform.find(".optional[data-type!=" + t + "]").addClass("d-none");
-  myform.find(".optional[data-type=" + t + "]").removeClass("d-none");
-}
-
-$(function() {
-  $(".add-export-extension").each(function() {
-    updateExportTypeOptions($(this).closest(".col"));
-  });
-});
-
-</script>

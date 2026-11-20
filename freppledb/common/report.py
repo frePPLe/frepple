@@ -2395,7 +2395,9 @@ class GridReport(View):
                             "meta": cls._meta_payload(request, context, args, kwargs),
                             "preferences": prefs or {},
                         }
-                        report_bootstrap_json = json.dumps(bootstrap)
+                        report_bootstrap_json = json.dumps(bootstrap).replace(
+                            "<", "\\u003c"
+                        )
                     except Exception:
                         report_bootstrap_json = None
                     return render(

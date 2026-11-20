@@ -1,7 +1,7 @@
 {% load i18n %}
 {% if perms.auth.run_db %}
 <form class="form" role="form" method="post"
-  onsubmit="return $('#loaddatafile').val() != ''"
+  onsubmit="return document.getElementById('loaddatafile').value != ''"
   action="{{request.prefix}}/execute/launch/loaddata/">{% csrf_token %}
 <table>
   <tr>
@@ -23,11 +23,11 @@
     </td>
     <td style="padding:15px">
       <div class="mb-2">
-        <input class="form-check-input" type="checkbox" id="loaddatacb2" onclick="checkbox_changed(this, '#emptyvar')" checked />
+        <input class="form-check-input" type="checkbox" id="loaddatacb2" checked />
         <label for="loaddatacb2">{% trans "Purge all data before loading" %}</label>
       </div>
       <div>
-        <input class="form-check-input" type="checkbox" id="loaddatacb1" onclick="checkbox_changed(this, '#regeneratevar')" checked />
+        <input class="form-check-input" type="checkbox" id="loaddatacb1" checked />
         <label for="loaddatacb1">{% trans "Execute plan after loading" %}</label>
       </div>
     </td>
@@ -37,17 +37,6 @@
 <input type="hidden" name="regenerateplan" id="regeneratevar" value="true">
 <input type="hidden" name="emptybefore" id="emptyvar" value="true">
 </form>
-<script>
-$(function() {
-  $("#entityul li a").click(function(){
-    $("#entity span").text($(this).text());
-    $("#loaddatafile").val($(this).text());
-  });
-});
-function checkbox_changed(checkbox, slctr) {
-  $(slctr).val(checkbox.checked);
-};
-</script>
 {% else %}
   {% trans "Sorry, You don't have any execute permissions..." %}
 {% endif %}

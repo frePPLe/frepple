@@ -23,7 +23,7 @@
     <tr data-file="{{j.0}}">
       <td></td>
       <td style="padding-left:15px">
-          <input class="form-check-input" type="checkbox" id="emailreport-{{forloop.counter}}" checked>
+          <input class="form-check-input" type="checkbox" id="emailreport-{{forloop.counter}}" data-email-file="{{j.0}}" checked>
           <label for="emailreport-{{forloop.counter}}">{{j.0}}</label>
       </td>
       <td class="text-nowrap">{{j.2}}</td>
@@ -33,67 +33,11 @@
     <tr>
         <td style="padding-left:15px; padding-top:10px">{% trans 'emails'|capfirst %}</td>
         <td style="padding-top:10px; padding-left:15px" colspan="3">
-        <input type="email" class="form-control" id="emails" name="recipient" multiple value="{{user_email}}">
+        <input type="email" class="form-control" id="emails" name="recipient" multiple value="{{user_email}}"
+          data-msg-invalid="{% trans 'please correct invalid email addresses'|capfirst %}"
+          data-msg-empty="{% trans 'please enter email addresses'|capfirst %}">
         </td>
     </tr>
   </table>
   <input type="hidden" name="report" id="report" value="{{all_reports}}">
 </form>
-<script>
-function validateEmailButton() {
-    var reports = "";
-    var first = true;
-    {% for j in filesexported %}
-      if ($('#emailreport-{{forloop.counter}}').is(':checked')) {
-          if (first) {
-            reports = reports + "{{j.0}}";
-            first = false
-          }
-          else {
-            reports = reports + ",{{j.0}}";
-          }
-      }
-    {% endfor %}
-    $("#report").val(reports);
-    var oneChecked = false;
-    {% for j in filesexported %}
-      oneChecked = oneChecked || $('#emailreport-{{forloop.counter}}').is(':checked');
-    {% endfor %}
-    var testEmail = /^([\w+-.%]+@[\w-.]+\.[A-Za-z]{2,},?)+$/;
-    emails_ok = $("#emails").val() != '' && testEmail.test($("#emails").val());
-    var tt = bootstrap.Tooltip.getInstance("#emails");
-    if (!emails_ok) {
-       $("#emails").attr('data-bs-title', '{% trans 'please correct invalid email addresses'|capfirst %}');
-       if (tt) tt.dispose();
-       bootstrap.Tooltip.getOrCreateInstance("#emails").show();
-    }
-    else {
-       $("#emails").attr('data-bs-title', '{% trans 'please enter email addresses'|capfirst %}');
-       if (tt) tt.hide();
-    }
-    $('#emailreport').prop('disabled', !(oneChecked && emails_ok));
-}
-
-$(function() {
-$("#emails").on('input', function () {
-    validateEmailButton();
-});
-$("#allcheckboxes").on("click", function(event) {
-    var isChecked = $('#allcheckboxes').is(':checked');
-    {% for j in filesexported %}
-    $("#emailreport-{{forloop.counter}}").prop("checked", isChecked);
-    {% endfor %}
-    validateEmailButton();
-});
-{% for j in filesexported %}
-$("#emailreport-{{forloop.counter}}").on("click", function(event) {
-    var allChecked = true;
-    {% for j in filesexported %}
-      allChecked = allChecked && $('#emailreport-{{forloop.counter}}').is(':checked');
-    {% endfor %}
-    $("#allcheckboxes").prop("checked", allChecked);
-    validateEmailButton();
-});
-{% endfor %}
-});
-</script>

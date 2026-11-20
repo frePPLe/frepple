@@ -31,7 +31,7 @@
           {{ t("Sorry, You don't have any execute permissions...") }}
         </div>
       </div>
-      <div v-else class="row mb-2" id="commandlist">
+      <div v-else class="row mb-2" id="commandlist" @click="onCommandClick" @change="onCommandChange" @input="onCommandInput" @dragover="onCommandDragOver" @dragenter="onCommandDragEnter" @dragleave="onCommandDragLeave" @drop="onCommandDrop">
         <div
           v-for="col in ['column1', 'column2']"
           :key="col"
@@ -65,6 +65,45 @@
         </div>
       </div>
     </template>
+
+    <InfoDialog
+      v-model="dialog.visible"
+      :title="dialog.title"
+      :message="dialog.message"
+      :type="dialog.type"
+      closable
+      :scrollable="false"
+      @close="closeDialog(false)"
+    >
+      <template #actions>
+        <div class="d-flex gap-2 w-100">
+          <button
+            v-if="dialog.confirmMode"
+            type="button"
+            class="btn btn-secondary flex-fill"
+            @click="closeDialog(false)"
+          >
+            {{ capfirst(t('Cancel')) }}
+          </button>
+          <button
+            v-if="dialog.confirmMode"
+            type="button"
+            class="btn btn-danger flex-fill"
+            @click="closeDialog(true)"
+          >
+            {{ capfirst(t('Confirm')) }}
+          </button>
+          <button
+            v-else
+            type="button"
+            class="btn btn-primary flex-fill"
+            @click="closeDialog(false)"
+          >
+            {{ capfirst(t('Close')) }}
+          </button>
+        </div>
+      </template>
+    </InfoDialog>
   </div>
 </template>
 
@@ -75,8 +114,22 @@ import { useReportScreen } from '@spa'
 import { apiFetch } from '@spa'
 import { FreppleGrid, NotFound } from '@spa'
 import { t, capfirst } from '@spa'
+import { useExecuteCommands } from '../composables/useExecuteCommands'
+import InfoDialog from '@spa/common/components/InfoDialog.vue'
 
 const store = useSpaStore()
+const {
+  dialog,
+  closeDialog,
+  onCommandClick,
+  onCommandChange,
+  onCommandInput,
+  onCommandDragOver,
+  onCommandDragEnter,
+  onCommandDragLeave,
+  onCommandDrop,
+  setModelDependencies,
+} = useExecuteCommands({ onDataChanged: refreshGrid })
 
 // The execute screen shows a grid: the metadata and the preferences of the
 // report are resolved by the shared report screen.
@@ -92,6 +145,7 @@ async function loadCommands() {
   try {
     const data = await apiFetch('/spa/api/execute/', {}, store)
     commands.value = { column1: data.column1 || [], column2: data.column2 || [] }
+    setModelDependencies(data.models || {})
     noPermissions.value =
       commands.value.column1.length === 0 && commands.value.column2.length === 0
     for (const col of ['column1', 'column2'])

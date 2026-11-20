@@ -68,7 +68,7 @@ a task</a> to simplify running the sequence and avoid mistakes.</p>
   {% endif %}
   {% if perms.execute.add_scheduledtask and not widget %}
   <div class="col-1 text-center">
-    <button class="btn btn-sm btn-primary" onclick="editScheduledTask(this, event)"
+    <button class="btn btn-sm btn-primary" data-action="edit-schedule"
       data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{% trans "Edit" %}">
       <span class="fa fa-edit" ></span>
     </button>
@@ -80,11 +80,11 @@ a task</a> to simplify running the sequence and avoid mistakes.</p>
   style="border-style:solid; border-radius:10px; border-width:1px; margin:10px 0 10px 0">
   <div class="col-2 text-center">
     <div>
-      <button class="btn btn-primary w-100 text-nowrap" style="margin-bottom:20px; margin-top: 15px" onclick="saveScheduledTask(this, event)">
+      <button class="btn btn-primary w-100 text-nowrap" style="margin-bottom:20px; margin-top: 15px" data-action="save-schedule">
       {% trans "Save" %}</button>
     </div>
     <div>
-      <button class="btn btn-primary w-100 text-nowrap" onclick="deleteScheduledTask(this, event)">
+      <button class="btn btn-primary w-100 text-nowrap" data-action="delete-schedule">
       {% trans "Delete" %}
       </button>
     </div>
@@ -111,7 +111,7 @@ a task</a> to simplify running the sequence and avoid mistakes.</p>
               </button>
               <ul class="dropdown-menu w-100">
                 {% for c in commands %}<li><a class="dropdown-item" href="#" data-value="{{ c }}"
-                   onclick="var btn=$(this).closest('.dropdown').find('.dropdown-toggle');btn.text($(this).text()).attr('data-value',$(this).attr('data-value'));event.preventDefault();">{{ c }}</a></li>{% endfor %}
+                   data-action="set-dropdown-value">{{ c }}</a></li>{% endfor %}
               </ul>
             </div>
           </div>
@@ -123,15 +123,15 @@ a task</a> to simplify running the sequence and avoid mistakes.</p>
                 {% if t.abort_on_failure %}checked{% endif %}
                 data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{% trans "abort on failure"|capfirst %}">
             &nbsp;
-            <button class="btn btn-sm btn-primary" onclick="deleteTask(this, event)">
+            <button class="btn btn-sm btn-primary" data-action="delete-task">
               <span class="fa fa-trash-o" data-bs-toggle="tooltip" data-bs-placement="top"
                 data-bs-title="{% trans "Delete" %}"></span>
             </button>
-            <button class="btn btn-sm btn-primary" onclick="moveTaskDown(this, event)">
+            <button class="btn btn-sm btn-primary" data-action="move-task-down">
               <span class="fa fa-chevron-down" data-bs-toggle="tooltip" data-bs-placement="top"
                 data-bs-title="{% trans "Move down" %}"></span>
             </button>
-            <button class="btn btn-sm btn-primary" onclick="moveTaskUp(this, event)">
+            <button class="btn btn-sm btn-primary" data-action="move-task-up">
             <span class="fa fa-chevron-up" data-bs-toggle="tooltip" data-bs-placement="top"
               data-bs-title="{% trans "Move up" %}"></span>
             </button>
@@ -142,7 +142,7 @@ a task</a> to simplify running the sequence and avoid mistakes.</p>
         <!-- extra empty row for new tasks -->
         <div id="addScheduledTask" class="row">
           <div class="col-auto ms-auto">
-            <button class="btn btn-sm btn-primary" onclick="addTask(this, event)"
+            <button class="btn btn-sm btn-primary" data-action="add-task"
               data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{% trans "Add" %}">
               <span class="fa fa-plus"></span>
             </button>
@@ -163,7 +163,7 @@ a task</a> to simplify running the sequence and avoid mistakes.</p>
           <ul class="dropdown-menu dropdown-menu-end scrollbar" style="max-height: 30em; overflow-y: auto">
             {% for tz in timezones %}
               <li><a class="timezone dropdown-item{% if default_timezone == tz.1 %} active{% endif %}" data-value="{{tz.1}}"
-                  onclick="$(event.target).closest('ul').prev().text('{{tz.1}}')">{{tz.0}}&nbsp;&nbsp;{{tz.1}}</a></li>
+                  data-action="set-dropdown-value">{{tz.0}}&nbsp;&nbsp;{{tz.1}}</a></li>
             {% endfor %}
           </ul>
         </div>
@@ -213,7 +213,7 @@ a task</a> to simplify running the sequence and avoid mistakes.</p>
     </div>
   </div>
   <div class="col-auto">
-    <button type="button" class="btn-close float-end" onclick="closeScheduledTask(this, event)"></button>
+    <button type="button" class="btn-close float-end" data-action="close-schedule"></button>
   </div>
 </div>
 {% endif %}
@@ -221,7 +221,7 @@ a task</a> to simplify running the sequence and avoid mistakes.</p>
 {% if perms.execute.add_scheduledtask and not widget %}
 <div class="row">
   <div class="offset-11 col-1 text-center">
-    <button class="btn btn-sm btn-primary" onclick="addScheduledTask(this, event)"
+    <button class="btn btn-sm btn-primary" data-action="add-schedule"
       data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{% trans "Add" %}">
       <span class="fa fa-plus"></span>
     </button>
@@ -236,7 +236,7 @@ a task</a> to simplify running the sequence and avoid mistakes.</p>
       </button>
       <ul class="dropdown-menu w-100">
         {% for c in commands %}<li><a class="dropdown-item" href="#" data-value="{{ c }}"
-           onclick="var btn=$(this).closest('.dropdown').find('.dropdown-toggle');btn.text($(this).text()).attr('data-value',$(this).attr('data-value'));event.preventDefault();">{{ c }}</a></li>{% endfor %}
+           data-action="set-dropdown-value">{{ c }}</a></li>{% endfor %}
       </ul>
     </div>
   </div>
@@ -247,15 +247,15 @@ a task</a> to simplify running the sequence and avoid mistakes.</p>
     <input data-field="task-abort-on-failure" type="checkbox" value="1" data-delay="500"
         class="form-check-input align-middle" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{% trans "abort on failure"|capfirst %}">
     &nbsp;
-    <button class="btn btn-sm btn-primary" onclick="deleteTask(this, event)">
+    <button class="btn btn-sm btn-primary" data-action="delete-task">
       <span class="fa fa-trash-o" data-bs-toggle="tooltip" data-bs-placement="top"
         data-bs-title="{% trans "Delete" %}"></span>
     </button>
-    <button class="btn btn-sm btn-primary" onclick="moveTaskDown(this, event)">
+    <button class="btn btn-sm btn-primary" data-action="move-task-down">
       <span class="fa fa-chevron-down" data-bs-toggle="tooltip" data-bs-placement="top"
         data-bs-title="{% trans "Move down" %}"></span>
     </button>
-    <button class="btn btn-sm btn-primary" onclick="moveTaskUp(this, event)">
+    <button class="btn btn-sm btn-primary" data-action="move-task-up">
     <span class="fa fa-chevron-up" data-bs-toggle="tooltip" data-bs-placement="top"
       data-bs-title="{% trans "Move up" %}"></span>
     </button>
@@ -263,207 +263,4 @@ a task</a> to simplify running the sequence and avoid mistakes.</p>
 </div>
 {% endif %}
 
-<script>
-{% if not widget %}
-function setTaskType(el, event) {
-	var tgt = $(el);
-	var parent = tgt.parents("ul").prev();
-	parent.html(tgt.html() + '&nbsp;<span class="caret"></span>');
-	parent.attr("data-name", tgt.html());
-	event.preventDefault();
-}
-
-function deleteTask(el, event) {
-	$(el).closest(".data-task").remove();
-  event.preventDefault();
-}
-
-function moveTaskDown(el, event) {
-	var me = $(el).closest(".data-task");
-  var neighbour = me.next(".data-task");
-  me.before(neighbour);
-  event.preventDefault();
-}
-
-function moveTaskUp(el, event) {
-	var me = $(el).closest(".data-task");
-  var neighbour = me.prev(".data-task");
-  neighbour.before(me);
-  event.preventDefault();
-}
-
-
-function addTask(el, event) {
-	var newrow = $("#scheduledtask_tasktemplate").clone();
-  newrow.removeAttr("id");
-  newrow.insertBefore($(el).closest(".row"));
-  newrow.removeClass("d-none");
-  bootstrap.Tooltip.getOrCreateInstance(newrow.find('[data-bs-toggle="tooltip"]')[0]);
-  event.preventDefault();
-}
-
-function addScheduledTask(el, event) {
-  var newrow = $("#scheduledtask_template").clone();
-  newrow.removeAttr("id");
-  newrow.insertBefore($(el).closest(".row"));
-  newrow.removeClass("d-none");
-  event.preventDefault();
-}
-
-function editScheduledTask(el, event) {
-  var tgt = $(el).closest('[data-schedule-name]');
-  tgt.addClass("d-none");
-  tgt.next().removeClass("d-none");
-  event.preventDefault();
-}
-
-function closeScheduledTask(el, event) {
-  var row = $(el).closest('[data-schedule-name]');
-  row.addClass("d-none");
-  row.prev().removeClass("d-none");
-  event.preventDefault();
-}
-
-function saveScheduledTask(el, event) {
-  var tgt = $(el);
-  var form = tgt.closest('[data-schedule-name]');
-  var starttime = form.find("[data-field='starttime']").val().split(' ')
-    .map(t => {
-      m = new moment(t.trim(), "HH:mm:ss");
-      return m.hours() * 3600 + m.minutes() * 60 + m.seconds();
-    })
-    .filter(seconds => seconds >= 0 && seconds < 86400)
-    .sort((a, b) => a - b);
-  var tasks = [];
-  form.find(".data-task").each(function(i, el){
-  	var t = $(this);
-  	var n = t.find("[data-field='task-name']").attr("data-value");
-  	if (n)
-  	  tasks.push({
-  		  "name": n,
-  		  "arguments": t.find("[data-field='task-arguments']").val(),
-  		  "abort_on_failure": t.find("[data-field='task-abort-on-failure']").is(":checked")
-  	  });
-  });
-  var schedname = form.find("[data-field='name']").val();
-  var oldschedname = form.attr("data-schedule-name");
-  $.ajax({
-    url: url_prefix + "/execute/scheduletasks/",
-    type: 'POST',
-    data: JSON.stringify({
-      "name": schedname,
-      "oldname": oldschedname,
-      "email_failure": form.find("[data-field='email_failure']").val(),
-      "email_success": form.find("[data-field='email_success']").val(),
-      "timezone": form.find("[data-field='task-timezone']").text(),
-      "data": {
-        "starttime": starttime,
-        "monday": form.find("[data-field='monday']").is(":checked"),
-        "tuesday": form.find("[data-field='tuesday']").is(":checked"),
-        "wednesday": form.find("[data-field='wednesday']").is(":checked"),
-        "thursday": form.find("[data-field='thursday']").is(":checked"),
-        "friday": form.find("[data-field='friday']").is(":checked"),
-        "saturday": form.find("[data-field='saturday']").is(":checked"),
-        "sunday": form.find("[data-field='sunday']").is(":checked"),
-        "tasks": tasks
-        }
-    }),
-    success: function(data) {
-    	if (oldschedname === "") {
-    	  // Added new schedule
-    	  var newrow = $("#scheduledtask_headertemplate").clone();
-    	  newrow.removeAttr("id");
-    	  newrow.insertBefore(form);
-    	  newrow.removeClass("d-none");
-    	}
-    	form.prev().removeClass("d-none");
-      form.prev().find("[data-field='next-run']").text(data);
-      form.prev().find("[data-field='name']").text(schedname);
-      form.prev().find("input[name='schedule']").val(schedname);
-      form.prev().attr("data-schedule-name", schedname);
-      form.attr("data-schedule-name", schedname);
-      form.addClass("d-none");
-    },
-    error: function(jqXHR, status, errorThrown) {
-      if (jqXHR.status == 401) {
-        location.reload();
-        return;
-      }
-      $('#popup').html('<div class="modal-dialog">'+
-          '<div class="modal-content">'+
-            '<div class="modal-header bg-danger">'+
-              '<button type="button" class="btn-close" data-bs-dismiss="modal"><span aria-hidden="true" class="fa fa-times"></span></button>'+
-              '<h5 class="modal-title">'+ gettext("Error")+'</h5>'+
-            '</div>'+
-            '<div class="modal-body">'+
-              '<p>'+jqXHR.responseText+'</p>'+
-            '</div>'+
-            '<div class="modal-footer">'+
-              '<input type="submit" id="cancelbutton" role="button" class="btn btn-primary" data-bs-dismiss="modal" value="'+gettext('Close')+'">'+
-            '</div>'+
-          '</div>'+
-      '</div>' );
-      showModal('popup');
-    }
-    });
-  event.preventDefault();
-}
-
-function deleteScheduledTask(el, event) {
-  event.preventDefault();
-	var sched = $(el).closest("[data-schedule-name]");
-  $.ajax({
-    url: url_prefix + "/execute/scheduletasks/",
-    type: 'DELETE',
-    data: JSON.stringify({name: sched.attr("data-schedule-name")}),
-    success: function() {
-    	sched.prev().remove();
-    	sched.remove();
-    },
-    error: function(jqXHR, status, errorThrown) {
-      if (jqXHR.status == 401) {
-        location.reload();
-        return;
-      }
-    	$('#popup').html('<div class="modal-dialog">'+
-          '<div class="modal-content">'+
-            '<div class="modal-header bg-danger">'+
-              '<h5 class="modal-title">'+ gettext("Error")+'</h5>'+
-              '<button type="button" class="btn-close" data-bs-dismiss="modal"></button>'+
-            '</div>'+
-            '<div class="modal-body">'+
-              '<p>'+jqXHR.responseText+'</p>'+
-            '</div>'+
-            '<div class="modal-footer">'+
-              '<input type="submit" id="cancelbutton" role="button" class="btn btn-primary" data-bs-dismiss="modal" value="'+gettext('Close')+'">'+
-            '</div>'+
-          '</div>'+
-      '</div>' );
-      showModal('popup');
-    }
-    });
-}
-
-{% else %}
-
-function launchScheduledTask(event) {
-  $.ajax({
-        url: "{{request.prefix}}/execute/api/scheduletasks/",
-        data: $(event.target).parents('form:first').serialize(),
-        type: "POST",
-        error: ajaxerror
-      });
-  event.preventDefault();
-}
-
-function cancelScheduledTask(taskid) {
-  if (taskid) {
-    $.ajax({
-      url: "{{request.prefix}}/execute/cancel/" + taskid + "/",
-      type: "POST",
-      });
-  }
-}
-{% endif %}
-</script>
 {% endif %}

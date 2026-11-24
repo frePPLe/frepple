@@ -1,0 +1,125 @@
+<template>
+  <!-- Report title + tools (mirrors admin/base.html content_title/tools) -->
+  <div class="row mt-3">
+    <div class="col">
+      <h1 style="position: relative">
+        {{ title }}<small>
+          <slot name="filter"></slot>
+          &nbsp;&nbsp;<span id="curerror"></span>
+        </small>
+      </h1>
+    </div>
+    <div class="col-auto d-flex ms-auto">
+      <h1 v-if="showFollow">
+        <button
+          class="btn btn-sm btn-primary text-capitalize"
+          :data-pk="followPk"
+          :data-model="followModel"
+          onclick="window.follow && window.follow.get(event, this)"
+          data-bs-placement="left"
+          v-tooltip="capfirst(t('Get a notification in your inbox when there is activity'))"
+        >
+          {{ following ? capfirst(t('Following')) : capfirst(t('Follow')) }}
+        </button>
+      </h1>
+      <h1 v-if="help_url">
+        <a
+          class="ms-1"
+          :href="'/static/doc/' + help_url"
+          target="_blank"
+          data-bs-placement="top"
+          data-bs-offset="0,7"
+          v-tooltip="capfirst(t('help'))"
+        >
+          <span class="fa fa-question"></span>
+        </a>
+      </h1>
+    </div>
+  </div>
+
+  <!-- Object tabs on detail pages (mirrors {% tabs %} tag).
+       SPA tabs navigate via the router so this header persists;
+       admin tabs (edit/messages) stay plain full-page links. -->
+  <div v-if="tabs.length" class="row">
+    <div id="tabs" class="col-auto form-inline ms-auto mb-1">
+      <ul class="nav nav-tabs">
+        <li v-for="tab in tabs" :key="tab.name" class="nav-item">
+          <a
+            class="nav-link text-reset"
+            :class="{ active: tab.active }"
+            :href="tab.url"
+            :target="isSpaTab(tab) ? undefined : '_self'"
+            @click="onTabClick($event, tab)"
+          >{{ tab.label }}</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { computed } from 'vue'
+import { useRouter } from 'vue-router'
+import { useSpaStore } from '../../stores/spaStore'
+import { capfirst, t } from '../../i18n'
+
+const props = defineProps({
+  meta: { type: Object, required: true },
+})
+
+const router = useRouter()
+const store = useSpaStore()
+
+// Mirrors admin/base.html: "{{title}}: {{post_title}}" (both capfirst).
+const title = computed(() => {
+  const t = capfirst(props.meta.title || '')
+  const p = capfirst(props.meta.post_title || '')
+  if (t && p) return `${t}: ${p}`
+  return p || t || ''
+})
+const help_url = computed(() => props.meta.help_url)
+const tabs = computed(() => props.meta.tabs || [])
+const single = computed(() => Array.isArray(props.meta.args) && props.meta.args.length > 0)
+const followModel = computed(() =>
+  props.meta.model ? `${props.meta.model.app_label}.${props.meta.model.model_name}` : ''
+)
+const followPk = computed(() => props.meta.object_id || '')
+const showFollow = computed(() => single.value && !!followPk.value && !!followModel.value)
+const following = computed(() => props.meta.following === true)
+
+// Admin tabs (Django admin pages, not SPA screens) stay full-page links.
+const ADMIN_TABS = new Set(['edit', 'messages'])
+
+function isSpaTab(tab) {
+  if (!tab || ADMIN_TABS.has(tab.name)) return false
+  return true
+}
+
+function stripToSpaPath(url) {
+  if (!url) return null
+  try {
+    const prefix = store.prefix || ''
+    let path = url
+    // Tab urls are built as prefix + reverse(view); drop query for resolve.
+    const q = path.indexOf('?')
+    const query = q >= 0 ? path.slice(q) : ''
+    path = q >= 0 ? path.slice(0, q) : path
+    if (prefix && path.startsWith(prefix)) path = path.slice(prefix.length) || '/'
+    if (!path.startsWith('/')) path = '/' + path
+    // Only handle same-scenario urls of this shell.
+    const resolved = router.resolve(path)
+    if (!resolved || !resolved.matched || !resolved.matched.length) return null
+    return path + query
+  } catch (e) {
+    return null
+  }
+}
+
+function onTabClick(event, tab) {
+  if (!isSpaTab(tab)) return // let the browser do a full-page load
+  const target = stripToSpaPath(tab.url)
+  if (!target) return // unknown route: fall back to full-page load
+  event.preventDefault()
+  router.push(target)
+}
+</script>

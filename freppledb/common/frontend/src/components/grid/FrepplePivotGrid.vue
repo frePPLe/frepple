@@ -79,7 +79,7 @@
       </div>
 
       <div id="toolicons" class="col-auto ver-align-middle ms-auto">
-        <div class="btn-group" role="group" v-if="report.hasTimeBuckets && !single">
+        <div class="btn-group me-1" role="group" v-if="report.hasTimeBuckets && !single">
           <button
             data-bs-placement="top"
             v-tooltip="capfirst(t('display table'))"
@@ -105,7 +105,7 @@
         </div>
         <button
           v-if="report.hasTimeBuckets"
-          class="btn btn-sm btn-primary"
+          class="btn btn-sm btn-primary me-1"
           @click="showBucket"
           data-bs-placement="top"
           v-tooltip="capfirst(t('set time horizon'))"
@@ -115,7 +115,7 @@
         </button>
         <button
           v-if="report.editable && permissions.haschangeperm"
-          class="btn btn-sm d-none d-md-inline-block btn-primary"
+          class="btn btn-sm d-none d-md-inline-block btn-primary me-1"
           @click="importCsv"
           data-bs-placement="top"
           v-tooltip="capfirst(t('Import CSV or Excel file'))"
@@ -123,7 +123,7 @@
           <span id="csvimport" class="fa fa-arrow-up"></span>
         </button>
         <button
-          class="btn btn-sm btn-primary"
+          class="btn btn-sm btn-primary me-1"
           @click="showExport"
           data-bs-placement="top"
           v-tooltip="capfirst(t('export as CSV or Excel file'))"
@@ -131,7 +131,7 @@
           <span class="fa fa-arrow-down"></span>
         </button>
         <button
-          class="btn btn-sm btn-primary"
+          class="btn btn-sm btn-primary me-1"
           @click="showCustomize"
           data-bs-placement="top"
           v-tooltip="capfirst(t('customize'))"

@@ -76,7 +76,7 @@
       </div>
 
       <div id="toolicons" class="col-auto ver-align-middle ms-auto">
-        <div class="btn-group" role="group">
+        <div class="btn-group me-1" role="group">
           <button data-bs-placement="top" v-tooltip="capfirst(t('display table'))"
             class="btn btn-sm btn-primary" type="button" id="gridmode" name="mode">
             <span class="fa fa-table fa-lg" style="margin: 2px 0 3px 0"></span>
@@ -99,34 +99,34 @@
             </ul>
           </div>
         </div>
-        <button v-if="permissions.hasaddperm" class="btn btn-sm btn-primary" @click="goAdd" data-bs-placement="top" v-tooltip="t('Create new object')">
+        <button v-if="permissions.hasaddperm" class="btn btn-sm btn-primary me-1" @click="goAdd" data-bs-placement="top" v-tooltip="t('Create new object')">
           <span class="fa fa-plus"></span>
         </button>
         <span v-tooltip="capfirst(t('Copy selected objects'))" class="d-inline-block">
           <button v-if="permissions.hasaddperm && !meta.is_popup && report.canDuplicate"
-            class="btn btn-sm btn-primary" disabled id="copy_selected" @click="triggerCopy" data-bs-placement="top">
+            class="btn btn-sm btn-primary me-1" disabled id="copy_selected" @click="triggerCopy" data-bs-placement="top">
             <span class="fa fa-copy"></span>
           </button>
         </span>
         <span v-tooltip="capfirst(t('Delete selected objects'))" class="d-inline-block">
-          <button v-if="permissions.hasdeleteperm && !meta.is_popup" class="btn btn-sm btn-primary" disabled
+          <button v-if="permissions.hasdeleteperm && !meta.is_popup" class="btn btn-sm btn-primary me-1" disabled
             id="delete_selected" @click="triggerDelete" data-bs-placement="top">
             <span class="fa fa-minus"></span>
           </button>
         </span>
-        <button v-if="report.hasTimeBuckets" class="btn btn-sm btn-primary" @click="showBucket" data-bs-placement="top" v-tooltip="capfirst(t('set time horizon'))"
+        <button v-if="report.hasTimeBuckets" class="btn btn-sm btn-primary me-1" @click="showBucket" data-bs-placement="top" v-tooltip="capfirst(t('set time horizon'))"
           id="bucketconfig">
           <span class="fa fa-clock-o"></span>
         </button>
-        <button class="btn d-none btn-sm btn-primary" id="zoomin" data-bs-placement="top"
+        <button class="btn d-none btn-sm btn-primary me-1" id="zoomin" data-bs-placement="top"
           v-tooltip="capfirst(t('Zoom in'))"><span class="fa fa-search-plus"></span></button>
-        <button class="btn d-none btn-sm btn-primary" id="zoomout" data-bs-placement="top"
+        <button class="btn d-none btn-sm btn-primary me-1" id="zoomout" data-bs-placement="top"
           v-tooltip="capfirst(t('Zoom out'))"><span class="fa fa-search-minus"></span></button>
-        <button v-if="permissions.hasaddperm" class="btn btn-sm d-none d-md-inline-block btn-primary" id="csvimport" data-bs-placement="top" v-tooltip="capfirst(t('Import CSV or Excel file'))"
+        <button v-if="permissions.hasaddperm" class="btn btn-sm d-none d-md-inline-block btn-primary me-1" id="csvimport" data-bs-placement="top" v-tooltip="capfirst(t('Import CSV or Excel file'))"
           @click="importCsv">
           <span class="fa fa-arrow-up"></span>
         </button>
-        <button class="btn btn-sm btn-primary" @click="showExport" data-bs-placement="top"
+        <button class="btn btn-sm btn-primary me-1" @click="showExport" data-bs-placement="top"
           v-tooltip="capfirst(t('export as CSV or Excel file'))">
           <span class="fa fa-arrow-down"></span>
         </button>

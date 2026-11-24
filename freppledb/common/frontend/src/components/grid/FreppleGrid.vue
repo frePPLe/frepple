@@ -124,7 +124,7 @@
       <div id="toolicons" class="col-auto ms-auto ver-align-middle">
         <button
             v-if="permissions.hasaddperm"
-            class="btn btn-sm btn-primary"
+            class="btn btn-sm btn-primary me-1"
             @click="goAdd"
             data-bs-placement="top"
             v-tooltip="t('Create new object')"
@@ -134,7 +134,7 @@
         <span v-tooltip="capfirst(t('Copy selected objects'))" class="d-inline-block">
           <button
               v-if="permissions.hasaddperm && !report.is_popup && report.canDuplicate"
-              class="btn btn-sm btn-primary"
+              class="btn btn-sm btn-primary me-1"
               disabled
               id="copy_selected"
               @click="showCopy"
@@ -146,7 +146,7 @@
         <span v-tooltip="t('Update objects')" class="d-inline-block">
           <button
               v-if="permissions.haschangeperm && !report.is_popup"
-              class="btn btn-sm btn-primary"
+              class="btn btn-sm btn-primary me-1"
               id="edit_selected"
               disabled
               @click="showUpdate"
@@ -158,7 +158,7 @@
         <span v-tooltip="capfirst(t('Delete selected objects'))" class="d-inline-block">
           <button
               v-if="permissions.hasdeleteperm && !report.is_popup"
-              class="btn btn-sm btn-primary"
+              class="btn btn-sm btn-primary me-1"
               id="delete_selected"
               disabled
               data-bs-placement="top"
@@ -169,7 +169,7 @@
         </span>
         <button
             v-if="report.hasTimeBuckets"
-            class="btn btn-sm btn-primary"
+            class="btn btn-sm btn-primary me-1"
             @click="showBucket"
             data-bs-placement="top"
             v-tooltip="capfirst(t('set time horizon'))"
@@ -179,7 +179,7 @@
         </button>
         <button
             v-if="permissions.hasaddperm"
-            class="btn btn-sm d-none d-md-inline-block btn-primary"
+            class="btn btn-sm d-none d-md-inline-block btn-primary me-1"
             id="csvimport"
             data-bs-placement="top"
             v-tooltip="capfirst(t('Import CSV or Excel file'))"
@@ -188,7 +188,7 @@
           <span class="fa fa-arrow-up"></span>
         </button>
         <button
-            class="btn btn-sm btn-primary"
+            class="btn btn-sm btn-primary me-1"
             @click="showExport"
             data-bs-placement="top"
             v-tooltip="capfirst(t('export as CSV or Excel file'))"
@@ -197,7 +197,7 @@
         </button>
         <button
             id="customize"
-            class="btn btn-sm btn-primary"
+            class="btn btn-sm btn-primary me-1"
             @click="showCustomize"
             data-bs-placement="top"
             v-tooltip="capfirst(t('customize'))"
@@ -207,7 +207,7 @@
         <template v-if="showTreeZoom">
           <button
               id="zoomin"
-              class="btn btn-sm btn-primary"
+              class="btn btn-sm btn-primary me-1"
               @click="zoomIn"
               data-bs-placement="top"
               v-tooltip="capfirst(t('zoom in'))"
@@ -216,7 +216,7 @@
           </button>
           <button
               id="zoomout"
-              class="btn btn-sm btn-primary"
+              class="btn btn-sm btn-primary me-1"
               @click="zoomOut"
               data-bs-placement="top"
               v-tooltip="capfirst(t('zoom out'))"

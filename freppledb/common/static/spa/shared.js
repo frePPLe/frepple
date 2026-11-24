@@ -8726,7 +8726,7 @@ const id = { class: "row mt-3" }, od = { class: "col" }, ad = { style: { positio
           Dt("div", Ed, [
             W.value.hasaddperm ? pe((Xt(), Zt("button", {
               key: 0,
-              class: "btn btn-sm btn-primary",
+              class: "btn btn-sm btn-primary me-1",
               onClick: ht,
               "data-bs-placement": "top"
             }, [...Z[8] || (Z[8] = [
@@ -8737,7 +8737,7 @@ const id = { class: "row mt-3" }, od = { class: "col" }, ad = { style: { positio
             pe((Xt(), Zt("span", $d, [
               W.value.hasaddperm && !q.value.is_popup && q.value.canDuplicate ? (Xt(), Zt("button", {
                 key: 0,
-                class: "btn btn-sm btn-primary",
+                class: "btn btn-sm btn-primary me-1",
                 disabled: "",
                 id: "copy_selected",
                 onClick: Wt,
@@ -8751,7 +8751,7 @@ const id = { class: "row mt-3" }, od = { class: "col" }, ad = { style: { positio
             pe((Xt(), Zt("span", Nd, [
               W.value.haschangeperm && !q.value.is_popup ? (Xt(), Zt("button", {
                 key: 0,
-                class: "btn btn-sm btn-primary",
+                class: "btn btn-sm btn-primary me-1",
                 id: "edit_selected",
                 disabled: "",
                 onClick: St,
@@ -8765,7 +8765,7 @@ const id = { class: "row mt-3" }, od = { class: "col" }, ad = { style: { positio
             pe((Xt(), Zt("span", Td, [
               W.value.hasdeleteperm && !q.value.is_popup ? (Xt(), Zt("button", {
                 key: 0,
-                class: "btn btn-sm btn-primary",
+                class: "btn btn-sm btn-primary me-1",
                 id: "delete_selected",
                 disabled: "",
                 "data-bs-placement": "top",
@@ -8778,7 +8778,7 @@ const id = { class: "row mt-3" }, od = { class: "col" }, ad = { style: { positio
             ]),
             q.value.hasTimeBuckets ? pe((Xt(), Zt("button", {
               key: 1,
-              class: "btn btn-sm btn-primary",
+              class: "btn btn-sm btn-primary me-1",
               onClick: it,
               "data-bs-placement": "top",
               id: "bucketconfig"
@@ -8789,7 +8789,7 @@ const id = { class: "row mt-3" }, od = { class: "col" }, ad = { style: { positio
             ]) : we("", !0),
             W.value.hasaddperm ? pe((Xt(), Zt("button", {
               key: 2,
-              class: "btn btn-sm d-none d-md-inline-block btn-primary",
+              class: "btn btn-sm d-none d-md-inline-block btn-primary me-1",
               id: "csvimport",
               "data-bs-placement": "top",
               onClick: Ht
@@ -8799,7 +8799,7 @@ const id = { class: "row mt-3" }, od = { class: "col" }, ad = { style: { positio
               [Gt, kt(ae)(kt(Kt)("Import CSV or Excel file"))]
             ]) : we("", !0),
             pe((Xt(), Zt("button", {
-              class: "btn btn-sm btn-primary",
+              class: "btn btn-sm btn-primary me-1",
               onClick: ct,
               "data-bs-placement": "top"
             }, [...Z[14] || (Z[14] = [
@@ -8809,7 +8809,7 @@ const id = { class: "row mt-3" }, od = { class: "col" }, ad = { style: { positio
             ]),
             pe((Xt(), Zt("button", {
               id: "customize",
-              class: "btn btn-sm btn-primary",
+              class: "btn btn-sm btn-primary me-1",
               onClick: ft,
               "data-bs-placement": "top"
             }, [...Z[15] || (Z[15] = [
@@ -8820,7 +8820,7 @@ const id = { class: "row mt-3" }, od = { class: "col" }, ad = { style: { positio
             at.value ? (Xt(), Zt(Wn, { key: 3 }, [
               pe((Xt(), Zt("button", {
                 id: "zoomin",
-                class: "btn btn-sm btn-primary",
+                class: "btn btn-sm btn-primary me-1",
                 onClick: st,
                 "data-bs-placement": "top"
               }, [...Z[16] || (Z[16] = [
@@ -8830,7 +8830,7 @@ const id = { class: "row mt-3" }, od = { class: "col" }, ad = { style: { positio
               ]),
               pe((Xt(), Zt("button", {
                 id: "zoomout",
-                class: "btn btn-sm btn-primary",
+                class: "btn btn-sm btn-primary me-1",
                 onClick: Nt,
                 "data-bs-placement": "top"
               }, [...Z[17] || (Z[17] = [
@@ -10008,7 +10008,7 @@ const jd = { class: "row mt-3" }, Hd = { class: "col" }, Ud = { style: { positio
   class: "col-auto ver-align-middle ms-auto"
 }, sp = {
   key: 0,
-  class: "btn-group",
+  class: "btn-group me-1",
   role: "group"
 }, lp = {
   __name: "FrepplePivotGrid",
@@ -10433,7 +10433,7 @@ const jd = { class: "row mt-3" }, Hd = { class: "col" }, Ud = { style: { positio
             ])) : we("", !0),
             q.value.hasTimeBuckets ? pe((Xt(), Zt("button", {
               key: 1,
-              class: "btn btn-sm btn-primary",
+              class: "btn btn-sm btn-primary me-1",
               onClick: Ft,
               "data-bs-placement": "top",
               id: "bucketconfig"
@@ -10444,7 +10444,7 @@ const jd = { class: "row mt-3" }, Hd = { class: "col" }, Ud = { style: { positio
             ]) : we("", !0),
             q.value.editable && B.value.haschangeperm ? pe((Xt(), Zt("button", {
               key: 2,
-              class: "btn btn-sm d-none d-md-inline-block btn-primary",
+              class: "btn btn-sm d-none d-md-inline-block btn-primary me-1",
               onClick: U,
               "data-bs-placement": "top"
             }, [...ct[12] || (ct[12] = [
@@ -10456,7 +10456,7 @@ const jd = { class: "row mt-3" }, Hd = { class: "col" }, Ud = { style: { positio
               [ft, kt(ae)(kt(Kt)("Import CSV or Excel file"))]
             ]) : we("", !0),
             pe((Xt(), Zt("button", {
-              class: "btn btn-sm btn-primary",
+              class: "btn btn-sm btn-primary me-1",
               onClick: k,
               "data-bs-placement": "top"
             }, [...ct[13] || (ct[13] = [
@@ -10465,7 +10465,7 @@ const jd = { class: "row mt-3" }, Hd = { class: "col" }, Ud = { style: { positio
               [ft, kt(ae)(kt(Kt)("export as CSV or Excel file"))]
             ]),
             pe((Xt(), Zt("button", {
-              class: "btn btn-sm btn-primary",
+              class: "btn btn-sm btn-primary me-1",
               onClick: z,
               "data-bs-placement": "top"
             }, [...ct[14] || (ct[14] = [

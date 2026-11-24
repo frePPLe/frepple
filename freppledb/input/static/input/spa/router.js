@@ -4551,7 +4551,7 @@ const fi = ["value"], mi = ["value"], hi = ["value"], wi = ["value"], gi = { key
   id: "toolicons",
   class: "col-auto ver-align-middle ms-auto"
 }, _l = {
-  class: "btn-group",
+  class: "btn-group me-1",
   role: "group"
 }, El = {
   "data-bs-placement": "top",
@@ -4578,11 +4578,11 @@ const fi = ["value"], mi = ["value"], hi = ["value"], wi = ["value"], gi = { key
   class: "dropdown-item",
   id: "calendarday"
 }, $l = { href: "#" }, Al = { class: "d-inline-block" }, Ll = { class: "d-inline-block" }, Nl = {
-  class: "btn d-none btn-sm btn-primary",
+  class: "btn d-none btn-sm btn-primary me-1",
   id: "zoomin",
   "data-bs-placement": "top"
 }, jl = {
-  class: "btn d-none btn-sm btn-primary",
+  class: "btn d-none btn-sm btn-primary me-1",
   id: "zoomout",
   "data-bs-placement": "top"
 }, Fl = { class: "row text-center" }, Ml = {
@@ -4835,7 +4835,7 @@ const fi = ["value"], mi = ["value"], hi = ["value"], wi = ["value"], gi = { key
             ]),
             i.value.hasaddperm ? fe((w(), y("button", {
               key: 0,
-              class: "btn btn-sm btn-primary",
+              class: "btn btn-sm btn-primary me-1",
               onClick: ie,
               "data-bs-placement": "top"
             }, [...v[12] || (v[12] = [
@@ -4846,7 +4846,7 @@ const fi = ["value"], mi = ["value"], hi = ["value"], wi = ["value"], gi = { key
             fe((w(), y("span", Al, [
               i.value.hasaddperm && !e.meta.is_popup && o.value.canDuplicate ? (w(), y("button", {
                 key: 0,
-                class: "btn btn-sm btn-primary",
+                class: "btn btn-sm btn-primary me-1",
                 disabled: "",
                 id: "copy_selected",
                 onClick: Oe,
@@ -4860,7 +4860,7 @@ const fi = ["value"], mi = ["value"], hi = ["value"], wi = ["value"], gi = { key
             fe((w(), y("span", Ll, [
               i.value.hasdeleteperm && !e.meta.is_popup ? (w(), y("button", {
                 key: 0,
-                class: "btn btn-sm btn-primary",
+                class: "btn btn-sm btn-primary me-1",
                 disabled: "",
                 id: "delete_selected",
                 onClick: pe,
@@ -4873,7 +4873,7 @@ const fi = ["value"], mi = ["value"], hi = ["value"], wi = ["value"], gi = { key
             ]),
             o.value.hasTimeBuckets ? fe((w(), y("button", {
               key: 1,
-              class: "btn btn-sm btn-primary",
+              class: "btn btn-sm btn-primary me-1",
               onClick: Z,
               "data-bs-placement": "top",
               id: "bucketconfig"
@@ -4894,7 +4894,7 @@ const fi = ["value"], mi = ["value"], hi = ["value"], wi = ["value"], gi = { key
             ]),
             i.value.hasaddperm ? fe((w(), y("button", {
               key: 2,
-              class: "btn btn-sm d-none d-md-inline-block btn-primary",
+              class: "btn btn-sm d-none d-md-inline-block btn-primary me-1",
               id: "csvimport",
               "data-bs-placement": "top",
               onClick: ce
@@ -4904,7 +4904,7 @@ const fi = ["value"], mi = ["value"], hi = ["value"], wi = ["value"], gi = { key
               [B, E(ae)(E(q)("Import CSV or Excel file"))]
             ]) : z("", !0),
             fe((w(), y("button", {
-              class: "btn btn-sm btn-primary",
+              class: "btn btn-sm btn-primary me-1",
               onClick: I,
               "data-bs-placement": "top"
             }, [...v[19] || (v[19] = [

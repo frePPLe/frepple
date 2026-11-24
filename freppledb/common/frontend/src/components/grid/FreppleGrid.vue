@@ -1,11 +1,8 @@
 <template>
   <div ref="rootEl">
-    <!-- Report title + filter bar -->
-    <div class="row mt-3">
-      <div class="col">
-        <h1 style="position: relative">
-          {{ title }}<small>
-          &nbsp;<span id="filterform" v-if="report.filterable">
+    <!-- Report title + tools + object tabs (shared detail header) -->
+    <DetailHeader :meta="meta">
+      <template #filter>&nbsp;<span id="filterform" v-if="report.filterable">
               <span id="curfilter"></span>
               &nbsp;
               <div class="input-group d-inline-flex w-auto">
@@ -45,25 +42,8 @@
                 <div><i id="resetfilter" @click="resetFilter" class="fa fa-times fs-6"></i></div>
               </div>
             </span>
-          &nbsp;&nbsp;<span id="curerror"></span>
-        </small>
-        </h1>
-      </div>
-      <div class="col-auto d-flex ms-auto">
-        <h1 v-if="help_url">
-          <a
-              class="ms-1"
-              :href="'/static/doc/' + help_url"
-              target="_blank"
-              data-bs-placement="top"
-              data-bs-offset="0,7"
-              v-tooltip="capfirst(t('help'))"
-          >
-            <span class="fa fa-question"></span>
-          </a>
-        </h1>
-      </div>
-    </div>
+      </template>
+    </DetailHeader>
 
     <!-- Save / Undo / Actions -->
     <div class="row">
@@ -257,6 +237,7 @@ import {publishPreferences} from '../../common/preferences';
 import d3 from '../../d3/client.js';
 import graph, {configureGraph} from '../../d3/graph.js';
 import {destroyRenderer, mountRenderer, updateRenderer} from '../../d3/lifecycle.js';
+import DetailHeader from './DetailHeader.vue';
 import {capfirst, t} from '../../i18n';
 
 const props = defineProps({
@@ -287,8 +268,6 @@ const canResize = computed(
 );
 const permissions = computed(() => props.meta.permissions || {});
 const actions = computed(() => props.meta.actions || []);
-const title = computed(() => capfirst(props.meta.title || ''));
-const help_url = computed(() => props.meta.help_url);
 
 const favoritesSnippet = computed(() => {
   const favs = props.meta.favorites || {};

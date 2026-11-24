@@ -1,11 +1,8 @@
 <template>
   <div>
-    <!-- Title + filter bar -->
-    <div class="row mt-3">
-      <div class="col">
-        <h1 style="position: relative">
-          {{ title }}<small>
-            &nbsp;<span id="filterform" v-if="report.filterable">
+    <!-- Report title + tools + object tabs (shared detail header) -->
+    <DetailHeader :meta="meta">
+      <template #filter>&nbsp;<span id="filterform" v-if="report.filterable">
               <span id="curfilter"></span>
               &nbsp;
               <div class="input-group d-inline-flex w-auto">
@@ -21,19 +18,8 @@
                 <div><i id="resetfilter" @click="resetFilter" class="fa fa-times fs-6"></i></div>
               </div>
             </span>
-            &nbsp;&nbsp;<span id="curerror"></span>
-          </small>
-        </h1>
-      </div>
-      <div class="col-auto d-flex ms-auto">
-        <h1 v-if="help_url">
-          <a class="ms-1" :href="'/static/doc/' + help_url" target="_blank"
-            data-bs-placement="top" data-bs-offset="0,7" v-tooltip="capfirst(t('help'))">
-            <span class="fa fa-question"></span>
-          </a>
-        </h1>
-      </div>
-    </div>
+      </template>
+    </DetailHeader>
 
     <!-- Save / Undo / Actions / toolicons -->
     <div class="row">
@@ -197,7 +183,7 @@ import { useSpaStore } from '@spa'
 import { useOperationPlanReport } from '../composables/useOperationPlanReport'
 import CalendarBoard from '../components/operationplan/CalendarBoard.vue'
 import { boardState, hasBoardChanges } from '../components/operationplan/boardState'
-import { t, capfirst } from '@spa'
+import { DetailHeader, t, capfirst } from '@spa'
 
 const props = defineProps({
   meta: { type: Object, required: true },
@@ -212,8 +198,6 @@ const boardKey = ref(0)
 const report = computed(() => props.meta.report || {})
 const permissions = computed(() => props.meta.permissions || {})
 const actions = computed(() => props.meta.actions || [])
-const title = computed(() => capfirst(props.meta.post_title || props.meta.title || ''))
-const help_url = computed(() => props.meta.help_url)
 const canEdit = computed(() => !!(report.value.editable && permissions.value.haschangeperm))
 
 const reportPath = computed(() => route.path)

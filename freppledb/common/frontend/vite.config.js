@@ -31,6 +31,7 @@ export default defineConfig({
       '@spa': fileURLToPath(new URL('./src', import.meta.url)),
       '@common': fileURLToPath(new URL('./src/common', import.meta.url)),
       '@input': fileURLToPath(new URL('../../../freppledb/input/frontend/src', import.meta.url)),
+      '@output': fileURLToPath(new URL('../../../freppledb/output/frontend/src', import.meta.url)),
     },
   },
 })

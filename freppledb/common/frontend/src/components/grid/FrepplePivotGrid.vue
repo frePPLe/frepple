@@ -1,11 +1,8 @@
 <template>
   <div ref="rootEl">
-    <!-- Report title + filter bar -->
-    <div class="row mt-3">
-      <div class="col">
-        <h1 style="position: relative">
-          {{ title }}<small>
-            &nbsp;<span id="filterform" v-if="report.filterable && !single">
+    <!-- Report title + tools + object tabs (shared detail header) -->
+    <DetailHeader :meta="meta">
+      <template #filter><span id="filterform" v-if="report.filterable && !single">
               <span id="curfilter"></span>
               &nbsp;
               <div class="input-group d-inline-flex w-auto">
@@ -45,25 +42,8 @@
                 <div><i id="resetfilter" @click="resetFilter" class="fa fa-times fs-6"></i></div>
               </div>
             </span>
-            &nbsp;&nbsp;<span id="curerror"></span>
-          </small>
-        </h1>
-      </div>
-      <div class="col-auto d-flex ms-auto">
-        <h1 v-if="help_url">
-          <a
-            class="ms-1"
-            :href="'/static/doc/' + help_url"
-            target="_blank"
-            data-bs-placement="top"
-            data-bs-offset="0,7"
-            v-tooltip="capfirst(t('help'))"
-          >
-            <span class="fa fa-question"></span>
-          </a>
-        </h1>
-      </div>
-    </div>
+      </template>
+    </DetailHeader>
 
     <!-- Toolbar -->
     <div class="row">
@@ -164,6 +144,7 @@
 import { computed, onMounted, onBeforeUnmount, nextTick, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSpaStore } from '../../stores/spaStore'
+import DetailHeader from './DetailHeader.vue'
 import { createPivotRenderer } from '../../charts/pivot/registry'
 import { publishPreferences } from '../../common/preferences'
 import d3 from '../../d3/client.js'
@@ -187,8 +168,6 @@ const singleGraphEl = ref(null)
 
 const report = computed(() => props.meta.report || {})
 const permissions = computed(() => props.meta.permissions || {})
-const title = computed(() => capfirst(props.meta.post_title || props.meta.title || ''))
-const help_url = computed(() => props.meta.help_url)
 const mode = computed(() => props.meta.mode || 'table')
 const single = computed(() => Array.isArray(props.meta.args) && props.meta.args.length > 0)
 
@@ -310,6 +289,7 @@ function installGlobals() {
     prefix: store.prefix,
     t,
     dateStyleWithHours: !!props.meta.date_style_with_hours,
+    mode: props.meta.mode || 'table',
     store,
     extra: props.meta.extra || {},
     d3,
@@ -559,6 +539,20 @@ function sizeSingleGraph() {
   const $ = window.jQuery
   const graphEl = singleGraphEl.value || (rootEl.value?.querySelector?.('#graph') ?? document.getElementById('graph'))
   if (!graphEl) return
+  // Per-report sizing mirrors each Django template's resize block.
+  // Renderers may export singleSize(el, {mode}) to match their template;
+  // otherwise fall back to the resource/demand/operation default.
+  try {
+    if (renderer && typeof renderer.singleSize === 'function') {
+      const size = renderer.singleSize(graphEl, { mode: mode.value })
+      if (size && size.width > 0 && size.height > 0) {
+        $(graphEl).width(size.width).height(size.height)
+        return
+      }
+    }
+  } catch (e) {
+    /* fall through to the default sizing */
+  }
   const h = $(window).height()
   $(graphEl)
     .width($(window).width() - 60)

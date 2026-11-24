@@ -20,17 +20,22 @@ const F = {
   load_confirmed: 5,
 }
 
-export function createResourceRenderer({ prefix = '', t = (s) => s, dateStyleWithHours = false, d3: injectedD3 = null, graph: injectedGraph = null } = {}) {
+export function createResourceRenderer({ prefix = '', t = (s) => s, dateStyleWithHours = false, mode = 'table', d3: injectedD3 = null, graph: injectedGraph = null } = {}) {
   let timebuckets = []
   let crossIdx = []
   let fields = {}
   let mountRoot = null
+  let currentMode = mode
 
   function init(cross, crossIdxArg, buckets) {
     crossIdx = crossIdxArg || []
     timebuckets = buckets || []
     fields = {}
     for (const i of crossIdx) fields[i] = 0
+  }
+
+  function setMode(m) {
+    currentMode = m || 'table'
   }
 
   const fmt = (v) => window.grid.formatNumber(v)
@@ -98,7 +103,9 @@ export function createResourceRenderer({ prefix = '', t = (s) => s, dateStyleWit
     }
     const x = d3.scale.ordinal().domain(domain_x).rangeRoundBands([0, width], 0)
     const x_width = x.rangeBand()
-    if (!single && graph && graph.header) graph.header(margin.left, x)
+    // Mirrors {% if mode == "graph" and not args.0 %}: header only in
+    // list+graph mode, never on a detail (single) page.
+    if (!single && currentMode === 'graph' && graph && graph.header) graph.header(margin.left, x)
 
     const y = d3.scale.linear().rangeRound([height, 0])
     const targets = resolveTargets({ hostEl: root, singleEl, single })
@@ -293,16 +300,20 @@ export function createResourceRenderer({ prefix = '', t = (s) => s, dateStyleWit
         svg.append('g').attr('class', 'x axis').attr('transform', 'translate(0,' + height + ')').call(xAxis)
 
         const legend = svg.append('g')
+        // Mirrors resource.html: free (-1) is never shown, overload (-2)
+        // is always shown, the rest only when the cross is displayed.
         const codes = [
           [cap(t('available')), 'var(--frepple-color-capacity-available, #8BBA00)', 0],
           [cap(t('unavailable')), 'var(--frepple-color-capacity-unavailable, #F6BD0F)', 1],
           [cap(t('setup')), 'var(--frepple-color-capacity-setup, #2B95EC)', 2],
           [cap(t('load')), 'var(--frepple-color-capacity-load, #AFD8F8)', 3],
           [cap(t('load confirmed')), 'var(--frepple-color-capacity-confirmed, #113C5E)', 4],
+          [cap(t('overload')), 'var(--frepple-color-capacity-overload, #FF0000)', -2],
         ]
         let visible = 0
         for (const c of codes) {
-          if (c[2] >= 0 && !(c[2] in fields)) continue
+          if (c[2] === -1) continue
+          else if (c[2] >= 0 && !(c[2] in fields)) continue
           legend
             .append('rect')
             .attr('x', width + 82)
@@ -342,7 +353,17 @@ export function createResourceRenderer({ prefix = '', t = (s) => s, dateStyleWit
     mountRoot = null
   }
 
-  return { init, crosses, mount, update, destroy }
+  function singleSize() {
+    // Mirrors resource.html resize: width-60, h>800||h<550 ? 360 : h-450.
+    if (typeof window === 'undefined' || !window.jQuery) return null
+    const h = window.jQuery(window).height()
+    return {
+      width: window.jQuery(window).width() - 60,
+      height: h > 800 || h < 550 ? 360 : h - 450,
+    }
+  }
+
+  return { init, setMode, crosses, mount, update, destroy, singleSize }
 }
 
 function cap(s) {

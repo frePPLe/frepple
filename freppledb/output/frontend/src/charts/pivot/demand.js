@@ -10,11 +10,12 @@ import {
  * Port of freppledb/output/templates/output/demand.html.
  * Cross index order: 0 demand, 1 supply, 2 backlog, 3 reasons.
  */
-export function createDemandRenderer({ prefix = '', t = (s) => s, d3: injectedD3 = null, graph: injectedGraph = null } = {}) {
+export function createDemandRenderer({ prefix = '', t = (s) => s, mode = 'table', d3: injectedD3 = null, graph: injectedGraph = null } = {}) {
   let timebuckets = []
   let mountRoot = null
   let crossIdx = []
   let fields = {}
+  let currentMode = mode
 
   function init(cross, crossIdxArg, buckets) {
     crossIdx = crossIdxArg || []
@@ -98,7 +99,7 @@ export function createDemandRenderer({ prefix = '', t = (s) => s, d3: injectedD3
     }
     const x = d3.scale.ordinal().domain(domain_x).rangeRoundBands([0, width], 0)
     const x_width = x.rangeBand()
-    if (!single && graph && graph.header) graph.header(margin.left, x)
+    if (!single && currentMode === 'graph' && graph && graph.header) graph.header(margin.left, x)
     const y = d3.scale.linear().rangeRound([height, 0])
 
     const targets = resolveTargets({ hostEl: root, singleEl, single })
@@ -253,7 +254,21 @@ export function createDemandRenderer({ prefix = '', t = (s) => s, d3: injectedD3
     mountRoot = null
   }
 
-  return { init, crosses, mount, update, destroy }
+  function setMode(m) {
+    currentMode = m || 'table'
+  }
+
+  function singleSize() {
+    // Mirrors demand.html detail resize: width-60, h>800||h<550 ? 360 : h-450.
+    if (typeof window === 'undefined' || !window.jQuery) return null
+    const h = window.jQuery(window).height()
+    return {
+      width: window.jQuery(window).width() - 60,
+      height: h > 800 || h < 550 ? 360 : h - 450,
+    }
+  }
+
+  return { init, setMode, crosses, mount, update, destroy, singleSize }
 }
 
 function cap(s) {

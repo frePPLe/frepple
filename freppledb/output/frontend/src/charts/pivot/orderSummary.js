@@ -29,12 +29,13 @@ const CONFIG = {
   },
 }
 
-export function createOrderSummaryRenderer({ prefix = '', t = (s) => s, kind = 'purchase', d3: injectedD3 = null, graph: injectedGraph = null } = {}) {
+export function createOrderSummaryRenderer({ prefix = '', t = (s) => s, kind = 'purchase', mode = 'table', d3: injectedD3 = null, graph: injectedGraph = null } = {}) {
   const cfg = CONFIG[kind] || CONFIG.purchase
   let timebuckets = []
   let mountRoot = null
   let crossIdx = []
   let fields = {}
+  let currentMode = mode
 
   function init(cross, crossIdxArg, buckets) {
     crossIdx = crossIdxArg || []
@@ -115,7 +116,8 @@ export function createOrderSummaryRenderer({ prefix = '', t = (s) => s, kind = '
     }
     const x = d3.scale.ordinal().domain(domain_x).rangeRoundBands([0, width], 0)
     const x_width = x.rangeBand()
-    if (graph && graph.header) graph.header(margin.left, x)
+    // List-only report: drawGraphs runs only in graph mode (see template).
+    if (currentMode === 'graph' && graph && graph.header) graph.header(margin.left, x)
     const y = d3.scale.linear().rangeRound([height, 0])
     void bucketnamelength
 
@@ -267,5 +269,9 @@ export function createOrderSummaryRenderer({ prefix = '', t = (s) => s, kind = '
     mountRoot = null
   }
 
-  return { init, crosses, mount, update, destroy }
+  function setMode(m) {
+    currentMode = m || 'table'
+  }
+
+  return { init, setMode, crosses, mount, update, destroy }
 }

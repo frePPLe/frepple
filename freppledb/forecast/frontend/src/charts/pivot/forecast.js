@@ -14,12 +14,13 @@ import {
  * getDirtyData() and saved to the frePPLe C++ engine through the
  * forecast/detail/ webservice endpoint via saveData().
  */
-export function createForecastRenderer({ prefix = '', t = (s) => s, store = null, extra = {}, d3: injectedD3 = null, graph: injectedGraph = null } = {}) {
+export function createForecastRenderer({ prefix = '', t = (s) => s, store = null, extra = {}, mode = 'table', d3: injectedD3 = null, graph: injectedGraph = null } = {}) {
   let timebuckets = []
   let mountRoot = null
   let cross = []
   let crossIdx = []
   let currency = ['', '']
+  let currentMode = mode
 
   const serviceUrl =
     extra && extra.proxied
@@ -248,7 +249,8 @@ export function createForecastRenderer({ prefix = '', t = (s) => s, store = null
     }
     const x = d3.scale.ordinal().domain(domain_x).rangeRoundBands([0, width], 0)
     const x_width = x.rangeBand()
-    if (graph && graph.header) graph.header(margin.left, x)
+    // Mirrors forecast.html {% if mode == "graph" %}: header only in graph mode.
+    if (currentMode === 'graph' && graph && graph.header) graph.header(margin.left, x)
     const y = d3.scale.linear().rangeRound([height, 0])
 
     const targets = resolveTargets({ hostEl: root, singleEl, single })
@@ -421,12 +423,28 @@ export function createForecastRenderer({ prefix = '', t = (s) => s, store = null
     mountRoot = null
   }
 
+  function setMode(m) {
+    currentMode = m || 'table'
+  }
+
+  function singleSize() {
+    // Mirrors forecast.html detail resize: width-55, h>800||h<580 ? 280 : h-520.
+    if (typeof window === 'undefined' || !window.jQuery) return null
+    const h = window.jQuery(window).height()
+    return {
+      width: window.jQuery(window).width() - 55,
+      height: h > 800 || h < 580 ? 280 : h - 520,
+    }
+  }
+
   return {
     init,
+    setMode,
     crosses,
     mount,
     update,
     destroy,
+    singleSize,
     installGlobals() {
       window.assureVisible = assureVisible
       window.getDirtyData = getDirtyData

@@ -23,13 +23,14 @@ const COLORS = {
   backlog: 'var(--frepple-color-backlog, #000000)',
 }
 
-export function createBufferRenderer({ prefix = '', t = (s) => s, d3: injectedD3 = null, graph: injectedGraph = null } = {}) {
+export function createBufferRenderer({ prefix = '', t = (s) => s, mode = 'table', d3: injectedD3 = null, graph: injectedGraph = null } = {}) {
   const field_by_id = {}
   const id_by_field = {}
   let timebuckets = []
   let mountRoot = null
   let crossList = []
   let crossIdx = []
+  let currentMode = mode
 
   function init(crossArg, crossIdxArg, buckets) {
     crossList = crossArg || []
@@ -278,7 +279,7 @@ export function createBufferRenderer({ prefix = '', t = (s) => s, d3: injectedD3
     }
     const x = d3.scale.ordinal().domain(domain_x).rangeRoundBands([0, width], 0)
     const x_width = x.rangeBand()
-    if (!single && graph && graph.header) graph.header(margin.left, x)
+    if (!single && currentMode === 'graph' && graph && graph.header) graph.header(margin.left, x)
 
     const y = d3.scale.linear().rangeRound([height, 0])
 
@@ -613,5 +614,20 @@ export function createBufferRenderer({ prefix = '', t = (s) => s, d3: injectedD3
     mountRoot = null
   }
 
-  return { init, crosses, mount, update, destroy, id_by_field, field_by_id }
+  function setMode(m) {
+    currentMode = m || 'table'
+  }
+
+  function singleSize(el) {
+    // Mirrors buffer.html detail resize: available height clamped 200-350px.
+    if (typeof window === 'undefined' || !window.jQuery) return null
+    const $ = window.jQuery
+    const h = $(window).height()
+    let available = h - $(el).offset().top - crossIdx.length * 21 - 145
+    if (available > 350) available = 350
+    else if (available < 200) available = 200
+    return { width: $(window).width() - 60, height: available }
+  }
+
+  return { init, setMode, crosses, mount, update, destroy, singleSize, id_by_field, field_by_id }
 }

@@ -925,6 +925,144 @@ class GridReport(View):
             )
         return out
 
+    @staticmethod
+    def _tabs_payload(request, context):
+        """Object tabs for the SPA detail header (mirrors {% tabs %} tag).
+
+        Returns [] on list pages (no object_id/model) or when the model
+        has no admin tabs. Each entry is {name, label, url, active}.
+        """
+        try:
+            from django.contrib.contenttypes.models import ContentType
+            from django.db.models.options import Options
+            from django.db import models as django_models
+            from django.urls import reverse
+            from django.utils.encoding import force_str
+
+            from freppledb.admin import data_site
+
+            model = context.get("model")
+            obj = context.get("object_id")
+            if not model or not obj:
+                return []
+            if isinstance(model, Options):
+                ct = ContentType.objects.get(
+                    app_label=model.app_label, model=model.object_name.lower()
+                )
+            elif isinstance(model, django_models.Model):
+                ct = ContentType.objects.get_for_model(model)
+            else:
+                # A model class: resolve content type from its _meta.
+                try:
+                    ct = ContentType.objects.get(
+                        app_label=model._meta.app_label,
+                        model=model._meta.object_name.lower(),
+                    )
+                except Exception:
+                    # A "app_label/model" string (extra_context convention).
+                    parts = str(model).split("/")
+                    if len(parts) != 2:
+                        parts = str(model).split(".")
+                    if len(parts) != 2:
+                        return []
+                    ct = ContentType.objects.get(
+                        app_label=parts[0], model=parts[1]
+                    )
+            admn = data_site._registry.get(ct.model_class())
+            if admn is None:
+                return []
+            if hasattr(admn, "get_tabs") and callable(getattr(admn, "get_tabs")):
+                try:
+                    tabs_list = admn.get_tabs(request, obj)
+                except Exception:
+                    tabs_list = getattr(admn, "tabs", []) or []
+            else:
+                tabs_list = getattr(admn, "tabs", []) or []
+            active_tab = context.get("active_tab", "edit")
+            prefix = getattr(request, "prefix", "") or ""
+            out = []
+            for tab in tabs_list:
+                perms = tab.get("permissions")
+                if perms:
+                    if isinstance(perms, str):
+                        if not request.user.has_perm(perms):
+                            continue
+                    else:
+                        ok = True
+                        for p in perms:
+                            if not request.user.has_perm(p):
+                                ok = False
+                                break
+                        if not ok:
+                            continue
+                try:
+                    url = "%s%s?noautofilter" % (
+                        prefix,
+                        reverse(tab["view"], args=(obj,)),
+                    )
+                except Exception:
+                    continue
+                out.append(
+                    {
+                        "name": tab.get("name"),
+                        "label": force_str(tab.get("label", "")),
+                        "url": url,
+                        "active": active_tab == tab.get("name"),
+                    }
+                )
+            return out
+        except Exception:
+            return []
+
+    @staticmethod
+    def _following_payload(request, context):
+        """Whether the current user follows the detail object.
+
+        Mirrors the {% following %} tag used by snippet_follow.html.
+        Returns None on list pages; True/False on detail pages.
+        """
+        try:
+            from django.contrib.contenttypes.models import ContentType
+            from django.db.models.options import Options
+            from django.db import models as django_models
+
+            from freppledb.common.models import NotificationFactory
+
+            model = context.get("model")
+            pk = context.get("object_id")
+            if not model or not pk:
+                return None
+            if isinstance(model, Options):
+                ct = ContentType.objects.get(
+                    app_label=model.app_label, model=model.object_name.lower()
+                )
+            elif isinstance(model, django_models.Model):
+                ct = ContentType.objects.get_for_model(model)
+            else:
+                try:
+                    ct = ContentType.objects.get(
+                        app_label=model._meta.app_label,
+                        model=model._meta.object_name.lower(),
+                    )
+                except Exception:
+                    parts = str(model).split("/")
+                    if len(parts) != 2:
+                        parts = str(model).split(".")
+                    if len(parts) != 2:
+                        return None
+                    ct = ContentType.objects.get(
+                        app_label=parts[0], model=parts[1]
+                    )
+            follower = NotificationFactory.getFollower(
+                object_pk=pk,
+                content_type=ct,
+                user=request.user,
+                database=getattr(request, "database", None),
+            )
+            return bool(follower)
+        except Exception:
+            return None
+
     @classmethod
     def _meta_payload(cls, request, context, args, kwargs):
         """JSON metadata driving the SPA <FreppleGrid> wrapper.
@@ -1004,6 +1142,8 @@ class GridReport(View):
             "mode": context.get("mode"),
             "active_tab": context.get("active_tab"),
             "object_id": context.get("object_id"),
+            "tabs": cls._tabs_payload(request, context),
+            "following": cls._following_payload(request, context),
             "args": [force_str(a) for a in (context.get("args", args) or ())],
             "filters": cls._json_safe(context.get("filters")),
             "bucketnames": list(context.get("bucketnames") or []),

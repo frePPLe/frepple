@@ -452,6 +452,9 @@ class PreferencesForm(forms.Form):
 @login_required
 @csrf_protect
 def preferences(request):
+    if request.method == "GET" and request.headers.get("X-Requested-With") != "XMLHttpRequest":
+        # The SPA renders this screen natively at the same URL.
+        return shell_view(request)
     if request.method == "POST":
         # Check if this is an AJAX auto-save request
         is_ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"

@@ -40,7 +40,7 @@
                 </a>
               </div>
               <div>
-                <a :href="prefix + '/preferences/'" class="nav-link">
+                <a :href="preferencesHref" class="nav-link" @click.prevent="goPreferences">
                   <img v-if="user.avatar" :src="user.avatar" class="avatar-sm" />
                   <i v-else style="font-size: 1.5em" class="fa fa-user-circle-o"></i>
                 </a>
@@ -167,7 +167,7 @@
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end" style="right: 0 !important; left: auto !important">
                   <li>
-                    <a class="dropdown-item" :href="prefix + '/preferences/'">{{ capfirst(t('preferences')) }}</a>
+                    <a class="dropdown-item" :href="preferencesHref" @click.prevent="goPreferences">{{ capfirst(t('preferences')) }}</a>
                   </li>
                   <li>
                     <form method="post" action="/data/logout/" class="m-0">
@@ -207,6 +207,24 @@ const scenarioTooltip = computed(() =>
     "Select a what-if scenario.<br>Click <a class='text-decoration-underline' href='/execute/#scenario_copy'>here</a> to manage scenarios.",
   ),
 )
+
+const preferencesHref = computed(() => `${prefix.value}/preferences/`)
+
+function goPreferences() {
+  // Stay inside the SPA shell: the shell owns the /preferences/ route, so
+  // changing preferences never triggers a full page reload. Fall back to a
+  // plain navigation if the route is unknown (e.g. stale route table).
+  try {
+    const resolved = router.resolve('/preferences/')
+    if (resolved.matched.length > 0 && resolved.name !== 'not-found') {
+      router.push('/preferences/')
+      return
+    }
+  } catch {
+    /* fall through to a plain navigation */
+  }
+  window.location.href = preferencesHref.value
+}
 
 /** Absolute backend URL of a menu item (scenario prefix honored). */
 function backendUrlFor(item) {
@@ -251,7 +269,7 @@ function hasSpaRoute(path) {
     const resolved = router.resolve(path)
     // The catch-all route matches every path: it means "not found".
     return resolved.matched.length > 0 && resolved.name !== 'not-found'
-  } catch (error) {
+  } catch {
     return false
   }
 }

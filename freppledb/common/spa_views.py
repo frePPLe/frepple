@@ -561,6 +561,228 @@ def inbox_view(request):
     return JsonResponse(payload)
 
 
+@login_required
+def preferences_view(request):
+    """JSON preferences document for the SPA preferences screen.
+
+    GET returns the current values plus the option lists. POST applies a
+    partial update without a full page reload and returns the updated
+    state, so the shell can swap theme, language, page size, avatar and
+    scenario in place.
+    """
+    from django.contrib.auth.password_validation import (
+        get_password_validators,
+        validate_password,
+    )
+
+    from freppledb.common.models import Scenario
+    from freppledb.common.utils import get_databases
+
+    db = getattr(request, "database", DEFAULT_DB_ALIAS)
+    user = request.user
+
+    def current_payload(errors=None):
+        try:
+            scenarios = [
+                {
+                    "name": sc.name,
+                    "description": sc.description or sc.name,
+                }
+                for sc in Scenario.objects.using(DEFAULT_DB_ALIAS)
+                .filter(status="In use", name__in=user.databases)
+                .order_by("name")
+            ]
+        except Exception:
+            scenarios = []
+        try:
+            users = [
+                u.username
+                for u in User.objects.using(DEFAULT_DB_ALIAS)
+                .order_by("username")
+                .exclude(username=user.username)
+                .only("username")
+            ]
+        except Exception:
+            users = []
+        avatar = ""
+        try:
+            if getattr(user, "avatar", None):
+                avatar = user.avatar.url
+        except Exception:
+            avatar = ""
+        payload = {
+            "user": {
+                "username": user.username,
+                "language": getattr(user, "language", "auto"),
+                "theme": getattr(user, "theme", settings.DEFAULT_THEME),
+                "pagesize": getattr(user, "pagesize", settings.DEFAULT_PAGESIZE),
+                "default_scenario": getattr(user, "default_scenario", None),
+                "avatar": avatar,
+            },
+            "languages": _languages(),
+            "themes": list(settings.THEMES),
+            "theme_overridden": bool(
+                getattr(user, "scenario_themes", None)
+                and db in (user.scenario_themes or {})
+            ),
+            "scenarios": scenarios,
+            "users": users,
+        }
+        if errors:
+            payload["errors"] = errors
+        payload.update(menu_sync_payload(request))
+        return payload
+
+    if request.method == "GET":
+        return JsonResponse(current_payload())
+
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["GET", "POST"])
+
+    is_multipart = bool(getattr(request, "FILES", None))
+    if is_multipart:
+        data = dict(request.POST)
+        # Flatten single-value lists for convenience.
+        data = {k: (v[0] if isinstance(v, list) and len(v) == 1 else v) for k, v in data.items()}
+        files = request.FILES
+    else:
+        try:
+            data = json.loads(request.body.decode("utf-8") or "{}")
+        except Exception:
+            return JsonResponse({"error": "invalid JSON"}, status=400)
+        files = {}
+    if not isinstance(data, dict):
+        return JsonResponse({"error": "invalid payload"}, status=400)
+
+    errors = {}
+    changed = []
+
+    # Language, theme, page size, default scenario and personalization are
+    # independent: each is validated and applied on its own.
+    if "language" in data and data["language"] is not None:
+        codes = {code for code, _name in User.languageList}
+        if data["language"] not in codes:
+            errors["language"] = "invalid language"
+        else:
+            user.language = data["language"]
+            changed.append("language")
+
+    if "theme" in data and data["theme"] not in (None, ""):
+        if data["theme"] not in list(settings.THEMES):
+            errors["theme"] = "invalid theme"
+        else:
+            user.theme = data["theme"]
+            changed.append("theme")
+
+    if "pagesize" in data and data["pagesize"] not in (None, ""):
+        try:
+            pagesize = int(data["pagesize"])
+            if pagesize < 25 or pagesize > 10000:
+                raise ValueError
+            user.pagesize = pagesize
+            changed.append("pagesize")
+        except (TypeError, ValueError):
+            errors["pagesize"] = "page size must be between 25 and 10000"
+
+    if "default_scenario" in data and data["default_scenario"] not in (None, ""):
+        try:
+            allowed = set(get_databases().keys())
+        except Exception:
+            allowed = set()
+        if data["default_scenario"] not in allowed:
+            errors["default_scenario"] = "invalid scenario"
+        else:
+            user.default_scenario = data["default_scenario"]
+            changed.append("default_scenario")
+
+    if "personalization" in data and data["personalization"] not in (None, ""):
+        tmp = str(data["personalization"]).split("-", 1)
+        action = tmp[0] if tmp else ""
+        arg = tmp[1] if len(tmp) > 1 else ""
+        valid = False
+        if action in ("nochange", "resetall"):
+            valid = True
+        elif action == "scenario":
+            valid = (
+                Scenario.objects.using(DEFAULT_DB_ALIAS)
+                .filter(name=arg, status="In use")
+                .exists()
+            )
+        elif action == "user":
+            valid = (
+                User.objects.using(DEFAULT_DB_ALIAS).filter(username=arg).exists()
+            )
+        if not valid:
+            errors["personalization"] = "invalid personalization argument"
+        else:
+            try:
+                user.intializePersonalization(action, arg)
+                changed.append("personalization")
+            except Exception:
+                errors["personalization"] = "could not apply personalization"
+
+    avatar = files.get("avatar") if files else None
+    if avatar is not None:
+        try:
+            if avatar.size > 102400:
+                errors["avatar"] = "avatars are limited to 100kB"
+            else:
+                user.avatar = avatar
+                changed.append("avatar")
+        except Exception:
+            errors["avatar"] = "invalid avatar"
+
+    # Password change is a separate concern with its own validation, but it
+    # shares the same endpoint so the screen stays a single form.
+    password_fields = {"cur_password", "new_password1", "new_password2"} & set(data.keys())
+    if password_fields:
+        cur = data.get("cur_password") or ""
+        new1 = data.get("new_password1") or ""
+        new2 = data.get("new_password2") or ""
+        if not cur or not user.check_password(cur):
+            errors["cur_password"] = "your old password was entered incorrectly"
+        elif not new1:
+            errors["new_password1"] = "enter a new password"
+        elif new1 != new2:
+            errors["new_password2"] = "the two password fields didn't match"
+        else:
+            try:
+                validate_password(
+                    new1, user, get_password_validators(settings.AUTH_PASSWORD_VALIDATORS)
+                )
+                user.set_password(new1)
+                changed.append("password")
+            except Exception as exc:
+                errors["new_password1"] = "; ".join(
+                    getattr(exc, "messages", [str(exc)])
+                )
+
+    if errors and not changed:
+        payload = current_payload(errors=errors)
+        return JsonResponse(payload, status=400)
+
+    try:
+        user.save()
+    except Exception:
+        payload = current_payload(errors={"__all__": "could not save preferences"})
+        return JsonResponse(payload, status=500)
+
+    # Keep the session alive after a password change, like the legacy view.
+    if "password" in changed:
+        try:
+            from django.contrib.auth import update_session_auth_hash
+
+            update_session_auth_hash(request, user)
+        except Exception:
+            pass
+
+    payload = current_payload(errors=errors or None)
+    payload["changed"] = changed
+    # The shell applies theme/language/pagesize/avatar from this document
+    # without reloading the page.
+    return JsonResponse(payload)
+
+
 @staff_member_required
 def shell_view(request, subpath=None):
     db = getattr(request, "database", DEFAULT_DB_ALIAS)

@@ -1,6 +1,7 @@
 import CockpitView from './views/CockpitView.vue'
 import AppsView from './views/AppsView.vue'
 import InboxView from './views/InboxView.vue'
+import PreferencesView from './views/PreferencesView.vue'
 import { GridReportView } from '@spa'
 
 /*
@@ -25,6 +26,7 @@ export const routes = [
   { path: '/', name: 'cockpit', component: CockpitView, meta: { app: 'common', crumb: 'Home' } },
   { path: '/apps/', name: 'apps', component: AppsView, meta: { app: 'common' } },
   { path: '/inbox/', name: 'inbox', component: InboxView, meta: { app: 'common' } },
+  { path: '/preferences/', name: 'preferences', component: PreferencesView, meta: { app: 'common' } },
 
   // Common master data grids.
   grid('/data/auth/group/', 'common-group-list', 'freppledb.common.views.GroupList'),

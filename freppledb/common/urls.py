@@ -135,6 +135,7 @@ if mode == "webserver":
         path("spa/api/execute/", views.execute_view, name="spa_execute"),
         path("spa/api/executesql/", views.executesql_view, name="spa_executesql"),
         path("spa/api/apps/", views.apps_view, name="spa_apps"),
+        path("spa/api/preferences/", views.preferences_view, name="spa_preferences"),
         path("spa/api/reportmanager/", views.reportmanager_view, name="spa_reportmanager"),
         path("spa/api/inbox/", views.inbox_view, name="spa_inbox"),
     ]

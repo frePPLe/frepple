@@ -1,7 +1,7 @@
-import { ref as Ce, onMounted as lt, onBeforeUnmount as ct, openBlock as me, createBlock as Ve, unref as X, withCtx as xt, createElementVNode as ge, normalizeStyle as _t, createElementBlock as je, createTextVNode as ut, toDisplayString as We, withModifiers as ft, createCommentVNode as dt, withDirectives as kt, vShow as Rt } from "vue";
-import { FreppleGrid as $t, useReportScreen as Ft, NotFound as qt, t as Le, useSpaStore as Tt, apiGet as jt, fetchReportPreferences as St, callWidget as ot, publishPreferences as Mt, PivotReportView as Ht, GridReportView as Ct } from "@spa";
-import { useRoute as At } from "vue-router";
-const Nt = { style: { "text-align": "center" } }, Ge = 150, zt = {
+import { ref as Ce, onMounted as ct, onBeforeUnmount as ut, openBlock as ue, createBlock as Ae, unref as U, withCtx as Ye, createElementVNode as ge, normalizeStyle as qt, createElementBlock as Te, createTextVNode as ft, toDisplayString as Le, withModifiers as dt, createCommentVNode as pt, withDirectives as St, vShow as Tt, createSlots as ht, renderList as mt, renderSlot as gt, normalizeProps as yt, guardReactiveProps as wt } from "vue";
+import { FreppleGrid as jt, useReportScreen as Mt, NotFound as Ht, t as Ee, useSpaStore as Ct, apiGet as At, fetchReportPreferences as zt, callWidget as at, publishPreferences as Nt, GridReportView as Pt, PivotReportView as Ot } from "@spa";
+import { useRoute as Bt } from "vue-router";
+const It = { style: { "text-align": "center" } }, Ve = 150, Wt = {
   __name: "PathView",
   props: {
     meta: { type: Object, required: !0 },
@@ -11,54 +11,54 @@ const Nt = { style: { "text-align": "center" } }, Ge = 150, zt = {
     // registry): a factory turning options into the D3 path renderer.
     treeFactory: { type: Function, default: null }
   },
-  setup(l) {
-    const h = Ce(null);
+  setup(i) {
+    const f = Ce(null);
     function b() {
-      return typeof window > "u" ? 345 : Math.max(Ge, Math.min(345, window.innerHeight - 340));
+      return typeof window > "u" ? 345 : Math.max(Ve, Math.min(345, window.innerHeight - 340));
     }
     function a() {
-      return typeof window > "u" ? 1 / 0 : Math.max(Ge, window.innerHeight - 150);
+      return typeof window > "u" ? 1 / 0 : Math.max(Ve, window.innerHeight - 150);
     }
-    const v = Ce(b());
-    let _ = !1, O = 0, p = 0;
-    function c(y) {
-      _ = !0, O = y.clientY, p = v.value;
+    const m = Ce(b());
+    let x = !1, P = 0, h = 0;
+    function c(w) {
+      x = !0, P = w.clientY, h = m.value;
       try {
-        y.target.setPointerCapture(y.pointerId);
+        w.target.setPointerCapture(w.pointerId);
       } catch {
       }
-      y.preventDefault();
+      w.preventDefault();
     }
-    function u(y) {
-      if (!_) return;
-      const B = p + (y.clientY - O);
-      v.value = Math.max(Ge, Math.min(a(), B));
+    function u(w) {
+      if (!x) return;
+      const O = h + (w.clientY - P);
+      m.value = Math.max(Ve, Math.min(a(), O));
+    }
+    function y() {
+      x = !1;
     }
     function g() {
-      _ = !1;
+      m.value > a() && (m.value = a());
     }
-    function m() {
-      v.value > a() && (v.value = a());
-    }
-    return lt(() => {
-      window.addEventListener("pointermove", u), window.addEventListener("pointerup", g), window.addEventListener("resize", m);
-    }), ct(() => {
-      window.removeEventListener("pointermove", u), window.removeEventListener("pointerup", g), window.removeEventListener("resize", m);
-    }), (y, B) => (me(), Ve(X($t), {
-      meta: l.meta,
-      origin: l.origin,
-      search: l.search,
-      "tree-factory": l.treeFactory
+    return ct(() => {
+      window.addEventListener("pointermove", u), window.addEventListener("pointerup", y), window.addEventListener("resize", g);
+    }), ut(() => {
+      window.removeEventListener("pointermove", u), window.removeEventListener("pointerup", y), window.removeEventListener("resize", g);
+    }), (w, O) => (ue(), Ae(U(jt), {
+      meta: i.meta,
+      origin: i.origin,
+      search: i.search,
+      "tree-factory": i.treeFactory
     }, {
-      "before-table": xt(() => [
+      "before-table": Ye(() => [
         ge("div", {
           ref_key: "graphHost",
-          ref: h,
+          ref: f,
           "data-d3-path": "",
           id: "svggraph",
-          style: _t({ clear: "both", height: v.value + "px", overflow: "hidden" })
+          style: qt({ clear: "both", height: m.value + "px", overflow: "hidden" })
         }, null, 4),
-        ge("div", Nt, [
+        ge("div", It, [
           ge("span", {
             id: "graph-resize-handle",
             class: "fa fa-bars handle",
@@ -66,7 +66,7 @@ const Nt = { style: { "text-align": "center" } }, Ge = 150, zt = {
             onPointerdown: c
           }, null, 32)
         ]),
-        B[0] || (B[0] = ge("div", {
+        O[0] || (O[0] = ge("div", {
           id: "buffer-tooltip",
           class: "card p-2"
         }, null, -1))
@@ -74,411 +74,447 @@ const Nt = { style: { "text-align": "center" } }, Ge = 150, zt = {
       _: 1
     }, 8, ["meta", "origin", "search", "tree-factory"]));
   }
-}, Ot = {
+}, Lt = {
   key: 0,
   class: "text-center mt-5"
-}, Bt = {
+}, Et = {
   key: 2,
   class: "alert alert-danger m-3",
   role: "alert"
-}, It = {
+}, Qt = {
   __name: "PathReportView",
   props: {
     // Owned by the app route that declares this screen (the routes are the
     // registry): a factory turning options into the D3 path renderer.
     treeFactory: { type: Function, default: null }
   },
-  setup(l) {
-    const { meta: h, loading: b, error: a, isNotFound: v, reload: _, origin: O, search: p } = Ft(["path"]);
-    return (c, u) => (me(), je("div", null, [
-      X(b) ? (me(), je("div", Ot, [...u[1] || (u[1] = [
+  setup(i) {
+    const { meta: f, loading: b, error: a, isNotFound: m, reload: x, origin: P, search: h } = Mt(["path"]);
+    return (c, u) => (ue(), Te("div", null, [
+      U(b) ? (ue(), Te("div", Lt, [...u[1] || (u[1] = [
         ge("div", {
           class: "spinner-border",
           role: "status",
           "aria-hidden": "true"
         }, null, -1)
-      ])])) : X(v) ? (me(), Ve(X(qt), { key: 1 })) : X(a) ? (me(), je("div", Bt, [
-        ut(We(X(Le)("Failed to load this report.")) + " ", 1),
+      ])])) : U(m) ? (ue(), Ae(U(Ht), { key: 1 })) : U(a) ? (ue(), Te("div", Et, [
+        ft(Le(U(Ee)("Failed to load this report.")) + " ", 1),
         ge("a", {
           href: "",
           class: "text-decoration-underline ms-2",
-          onClick: u[0] || (u[0] = ft((...g) => X(_) && X(_)(...g), ["prevent"]))
-        }, We(X(Le)("Retry")), 1)
-      ])) : X(h) ? (me(), Ve(zt, {
+          onClick: u[0] || (u[0] = dt((...y) => U(x) && U(x)(...y), ["prevent"]))
+        }, Le(U(Ee)("Retry")), 1)
+      ])) : U(f) ? (ue(), Ae(Wt, {
         key: 3,
-        meta: X(h),
-        origin: X(O),
-        search: X(p),
-        "tree-factory": l.treeFactory
-      }, null, 8, ["meta", "origin", "search", "tree-factory"])) : dt("", !0)
+        meta: U(f),
+        origin: U(P),
+        search: U(h),
+        "tree-factory": i.treeFactory
+      }, null, 8, ["meta", "origin", "search", "tree-factory"])) : pt("", !0)
     ]));
   }
-}, Pt = {
+}, Dt = {
   key: 0,
   class: "text-center mt-5"
-}, Wt = {
+}, Gt = {
   key: 1,
   class: "alert alert-warning m-3",
   role: "alert"
-}, Lt = "freppledb.forecast.planning", Et = "/static/forecast/main.js", Qt = "/static/forecast/main.css", at = {
+}, Vt = "freppledb.forecast.planning", Yt = "/static/forecast/main.js", Ut = "/static/forecast/main.css", it = {
   __name: "ForecastEditorView",
-  setup(l) {
-    const h = At(), b = Tt(), a = Ce(null), v = Ce(!1), _ = Ce(null);
-    let O = !1;
-    function p(m) {
-      return new Promise((y, B) => {
-        if (document.querySelector(`script[data-forecast-editor="${m}"]`)) {
-          y();
+  setup(i) {
+    const f = Bt(), b = Ct(), a = Ce(null), m = Ce(!1), x = Ce(null);
+    let P = !1;
+    function h(g) {
+      return new Promise((w, O) => {
+        if (document.querySelector(`script[data-forecast-editor="${g}"]`)) {
+          w();
           return;
         }
-        const R = document.createElement("script");
-        R.type = "module", R.src = m, R.dataset.forecastEditor = m, R.onload = () => y(), R.onerror = () => B(new Error(`failed to load ${m}`)), document.head.appendChild(R);
+        const $ = document.createElement("script");
+        $.type = "module", $.src = g, $.dataset.forecastEditor = g, $.onload = () => w(), $.onerror = () => O(new Error(`failed to load ${g}`)), document.head.appendChild($);
       });
     }
-    function c(m) {
-      if (document.querySelector(`link[data-forecast-editor="${m}"]`)) return;
-      const y = document.createElement("link");
-      y.rel = "stylesheet", y.href = m, y.dataset.forecastEditor = m, document.head.appendChild(y);
+    function c(g) {
+      if (document.querySelector(`link[data-forecast-editor="${g}"]`)) return;
+      const w = document.createElement("link");
+      w.rel = "stylesheet", w.href = g, w.dataset.forecastEditor = g, document.head.appendChild(w);
     }
-    function u(m, y) {
-      window.measures = m.measures || {}, window.bucketsperyear = m.bucketsperyear || [], window.currentbucket = m.currentbucket || "", window.currentdate = m.currentdate || "", window.language = b.language, window.service_token = m.token || "", window.service_url = m.proxied ? `/svc/${b.database}/` : `${location.protocol}//${m.port}/`, Mt({ preferences: y, favorites: y.favorites || {} });
+    function u(g, w) {
+      window.measures = g.measures || {}, window.bucketsperyear = g.bucketsperyear || [], window.currentbucket = g.currentbucket || "", window.currentdate = g.currentdate || "", window.language = b.language, window.service_token = g.token || "", window.service_url = g.proxied ? `/svc/${b.database}/` : `${location.protocol}//${g.port}/`, Nt({ preferences: w, favorites: w.favorites || {} });
     }
-    async function g() {
-      v.value = !0, _.value = null;
+    async function y() {
+      m.value = !0, x.value = null;
       try {
-        c(Qt);
-        const [m, y] = await Promise.all([
-          jt(`${h.path}?format=json`, b),
-          St(b, Lt),
-          p(Et)
+        c(Ut);
+        const [g, w] = await Promise.all([
+          At(`${f.path}?format=json`, b),
+          zt(b, Vt),
+          h(Yt)
         ]);
-        u(m, y), m.title && b.pushCrumb(m.title, h.fullPath), await ot("forecast:mount-request", "forecast:mounted", {
+        u(g, w), g.title && b.pushCrumb(g.title, f.fullPath), await at("forecast:mount-request", "forecast:mounted", {
           target: a.value
-        }), O = !0;
-      } catch (m) {
-        _.value = m, O = !1;
+        }), P = !0;
+      } catch (g) {
+        x.value = g, P = !1;
       } finally {
-        v.value = !1;
+        m.value = !1;
       }
     }
-    return lt(g), ct(() => {
-      O && (O = !1, ot("forecast:unmount-request", "forecast:unmounted", {}, 2e3).catch(() => {
+    return ct(y), ut(() => {
+      P && (P = !1, at("forecast:unmount-request", "forecast:unmounted", {}, 2e3).catch(() => {
       }));
-    }), (m, y) => (me(), je("div", null, [
-      v.value ? (me(), je("div", Pt, [...y[0] || (y[0] = [
+    }), (g, w) => (ue(), Te("div", null, [
+      m.value ? (ue(), Te("div", Dt, [...w[0] || (w[0] = [
         ge("div", {
           class: "spinner-border",
           role: "status",
           "aria-hidden": "true"
         }, null, -1)
-      ])])) : _.value ? (me(), je("div", Wt, [
-        ut(We(X(Le)("The forecast editor could not be loaded.")) + " ", 1),
+      ])])) : x.value ? (ue(), Te("div", Gt, [
+        ft(Le(U(Ee)("The forecast editor could not be loaded.")) + " ", 1),
         ge("a", {
           href: "",
           class: "text-decoration-underline ms-2",
-          onClick: ft(g, ["prevent"])
-        }, We(X(Le)("Retry")), 1)
-      ])) : dt("", !0),
-      kt(ge("div", {
+          onClick: dt(y, ["prevent"])
+        }, Le(U(Ee)("Retry")), 1)
+      ])) : pt("", !0),
+      St(ge("div", {
         ref_key: "host",
         ref: a
       }, null, 512), [
-        [Rt, !_.value]
+        [Tt, !x.value]
       ])
     ]));
   }
-}, Dt = (l, h) => (b, a, v, _, O) => ({
+}, Xt = {
+  __name: "ForecastGridReportView",
+  props: {
+    // Forwarded to the generic grid screen; owned by the forecast routes.
+    formatterFactory: { type: Function, default: null },
+    treeFactory: { type: Function, default: null }
+  },
+  setup(i) {
+    return (f, b) => (ue(), Ae(U(Pt), {
+      "formatter-factory": i.formatterFactory,
+      "tree-factory": i.treeFactory
+    }, ht({ _: 2 }, [
+      mt(f.$slots, (a, m) => ({
+        name: m,
+        fn: Ye((x) => [
+          gt(f.$slots, m, yt(wt(x)))
+        ])
+      }))
+    ]), 1032, ["formatter-factory", "tree-factory"]));
+  }
+}, Kt = {
+  __name: "ForecastPivotReportView",
+  props: {
+    // Forwarded to the generic pivot screen; owned by the forecast routes.
+    rendererFactory: { type: Function, default: null }
+  },
+  setup(i) {
+    return (f, b) => (ue(), Ae(U(Ot), { "renderer-factory": i.rendererFactory }, ht({ _: 2 }, [
+      mt(f.$slots, (a, m) => ({
+        name: m,
+        fn: Ye((x) => [
+          gt(f.$slots, m, yt(wt(x)))
+        ])
+      }))
+    ]), 1032, ["renderer-factory"]));
+  }
+}, Jt = (i, f) => (b, a, m, x, P) => ({
   path: b,
   name: a,
-  component: l,
-  props: { formatterFactory: _, treeFactory: O },
-  meta: { app: h, reportKey: v }
-}), Gt = (l, h) => (b, a, v, _) => ({
+  component: i,
+  props: { formatterFactory: x, treeFactory: P },
+  meta: { app: f, reportKey: m }
+}), Zt = (i, f) => (b, a, m, x) => ({
   path: b,
   name: a,
-  component: l,
-  props: { rendererFactory: _ },
-  meta: { app: h, reportKey: v }
+  component: i,
+  props: { rendererFactory: x },
+  meta: { app: f, reportKey: m }
 });
-function Vt(l) {
-  if (l)
+function er(i) {
+  if (i)
     try {
-      if (typeof l.matches == "function" && l.matches("#graph,[data-d3-single]"))
-        return l;
-      if (typeof l.querySelector == "function") {
-        const h = l.querySelector("#graph,[data-d3-single]");
-        if (h) return h;
+      if (typeof i.matches == "function" && i.matches("#graph,[data-d3-single]"))
+        return i;
+      if (typeof i.querySelector == "function") {
+        const f = i.querySelector("#graph,[data-d3-single]");
+        if (f) return f;
       }
     } catch {
     }
   return typeof document < "u" ? document.getElementById("graph") : null;
 }
-function Ye() {
+function Ue() {
   return typeof window < "u" && window.jQuery ? window.jQuery : null;
 }
-function Yt(l, h, b) {
-  const a = Ye();
-  let v = 0, _ = 0;
-  if (l && (v = l.clientWidth || 0, _ = l.clientHeight || 0), (!v || !_) && a)
+function tr(i, f, b) {
+  const a = Ue();
+  let m = 0, x = 0;
+  if (i && (m = i.clientWidth || 0, x = i.clientHeight || 0), (!m || !x) && a)
     try {
-      !v && h && (v = a(h).width() || 0), !_ && b && (_ = a(b).height() || 0);
+      !m && f && (m = a(f).width() || 0), !x && b && (x = a(b).height() || 0);
     } catch {
     }
-  return { width: v, height: _ };
+  return { width: m, height: x };
 }
-function Ut(l, h) {
-  if (l && typeof l.querySelector == "function") {
-    const a = l.querySelector(h);
+function rr(i, f) {
+  if (i && typeof i.querySelector == "function") {
+    const a = i.querySelector(f);
     if (a && a.clientWidth) return a.clientWidth;
-    if (l.clientWidth) return l.clientWidth;
+    if (i.clientWidth) return i.clientWidth;
   }
-  const b = Ye();
+  const b = Ue();
   if (b)
     try {
-      const a = b(h).width();
+      const a = b(f).width();
       if (a) return a;
     } catch {
     }
   return 0;
 }
-function Xt({ hostEl: l, singleEl: h, single: b }) {
-  if (b) return h ? [h] : [];
-  const a = Ye(), v = l || (typeof document < "u" ? document : null);
-  if (a && v)
+function nr({ hostEl: i, singleEl: f, single: b }) {
+  if (b) return f ? [f] : [];
+  const a = Ue(), m = i || (typeof document < "u" ? document : null);
+  if (a && m)
     try {
-      if (v === document) return a("#grid").find(".graph").toArray();
-      const _ = a(v).find(".graph").toArray();
-      if (_.length) return _;
+      if (m === document) return a("#grid").find(".graph").toArray();
+      const x = a(m).find(".graph").toArray();
+      if (x.length) return x;
     } catch {
     }
-  return v && typeof v.querySelectorAll == "function" ? Array.from(v.querySelectorAll(".graph")) : [];
+  return m && typeof m.querySelectorAll == "function" ? Array.from(m.querySelectorAll(".graph")) : [];
 }
-function pt(l) {
-  const h = l || (typeof document < "u" ? document : null);
-  if (!(!h || typeof h.querySelectorAll != "function"))
+function vt(i) {
+  const f = i || (typeof document < "u" ? document : null);
+  if (!(!f || typeof f.querySelectorAll != "function"))
     try {
-      h.querySelectorAll("svg").forEach((b) => b.remove());
+      f.querySelectorAll("svg").forEach((b) => b.remove());
     } catch {
     }
 }
-const Fe = (l) => l && l.charAt(0).toUpperCase() + l.slice(1), Pe = (l, h) => window.grid.formatNumber(l, h), oe = (l) => window.admin_escape(l);
-function Kt(l = "table") {
-  return { mountRoot: null, currentMode: l || "table" };
+const Re = (i) => i && i.charAt(0).toUpperCase() + i.slice(1), We = (i, f) => window.grid.formatNumber(i, f), oe = (i) => window.admin_escape(i);
+function or(i = "table") {
+  return { mountRoot: null, currentMode: i || "table" };
 }
-function Jt(l, h, b, a) {
-  l.mountRoot = h || null, b && a(b, h);
+function ar(i, f, b, a) {
+  i.mountRoot = f || null, b && a(b, f);
 }
-function Zt(l, h, b) {
-  h && b(h, l.mountRoot);
+function ir(i, f, b) {
+  f && b(f, i.mountRoot);
 }
-function er(l, h) {
+function sr(i, f) {
   try {
-    pt(h || l.mountRoot);
+    vt(f || i.mountRoot);
   } catch {
   }
-  l.mountRoot = null;
+  i.mountRoot = null;
 }
-function tr(l, h) {
-  l.currentMode = h || "table";
+function lr(i, f) {
+  i.currentMode = f || "table";
 }
-function it({ prefix: l = "", t: h = (p) => p, store: b = null, extra: a = {}, mode: v = "table", d3: _ = null, graph: O = null } = {}) {
-  let p = [];
-  const c = Kt(v);
-  let u = [], g = [], m = ["", ""];
-  const y = a && a.proxied ? `/svc/${b && b.database || "default"}/` : `${location.protocol}//${a.port}/`, B = a.token || "";
-  function I(s, x, $) {
-    u = s || [], g = x || [], p = $ || [];
+function st({ prefix: i = "", t: f = (h) => h, store: b = null, extra: a = {}, mode: m = "table", d3: x = null, graph: P = null } = {}) {
+  let h = [];
+  const c = or(m);
+  let u = [], y = [], g = ["", ""];
+  const w = a && a.proxied ? `/svc/${b && b.database || "default"}/` : `${location.protocol}//${a.port}/`, O = a.token || "";
+  function B(l, _, F) {
+    u = l || [], y = _ || [], h = F || [];
     try {
-      m = a.currency ? JSON.parse(a.currency) : ["", ""];
+      g = a.currency ? JSON.parse(a.currency) : ["", ""];
     } catch {
-      m = ["", ""];
+      g = ["", ""];
     }
-    window.currency = m;
+    window.currency = g;
   }
-  function R() {
-    const s = window.jQuery, x = window.event;
-    if (!x || !x.target) return;
-    const $ = s(x.target).offset().left, w = s("#grid_frozen").offset().left + s("#grid_frozen").width(), q = s("#gbox_grid").offset().left + s("#gbox_grid").width();
-    if ($ < w || $ + s(x.target).width() > q) {
-      const z = s(".ui-jqgrid-bdiv");
-      z.scrollLeft(z.scrollLeft() + $ - w - 3);
+  function $() {
+    const l = window.jQuery, _ = window.event;
+    if (!_ || !_.target) return;
+    const F = l(_.target).offset().left, v = l("#grid_frozen").offset().left + l("#grid_frozen").width(), q = l("#gbox_grid").offset().left + l("#gbox_grid").width();
+    if (F < v || F + l(_.target).width() > q) {
+      const N = l(".ui-jqgrid-bdiv");
+      N.scrollLeft(N.scrollLeft() + F - v - 3);
     }
   }
   function E() {
-    const s = window.jQuery, x = [];
-    return s(".dirty-cell").each(function() {
-      const $ = window.jQuery.jgrid.getCellIndex(s(this).closest("td,th")), w = s(this).closest("tr").attr("id"), q = s("#grid").jqGrid("getRowData", w), z = s("#grid").jqGrid("getGridParam", "colModel")[$], ie = s(this).attr("data-measure"), fe = s(this).attr("tabindex");
-      x.push({
-        id: w,
+    const l = window.jQuery, _ = [];
+    return l(".dirty-cell").each(function() {
+      const F = window.jQuery.jgrid.getCellIndex(l(this).closest("td,th")), v = l(this).closest("tr").attr("id"), q = l("#grid").jqGrid("getRowData", v), N = l("#grid").jqGrid("getGridParam", "colModel")[F], ie = l(this).attr("data-measure"), de = l(this).attr("tabindex");
+      _.push({
+        id: v,
         item: q.item,
         location: q.location,
         customer: q.customer,
-        startdate: z.startdate,
-        enddate: z.enddate,
-        [ie]: s(this).val() ? s(this).val() : u[g[fe]].defaultvalue
+        startdate: N.startdate,
+        enddate: N.enddate,
+        [ie]: l(this).val() ? l(this).val() : u[y[de]].defaultvalue
       });
-    }), x;
+    }), _;
   }
-  function ae(s) {
-    const x = window.jQuery;
-    x(s.target).addClass("dirty-cell"), window.upload.select();
+  function ae(l) {
+    const _ = window.jQuery;
+    _(l.target).addClass("dirty-cell"), window.upload.select();
   }
-  function C(s, x) {
-    const $ = window.jQuery;
-    $.ajax({
-      url: y + "forecast/detail/",
-      data: JSON.stringify(s),
+  function C(l, _) {
+    const F = window.jQuery;
+    F.ajax({
+      url: w + "forecast/detail/",
+      data: JSON.stringify(l),
       type: "POST",
-      headers: { Authorization: "Bearer " + B },
+      headers: { Authorization: "Bearer " + O },
       contentType: "application/json",
       success: function() {
-        window.upload.undo(), $("#save i").addClass("hidden"), $(".ng-dirty").removeClass("ng-dirty"), typeof x < "u" && x();
+        window.upload.undo(), F("#save i").addClass("hidden"), F(".ng-dirty").removeClass("ng-dirty"), typeof _ < "u" && _();
       },
       error: window.ajaxerror
     });
   }
-  function N(s, x, $) {
-    let w = "";
-    for (const q in g) {
-      const z = u[g[q]];
-      if (s[0] == 1 && z.mode_past == "edit" || s[1] == 1 && z.mode_future == "edit")
-        w += '<input type="number" class="w-100 smallpadding" data-measure="' + z.key + '" value="' + (s[g[q]] === null ? "" : s[g[q]]) + '" tabindex="' + q + '" oninput="onChange(event)" onclick="$(this).select();" onfocus="assureVisible()"/><br>';
-      else if (s[0] == 1 && z.mode_past == "view" || s[1] == 1 && z.mode_future == "view") {
-        const ie = z.key.includes("backlog") && s[g[q]] !== null && s[g[q]] > 0;
-        switch (ie && (w += "<span class='red'>"), z.formatter == "currency" ? w += m[0] + Pe(s[g[q]], 2) + m[1] : w += Pe(s[g[q]]), ie && (w += "</span>"), z.key) {
+  function z(l, _, F) {
+    let v = "";
+    for (const q in y) {
+      const N = u[y[q]];
+      if (l[0] == 1 && N.mode_past == "edit" || l[1] == 1 && N.mode_future == "edit")
+        v += '<input type="number" class="w-100 smallpadding" data-measure="' + N.key + '" value="' + (l[y[q]] === null ? "" : l[y[q]]) + '" tabindex="' + q + '" oninput="onChange(event)" onclick="$(this).select();" onfocus="assureVisible()"/><br>';
+      else if (l[0] == 1 && N.mode_past == "view" || l[1] == 1 && N.mode_future == "view") {
+        const ie = N.key.includes("backlog") && l[y[q]] !== null && l[y[q]] > 0;
+        switch (ie && (v += "<span class='red'>"), N.formatter == "currency" ? v += g[0] + We(l[y[q]], 2) + g[1] : v += We(l[y[q]]), ie && (v += "</span>"), N.key) {
           case "orderstotal":
           case "orderstotalvalue":
-            s[g[q]] != 0 && (w += `<a href="${l}/forecast/demand/?noautofilter&item__name__ico=` + oe($.item) + "&location__name__ico=" + oe($.location) + "&customer__name__ico=" + oe($.customer) + "&o=5a&due__gte=" + x.colModel.startdate + "&due__lt=" + x.colModel.enddate + '">&nbsp;<span class="fa fa-caret-right"></span></a>'), s[2] && (w += '&nbsp;<span class="fa fa-warning text-danger" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="' + h("Demand outlier") + '"></span>');
+            l[y[q]] != 0 && (v += `<a href="${i}/forecast/demand/?noautofilter&item__name__ico=` + oe(F.item) + "&location__name__ico=" + oe(F.location) + "&customer__name__ico=" + oe(F.customer) + "&o=5a&due__gte=" + _.colModel.startdate + "&due__lt=" + _.colModel.enddate + '">&nbsp;<span class="fa fa-caret-right"></span></a>'), l[2] && (v += '&nbsp;<span class="fa fa-warning text-danger" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="' + f("Demand outlier") + '"></span>');
             break;
           case "ordersopen":
           case "ordersopenvalue":
-            s[g[q]] != 0 && (w += `<a href="${l}/forecast/demand/?noautofilter&item__name__ico=` + oe($.item) + "&location__name__ico=" + oe($.location) + "&customer__name__ico=" + oe($.customer) + "&o=5a&due__gte=" + x.colModel.startdate + "&due__lt=" + x.colModel.enddate + '&status=open" tabindex="-1">&nbsp;<span class="fa fa-caret-right"></span></a>');
+            l[y[q]] != 0 && (v += `<a href="${i}/forecast/demand/?noautofilter&item__name__ico=` + oe(F.item) + "&location__name__ico=" + oe(F.location) + "&customer__name__ico=" + oe(F.customer) + "&o=5a&due__gte=" + _.colModel.startdate + "&due__lt=" + _.colModel.enddate + '&status=open" tabindex="-1">&nbsp;<span class="fa fa-caret-right"></span></a>');
             break;
           case "ordersplanned":
           case "ordersplannedvalue":
-            s[1] === 1 && s[g[q]] != 0 && (w += `<a href="${l}/data/input/deliveryorder/?noautofilter&item=` + oe($.item) + "&location=" + oe($.location) + "&cust=" + oe($.customer) + "&o=5a&enddate__gte=" + x.colModel.startdate + "&enddate__lt=" + x.colModel.enddate + '&orders=True" tabindex="-1">&nbsp;<span class="fa fa-caret-right"></span></a>');
+            l[1] === 1 && l[y[q]] != 0 && (v += `<a href="${i}/data/input/deliveryorder/?noautofilter&item=` + oe(F.item) + "&location=" + oe(F.location) + "&cust=" + oe(F.customer) + "&o=5a&enddate__gte=" + _.colModel.startdate + "&enddate__lt=" + _.colModel.enddate + '&orders=True" tabindex="-1">&nbsp;<span class="fa fa-caret-right"></span></a>');
             break;
           case "forecastplanned":
           case "forecastplannedvalue":
-            s[1] === 1 && s[g[q]] != 0 && $.hasForecastRecord == "True" && (w += `<a href="${l}/demandpegging/forecast/` + oe($.forecast) + "/?noautofilter&startdate=" + x.colModel.startdate + "&enddate=" + x.colModel.enddate + '" tabindex="-1">&nbsp;<span class="fa fa-caret-right"></span></a>');
+            l[1] === 1 && l[y[q]] != 0 && F.hasForecastRecord == "True" && (v += `<a href="${i}/demandpegging/forecast/` + oe(F.forecast) + "/?noautofilter&startdate=" + _.colModel.startdate + "&enddate=" + _.colModel.enddate + '" tabindex="-1">&nbsp;<span class="fa fa-caret-right"></span></a>');
             break;
         }
-        z.editable && (w += '<input type="number" style="width: 0; padding-left: 0 !important; padding-right: 0 !important;" class="invisible border-start-0 border-end-0 smallpadding"/>'), w += "<br>";
+        N.editable && (v += '<input type="number" style="width: 0; padding-left: 0 !important; padding-right: 0 !important;" class="invisible border-start-0 border-end-0 smallpadding"/>'), v += "<br>";
       } else
-        z.editable ? w += '<input type="number" style="width: 0" class="invisible smallpadding"></input><br>' : w += '<span class="invisible">-</span><br>';
+        N.editable ? v += '<input type="number" style="width: 0" class="invisible smallpadding"></input><br>' : v += '<span class="invisible">-</span><br>';
     }
-    return w;
+    return v;
   }
-  function U(s, x = null) {
-    x && (c.mountRoot = x);
-    const $ = x || c.mountRoot, w = _;
-    if (!w) return;
-    const q = O, z = window.jQuery;
-    z("#curerror").html("");
-    const ie = Vt($), fe = !!ie, ne = fe ? { top: 0, right: 100, bottom: 30, left: 70 } : { top: 0, right: 0, bottom: 0, left: 70 }, Ae = fe ? Yt(ie, "#graph", "#graph") : { width: Ut($, "#grid_graph"), height: 80 }, pe = Ae.width - ne.left - ne.right, _e = Ae.height - ne.top - ne.bottom, F = {};
-    for (const he of g) F[u[he].key] = 0;
+  function X(l, _ = null) {
+    _ && (c.mountRoot = _);
+    const F = _ || c.mountRoot, v = x;
+    if (!v) return;
+    const q = P, N = window.jQuery;
+    N("#curerror").html("");
+    const ie = er(F), de = !!ie, ne = de ? { top: 0, right: 100, bottom: 30, left: 70 } : { top: 0, right: 0, bottom: 0, left: 70 }, ze = de ? tr(ie, "#graph", "#graph") : { width: rr(F, "#grid_graph"), height: 80 }, he = ze.width - ne.left - ne.right, _e = ze.height - ne.top - ne.bottom, R = {};
+    for (const me of y) R[u[me].key] = 0;
     const Ne = [];
-    let Se = 0;
-    for (const he in p)
-      Ne.push(p[he].name), Se = Math.max(p[he].name.length, Se);
-    const ke = w.scale.ordinal().domain(Ne).rangeRoundBands([0, pe], 0), ye = ke.rangeBand();
+    let je = 0;
+    for (const me in h)
+      Ne.push(h[me].name), je = Math.max(h[me].name.length, je);
+    const ke = v.scale.ordinal().domain(Ne).rangeRoundBands([0, he], 0), ye = ke.rangeBand();
     c.currentMode === "graph" && q && q.header && q.header(ne.left, ke);
-    const J = w.scale.linear().rangeRound([_e, 0]);
-    Xt({ hostEl: $, singleEl: ie, single: fe }).forEach((he, we) => {
-      z(he).html("");
-      const ve = w.select(he).append("svg").attr("class", "graphcell").attr("width", pe + ne.left + ne.right).attr("height", _e + ne.top + ne.bottom).append("g").attr("transform", "translate(" + ne.left + "," + ne.top + ")");
+    const J = v.scale.linear().rangeRound([_e, 0]);
+    nr({ hostEl: F, singleEl: ie, single: de }).forEach((me, we) => {
+      N(me).html("");
+      const ve = v.select(me).append("svg").attr("class", "graphcell").attr("width", he + ne.left + ne.right).attr("height", _e + ne.top + ne.bottom).append("g").attr("transform", "translate(" + ne.left + "," + ne.top + ")");
       let D = 0;
-      const Ee = 0, Me = [];
-      for (const k in p) {
-        const Z = s.rows[we][p[k].name], j = { forecast: s.rows[we].forecast, bucket: k };
-        for (const ce in u) j[u[ce].key] = Z[ce];
-        Me.push(j), j.forecastoverride > D && ("forecastoverride" in F || "forecastoverridevalue" in F) && (D = j.forecastoverride), j.forecasttotal > D && ("forecasttotal" in F || "forecasttotalvalue" in F) && (D = j.forecasttotal), j.orderstotal > D && ("orderstotal" in F || "orderstotalvalue" in F) && (D = j.orderstotal), j.ordersplanned + j.forecastplanned > D && ("ordersplanned" in F || "ordersplannedvalue" in F) && ("forecastplanned" in F || "forecastplannedvalue" in F) ? D = j.ordersplanned + j.forecastplanned : j.ordersplanned > D && ("ordersplanned" in F || "ordersplannedvalue" in F) ? D = j.ordersplanned : j.forecastplanned > D && ("forecastplanned" in F || "forecastplannedvalue" in F) && (D = j.forecastplanned), j.backlog > D && ("backlog" in F || "backlogvalue" in F) && (D = j.backlog);
+      const Qe = 0, Me = [];
+      for (const k in h) {
+        const Z = l.rows[we][h[k].name], T = { forecast: l.rows[we].forecast, bucket: k };
+        for (const ce in u) T[u[ce].key] = Z[ce];
+        Me.push(T), T.forecastoverride > D && ("forecastoverride" in R || "forecastoverridevalue" in R) && (D = T.forecastoverride), T.forecasttotal > D && ("forecasttotal" in R || "forecasttotalvalue" in R) && (D = T.forecasttotal), T.orderstotal > D && ("orderstotal" in R || "orderstotalvalue" in R) && (D = T.orderstotal), T.ordersplanned + T.forecastplanned > D && ("ordersplanned" in R || "ordersplannedvalue" in R) && ("forecastplanned" in R || "forecastplannedvalue" in R) ? D = T.ordersplanned + T.forecastplanned : T.ordersplanned > D && ("ordersplanned" in R || "ordersplannedvalue" in R) ? D = T.ordersplanned : T.forecastplanned > D && ("forecastplanned" in R || "forecastplannedvalue" in R) && (D = T.forecastplanned), T.backlog > D && ("backlog" in R || "backlogvalue" in R) && (D = T.backlog);
       }
-      J.domain([Ee, D]);
-      const ze = J(0);
-      ve.selectAll("g").data(Me).enter().append("g").attr("transform", (k) => "translate(" + ke(p[k.bucket].name) + ",0)").each(function(k) {
-        const Z = w.select(this);
-        k.ordersopen > 0 && ("ordersopen" in F || "ordersopenvalue" in F) && Z.append("rect").attr("width", ye / 2).attr("height", ze - J(k.ordersopen)).attr("x", ye / 2).attr("y", J(k.ordersopen)).style("fill", "var(--frepple-color-orders-open, #2B95EC)"), k.ordersplanned > 0 && ("ordersplanned" in F || "ordersplannedvalue" in F) && Z.append("rect").attr("width", ye / 2).attr("y", J(k.ordersplanned)).attr("height", ze - J(k.ordersplanned)).style("fill", "var(--frepple-color-orders-planned, #7B5E08)"), k.forecastplanned > 0 && ("forecastplanned" in F || "forecastplannedvalue" in F) && Z.append("rect").attr("width", ye / 2).attr("y", J(k.forecastplanned + k.ordersplanned)).attr("height", J(k.ordersplanned) - J(k.forecastplanned + k.ordersplanned)).style("fill", "var(--frepple-color-forecast-planned, #F6BD0F)"), Z.append("rect").attr("height", _e).attr("width", ye).attr("fill-opacity", 0).on("click", function() {
-          w.event.defaultPrevented || k.orderstotal === 0 || (w.select("#tooltip").style("display", "none"), window.location = `${l}/forecast/demand/?noautofilter&item__name__ico=` + oe(s.rows[we].item) + "&location__name__ico=" + oe(s.rows[we].location) + "&customer__name__ico=" + oe(s.rows[we].customer) + "&o=5a&due__gte=" + p[k.bucket].startdate + "&o=5a&due__lt=" + p[k.bucket].enddate, w.event.stopPropagation());
+      J.domain([Qe, D]);
+      const Pe = J(0);
+      ve.selectAll("g").data(Me).enter().append("g").attr("transform", (k) => "translate(" + ke(h[k.bucket].name) + ",0)").each(function(k) {
+        const Z = v.select(this);
+        k.ordersopen > 0 && ("ordersopen" in R || "ordersopenvalue" in R) && Z.append("rect").attr("width", ye / 2).attr("height", Pe - J(k.ordersopen)).attr("x", ye / 2).attr("y", J(k.ordersopen)).style("fill", "var(--frepple-color-orders-open, #2B95EC)"), k.ordersplanned > 0 && ("ordersplanned" in R || "ordersplannedvalue" in R) && Z.append("rect").attr("width", ye / 2).attr("y", J(k.ordersplanned)).attr("height", Pe - J(k.ordersplanned)).style("fill", "var(--frepple-color-orders-planned, #7B5E08)"), k.forecastplanned > 0 && ("forecastplanned" in R || "forecastplannedvalue" in R) && Z.append("rect").attr("width", ye / 2).attr("y", J(k.forecastplanned + k.ordersplanned)).attr("height", J(k.ordersplanned) - J(k.forecastplanned + k.ordersplanned)).style("fill", "var(--frepple-color-forecast-planned, #F6BD0F)"), Z.append("rect").attr("height", _e).attr("width", ye).attr("fill-opacity", 0).on("click", function() {
+          v.event.defaultPrevented || k.orderstotal === 0 || (v.select("#tooltip").style("display", "none"), window.location = `${i}/forecast/demand/?noautofilter&item__name__ico=` + oe(l.rows[we].item) + "&location__name__ico=" + oe(l.rows[we].location) + "&customer__name__ico=" + oe(l.rows[we].customer) + "&o=5a&due__gte=" + h[k.bucket].startdate + "&o=5a&due__lt=" + h[k.bucket].enddate, v.event.stopPropagation());
         }).on("mouseenter", function() {
-          let j = '<div style="text-align:center; font-weight:bold">' + p[k.bucket].name + "</div><table>";
-          for (const ce of g) {
-            const P = u[ce];
-            (k.future == 1 && P.mode_future != "hide" || k.past == 1 && P.mode_past != "hide") && (P.formatter == "currency" ? j += "<tr><td>" + P.name + '</td><td style="text-align:right">' + m[0] + Pe(k[P.key], 2) + m[1] + "</td></tr>" : j += "<tr><td>" + P.name + '</td><td style="text-align:right">' + Pe(k[P.key]) + "</td></tr>");
+          let T = '<div style="text-align:center; font-weight:bold">' + h[k.bucket].name + "</div><table>";
+          for (const ce of y) {
+            const I = u[ce];
+            (k.future == 1 && I.mode_future != "hide" || k.past == 1 && I.mode_past != "hide") && (I.formatter == "currency" ? T += "<tr><td>" + I.name + '</td><td style="text-align:right">' + g[0] + We(k[I.key], 2) + g[1] + "</td></tr>" : T += "<tr><td>" + I.name + '</td><td style="text-align:right">' + We(k[I.key]) + "</td></tr>");
           }
-          j += "</table>", q && q.showTooltip(j);
+          T += "</table>", q && q.showTooltip(T);
         }).on("mouseleave", () => q && q.hideTooltip()).on("mousemove", () => q && q.moveTooltip());
       });
-      const be = (k, Z, j) => {
-        const ce = w.svg.line().x((P) => ke(p[P.bucket].name) + ye / 2).y((P) => J(Z(P)));
-        ve.append("svg:path").attr("class", "graphline").attr("stroke", j).attr("d", ce(Me));
+      const be = (k, Z, T) => {
+        const ce = v.svg.line().x((I) => ke(h[I.bucket].name) + ye / 2).y((I) => J(Z(I)));
+        ve.append("svg:path").attr("class", "graphline").attr("stroke", T).attr("d", ce(Me));
       };
-      ("orderstotal" in F || "orderstotalvalue" in F) && be("orderstotal", (k) => k.orderstotal, "var(--frepple-color-orders-total, #8BBA00)"), ("forecasttotal" in F || "forecasttotalvalue" in F || "forecastoverride" in F || "forecastoverridevalue" in F) && (be("forecasttotal", (k) => k.future == 1 ? k.forecasttotal : 0, "var(--frepple-color-forecast, #FF0000)"), be("forecasttotal", (k) => k.future != 1 ? k.forecasttotal : 0, "var(--frepple-color-forecast-past, #FF7B00)")), ("backlog" in F || "backlogvalue" in F) && be("backlog", (k) => k.backlog, "#090808");
-      const Oe = w.svg.axis().scale(J).orient("left").tickFormat(w.format("s"));
-      if (!fe && q && q.miniAxis)
+      ("orderstotal" in R || "orderstotalvalue" in R) && be("orderstotal", (k) => k.orderstotal, "var(--frepple-color-orders-total, #8BBA00)"), ("forecasttotal" in R || "forecasttotalvalue" in R || "forecastoverride" in R || "forecastoverridevalue" in R) && (be("forecasttotal", (k) => k.future == 1 ? k.forecasttotal : 0, "var(--frepple-color-forecast, #FF0000)"), be("forecasttotal", (k) => k.future != 1 ? k.forecasttotal : 0, "var(--frepple-color-forecast-past, #FF7B00)")), ("backlog" in R || "backlogvalue" in R) && be("backlog", (k) => k.backlog, "#090808");
+      const Oe = v.svg.axis().scale(J).orient("left").tickFormat(v.format("s"));
+      if (!de && q && q.miniAxis)
         ve.append("g").attr("class", "miniaxis").call(q.miniAxis.bind(Oe));
       else {
         ve.append("g").attr("class", "y axis").call(Oe);
-        const k = Math.ceil(p.length / pe * Se * 10) || 1, Z = [];
-        for (const de in p) de % k === 0 && Z.push(p[de].name);
-        const j = w.svg.axis().scale(ke).tickValues(Z).orient("bottom");
-        ve.append("g").attr("class", "x axis").attr("transform", "translate(0," + _e + ")").call(j);
-        const ce = ve.append("g"), P = [
-          [Fe(h("open orders")), "var(--frepple-color-orders-open, #2B95EC)", "ordersopen"],
-          [Fe(h("total orders")), "var(--frepple-color-orders-total, #8BBA00)", "orderstotal"],
-          [Fe(h("forecast total")), "var(--frepple-color-forecast, #FF0000)", "forecasttotal"],
-          [Fe(h("planned orders")), "var(--frepple-color-orders-planned, #7B5E08)", "ordersplanned"],
-          [Fe(h("planned net forecast")), "var(--frepple-color-forecast-planned, #F6BD0F)", "forecastplanned"],
-          [Fe(h("past forecast")), "var(--frepple-color-forecast-past, #FF7B00)", "forecasttotal"],
-          [Fe(h("backlog")), "var(--frepple-color-backlog, #090808)", "backlog"]
+        const k = Math.ceil(h.length / he * je * 10) || 1, Z = [];
+        for (const pe in h) pe % k === 0 && Z.push(h[pe].name);
+        const T = v.svg.axis().scale(ke).tickValues(Z).orient("bottom");
+        ve.append("g").attr("class", "x axis").attr("transform", "translate(0," + _e + ")").call(T);
+        const ce = ve.append("g"), I = [
+          [Re(f("open orders")), "var(--frepple-color-orders-open, #2B95EC)", "ordersopen"],
+          [Re(f("total orders")), "var(--frepple-color-orders-total, #8BBA00)", "orderstotal"],
+          [Re(f("forecast total")), "var(--frepple-color-forecast, #FF0000)", "forecasttotal"],
+          [Re(f("planned orders")), "var(--frepple-color-orders-planned, #7B5E08)", "ordersplanned"],
+          [Re(f("planned net forecast")), "var(--frepple-color-forecast-planned, #F6BD0F)", "forecastplanned"],
+          [Re(f("past forecast")), "var(--frepple-color-forecast-past, #FF7B00)", "forecasttotal"],
+          [Re(f("backlog")), "var(--frepple-color-backlog, #090808)", "backlog"]
         ];
         let qe = 0;
-        for (const de of P)
-          !(de[2] in F) && !(de[2] + "value" in F) || (ce.append("rect").attr("x", pe + 82).attr("width", 18).attr("height", 18).style("fill", de[1]).attr("transform", "translate(0," + (qe * 20 + 10) + ")"), ce.append("text").attr("x", pe + 76).attr("y", 9).attr("dy", ".35em").style("text-anchor", "end").text(de[0]).attr("transform", "translate(0," + (qe * 20 + 10) + ")"), qe += 1);
+        for (const pe of I)
+          !(pe[2] in R) && !(pe[2] + "value" in R) || (ce.append("rect").attr("x", he + 82).attr("width", 18).attr("height", 18).style("fill", pe[1]).attr("transform", "translate(0," + (qe * 20 + 10) + ")"), ce.append("text").attr("x", he + 76).attr("y", 9).attr("dy", ".35em").style("text-anchor", "end").text(pe[0]).attr("transform", "translate(0," + (qe * 20 + 10) + ")"), qe += 1);
       }
     });
   }
-  function re(s, x) {
-    Jt(c, s, x, U);
+  function re(l, _) {
+    ar(c, l, _, X);
   }
-  function L(s) {
-    Zt(c, s, U);
+  function L(l) {
+    ir(c, l, X);
   }
-  function Q(s) {
-    er(c, s);
+  function Q(l) {
+    sr(c, l);
   }
-  function ue(s) {
-    tr(c, s);
+  function fe(l) {
+    lr(c, l);
   }
   function K() {
     if (typeof window > "u" || !window.jQuery) return null;
-    const s = window.jQuery(window).height();
+    const l = window.jQuery(window).height();
     return {
       width: window.jQuery(window).width() - 55,
-      height: s > 800 || s < 580 ? 280 : s - 520
+      height: l > 800 || l < 580 ? 280 : l - 520
     };
   }
   return {
-    init: I,
-    setMode: ue,
-    crosses: N,
+    init: B,
+    setMode: fe,
+    crosses: z,
     mount: re,
     update: L,
     destroy: Q,
     singleSize: K,
     installGlobals() {
-      window.assureVisible = R, window.getDirtyData = E, window.onChange = ae, window.saveData = C;
+      window.assureVisible = $, window.getDirtyData = E, window.onChange = ae, window.saveData = C;
     }
   };
 }
-function rr({
-  prefix: l = "",
-  t: h = (a) => a,
+function cr({
+  prefix: i = "",
+  t: f = (a) => a,
   d3: b = null
 } = {}) {
-  let a = [], v = [], _ = {}, O = {}, p = {}, c = {}, u = 0, g = 0, m = 150, y = null, B = null, I = null, R = null, E = null, ae = null, C = null, N = null, U = { translate: [0, 0], scale: 1 }, re = null, L = null, Q = null, ue = null, K = !1;
-  const s = {}, x = {}, $ = {};
-  let w = null;
+  let a = [], m = [], x = {}, P = {}, h = {}, c = {}, u = 0, y = 0, g = 150, w = null, O = null, B = null, $ = null, E = null, ae = null, C = null, z = null, X = { translate: [0, 0], scale: 1 }, re = null, L = null, Q = null, fe = null, K = !1;
+  const l = {}, _ = {}, F = {};
+  let v = null;
   function q() {
     if (typeof document > "u" || document.getElementById("frepple-path-styles")) return;
     const e = document.createElement("style");
@@ -527,12 +563,12 @@ g.path-node-highlight {
 }
 `, document.head.appendChild(e);
   }
-  const z = () => {
+  const N = () => {
     var e, n;
-    if (w) {
-      if ((e = w.matches) != null && e.call(w, "#svggraph,[data-d3-single]")) return w;
-      const r = (n = w.querySelector) == null ? void 0 : n.call(w, "#svggraph,[data-d3-path]");
-      return r || w;
+    if (v) {
+      if ((e = v.matches) != null && e.call(v, "#svggraph,[data-d3-single]")) return v;
+      const r = (n = v.querySelector) == null ? void 0 : n.call(v, "#svggraph,[data-d3-path]");
+      return r || v;
     }
     return typeof document < "u" ? document.getElementById("svggraph") : null;
   };
@@ -548,7 +584,7 @@ g.path-node-highlight {
       "itemdistribution_alternate"
     ].includes(e.type);
   }
-  function fe(e) {
+  function de(e) {
     switch (e) {
       case "buffer":
         return "var(--frepple-color-inventory, #8BBA00)";
@@ -578,14 +614,14 @@ g.path-node-highlight {
     let n = "";
     for (const r in e) {
       const t = Array.isArray(e[r]) ? e[r][0] : e[r];
-      n += t + `<a href="${l}/detail/input/resource/` + window.admin_escape(String(t)) + `/" onclick='event.stopPropagation()'><span class='ps-2 fa fa-caret-right'></span></a><br>`;
+      n += t + `<a href="${i}/detail/input/resource/` + window.admin_escape(String(t)) + `/" onclick='event.stopPropagation()'><span class='ps-2 fa fa-caret-right'></span></a><br>`;
     }
     return n;
   }
-  function Ae(e) {
+  function ze(e) {
     return e.type === "resource" ? "resource" : e.type === "buffer" ? "buffer" : "operation";
   }
-  function pe() {
+  function he() {
     return typeof document > "u" ? null : document.getElementById("buffer-tooltip");
   }
   function _e(e) {
@@ -593,7 +629,7 @@ g.path-node-highlight {
     const n = document.createElement("div");
     return n.innerHTML = e.operation, (n.textContent || "").trim();
   }
-  function F() {
+  function R() {
     const e = typeof window < "u" ? window.jQuery : null;
     if (!e) return { jq: null, grid: null, ids: [] };
     const n = e("#grid");
@@ -608,92 +644,92 @@ g.path-node-highlight {
     const e = typeof window < "u" ? window.jQuery : null;
     e && e("#grid").find(".table-success").removeClass("table-success");
   }
-  function Se(e) {
-    const { jq: n, grid: r, ids: t } = F();
+  function je(e) {
+    const { jq: n, grid: r, ids: t } = R();
     if (!n || !r) return;
-    let i = null;
+    let s = null;
     for (const ee of t) {
       const M = _e(r.jqGrid("getRowData", ee));
       if (M && e.indexOf(M) >= 0) {
         const te = r.find("#" + n.escapeSelector(String(ee)));
-        te.addClass("table-success"), i || (i = te);
+        te.addClass("table-success"), s || (s = te);
       }
     }
-    if (!i) return;
-    const f = i.closest(".ui-jqgrid-bdiv");
-    if (!f.length) return;
-    const d = i[0].offsetTop, S = f.scrollTop(), A = f.height(), G = i.outerHeight();
-    (d < S || d + G > S + A) && f.stop().animate({ scrollTop: d - A / 2 + G / 2 }, 200);
+    if (!s) return;
+    const d = s.closest(".ui-jqgrid-bdiv");
+    if (!d.length) return;
+    const p = s[0].offsetTop, j = d.scrollTop(), A = d.height(), G = s.outerHeight();
+    (p < j || p + G > j + A) && d.stop().animate({ scrollTop: p - A / 2 + G / 2 }, 200);
   }
   function ke(e) {
-    const n = pe();
+    const n = he();
     n && (n.textContent = e.tooltip ? e.tooltip.join(`
-`) : e.name, n.style.display = "block"), Se(e.operationNames || [e.name]);
+`) : e.name, n.style.display = "block"), je(e.operationNames || [e.name]);
   }
   function ye() {
-    const e = pe(), n = typeof window < "u" ? window.jQuery : null, r = b.event;
+    const e = he(), n = typeof window < "u" ? window.jQuery : null, r = b.event;
     if (!e || !n || !r) return;
-    const t = n(e).outerWidth(), i = n(e).outerHeight();
-    let f = r.clientX + 10, d = r.clientY - 32;
-    f + t > window.innerWidth && (f = r.clientX - t - 10), d + i > window.innerHeight && (d = r.clientY - i - 8), d < 0 && (d = r.clientY + 16), e.style.left = f + "px", e.style.top = d + "px";
+    const t = n(e).outerWidth(), s = n(e).outerHeight();
+    let d = r.clientX + 10, p = r.clientY - 32;
+    d + t > window.innerWidth && (d = r.clientX - t - 10), p + s > window.innerHeight && (p = r.clientY - s - 8), p < 0 && (p = r.clientY + 16), e.style.left = d + "px", e.style.top = p + "px";
   }
   function J() {
-    const e = pe();
+    const e = he();
     e && (e.style.display = "none"), Ne();
   }
-  function Ue(e) {
-    if (!y || !C) return;
-    const n = y.attr("viewBox");
+  function Xe(e) {
+    if (!w || !C) return;
+    const n = w.attr("viewBox");
     if (!n) return;
-    const [r, t, i, f] = n.split(/[\s,]+/).map(Number), d = U.scale || 1, [S, A] = U.translate || [0, 0], G = e.x * d + S, ee = e.y * d + A, M = 60;
-    if (G > r + M && G < r + i - M && ee > t + M && ee < t + f - M)
+    const [r, t, s, d] = n.split(/[\s,]+/).map(Number), p = X.scale || 1, [j, A] = X.translate || [0, 0], G = e.x * p + j, ee = e.y * p + A, M = 60;
+    if (G > r + M && G < r + s - M && ee > t + M && ee < t + d - M)
       return;
-    const te = r + i / 2 - e.x * d, se = t + f / 2 - e.y * d;
-    C.translate([te, se]), U = { translate: [te, se], scale: d };
-    const Be = "translate(" + te + "," + se + ") scale(" + d + ")";
-    for (const Ie of [B, N])
+    const te = r + s / 2 - e.x * p, se = t + d / 2 - e.y * p;
+    C.translate([te, se]), X = { translate: [te, se], scale: p };
+    const Be = "translate(" + te + "," + se + ") scale(" + p + ")";
+    for (const Ie of [O, z])
       Ie && Ie.transition().duration(300).attr("transform", Be);
   }
-  function he(e, n) {
-    I && I.each(function(r) {
+  function me(e, n) {
+    B && B.each(function(r) {
       if (!r || !(r.id === e.id || r.operationNames && r.operationNames.indexOf(n) >= 0)) return;
-      const i = b.select(this);
+      const s = b.select(this);
       this.style.setProperty(
         "--node-translate",
-        i.attr("transform") || "translate(0,0)"
-      ), i.classed("path-node-highlight", !0);
+        s.attr("transform") || "translate(0,0)"
+      ), s.classed("path-node-highlight", !0);
     });
   }
   function we() {
-    I && b.selectAll("g.path-node-highlight").classed("path-node-highlight", !1);
+    B && b.selectAll("g.path-node-highlight").classed("path-node-highlight", !1);
   }
   function ve(e) {
     const n = typeof window < "u" ? window.jQuery : null;
     if (!n) return;
     const r = n("#grid").jqGrid("getRowData", n(e).attr("id")), t = _e(r);
-    if (!t || !(t in _)) return;
-    const i = a[_[t]];
-    i && (Ue(i), he(i, t));
+    if (!t || !(t in x)) return;
+    const s = a[x[t]];
+    s && (Xe(s), me(s, t));
   }
   function D(e) {
     const n = e.currentTarget;
-    Q && clearTimeout(Q), ue = n, Q = setTimeout(() => {
-      Q = null, ue === n && ve(n);
+    Q && clearTimeout(Q), fe = n, Q = setTimeout(() => {
+      Q = null, fe === n && ve(n);
     }, 1e3);
   }
-  function Ee() {
-    Q && (clearTimeout(Q), Q = null), ue = null, we();
+  function Qe() {
+    Q && (clearTimeout(Q), Q = null), fe = null, we();
   }
   function Me() {
     const e = typeof window < "u" ? window.jQuery : null;
-    !e || K || (e(document).on("mouseenter.pathRenderer", "#grid tr.jqgrow", D), e(document).on("mouseleave.pathRenderer", "#grid tr.jqgrow", Ee), K = !0);
+    !e || K || (e(document).on("mouseenter.pathRenderer", "#grid tr.jqgrow", D), e(document).on("mouseleave.pathRenderer", "#grid tr.jqgrow", Qe), K = !0);
   }
-  function ze() {
+  function Pe() {
     const e = typeof window < "u" ? window.jQuery : null;
     !e || !K || (e(document).off("mouseenter.pathRenderer", "#grid tr.jqgrow"), e(document).off("mouseleave.pathRenderer", "#grid tr.jqgrow"), K = !1);
   }
   function be() {
-    const e = z();
+    const e = N();
     if (!e) return null;
     const n = typeof getComputedStyle == "function" ? getComputedStyle(e) : null, r = n ? (parseFloat(n.paddingLeft) || 0) + (parseFloat(n.paddingRight) || 0) : 0, t = n ? (parseFloat(n.paddingTop) || 0) + (parseFloat(n.paddingBottom) || 0) : 0;
     return {
@@ -707,35 +743,35 @@ g.path-node-highlight {
     return (e.type === "routing" || e.type === "alternate" || e.type === "split") && e.numsuboperations > 0 && (e.type === "alternate" || e.type === "split" ? r = 13 * (2 + e.numsuboperations) : r = 13 * 1.4), [n, r];
   }
   function k() {
-    if (!y) return;
+    if (!w) return;
     const e = be();
     if (!e) return;
-    let n = 1 / 0, r = -1 / 0, t = 1 / 0, i = -1 / 0;
+    let n = 1 / 0, r = -1 / 0, t = 1 / 0, s = -1 / 0;
     for (const M of a) {
-      if (!$[M.id]) continue;
+      if (!F[M.id]) continue;
       const [te, se] = Oe(M);
-      M.x - te < n && (n = M.x - te), M.x + te > r && (r = M.x + te), M.y - se < t && (t = M.y - se), M.y + se > i && (i = M.y + se);
+      M.x - te < n && (n = M.x - te), M.x + te > r && (r = M.x + te), M.y - se < t && (t = M.y - se), M.y + se > s && (s = M.y + se);
     }
     if (!isFinite(n) || !isFinite(t)) return;
     t -= 50;
-    const f = 40;
-    let d = n - f, S = t - f, A = r - n + 2 * f, G = i - t + 2 * f;
+    const d = 40;
+    let p = n - d, j = t - d, A = r - n + 2 * d, G = s - t + 2 * d;
     const ee = e.width / e.height;
     if (A / G < ee) {
       const M = G * ee;
-      d -= (M - A) / 2, A = M;
+      p -= (M - A) / 2, A = M;
     } else {
       const M = A / ee;
-      S -= (M - G) / 2, G = M;
+      j -= (M - G) / 2, G = M;
     }
-    y.attr("width", e.width).attr("height", e.height).attr("viewBox", d + " " + S + " " + A + " " + G), e.el.scrollTop = 0, e.el.scrollLeft = 0;
+    w.attr("width", e.width).attr("height", e.height).attr("viewBox", p + " " + j + " " + A + " " + G), e.el.scrollTop = 0, e.el.scrollLeft = 0;
   }
   function Z() {
-    if (!y) return;
+    if (!w) return;
     const e = be();
-    e && (y.attr("width", e.width), k());
+    e && (w.attr("width", e.width), k());
   }
-  function j() {
+  function T() {
     if (L && (clearTimeout(L), L = null), !!re) {
       try {
         re.disconnect();
@@ -745,22 +781,22 @@ g.path-node-highlight {
     }
   }
   function ce() {
-    j();
-    const e = z();
+    T();
+    const e = N();
     !e || typeof ResizeObserver > "u" || (re = new ResizeObserver(() => {
       L && clearTimeout(L), L = setTimeout(() => {
         L = null, Z();
       }, 120);
     }), re.observe(e));
   }
-  function P(e, n) {
+  function I(e, n) {
     const r = {}, t = [e];
     for (r[e] = !0; t.length; ) {
-      const i = t.pop();
-      for (const f of v) {
-        const d = f.source.id, S = f.target.id;
+      const s = t.pop();
+      for (const d of m) {
+        const p = d.source.id, j = d.target.id;
         let A = -1;
-        n ? S === i && (A = d) : d === i && (A = S), A >= 0 && !r[A] && (r[A] = !0, t.push(A));
+        n ? j === s && (A = p) : p === s && (A = j), A >= 0 && !r[A] && (r[A] = !0, t.push(A));
       }
     }
     return r;
@@ -770,178 +806,178 @@ g.path-node-highlight {
     for (const r of a) r.level === e && (n[r.id] = !0);
     return n;
   }
-  function de(e, n) {
+  function pe(e, n) {
     let r = !0;
     for (; r; ) {
       r = !1;
       for (const t of a) {
         if (!e[t.id] || t.parent < 0) continue;
-        const i = a[t.parent];
-        if (!(!i || i.type !== "routing")) {
-          e[i.id] || (e[i.id] = !0, r = !0);
-          for (const f of a)
-            if (f.parent === i.id) {
-              e[f.id] || (e[f.id] = !0, r = !0);
-              const d = P(f.id, n);
-              for (const S in d)
-                e[S] || (e[S] = !0, r = !0);
+        const s = a[t.parent];
+        if (!(!s || s.type !== "routing")) {
+          e[s.id] || (e[s.id] = !0, r = !0);
+          for (const d of a)
+            if (d.parent === s.id) {
+              e[d.id] || (e[d.id] = !0, r = !0);
+              const p = I(d.id, n);
+              for (const j in p)
+                e[j] || (e[j] = !0, r = !0);
             }
         }
       }
     }
     return e;
   }
-  function ht(e, n) {
+  function bt(e, n) {
     let r = !0;
     for (; r; ) {
       r = !1;
       for (const t of a) {
         if (!e[t.id] || t.parent < 0) continue;
-        const i = a[t.parent];
-        if (!i || i.type !== "routing") continue;
-        const f = P(t.id, !0);
-        for (const d in f) {
-          const S = a[parseInt(d)];
-          S && S.type === "buffer" && !n[d] && !e[d] && (e[d] = !0, r = !0);
+        const s = a[t.parent];
+        if (!s || s.type !== "routing") continue;
+        const d = I(t.id, !0);
+        for (const p in d) {
+          const j = a[parseInt(p)];
+          j && j.type === "buffer" && !n[p] && !e[p] && (e[p] = !0, r = !0);
         }
       }
     }
     return e;
   }
-  function mt(e, n) {
+  function xt(e, n) {
     let r = !0;
     for (; r; ) {
       r = !1;
       for (const t of a) {
         if (!e[t.id] || !ie(t)) continue;
-        const i = P(t.id, !0);
-        for (const f in i)
-          !n[f] && !e[f] && (e[f] = !0, r = !0);
+        const s = I(t.id, !0);
+        for (const d in s)
+          !n[d] && !e[d] && (e[d] = !0, r = !0);
       }
     }
     return e;
   }
-  function Xe(e, n) {
+  function Ke(e, n) {
     for (const r of a) {
       if (r.type !== "resource" || n && n[r.id]) continue;
-      let t = !0, i = !1;
-      for (const f of v)
-        if (f.type === "load" && f.target.id === r.id && (i = !0, !e[f.source.id])) {
+      let t = !0, s = !1;
+      for (const d of m)
+        if (d.type === "load" && d.target.id === r.id && (s = !0, !e[d.source.id])) {
           t = !1;
           break;
         }
-      i && t && (e[r.id] = !0);
+      s && t && (e[r.id] = !0);
     }
     return e;
   }
-  function Ke(e, n) {
+  function Je(e, n) {
     let r = !0;
     for (; r; ) {
       r = !1;
       for (const t of a) {
         if (e[t.id] || n && n[t.id] || !ie(t)) continue;
-        let i = !1, f = !0;
-        for (const d of v) {
-          if (d.type !== "flow") continue;
-          let S = null;
-          if (d.source.id === t.id && d.target.type === "buffer" ? S = d.target : d.target.id === t.id && d.source.type === "buffer" && (S = d.source), !!S && (i = !0, !e[S.id])) {
-            f = !1;
+        let s = !1, d = !0;
+        for (const p of m) {
+          if (p.type !== "flow") continue;
+          let j = null;
+          if (p.source.id === t.id && p.target.type === "buffer" ? j = p.target : p.target.id === t.id && p.source.type === "buffer" && (j = p.source), !!j && (s = !0, !e[j.id])) {
+            d = !1;
             break;
           }
         }
-        i && f && (e[t.id] = !0, r = !0);
+        s && d && (e[t.id] = !0, r = !0);
       }
     }
     return e;
   }
-  function Je(e, n) {
+  function Ze(e, n) {
     for (const r of a) {
       if (r.type !== "buffer" || n[r.id]) continue;
-      let t = !1, i = !0;
-      for (const f of v)
-        if (f.type === "flow" && f.target.id === r.id && ie(f.source) && (t = !0, !e[f.source.id])) {
-          i = !1;
+      let t = !1, s = !0;
+      for (const d of m)
+        if (d.type === "flow" && d.target.id === r.id && ie(d.source) && (t = !0, !e[d.source.id])) {
+          s = !1;
           break;
         }
-      t && i && (e[r.id] = !0);
+      t && s && (e[r.id] = !0);
     }
     return e;
   }
-  function Ze() {
-    for (const t of a) $[t.id] = !0;
+  function et() {
+    for (const t of a) F[t.id] = !0;
     const e = {};
     let n = null, r = null;
-    for (const t in s)
-      s[t] && (n === null || parseFloat(t) < n) && (n = parseFloat(t));
-    for (const t in x)
-      x[t] && (r === null || parseFloat(t) > r) && (r = parseFloat(t));
+    for (const t in l)
+      l[t] && (n === null || parseFloat(t) < n) && (n = parseFloat(t));
+    for (const t in _)
+      _[t] && (r === null || parseFloat(t) > r) && (r = parseFloat(t));
     if (n !== null) {
       let t = {};
-      const i = qe(n);
-      for (const f in i) e[f] = !0;
-      for (const f in i) {
-        const d = P(parseInt(f), !0);
-        for (const S in d) i[S] || (t[S] = !0);
+      const s = qe(n);
+      for (const d in s) e[d] = !0;
+      for (const d in s) {
+        const p = I(parseInt(d), !0);
+        for (const j in p) s[j] || (t[j] = !0);
       }
-      t = de(t, !0), t = Je(t, e), t = Ke(t, e), t = Xe(t, e);
-      for (const f in t)
-        e[f] || ($[f] = !1);
+      t = pe(t, !0), t = Ze(t, e), t = Je(t, e), t = Ke(t, e);
+      for (const d in t)
+        e[d] || (F[d] = !1);
     }
     if (r !== null) {
       let t = {};
-      const i = qe(r), f = {};
-      for (const d in i) {
-        e[d] = !0;
-        const S = P(parseInt(d), !0);
-        for (const A in S) f[A] = !0;
+      const s = qe(r), d = {};
+      for (const p in s) {
+        e[p] = !0;
+        const j = I(parseInt(p), !0);
+        for (const A in j) d[A] = !0;
       }
-      for (const d in i) {
-        const S = P(parseInt(d), !1);
-        for (const A in S) i[A] || (t[A] = !0);
+      for (const p in s) {
+        const j = I(parseInt(p), !1);
+        for (const A in j) s[A] || (t[A] = !0);
       }
-      t = de(t, !1), t = mt(t, f), t = ht(t, f), t = Je(t, e), t = Ke(t, e), t = Xe(t, e);
-      for (const d in t)
-        e[d] || ($[d] = !1);
+      t = pe(t, !1), t = xt(t, d), t = bt(t, d), t = Ze(t, e), t = Je(t, e), t = Ke(t, e);
+      for (const p in t)
+        e[p] || (F[p] = !1);
     }
-    I && I.style("display", (t) => $[t.id] ? null : "none"), R && R.style(
+    B && B.style("display", (t) => F[t.id] ? null : "none"), $ && $.style(
       "display",
-      (t) => $[t.source.id] && $[t.target.id] ? null : "none"
+      (t) => F[t.source.id] && F[t.target.id] ? null : "none"
     ), E && (E.style("display", (t) => {
-      for (const i in s)
-        if (s[i] && t.level > parseFloat(i)) return "none";
-      for (const i in x)
-        if (x[i] && t.level < parseFloat(i)) return "none";
+      for (const s in l)
+        if (l[s] && t.level > parseFloat(s)) return "none";
+      for (const s in _)
+        if (_[s] && t.level < parseFloat(s)) return "none";
       return null;
     }), E.selectAll("line.level-upstream-vertical").style(
       "display",
-      (t) => t.show_upstream && !s[t.level] ? null : "none"
+      (t) => t.show_upstream && !l[t.level] ? null : "none"
     ), E.selectAll("line.level-downstream-vertical").style(
       "display",
-      (t) => t.show_downstream && !x[t.level] ? null : "none"
-    )), et();
+      (t) => t.show_downstream && !_[t.level] ? null : "none"
+    )), tt();
   }
-  function gt(e, n) {
-    const r = n === "upstream" ? s : x;
+  function _t(e, n) {
+    const r = n === "upstream" ? l : _;
     if (r[e]) delete r[e];
     else {
       for (const t in r) r[t] && delete r[t];
       r[e] = !0;
     }
-    Ze();
+    et();
   }
-  function Te(e, n) {
-    b.event.stopPropagation(), gt(e.level, n);
+  function Se(e, n) {
+    b.event.stopPropagation(), _t(e.level, n);
   }
-  function yt(e) {
+  function kt(e) {
     if (e.parent >= 0 && e.suboperindex >= 0) {
-      const n = a[e.parent], r = n && n.halfW ? 2 * n.halfW : 105, t = n && n.numsuboperations > 0 ? n.numsuboperations : 1, i = 8, f = 4, d = (r - 2 * i) / t;
-      e._subopW = d - 2 * f;
+      const n = a[e.parent], r = n && n.halfW ? 2 * n.halfW : 105, t = n && n.numsuboperations > 0 ? n.numsuboperations : 1, s = 8, d = 4, p = (r - 2 * s) / t;
+      e._subopW = p - 2 * d;
     }
     return "translate(" + e.x + " " + e.y + ")";
   }
-  function wt(e) {
+  function $t(e) {
     const n = 2 * e.alpha / 10;
-    I.attr("transform", (r) => {
+    B.attr("transform", (r) => {
       if ([
         "operation",
         "operation_alternate",
@@ -957,22 +993,22 @@ g.path-node-highlight {
           if (r.suboperindex < 0)
             r.x = a[r.parent].x, r.y = a[r.parent].y + (r.suboperindex + a[r.parent].numsuboperations + 1) * 30 - 5;
           else {
-            const t = a[r.parent], i = t && t.halfW ? 2 * t.halfW : 105, f = i / 2, d = 8;
-            r.y = a[r.parent].y, r.x = a[r.parent].x - f + d + (r.suboperindex - 0.5) * (i - 2 * d) / a[r.parent].numsuboperations;
+            const t = a[r.parent], s = t && t.halfW ? 2 * t.halfW : 105, d = s / 2, p = 8;
+            r.y = a[r.parent].y, r.x = a[r.parent].x - d + p + (r.suboperindex - 0.5) * (s - 2 * p) / a[r.parent].numsuboperations;
           }
         else
-          r.x = m * (0.5 + g - r.level), r.type !== "buffer" && (r.y += (1e3 - r.y) * n);
-      else r.parent < 0 && (r.type !== "resource" && (r.x = m * (0.5 + g - r.level)), r.y += (1e3 - r.y) * n);
-      return yt(r);
-    }), vt();
+          r.x = g * (0.5 + y - r.level), r.type !== "buffer" && (r.y += (1e3 - r.y) * n);
+      else r.parent < 0 && (r.type !== "resource" && (r.x = g * (0.5 + y - r.level)), r.y += (1e3 - r.y) * n);
+      return kt(r);
+    }), Ft();
   }
-  function vt() {
-    R && R.attr("d", function(e) {
+  function Ft() {
+    $ && $.attr("d", function(e) {
       const n = e.source, r = e.target, t = (n.x + r.x) / 2;
       return `M${n.x},${n.y} C${t},${n.y} ${t},${r.y} ${r.x},${r.y}`;
     });
   }
-  function et() {
+  function tt() {
     if (!E) return;
     let e = 1 / 0;
     for (const r of a) {
@@ -983,64 +1019,64 @@ g.path-node-highlight {
     const n = e - 40;
     E.attr("transform", (r) => "translate(" + r.x + " " + n + ")");
   }
-  function tt(e) {
-    const n = b, r = z();
+  function rt(e) {
+    const n = b, r = N();
     if (!n || !r) return;
-    a = [], v = [], _ = {}, O = {}, p = {}, c = {}, u = 0, g = 0;
-    for (const o in s) delete s[o];
-    for (const o in x) delete x[o];
+    a = [], m = [], x = {}, P = {}, h = {}, c = {}, u = 0, y = 0;
+    for (const o in l) delete l[o];
+    for (const o in _) delete _[o];
     const t = e && e.rows || [];
-    let i = -1;
-    const f = {};
+    let s = -1;
+    const d = {};
     for (const o of t) {
-      const T = o.operation || o.item || o.id;
-      if (!T || T in _ && o.type !== "purchase") continue;
+      const S = o.operation || o.item || o.id;
+      if (!S || S in x && o.type !== "purchase") continue;
       const V = parseInt(o.realdepth) || 0;
-      c[V] = !0, V < u && (u = V), V > g && (g = V);
-      let Re = -1;
-      o.parentoper != null && o.parentoper in _ && (Re = _[o.parentoper]);
+      c[V] = !0, V < u && (u = V), V > y && (y = V);
+      let $e = -1;
+      o.parentoper != null && o.parentoper in x && ($e = x[o.parentoper]);
       let le = "operation";
       (o.alternate === "true" || o.alternate === !0) && (le = "operation_alternate"), ["alternate", "routing", "split"].includes(o.type) ? le = o.type : o.type === "purchase" ? le = "itemsupplier" : o.type === "distribution" && (le = o.alternate === "true" ? "itemdistribution_alternate" : "itemdistribution");
-      const Qe = o.numsuboperations != null ? Math.abs(parseInt(o.numsuboperations)) : 0;
+      const De = o.numsuboperations != null ? Math.abs(parseInt(o.numsuboperations)) : 0;
       let Y = -1;
       if (le === "itemsupplier" && Array.isArray(o.buffers)) {
         const H = o.buffers.map((W) => W[0]).sort().join("|");
-        H && H in f && (Y = f[H]);
+        H && H in d && (Y = d[H]);
       }
       if (Y < 0)
-        i += 1, Y = a.push({
-          id: i,
+        s += 1, Y = a.push({
+          id: s,
           level: V,
-          name: T,
-          operationNames: [T],
-          item: o.item || T,
-          tooltip: o.type === "purchase" ? [T.replace(" from ", ` from:
-`) + " (" + (o.priority || 1) + ")"] : [T],
+          name: S,
+          operationNames: [S],
+          item: o.item || S,
+          tooltip: o.type === "purchase" ? [S.replace(" from ", ` from:
+`) + " (" + (o.priority || 1) + ")"] : [S],
           weight: 1,
           type: le,
-          parent: Re,
+          parent: $e,
           suboperindex: o.suboperation != null ? parseInt(o.suboperation) : 0,
-          numsuboperations: Qe,
+          numsuboperations: De,
           halfW: 52,
           halfH: 13,
-          y: 1e3 + i,
-          charge: Re > -1 ? 0 : -200
+          y: 1e3 + s,
+          charge: $e > -1 ? 0 : -200
         }) - 1;
       else if (le === "itemsupplier") {
-        const H = T.split(" from "), W = (H.length > 1 ? H[1] : T) + " (" + (o.priority || 1) + ")", xe = a[Y];
-        xe.tooltip.indexOf(W) < 0 && xe.tooltip.push(W), xe.operationNames.indexOf(T) < 0 && xe.operationNames.push(T);
+        const H = S.split(" from "), W = (H.length > 1 ? H[1] : S) + " (" + (o.priority || 1) + ")", xe = a[Y];
+        xe.tooltip.indexOf(W) < 0 && xe.tooltip.push(W), xe.operationNames.indexOf(S) < 0 && xe.operationNames.push(S);
       }
-      if (_[T] = a[Y].id, Array.isArray(o.blockedby))
+      if (x[S] = a[Y].id, Array.isArray(o.blockedby))
         for (const H of o.blockedby)
-          H && H[0] in _ && v.push({ source: a[_[H[0]]], target: a[Y], type: "depends" });
+          H && H[0] in x && m.push({ source: a[x[H[0]]], target: a[Y], type: "depends" });
       if (Array.isArray(o.blocking))
         for (const H of o.blocking)
-          H && H[0] in _ && v.push({ source: a[Y], target: a[_[H[0]]], type: "depends" });
+          H && H[0] in x && m.push({ source: a[Y], target: a[x[H[0]]], type: "depends" });
       if (Array.isArray(o.resources))
         for (const H of o.resources) {
           const W = H && H[0];
-          W && (W in O || (i += 1, O[W] = a.push({
-            id: i,
+          W && (W in P || (s += 1, P[W] = a.push({
+            id: s,
             level: V,
             name: W,
             weight: 1,
@@ -1050,26 +1086,26 @@ g.path-node-highlight {
             numsuboperations: 0,
             halfW: 34,
             halfH: 14,
-            y: 900 + i,
+            y: 900 + s,
             charge: -200
-          }) - 1), v.push({ source: a[Y], target: a[O[W]], type: "load" }));
+          }) - 1), m.push({ source: a[Y], target: a[P[W]], type: "load" }));
         }
       if (Array.isArray(o.buffers))
         for (const H of o.buffers) {
           const W = H && H[0];
           if (!W) continue;
-          const xe = H[1] > 0, nt = H[2] === "infinite", $e = xe ? V - 0.5 : V + 0.5;
-          if ($e < u && (u = $e), $e > g && (g = $e), W in p) {
-            const De = a[p[W]];
-            De.level < $e && (De.level = $e), nt && (De.infinite = !0), xe ? v.push({ source: a[Y], target: a[p[W]], type: "flow" }) : v.push({ source: a[p[W]], target: a[Y], type: "flow" });
+          const xe = H[1] > 0, ot = H[2] === "infinite", Fe = xe ? V - 0.5 : V + 0.5;
+          if (Fe < u && (u = Fe), Fe > y && (y = Fe), W in h) {
+            const Ge = a[h[W]];
+            Ge.level < Fe && (Ge.level = Fe), ot && (Ge.infinite = !0), xe ? m.push({ source: a[Y], target: a[h[W]], type: "flow" }) : m.push({ source: a[h[W]], target: a[Y], type: "flow" });
           } else
-            i += 1, p[W] = a.push({
-              id: i,
-              level: $e,
+            s += 1, h[W] = a.push({
+              id: s,
+              level: Fe,
               name: W,
               weight: 1,
               type: "buffer",
-              infinite: nt,
+              infinite: ot,
               parent: -1,
               suboperindex: 0,
               numsuboperations: 0,
@@ -1077,52 +1113,52 @@ g.path-node-highlight {
               halfH: 10,
               y: 1050,
               charge: -200
-            }) - 1, xe ? v.push({ source: a[Y], target: a[p[W]], type: "flow" }) : v.push({ source: a[p[W]], target: a[Y], type: "flow" });
+            }) - 1, xe ? m.push({ source: a[Y], target: a[h[W]], type: "flow" }) : m.push({ source: a[h[W]], target: a[Y], type: "flow" });
         }
     }
     if (!a.length) return;
-    let d = !0, S = 50;
-    for (; d && S-- > 0; ) {
-      d = !1;
-      for (const o of v) {
+    let p = !0, j = 50;
+    for (; p && j-- > 0; ) {
+      p = !1;
+      for (const o of m) {
         if (o.type !== "flow" && o.type !== "depends") continue;
-        const T = o.source, V = o.target;
-        if (o.type === "depends" && T.parent >= 0 && T.parent === V.parent) continue;
-        let Re = T.level;
-        T.parent >= 0 && a[T.parent] && (Re = Math.max(Re, a[T.parent].level));
+        const S = o.source, V = o.target;
+        if (o.type === "depends" && S.parent >= 0 && S.parent === V.parent) continue;
+        let $e = S.level;
+        S.parent >= 0 && a[S.parent] && ($e = Math.max($e, a[S.parent].level));
         let le = V.level;
-        if (V.parent >= 0 && a[V.parent] && (le = Math.max(le, a[V.parent].level)), Re > le) continue;
-        const Qe = T.type === "buffer" || V.type === "buffer" ? 0.5 : 1, Y = le + Qe;
-        let H = T;
-        T.parent >= 0 && a[T.parent] && (H = a[T.parent]), H.level < Y && (H.level = Y, Y > g && (g = Y), d = !0);
+        if (V.parent >= 0 && a[V.parent] && (le = Math.max(le, a[V.parent].level)), $e > le) continue;
+        const De = S.type === "buffer" || V.type === "buffer" ? 0.5 : 1, Y = le + De;
+        let H = S;
+        S.parent >= 0 && a[S.parent] && (H = a[S.parent]), H.level < Y && (H.level = Y, Y > y && (y = Y), p = !0);
       }
     }
     const A = {};
     for (const o of a) A[o.level] = !0;
-    const G = Object.keys(A).map(parseFloat).sort((o, T) => o - T), ee = {};
+    const G = Object.keys(A).map(parseFloat).sort((o, S) => o - S), ee = {};
     for (let o = 0; o < G.length; o++) ee[G[o]] = o * 0.5;
     for (const o of a) o.level = ee[o.level];
     const M = {};
     for (const o in c) {
-      const T = parseFloat(o);
-      ee[T] !== void 0 && (M[ee[T]] = !0);
+      const S = parseFloat(o);
+      ee[S] !== void 0 && (M[ee[S]] = !0);
     }
-    c = M, u = G.length > 0 ? 0 : u, g = G.length > 0 ? (G.length - 1) * 0.5 : g, r.innerHTML = "", q();
+    c = M, u = G.length > 0 ? 0 : u, y = G.length > 0 ? (G.length - 1) * 0.5 : y, r.innerHTML = "", q();
     const te = be(), se = te ? te.width : r.clientWidth || 800, Be = 2e3;
-    m = se / (g - u + 1), m < 500 && (m = 500);
-    for (const o of a) o.x = m * (0.5 + g - o.level);
-    ae = n.layout.force().charge((o) => o.charge || -200).linkDistance(70).size([se, Be]).nodes(a).links(v).start(), y = n.select(r).append("svg").attr("width", se).attr("height", Be).attr("preserveAspectRatio", "xMinYMin meet"), B = y.append("g");
-    const Ie = y.append("defs"), rt = (o, T) => {
-      Ie.append("marker").attr("id", o).attr("viewBox", "0 -5 10 10").attr("refX", 10).attr("refY", 0).attr("markerWidth", 6).attr("markerHeight", 6).attr("orient", "auto").append("path").attr("d", "M0,-5L10,0L0,5").attr("fill", T);
+    g = se / (y - u + 1), g < 500 && (g = 500);
+    for (const o of a) o.x = g * (0.5 + y - o.level);
+    ae = n.layout.force().charge((o) => o.charge || -200).linkDistance(70).size([se, Be]).nodes(a).links(m).start(), w = n.select(r).append("svg").attr("width", se).attr("height", Be).attr("preserveAspectRatio", "xMinYMin meet"), O = w.append("g");
+    const Ie = w.append("defs"), nt = (o, S) => {
+      Ie.append("marker").attr("id", o).attr("viewBox", "0 -5 10 10").attr("refX", 10).attr("refY", 0).attr("markerWidth", 6).attr("markerHeight", 6).attr("orient", "auto").append("path").attr("d", "M0,-5L10,0L0,5").attr("fill", S);
     };
-    rt("path-arrow", "#475569"), rt("path-arrow-load", "#94a3b8"), R = B.selectAll("path.graphlink").data(v).enter().append("path").attr("class", (o) => "graphlink " + o.type).attr("fill", "none").attr(
+    nt("path-arrow", "#475569"), nt("path-arrow-load", "#94a3b8"), $ = O.selectAll("path.graphlink").data(m).enter().append("path").attr("class", (o) => "graphlink " + o.type).attr("fill", "none").attr(
       "stroke",
       (o) => o.type === "load" ? "var(--frepple-color-load, #94a3b8)" : "var(--frepple-color-flow, #475569)"
     ).attr("stroke-width", (o) => o.type === "load" ? 1.2 : 1.5).attr("stroke-dasharray", (o) => o.type === "load" ? "5,4" : null).attr(
       "marker-end",
       (o) => o.type === "load" ? "url(#path-arrow-load)" : "url(#path-arrow)"
-    ), I = B.selectAll("g.path-node").data(a).enter().append("g").attr("class", "path-node").style("cursor", "pointer").on("click", function(o) {
-      n.event && n.event.defaultPrevented || (window.location.href = `${l}/detail/input/${Ae(o)}/${window.admin_escape(o.name)}/`);
+    ), B = O.selectAll("g.path-node").data(a).enter().append("g").attr("class", "path-node").style("cursor", "pointer").on("click", function(o) {
+      n.event && n.event.defaultPrevented || (window.location.href = `${i}/detail/input/${ze(o)}/${window.admin_escape(o.name)}/`);
     }).on("mouseover", function(o) {
       ke(o);
     }).on("mousemove", function() {
@@ -1130,37 +1166,37 @@ g.path-node-highlight {
     }).on("mouseout", function() {
       const o = b.event;
       o && o.relatedTarget && this.contains(o.relatedTarget) || J();
-    }).call(ae.drag), I.filter((o) => o.type === "resource").append("ellipse").attr("class", "bg-ellipse resource").attr("rx", 34).attr("ry", 14).style("fill", (o) => fe(o.type)), I.filter((o) => o.type === "buffer").append("rect").attr("class", "bg-rect").attr("x", -30).attr("y", -10).attr("width", 60).attr("height", 20).attr("rx", 3).style("fill", (o) => fe(o.type)), I.filter((o) => o.type !== "resource" && o.type !== "buffer").append("rect").attr("class", "bg-rect").attr("x", -52).attr("y", -13).attr("width", 104).attr("height", 26).attr("rx", 13).style("fill", (o) => fe(o.type)), I.append("text").attr("class", "id").attr("text-anchor", "middle").attr("dy", ".35em").style("fill", "#fff").style("font-size", "11px").text((o) => o.name && o.name.length > 16 ? o.name.slice(0, 15) + "…" : o.name), ae.on("tick", wt), bt(), C = n.behavior.zoom().scaleExtent([0.2, 4]).on("zoom", () => {
-      U = {
+    }).call(ae.drag), B.filter((o) => o.type === "resource").append("ellipse").attr("class", "bg-ellipse resource").attr("rx", 34).attr("ry", 14).style("fill", (o) => de(o.type)), B.filter((o) => o.type === "buffer").append("rect").attr("class", "bg-rect").attr("x", -30).attr("y", -10).attr("width", 60).attr("height", 20).attr("rx", 3).style("fill", (o) => de(o.type)), B.filter((o) => o.type !== "resource" && o.type !== "buffer").append("rect").attr("class", "bg-rect").attr("x", -52).attr("y", -13).attr("width", 104).attr("height", 26).attr("rx", 13).style("fill", (o) => de(o.type)), B.append("text").attr("class", "id").attr("text-anchor", "middle").attr("dy", ".35em").style("fill", "#fff").style("font-size", "11px").text((o) => o.name && o.name.length > 16 ? o.name.slice(0, 15) + "…" : o.name), ae.on("tick", $t), Rt(), C = n.behavior.zoom().scaleExtent([0.2, 4]).on("zoom", () => {
+      X = {
         translate: [n.event.translate[0], n.event.translate[1]],
         scale: n.event.scale
       };
-      const o = "translate(" + U.translate + ") scale(" + U.scale + ")";
-      B.attr("transform", o), N && N.attr("transform", o);
-    }), y.call(C).on("dblclick.zoom", null), Ze(), Me(), ce(), k();
+      const o = "translate(" + X.translate + ") scale(" + X.scale + ")";
+      O.attr("transform", o), z && z.attr("transform", o);
+    }), w.call(C).on("dblclick.zoom", null), et(), Me(), ce(), k();
   }
-  function bt(e) {
+  function Rt(e) {
     const n = [];
     for (const t in c) n.push(parseFloat(t));
-    n.sort((t, i) => t - i);
+    n.sort((t, s) => t - s);
     const r = [];
     for (let t = 0; t < n.length; t++)
       r.push({
         level: n[t],
-        x: m * (0.5 + g - n[t]),
+        x: g * (0.5 + y - n[t]),
         y: 900,
         show_upstream: t < n.length - 1,
         show_downstream: t > 0
       });
-    N = y.append("svg:g"), E = N.selectAll("g.level-control").data(r).enter().append("svg:g").attr("class", "level-control").attr("transform", (t) => "translate(" + t.x + " " + t.y + ")"), E.append("svg:circle").attr("class", "collapse-control level-upstream").attr("cx", -12).attr("cy", 0).attr("r", 9).style("display", (t) => t.show_upstream ? null : "none").style("fill", "#f1f5f9").style("stroke", "#94a3b8").style("stroke-width", "1.5").on("click", (t) => Te(t, "upstream")).append("svg:title").text(h("Collapse/expand upstream")), E.append("svg:line").attr("class", "collapse-control collapse-control-icon level-upstream-horizontal").attr("x1", -16).attr("y1", 0).attr("x2", -8).attr("y2", 0).style("display", (t) => t.show_upstream ? null : "none").on("click", (t) => Te(t, "upstream")), E.append("svg:line").attr("class", "collapse-control collapse-control-icon level-upstream-vertical").attr("x1", -12).attr("y1", -4).attr("x2", -12).attr("y2", 4).style("display", (t) => t.show_upstream ? null : "none").on("click", (t) => Te(t, "upstream")), E.append("svg:circle").attr("class", "collapse-control level-downstream").attr("cx", 12).attr("cy", 0).attr("r", 9).style("display", (t) => t.show_downstream ? null : "none").style("fill", "#f1f5f9").style("stroke", "#94a3b8").style("stroke-width", "1.5").on("click", (t) => Te(t, "downstream")).append("svg:title").text(h("Collapse/expand downstream")), E.append("svg:line").attr("class", "collapse-control collapse-control-icon level-downstream-horizontal").attr("x1", 8).attr("y1", 0).attr("x2", 16).attr("y2", 0).style("display", (t) => t.show_downstream ? null : "none").on("click", (t) => Te(t, "downstream")), E.append("svg:line").attr("class", "collapse-control collapse-control-icon level-downstream-vertical").attr("x1", 12).attr("y1", -4).attr("x2", 12).attr("y2", 4).style("display", (t) => t.show_downstream ? null : "none").on("click", (t) => Te(t, "downstream")), et();
+    z = w.append("svg:g"), E = z.selectAll("g.level-control").data(r).enter().append("svg:g").attr("class", "level-control").attr("transform", (t) => "translate(" + t.x + " " + t.y + ")"), E.append("svg:circle").attr("class", "collapse-control level-upstream").attr("cx", -12).attr("cy", 0).attr("r", 9).style("display", (t) => t.show_upstream ? null : "none").style("fill", "#f1f5f9").style("stroke", "#94a3b8").style("stroke-width", "1.5").on("click", (t) => Se(t, "upstream")).append("svg:title").text(f("Collapse/expand upstream")), E.append("svg:line").attr("class", "collapse-control collapse-control-icon level-upstream-horizontal").attr("x1", -16).attr("y1", 0).attr("x2", -8).attr("y2", 0).style("display", (t) => t.show_upstream ? null : "none").on("click", (t) => Se(t, "upstream")), E.append("svg:line").attr("class", "collapse-control collapse-control-icon level-upstream-vertical").attr("x1", -12).attr("y1", -4).attr("x2", -12).attr("y2", 4).style("display", (t) => t.show_upstream ? null : "none").on("click", (t) => Se(t, "upstream")), E.append("svg:circle").attr("class", "collapse-control level-downstream").attr("cx", 12).attr("cy", 0).attr("r", 9).style("display", (t) => t.show_downstream ? null : "none").style("fill", "#f1f5f9").style("stroke", "#94a3b8").style("stroke-width", "1.5").on("click", (t) => Se(t, "downstream")).append("svg:title").text(f("Collapse/expand downstream")), E.append("svg:line").attr("class", "collapse-control collapse-control-icon level-downstream-horizontal").attr("x1", 8).attr("y1", 0).attr("x2", 16).attr("y2", 0).style("display", (t) => t.show_downstream ? null : "none").on("click", (t) => Se(t, "downstream")), E.append("svg:line").attr("class", "collapse-control collapse-control-icon level-downstream-vertical").attr("x1", 12).attr("y1", -4).attr("x2", 12).attr("y2", 4).style("display", (t) => t.show_downstream ? null : "none").on("click", (t) => Se(t, "downstream")), tt();
   }
   return {
     id: "path",
     globals: { reslistfmt: ne },
     mount(e, n) {
-      if (e && (w = e), n)
+      if (e && (v = e), n)
         try {
-          tt(n);
+          rt(n);
         } catch (r) {
           console.error("Failed to draw the supply path graph", r);
         }
@@ -1168,121 +1204,121 @@ g.path-node-highlight {
     update(e) {
       if (e)
         try {
-          tt(e);
+          rt(e);
         } catch (n) {
           console.error("Failed to draw the supply path graph", n);
         }
     },
     resize: Z,
     destroy(e = null) {
-      if (ze(), j(), Q && (clearTimeout(Q), Q = null), ue = null, J(), we(), ae && ae.stop(), y)
+      if (Pe(), T(), Q && (clearTimeout(Q), Q = null), fe = null, J(), we(), ae && ae.stop(), w)
         try {
-          y.remove();
+          w.remove();
         } catch {
         }
       try {
-        pt(e || w);
+        vt(e || v);
       } catch {
       }
-      I = null, R = null, E = null, N = null, y = null, B = null, U = { translate: [0, 0], scale: 1 }, (!e || e === w) && (w = null);
+      B = null, $ = null, E = null, z = null, w = null, O = null, X = { translate: [0, 0], scale: 1 }, (!e || e === v) && (v = null);
     }
   };
 }
-function nr({ prefix: l = "", t: h = (b) => b } = {}) {
-  function b(p) {
-    let c = parseInt(p.color);
-    if (p.inventory_item || p.leadtime) {
+function ur({ prefix: i = "", t: f = (b) => b } = {}) {
+  function b(h) {
+    let c = parseInt(h.color);
+    if (h.inventory_item || h.leadtime) {
       if (!isNaN(c))
         return c >= 100 && c < 999999 ? "#008000" : c === 0 ? "#f00" : c === 999999 ? "white" : (c = Math.round(c / 100 * 255), "rgb(255," + c + ",0)");
     } else {
-      const u = Math.round(parseInt(p.delay) / 8640) / 10;
-      if (parseInt(p.criticality) === 999) return "#f00";
+      const u = Math.round(parseInt(h.delay) / 8640) / 10;
+      if (parseInt(h.criticality) === 999) return "#f00";
       if (u < 0 || u === 0) return "#008000";
       if (u > 0)
         return c > 100 || c < 0 ? "#f00" : "rgb(255," + Math.round(c / 100 * 255) + ",0)";
     }
     return "rgb(111,111,255)";
   }
-  function a(p) {
-    return typeof p == "string" || p instanceof String ? p.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;") : p;
+  function a(h) {
+    return typeof h == "string" || h instanceof String ? h.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;") : h;
   }
-  function v(p, c, u) {
-    const g = window.gantt, m = {
+  function m(h, c, u) {
+    const y = window.gantt, g = {
       MO: "manufacturingorder",
       WO: "workorder",
       PO: "purchaseorder",
       DO: "distributionorder",
       DLVR: "deliveryorder"
-    }, y = window.jQuery("#jqgh_grid_operationplans").width() || 1, B = y / 1e4, I = 1e4 / y * 0.5, R = [], E = (u.operationplans || []).slice().sort((C, N) => {
-      const U = Number(C.start_ts ?? C.startdate ?? C.x ?? 0), re = Number(N.start_ts ?? N.startdate ?? N.x ?? 0);
-      if (U !== re) return U - re;
-      const L = Number(C.end_ts ?? C.enddate ?? (C.x ?? 0) + (C.w ?? 0)), Q = Number(N.end_ts ?? N.enddate ?? (N.x ?? 0) + (N.w ?? 0));
+    }, w = window.jQuery("#jqgh_grid_operationplans").width() || 1, O = w / 1e4, B = 1e4 / w * 0.5, $ = [], E = (u.operationplans || []).slice().sort((C, z) => {
+      const X = Number(C.start_ts ?? C.startdate ?? C.x ?? 0), re = Number(z.start_ts ?? z.startdate ?? z.x ?? 0);
+      if (X !== re) return X - re;
+      const L = Number(C.end_ts ?? C.enddate ?? (C.x ?? 0) + (C.w ?? 0)), Q = Number(z.end_ts ?? z.enddate ?? (z.x ?? 0) + (z.w ?? 0));
       if (L !== Q) return L - Q;
-      const ue = Number(C.x) || 0, K = Number(N.x) || 0;
-      if (ue !== K) return ue - K;
-      const s = Number(C.w) || 0, x = Number(N.w) || 0;
-      return s !== x ? s - x : String(C.reference || "").localeCompare(String(N.reference || ""));
+      const fe = Number(C.x) || 0, K = Number(z.x) || 0;
+      if (fe !== K) return fe - K;
+      const l = Number(C.w) || 0, _ = Number(z.w) || 0;
+      return l !== _ ? l - _ : String(C.reference || "").localeCompare(String(z.reference || ""));
     }), ae = [];
     for (const C of E) {
-      const N = Number(C.x) || 0, U = Math.max(Number(C.w) || 0, 1), re = N + U;
+      const z = Number(C.x) || 0, X = Math.max(Number(C.w) || 0, 1), re = z + X;
       let L = 0;
-      for (; L < R.length; ++L)
-        if (N >= R[L] - I) {
-          R[L] = re;
+      for (; L < $.length; ++L)
+        if (z >= $[L] - B) {
+          $[L] = re;
           break;
         }
-      L >= R.length && R.push(re);
-      const Q = m[C.type] || "";
-      let K = `<a href="${Q ? `${l}/data/input/${Q}/?reference=${encodeURIComponent(String(C.reference || ""))}` : "#"}"><rect class="opplan" x="${N}" y="${-L * g.rowsize}" fill="${b(C)}" width="${U}" height="${g.rowsize - 3}"`;
+      L >= $.length && $.push(re);
+      const Q = g[C.type] || "";
+      let K = `<a href="${Q ? `${i}/data/input/${Q}/?reference=${encodeURIComponent(String(C.reference || ""))}` : "#"}"><rect class="opplan" x="${z}" y="${-L * y.rowsize}" fill="${b(C)}" width="${X}" height="${y.rowsize - 3}"`;
       C.status === "proposed" && (K += ' fill-opacity="0.5"');
-      for (const [s, x] of Object.entries(C))
-        x != null && (s === "w" || s === "x" || (K += ` data-${s}="${a(String(x))}"`));
+      for (const [l, _] of Object.entries(C))
+        _ != null && (l === "w" || l === "x" || (K += ` data-${l}="${a(String(_))}"`));
       K += "/></a>", ae.push(K);
     }
     return ae.push(
-      `<line x1="${u.due}" y1="${g.rowsize}" x2="${u.due}" y2="-${R.length * g.rowsize}" vector-effect="non-scaling-stroke" stroke="red" stroke-width="1" />`
+      `<line x1="${u.due}" y1="${y.rowsize}" x2="${u.due}" y2="-${$.length * y.rowsize}" vector-effect="non-scaling-stroke" stroke="red" stroke-width="1" />`
     ), ae.push(
-      `<line x1="${u.current}" y1="${g.rowsize}" x2="${u.current}" y2="-${R.length * g.rowsize}" vector-effect="non-scaling-stroke" stroke="var(--bs-body-color, black)" stroke-width="1" />`
-    ), `<svg width="100%" height="${g.rowsize * R.length + 3}px"><g class="transformer" transform="scale(${B},1) translate(0, ${(R.length - 1) * g.rowsize + 3})" title="${R.length}">` + ae.join(`
+      `<line x1="${u.current}" y1="${y.rowsize}" x2="${u.current}" y2="-${$.length * y.rowsize}" vector-effect="non-scaling-stroke" stroke="var(--bs-body-color, black)" stroke-width="1" />`
+    ), `<svg width="100%" height="${y.rowsize * $.length + 3}px"><g class="transformer" transform="scale(${O},1) translate(0, ${($.length - 1) * y.rowsize + 3})" title="${$.length}">` + ae.join(`
 `) + "</g></svg>";
   }
-  function _(p) {
-    if (p === void 0 || p === "") return "";
+  function x(h) {
+    if (h === void 0 || h === "") return "";
     let c = "";
-    for (const u in p)
-      c += p[u] + `<a href="${l}/detail/input/resource/` + window.admin_escape(p[u]) + `/" onclick='event.stopPropagation()'><span class='ps-2 fa fa-caret-right'></span></a><br>`;
+    for (const u in h)
+      c += h[u] + `<a href="${i}/detail/input/resource/` + window.admin_escape(h[u]) + `/" onclick='event.stopPropagation()'><span class='ps-2 fa fa-caret-right'></span></a><br>`;
     return c;
   }
-  function O() {
-    const p = this, c = (R) => window.jQuery(p).attr("data-" + R), u = window.gettext || ((R) => R);
-    let g = "", m = Math.round(parseFloat(parseInt(c("delay"))) / 8640) / 10;
-    m < 0.1 ? m = "" + -m + " days early" : m > 0.1 ? m = "" + m + " days late" : m = "on time", c("description") && (g += u("description") + ": " + c("description") + "<br>"), c("batch") && (g += u("batch") + ": " + c("batch") + "<br>");
-    const y = c("type"), B = (R) => window.grid ? window.grid.formatNumber(R) : R, I = (R) => u(R) + "<br>" + (c("operation") ? c("operation") + "<br>" : "") + u("reference") + ": " + c("reference") + "<br>" + g + u("start") + ": " + c("startdate") + "<br>" + u("end") + ": " + c("enddate") + "<br>" + u("quantity") + ": " + B(parseFloat(c("quantity"))) + "<br>" + (c("required_quantity") != null ? u("required quantity") + ": " + B(parseFloat(c("required_quantity"))) + "<br>" : "") + u("criticality") + ": " + c("criticality") + "<br>" + u("delay") + ": " + m + "<br>" + u("status") + ": " + u(c("status")) + "<br>";
-    return y === "MO" ? I("manufacturing order") : y === "WO" ? I("work order") : y === "PO" ? I("purchase order").replace(
+  function P() {
+    const h = this, c = ($) => window.jQuery(h).attr("data-" + $), u = window.gettext || (($) => $);
+    let y = "", g = Math.round(parseFloat(parseInt(c("delay"))) / 8640) / 10;
+    g < 0.1 ? g = "" + -g + " days early" : g > 0.1 ? g = "" + g + " days late" : g = "on time", c("description") && (y += u("description") + ": " + c("description") + "<br>"), c("batch") && (y += u("batch") + ": " + c("batch") + "<br>");
+    const w = c("type"), O = ($) => window.grid ? window.grid.formatNumber($) : $, B = ($) => u($) + "<br>" + (c("operation") ? c("operation") + "<br>" : "") + u("reference") + ": " + c("reference") + "<br>" + y + u("start") + ": " + c("startdate") + "<br>" + u("end") + ": " + c("enddate") + "<br>" + u("quantity") + ": " + O(parseFloat(c("quantity"))) + "<br>" + (c("required_quantity") != null ? u("required quantity") + ": " + O(parseFloat(c("required_quantity"))) + "<br>" : "") + u("criticality") + ": " + c("criticality") + "<br>" + u("delay") + ": " + g + "<br>" + u("status") + ": " + u(c("status")) + "<br>";
+    return w === "MO" ? B("manufacturing order") : w === "WO" ? B("work order") : w === "PO" ? B("purchase order").replace(
       "<br>",
       " " + c("item") + " @ " + c("location") + "<br>" + (c("supplier") ? u("supplier") + ": " + c("supplier") + "<br>" : "")
-    ) : y === "DO" ? I("distribution order").replace(
+    ) : w === "DO" ? B("distribution order").replace(
       "<br>",
       " " + c("item") + " @ " + c("location") + "<br>" + (c("origin") ? u("origin") + ": " + c("origin") + "<br>" : "")
-    ) : y === "STCK" ? u("inventory") + "<br>" + c("item") + " @ " + c("location") + "<br>" + u("quantity") + ": " + B(parseFloat(c("quantity"))) + "<br>" : y === "DLVR" ? u("customer delivery") + "<br>" + g + c("item") + " @ " + c("location") + "<br>" + u("demand") + ": " + c("demand") + "<br>" + u("start") + ": " + c("startdate") + "<br>" + u("end") + ": " + c("enddate") + "<br>" + u("quantity") + ": " + B(parseFloat(c("quantity"))) + "<br>" + u("criticality") + ": " + c("criticality") + "<br>" + u("delay") + ": " + m + "<br>" + u("status") + ": " + u(c("status")) + "<br>" : "";
+    ) : w === "STCK" ? u("inventory") + "<br>" + c("item") + " @ " + c("location") + "<br>" + u("quantity") + ": " + O(parseFloat(c("quantity"))) + "<br>" : w === "DLVR" ? u("customer delivery") + "<br>" + y + c("item") + " @ " + c("location") + "<br>" + u("demand") + ": " + c("demand") + "<br>" + u("start") + ": " + c("startdate") + "<br>" + u("end") + ": " + c("enddate") + "<br>" + u("quantity") + ": " + O(parseFloat(c("quantity"))) + "<br>" + u("criticality") + ": " + c("criticality") + "<br>" + u("delay") + ": " + g + "<br>" + u("status") + ": " + u(c("status")) + "<br>" : "";
   }
   return {
     id: "pegging",
     zoom: !0,
-    globals: { ganttcell: v, reslistfmt: _, buildcolor: b, escapeAttribute: a, buildtooltip: O },
+    globals: { ganttcell: m, reslistfmt: x, buildcolor: b, escapeAttribute: a, buildtooltip: P },
     init() {
       window.gantt && window.gantt.header && window.gantt.header(), window.jQuery("#jqgh_grid_operationplans").css("overflow-x", "scroll").scroll(() => window.gantt && window.gantt.scroll());
     },
-    update(p) {
-      if (window.jQuery("#curerror").html(""), p.rows && p.rows.length === 0) {
+    update(h) {
+      if (window.jQuery("#curerror").html(""), h.rows && h.rows.length === 0) {
         window.jQuery("#content-main").replaceWith(
-          window.jQuery('<h2 style="padding:30px">').text(h("This demand has not been planned"))
+          window.jQuery('<h2 style="padding:30px">').text(f("This demand has not been planned"))
         );
         return;
       }
       window.jQuery("#grid").jqGrid("gridResize", { shrinkToFit: !1 }), window.jQuery("svg rect").each(function() {
         window.bootstrap.Tooltip.getOrCreateInstance(this, {
-          title: O,
+          title: P,
           animation: !1,
           html: !0,
           container: "body",
@@ -1293,24 +1329,24 @@ function nr({ prefix: l = "", t: h = (b) => b } = {}) {
     }
   };
 }
-const st = Gt(Ht, "forecast"), He = Dt(Ct, "forecast"), or = [
+const lt = Zt(Kt, "forecast"), He = Jt(Xt, "forecast"), fr = [
   // The forecast report. Each route owns its D3 pivot renderer via
   // rendererFactory (the routes are the registry).
-  st("/forecast/", "forecast-overview", "freppledb.forecast.views.OverviewReport", (l) => it(l)),
-  st("/forecast/:name(.+)/", "forecast-overview-detail", "freppledb.forecast.views.OverviewReport", (l) => it(l)),
+  lt("/forecast/", "forecast-overview", "freppledb.forecast.views.OverviewReport", (i) => st(i)),
+  lt("/forecast/:name(.+)/", "forecast-overview-detail", "freppledb.forecast.views.OverviewReport", (i) => st(i)),
   // The forecast editor. These are static routes, so they win over the
   // forecast report route above (exactly like the url patterns of
   // freppledb/forecast/urls.py, where forecast/editor/ comes first).
   {
     path: "/forecast/editor/",
     name: "forecast-editor",
-    component: at,
+    component: it,
     meta: { app: "forecast" }
   },
   {
     path: "/forecast/editor/:item(.+)/",
     name: "forecast-editor-item",
-    component: at,
+    component: it,
     meta: { app: "forecast" }
   },
   // Forecast master data and the demand forecast.
@@ -1320,18 +1356,18 @@ const st = Gt(Ht, "forecast"), He = Dt(Ct, "forecast"), or = [
   // The forecast constraint report.
   He("/constraintforecast/:name(.+)/", "forecast-constraint", "freppledb.forecast.views.ConstraintReport"),
   // The pegging tree of a forecast.
-  He("/demandpegging/forecast/:name(.+)/", "forecast-demandpegging", "freppledb.forecast.views.PeggingReport", null, (l) => nr(l)),
+  He("/demandpegging/forecast/:name(.+)/", "forecast-demandpegging", "freppledb.forecast.views.PeggingReport", null, (i) => ur(i)),
   // The supply path of a forecast.
   {
     path: "/supplypath/forecast/:name(.+)/",
     name: "forecast-supplypath",
-    component: It,
-    props: { treeFactory: (l) => rr(l) },
+    component: Qt,
+    props: { treeFactory: (i) => cr(i) },
     meta: { app: "forecast", reportKey: "freppledb.forecast.views.UpstreamForecastPath" }
   }
-], ar = "/spa/api/forecast/context/", cr = { app: "forecast", routes: or, contextPath: ar };
+], dr = "/spa/api/forecast/context/", gr = { app: "forecast", routes: fr, contextPath: dr };
 export {
-  ar as contextPath,
-  cr as default,
-  or as routes
+  dr as contextPath,
+  gr as default,
+  fr as routes
 };

@@ -1,7 +1,7 @@
 import OperationPlanReportView from './views/OperationPlanReportView.vue'
 import CalendarDetailReportView from './views/CalendarDetailReportView.vue'
 import PathReportView from './views/PathReportView.vue'
-import { GridReportView } from '@spa'
+import InputGridReportView from './views/InputGridReportView.vue'
 import { gridRoute, treeRoute } from '@spa/router/factories.js'
 import { createDemandFormatters, createDeliveryOrderFormatters } from './charts/grid/formatters.js'
 import { createPathRenderer } from './charts/tree/path.js'
@@ -17,7 +17,7 @@ import { createPathRenderer } from './charts/tree/path.js'
  * (a test asserts that both stay in sync).
  */
 
-const grid = gridRoute(GridReportView, 'input')
+const grid = gridRoute(InputGridReportView, 'input')
 const operationplan = (path, name, reportKey) => ({
   path,
   name,

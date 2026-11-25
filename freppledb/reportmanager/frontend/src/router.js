@@ -1,5 +1,5 @@
 import ReportManagerView from './views/ReportManagerView.vue'
-import { GridReportView } from '@spa'
+import ReportListView from './views/ReportListView.vue'
 import { createReportFormatters } from './charts/grid/formatters.js'
 const editor = (path, name, reportKey) => ({
   path,
@@ -15,7 +15,7 @@ export const routes = [
   editor('/reportmanager/:id(.+)/', 'reportmanager-detail', 'freppledb.reportmanager.views.ReportManager'),
   editor('/data/reportmanager/sqlreport/add/', 'reportmanager-add', 'freppledb.reportmanager.views.ReportManager'),
   // The list of saved SQL reports.
-  { path: '/data/reportmanager/sqlreport/', name: 'reportmanager-sqlreport-list', component: GridReportView, props: { formatterFactory: () => createReportFormatters() }, meta: { app: 'reportmanager', reportKey: 'freppledb.reportmanager.views.ReportList' } },
+  { path: '/data/reportmanager/sqlreport/', name: 'reportmanager-sqlreport-list', component: ReportListView, props: { formatterFactory: () => createReportFormatters() }, meta: { app: 'reportmanager', reportKey: 'freppledb.reportmanager.views.ReportList' } },
 ]
 export const contextPath = '/spa/api/reportmanager/context/'
 export default { app: 'reportmanager', routes, contextPath }

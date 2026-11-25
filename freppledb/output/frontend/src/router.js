@@ -1,4 +1,5 @@
-import { GridReportView, PivotReportView } from '@spa'
+import OutputGridReportView from './views/OutputGridReportView.vue'
+import OutputPivotReportView from './views/OutputPivotReportView.vue'
 import { gridRoute, pivotRoute } from '@spa/router/factories.js'
 import { createBufferRenderer } from './charts/pivot/buffer.js'
 import { createResourceRenderer } from './charts/pivot/resource.js'
@@ -19,16 +20,16 @@ import './assets/pivot.css'
  * (a test asserts that both stay in sync).
  */
 
-const pivot = pivotRoute(PivotReportView, 'output')
+const pivot = pivotRoute(OutputPivotReportView, 'output')
 import { createProblemFormatters } from './charts/grid/formatters.js'
 import { createPeggingRenderer } from './charts/tree/pegging.js'
 
-const grid = gridRoute(GridReportView, 'output')
+const grid = gridRoute(OutputGridReportView, 'output')
 
 export const routes = [
   // Cross-tabulation reports. Each route owns its D3 pivot renderer via
-  // rendererFactory (the routes are the registry); the generic
-  // PivotReportView only forwards it to <FrepplePivotGrid>.
+  // rendererFactory (the routes are the registry); the output pivot view
+  // only forwards it to <FrepplePivotGrid>.
   pivot('/buffer/', 'output-buffer-list', 'freppledb.output.views.buffer.OverviewReport', (o) => createBufferRenderer(o)),
   pivot('/buffer/:name(.+)/', 'output-buffer-detail', 'freppledb.output.views.buffer.OverviewReport', (o) => createBufferRenderer(o)),
   pivot('/buffer/item/:name(.+)/', 'output-buffer-item', 'freppledb.output.views.buffer.OverviewReport', (o) => createBufferRenderer(o)),

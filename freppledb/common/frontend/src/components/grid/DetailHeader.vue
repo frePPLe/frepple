@@ -106,9 +106,12 @@ function stripToSpaPath(url) {
     path = q >= 0 ? path.slice(0, q) : path
     if (prefix && path.startsWith(prefix)) path = path.slice(prefix.length) || '/'
     if (!path.startsWith('/')) path = '/' + path
-    // Only handle same-scenario urls of this shell.
+    // Only handle same-scenario urls of this shell. The catch-all route
+    // matches every path: it means "not found", so fall back to a
+    // full-page load for those (mirrors NavBar.hasSpaRoute).
     const resolved = router.resolve(path)
     if (!resolved || !resolved.matched || !resolved.matched.length) return null
+    if (resolved.name === 'not-found') return null
     return path + query
   } catch (e) {
     return null

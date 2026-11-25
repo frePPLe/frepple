@@ -2,6 +2,7 @@ import OperationPlanReportView from './views/OperationPlanReportView.vue'
 import CalendarDetailReportView from './views/CalendarDetailReportView.vue'
 import PathReportView from './views/PathReportView.vue'
 import { GridReportView } from '@spa'
+import { gridRoute, treeRoute } from '@spa/router/factories.js'
 import { createDemandFormatters, createDeliveryOrderFormatters } from './charts/grid/formatters.js'
 import { createPathRenderer } from './charts/tree/path.js'
 
@@ -16,26 +17,14 @@ import { createPathRenderer } from './charts/tree/path.js'
  * (a test asserts that both stay in sync).
  */
 
-const grid = (path, name, reportKey, formatterFactory, treeFactory) => ({
-  path,
-  name,
-  component: GridReportView,
-  props: { formatterFactory, treeFactory },
-  meta: { app: 'input', reportKey },
-})
+const grid = gridRoute(GridReportView, 'input')
 const operationplan = (path, name, reportKey) => ({
   path,
   name,
   component: OperationPlanReportView,
   meta: { app: 'input', reportKey },
 })
-const tree = (path, name, reportKey, treeFactory) => ({
-  path,
-  name,
-  component: PathReportView,
-  props: { treeFactory },
-  meta: { app: 'input', reportKey },
-})
+const tree = treeRoute(PathReportView, 'input')
 
 export const routes = [
   // Master data grids.

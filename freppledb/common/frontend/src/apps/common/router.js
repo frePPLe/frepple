@@ -3,6 +3,7 @@ import AppsView from './views/AppsView.vue'
 import InboxView from './views/InboxView.vue'
 import PreferencesView from './views/PreferencesView.vue'
 import { GridReportView } from '@spa'
+import { gridRoute } from '@spa/router/factories.js'
 import {
   createUserFormatters,
   createCommentFormatters,
@@ -20,13 +21,7 @@ import {
  * (a test asserts that both stay in sync).
  */
 
-const grid = (path, name, reportKey, formatterFactory) => ({
-  path,
-  name,
-  component: GridReportView,
-  props: { formatterFactory },
-  meta: { app: 'common', reportKey },
-})
+const grid = gridRoute(GridReportView, 'common')
 
 export const routes = [
   { path: '/', name: 'cockpit', component: CockpitView, meta: { app: 'common', crumb: 'Home' } },

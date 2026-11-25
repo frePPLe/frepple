@@ -1,4 +1,5 @@
 import { GridReportView, PivotReportView } from '@spa'
+import { gridRoute, pivotRoute } from '@spa/router/factories.js'
 import { createBufferRenderer } from './charts/pivot/buffer.js'
 import { createResourceRenderer } from './charts/pivot/resource.js'
 import { createDemandRenderer } from './charts/pivot/demand.js'
@@ -18,23 +19,11 @@ import './assets/pivot.css'
  * (a test asserts that both stay in sync).
  */
 
-const pivot = (path, name, reportKey, rendererFactory) => ({
-  path,
-  name,
-  component: PivotReportView,
-  props: { rendererFactory },
-  meta: { app: 'output', reportKey },
-})
+const pivot = pivotRoute(PivotReportView, 'output')
 import { createProblemFormatters } from './charts/grid/formatters.js'
 import { createPeggingRenderer } from './charts/tree/pegging.js'
 
-const grid = (path, name, reportKey, formatterFactory, treeFactory) => ({
-  path,
-  name,
-  component: GridReportView,
-  props: { formatterFactory, treeFactory },
-  meta: { app: 'output', reportKey },
-})
+const grid = gridRoute(GridReportView, 'output')
 
 export const routes = [
   // Cross-tabulation reports. Each route owns its D3 pivot renderer via

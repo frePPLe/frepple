@@ -18,6 +18,12 @@ import App from './App.vue';
 import { createPinia } from 'pinia';
 import { i18n } from '@/i18n/i18n.js';
 import { tooltip } from '@common/directives/tooltip.js';
+import {
+  OP_MOUNT,
+  OP_MOUNTED,
+  OP_UNMOUNT,
+  OP_UNMOUNTED,
+} from './operationplan/protocol.js';
 
 let app = null;
 let mountedEl = null;
@@ -76,7 +82,7 @@ function onMountRequest(e) {
     error = (err && err.message) || String(err);
   }
   document.dispatchEvent(
-    new CustomEvent('operationplan:mounted', { detail: { requestId, ok, error } }),
+    new CustomEvent(OP_MOUNTED, { detail: { requestId, ok, error } }),
   );
 }
 
@@ -90,12 +96,12 @@ function onUnmountRequest(e) {
     ok = false;
   }
   document.dispatchEvent(
-    new CustomEvent('operationplan:unmounted', { detail: { requestId, ok } }),
+    new CustomEvent(OP_UNMOUNTED, { detail: { requestId, ok } }),
   );
 }
 
-document.addEventListener('operationplan:mount-request', onMountRequest);
-document.addEventListener('operationplan:unmount-request', onUnmountRequest);
+document.addEventListener(OP_MOUNT, onMountRequest);
+document.addEventListener(OP_UNMOUNT, onUnmountRequest);
 
 const mountOnReady = () => {
   try {

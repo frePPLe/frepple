@@ -18,7 +18,7 @@ import {
   apiGet,
   fetchReportPreferences,
   publishPreferences,
-  requestWidget,
+  callWidget,
   t,
   useSpaStore,
 } from '@spa'
@@ -97,7 +97,7 @@ async function load() {
     ])
     publishGlobals(context, preferences)
     if (context.title) store.pushCrumb(context.title, route.fullPath)
-    await requestWidget('forecast:mount-request', 'forecast:mounted', {
+    await callWidget('forecast:mount-request', 'forecast:mounted', {
       target: host.value,
     })
     mounted = true
@@ -114,6 +114,6 @@ onMounted(load)
 onBeforeUnmount(() => {
   if (!mounted) return
   mounted = false
-  requestWidget('forecast:unmount-request', 'forecast:unmounted', {}, 2000).catch(() => {})
+  callWidget('forecast:unmount-request', 'forecast:unmounted', {}, 2000).catch(() => {})
 })
 </script>

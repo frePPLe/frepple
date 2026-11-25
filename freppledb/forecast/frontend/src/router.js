@@ -1,6 +1,7 @@
 import PathReportView from '../../../input/frontend/src/views/PathReportView.vue'
 import ForecastEditorView from './views/ForecastEditorView.vue'
 import { GridReportView, PivotReportView } from '@spa'
+import { gridRoute, pivotRoute } from '@spa/router/factories.js'
 import { createForecastRenderer } from './charts/pivot/forecast.js'
 import { createPathRenderer } from '../../../input/frontend/src/charts/tree/path.js'
 import { createPeggingRenderer } from '../../../output/frontend/src/charts/tree/pegging.js'
@@ -19,20 +20,8 @@ import { createPeggingRenderer } from '../../../output/frontend/src/charts/tree/
  * renderer; the forecast app reuses it for the forecast supply path.
  */
 
-const pivot = (path, name, reportKey, rendererFactory) => ({
-  path,
-  name,
-  component: PivotReportView,
-  props: { rendererFactory },
-  meta: { app: 'forecast', reportKey },
-})
-const grid = (path, name, reportKey, formatterFactory, treeFactory) => ({
-  path,
-  name,
-  component: GridReportView,
-  props: { formatterFactory, treeFactory },
-  meta: { app: 'forecast', reportKey },
-})
+const pivot = pivotRoute(PivotReportView, 'forecast')
+const grid = gridRoute(GridReportView, 'forecast')
 
 export const routes = [
   // The forecast report. Each route owns its D3 pivot renderer via

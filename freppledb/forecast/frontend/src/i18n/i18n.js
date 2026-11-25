@@ -21,17 +21,9 @@
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
  */
 
-import { createI18n } from 'vue-i18n'
 import messages from '@intlify/unplugin-vue-i18n/messages'
+import { createSharedI18n } from '../../../../common/frontend/src/common/vueI18n.js'
 
-// Create i18n instance - IMPORTANT CHANGES HERE
-export const i18n = createI18n({
-  legacy: false,
-  globalInjection: true,
-  locale: document.documentElement.lang,
-  fallbackLocale: 'en',
-  messages,
-  missingWarn: false,
-  fallbackWarn: false,
-  silentTranslationWarn: true
-})
+// Create i18n instance - shared options live in common (see createSharedI18n);
+// messages resolve per-widget via this app's VueI18nPlugin include.
+export const i18n = createSharedI18n(messages)

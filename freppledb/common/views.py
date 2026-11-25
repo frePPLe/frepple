@@ -1092,11 +1092,32 @@ def detail(request, app, model, object_id):
     if not viewfunc:
         url = reverse(newtab["view"], args=("dummy",))
         newtab["viewfunc"] = resolve(url).func
+        viewfunc = newtab["viewfunc"]
+
+    # Native SPA reports have canonical SPA routes (e.g. /resource/X/); the
+    # SPA route table has no /detail/ aliases, so serving the shell at the
+    # /detail/ URL boots the router on an unknown path (NotFound). Redirect
+    # to the canonical URL instead; it re-evaluates permissions and serves
+    # the shell (or the classic page) there. Non-native tabs keep rendering
+    # the classic page at the /detail/ URL.
+    view_class = getattr(viewfunc, "view_class", None)
+    if (
+        isinstance(view_class, type)
+        and issubclass(view_class, GridReport)
+        and view_class.is_spa_native()
+    ):
+        try:
+            prefix = getattr(request, "prefix", "") or ""
+            return HttpResponseRedirect(
+                prefix + reverse(newtab["view"], args=(object_id,))
+            )
+        except Exception:
+            pass
 
     # Open the tab, enforcing the noautofilter behavior
     request.GET = request.GET.copy()
     request.GET["noautofilter"] = True
-    return newtab["viewfunc"](request, object_id)
+    return viewfunc(request, object_id)
 
 
 def csrf_failure(request, reason):

@@ -22,8 +22,8 @@ const BUNDLE_SCRIPTS = [
 ]
 
 import { ref } from 'vue'
-import { OP_MOUNT, OP_MOUNTED, OP_UNMOUNT, OP_UNMOUNTED, requestWidget } from '../operationplan/protocol.js'
-import { publishPreferences } from '@spa'
+import { OP_MOUNT, OP_MOUNTED, OP_UNMOUNT, OP_UNMOUNTED } from '../operationplan/protocol.js'
+import { callWidget, publishPreferences } from '@spa'
 import { boardDirtyRows, clearBoardChanges, hasBoardChanges } from '../components/operationplan/boardState'
 
 function loadScript(src, asModule = false) {
@@ -543,7 +543,7 @@ export function useOperationPlanReport({ meta, origin, store, t }) {
     }
     if (gen !== widgetGen) return
     try {
-      await requestWidget(OP_MOUNT, OP_MOUNTED, { target: document.getElementById('app') })
+      await callWidget(OP_MOUNT, OP_MOUNTED, { target: document.getElementById('app') })
     } catch (err) {
       if (gen !== widgetGen) return
       widgetStatus.value = 'error'
@@ -706,7 +706,7 @@ export function useOperationPlanReport({ meta, origin, store, t }) {
     if (!$) return
     window.removeEventListener('resize', onResize)
     clearTimeout(resizing)
-    try { await requestWidget(OP_UNMOUNT, OP_UNMOUNTED, {}, 2000) } catch (e) { /* ignore */ }
+    try { await callWidget(OP_UNMOUNT, OP_UNMOUNTED, {}, 2000) } catch (e) { /* ignore */ }
     try {
       if (typeof window.__opPlanResizeCleanup === 'function') window.__opPlanResizeCleanup()
       delete window.__opPlanResizeCleanup

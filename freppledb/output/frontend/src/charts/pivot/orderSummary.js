@@ -3,8 +3,17 @@ import {
   resolveTargets,
   measureSingle,
   measureWidth,
-  clearScopedSvgs,
 } from '../../../../../common/frontend/src/d3/scoped.js'
+import {
+  cap,
+  fmt,
+  esc,
+  createPivotState,
+  pivotMount,
+  pivotUpdate,
+  pivotDestroy,
+  pivotSetMode,
+} from '../../../../../common/frontend/src/charts/pivot/shared.js'
 /*
  * Purchase / distribution order summary pivot renderer.
  * Port of output/purchase_order_summary.html and
@@ -32,10 +41,9 @@ const CONFIG = {
 export function createOrderSummaryRenderer({ prefix = '', t = (s) => s, kind = 'purchase', mode = 'table', d3: injectedD3 = null, graph: injectedGraph = null } = {}) {
   const cfg = CONFIG[kind] || CONFIG.purchase
   let timebuckets = []
-  let mountRoot = null
+  const pivot = createPivotState(mode)
   let crossIdx = []
   let fields = {}
-  let currentMode = mode
 
   function init(cross, crossIdxArg, buckets) {
     crossIdx = crossIdxArg || []
@@ -43,10 +51,6 @@ export function createOrderSummaryRenderer({ prefix = '', t = (s) => s, kind = '
     fields = {}
     for (const i of crossIdx) fields[i] = 0
   }
-
-  const fmt = (v) => window.grid.formatNumber(v)
-  const esc = (v) => window.admin_escape(v)
-  const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s)
 
   function baseUrl(rowdata) {
     let url = `${prefix}/data/input/${cfg.path}/?noautofilter`
@@ -97,8 +101,8 @@ export function createOrderSummaryRenderer({ prefix = '', t = (s) => s, kind = '
   }
 
   function drawGraph(jsondata, hostEl = null) {
-    if (hostEl) mountRoot = hostEl
-    const root = hostEl || mountRoot
+    if (hostEl) pivot.mountRoot = hostEl
+    const root = hostEl || pivot.mountRoot
     const d3 = injectedD3
     if (!d3) return
     const graph = injectedGraph
@@ -117,7 +121,7 @@ export function createOrderSummaryRenderer({ prefix = '', t = (s) => s, kind = '
     const x = d3.scale.ordinal().domain(domain_x).rangeRoundBands([0, width], 0)
     const x_width = x.rangeBand()
     // List-only report: drawGraphs runs only in graph mode (see template).
-    if (currentMode === 'graph' && graph && graph.header) graph.header(margin.left, x)
+    if (pivot.currentMode === 'graph' && graph && graph.header) graph.header(margin.left, x)
     const y = d3.scale.linear().rangeRound([height, 0])
     void bucketnamelength
 
@@ -251,26 +255,20 @@ export function createOrderSummaryRenderer({ prefix = '', t = (s) => s, kind = '
       })
   }
 
-    function mount(el, data) {
-    mountRoot = el || null
-    if (data) drawGraph(data, el)
+  function mount(el, data) {
+    pivotMount(pivot, el, data, drawGraph)
   }
 
   function update(data) {
-    if (data) drawGraph(data, mountRoot)
+    pivotUpdate(pivot, data, drawGraph)
   }
 
   function destroy(el) {
-    try {
-      clearScopedSvgs(el || mountRoot)
-    } catch (e) {
-      /* ignore */
-    }
-    mountRoot = null
+    pivotDestroy(pivot, el)
   }
 
   function setMode(m) {
-    currentMode = m || 'table'
+    pivotSetMode(pivot, m)
   }
 
   return { init, setMode, crosses, mount, update, destroy }

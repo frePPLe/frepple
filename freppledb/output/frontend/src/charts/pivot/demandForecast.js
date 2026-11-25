@@ -3,8 +3,18 @@ import {
   resolveTargets,
   measureSingle,
   measureWidth,
-  clearScopedSvgs,
 } from '../../../../../common/frontend/src/d3/scoped.js'
+import {
+  cap,
+  fmt,
+  esc,
+  createPivotState,
+  pivotMount,
+  pivotUpdate,
+  pivotDestroy,
+  pivotSetMode,
+} from '../../../../../common/frontend/src/charts/pivot/shared.js'
+import { standardSingleSize } from './helpers.js'
 /*
  * Demand pivot renderer with forecast.
  * Port of freppledb/output/templates/output/demand_forecast.html.
@@ -13,10 +23,9 @@ import {
  */
 export function createDemandForecastRenderer({ prefix = '', t = (s) => s, mode = 'table', d3: injectedD3 = null, graph: injectedGraph = null } = {}) {
   let timebuckets = []
-  let mountRoot = null
+  const pivot = createPivotState(mode)
   let crossIdx = []
   let fields = {}
-  let currentMode = mode
 
   function init(cross, crossIdxArg, buckets) {
     crossIdx = crossIdxArg || []
@@ -24,9 +33,6 @@ export function createDemandForecastRenderer({ prefix = '', t = (s) => s, mode =
     fields = {}
     for (const i of crossIdx) fields[i] = 0
   }
-
-  const fmt = (v) => window.grid.formatNumber(v)
-  const esc = (v) => window.admin_escape(v)
 
   function crosses(cellvalue, options, rowdata) {
     let result = ''
@@ -72,8 +78,8 @@ export function createDemandForecastRenderer({ prefix = '', t = (s) => s, mode =
   }
 
   function drawGraph(jsondata, hostEl = null) {
-    if (hostEl) mountRoot = hostEl
-    const root = hostEl || mountRoot
+    if (hostEl) pivot.mountRoot = hostEl
+    const root = hostEl || pivot.mountRoot
     const d3 = injectedD3
     if (!d3) return
     const graph = injectedGraph
@@ -98,7 +104,7 @@ export function createDemandForecastRenderer({ prefix = '', t = (s) => s, mode =
     }
     const x = d3.scale.ordinal().domain(domain_x).rangeRoundBands([0, width], 0)
     const x_width = x.rangeBand()
-    if (!single && currentMode === 'graph' && graph && graph.header) graph.header(margin.left, x)
+    if (!single && pivot.currentMode === 'graph' && graph && graph.header) graph.header(margin.left, x)
     const y = d3.scale.linear().rangeRound([height, 0])
 
     const targets = resolveTargets({ hostEl: root, singleEl, single })
@@ -231,41 +237,24 @@ export function createDemandForecastRenderer({ prefix = '', t = (s) => s, mode =
     })
   }
 
-    function mount(el, data) {
-    mountRoot = el || null
-    if (data) drawGraph(data, el)
+  function mount(el, data) {
+    pivotMount(pivot, el, data, drawGraph)
   }
 
   function update(data) {
-    if (data) drawGraph(data, mountRoot)
+    pivotUpdate(pivot, data, drawGraph)
   }
 
   function destroy(el) {
-    try {
-      clearScopedSvgs(el || mountRoot)
-    } catch (e) {
-      /* ignore */
-    }
-    mountRoot = null
+    pivotDestroy(pivot, el)
   }
 
   function setMode(m) {
-    currentMode = m || 'table'
+    pivotSetMode(pivot, m)
   }
 
-  function singleSize() {
-    // Mirrors demand_forecast.html detail resize: width-60, h>800||h<480 ? 400 : h-420.
-    if (typeof window === 'undefined' || !window.jQuery) return null
-    const h = window.jQuery(window).height()
-    return {
-      width: window.jQuery(window).width() - 60,
-      height: h > 800 || h < 480 ? 400 : h - 420,
-    }
-  }
+  // Mirrors demand_forecast.html detail resize (shared preset).
+  const singleSize = standardSingleSize({ low: 480, tall: 400, short: 420 })
 
   return { init, setMode, crosses, mount, update, destroy, singleSize }
-}
-
-function cap(s) {
-  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s
 }

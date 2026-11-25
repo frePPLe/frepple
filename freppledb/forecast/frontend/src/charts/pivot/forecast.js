@@ -3,8 +3,17 @@ import {
   resolveTargets,
   measureSingle,
   measureWidth,
-  clearScopedSvgs,
 } from '../../../../../common/frontend/src/d3/scoped.js'
+import {
+  cap,
+  fmt,
+  esc,
+  createPivotState,
+  pivotMount,
+  pivotUpdate,
+  pivotDestroy,
+  pivotSetMode,
+} from '../../../../../common/frontend/src/charts/pivot/shared.js'
 /*
  * Forecast pivot renderer (editable).
  * Port of freppledb/forecast/templates/forecast/forecast.html.
@@ -16,11 +25,10 @@ import {
  */
 export function createForecastRenderer({ prefix = '', t = (s) => s, store = null, extra = {}, mode = 'table', d3: injectedD3 = null, graph: injectedGraph = null } = {}) {
   let timebuckets = []
-  let mountRoot = null
+  const pivot = createPivotState(mode)
   let cross = []
   let crossIdx = []
   let currency = ['', '']
-  let currentMode = mode
 
   const serviceUrl =
     extra && extra.proxied
@@ -39,9 +47,6 @@ export function createForecastRenderer({ prefix = '', t = (s) => s, store = null
     }
     window.currency = currency
   }
-
-  const fmt = (v, dp) => window.grid.formatNumber(v, dp)
-  const esc = (v) => window.admin_escape(v)
 
   /* -------- editing helpers (installed as globals) -------- */
 
@@ -220,8 +225,8 @@ export function createForecastRenderer({ prefix = '', t = (s) => s, store = null
   /* -------- graph -------- */
 
   function drawGraph(jsondata, hostEl = null) {
-    if (hostEl) mountRoot = hostEl
-    const root = hostEl || mountRoot
+    if (hostEl) pivot.mountRoot = hostEl
+    const root = hostEl || pivot.mountRoot
     const d3 = injectedD3
     if (!d3) return
     const graph = injectedGraph
@@ -250,7 +255,7 @@ export function createForecastRenderer({ prefix = '', t = (s) => s, store = null
     const x = d3.scale.ordinal().domain(domain_x).rangeRoundBands([0, width], 0)
     const x_width = x.rangeBand()
     // Mirrors forecast.html {% if mode == "graph" %}: header only in graph mode.
-    if (currentMode === 'graph' && graph && graph.header) graph.header(margin.left, x)
+    if (pivot.currentMode === 'graph' && graph && graph.header) graph.header(margin.left, x)
     const y = d3.scale.linear().rangeRound([height, 0])
 
     const targets = resolveTargets({ hostEl: root, singleEl, single })
@@ -406,25 +411,19 @@ export function createForecastRenderer({ prefix = '', t = (s) => s, store = null
   }
 
   function mount(el, data) {
-    mountRoot = el || null
-    if (data) drawGraph(data, el)
+    pivotMount(pivot, el, data, drawGraph)
   }
 
   function update(data) {
-    if (data) drawGraph(data, mountRoot)
+    pivotUpdate(pivot, data, drawGraph)
   }
 
   function destroy(el) {
-    try {
-      clearScopedSvgs(el || mountRoot)
-    } catch (e) {
-      /* ignore */
-    }
-    mountRoot = null
+    pivotDestroy(pivot, el)
   }
 
   function setMode(m) {
-    currentMode = m || 'table'
+    pivotSetMode(pivot, m)
   }
 
   function singleSize() {
@@ -452,8 +451,4 @@ export function createForecastRenderer({ prefix = '', t = (s) => s, store = null
       window.saveData = saveData
     },
   }
-}
-
-function cap(s) {
-  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s
 }

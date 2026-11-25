@@ -3,8 +3,18 @@ import {
   resolveTargets,
   measureSingle,
   measureWidth,
-  clearScopedSvgs,
 } from '../../../../../common/frontend/src/d3/scoped.js'
+import {
+  cap,
+  fmt,
+  esc,
+  createPivotState,
+  pivotMount,
+  pivotUpdate,
+  pivotDestroy,
+  pivotSetMode,
+} from '../../../../../common/frontend/src/charts/pivot/shared.js'
+import { standardSingleSize } from './helpers.js'
 /*
  * Resource utilization pivot renderer.
  * Port of freppledb/output/templates/output/resource.html.
@@ -24,8 +34,7 @@ export function createResourceRenderer({ prefix = '', t = (s) => s, dateStyleWit
   let timebuckets = []
   let crossIdx = []
   let fields = {}
-  let mountRoot = null
-  let currentMode = mode
+  const pivot = createPivotState(mode)
 
   function init(cross, crossIdxArg, buckets) {
     crossIdx = crossIdxArg || []
@@ -34,12 +43,6 @@ export function createResourceRenderer({ prefix = '', t = (s) => s, dateStyleWit
     for (const i of crossIdx) fields[i] = 0
   }
 
-  function setMode(m) {
-    currentMode = m || 'table'
-  }
-
-  const fmt = (v) => window.grid.formatNumber(v)
-  const esc = (v) => window.admin_escape(v)
   const hours = () => dateStyleWithHours
 
   function crosses(cellvalue, options, rowdata) {
@@ -77,8 +80,8 @@ export function createResourceRenderer({ prefix = '', t = (s) => s, dateStyleWit
   }
 
   function drawGraph(jsondata, hostEl = null) {
-    if (hostEl) mountRoot = hostEl
-    const root = hostEl || mountRoot
+    if (hostEl) pivot.mountRoot = hostEl
+    const root = hostEl || pivot.mountRoot
     const d3 = injectedD3
     if (!d3) return
     const graph = injectedGraph
@@ -105,7 +108,7 @@ export function createResourceRenderer({ prefix = '', t = (s) => s, dateStyleWit
     const x_width = x.rangeBand()
     // Mirrors {% if mode == "graph" and not args.0 %}: header only in
     // list+graph mode, never on a detail (single) page.
-    if (!single && currentMode === 'graph' && graph && graph.header) graph.header(margin.left, x)
+    if (!single && pivot.currentMode === 'graph' && graph && graph.header) graph.header(margin.left, x)
 
     const y = d3.scale.linear().rangeRound([height, 0])
     const targets = resolveTargets({ hostEl: root, singleEl, single })
@@ -336,36 +339,23 @@ export function createResourceRenderer({ prefix = '', t = (s) => s, dateStyleWit
   }
 
   function mount(el, data) {
-    mountRoot = el || null
-    if (data) drawGraph(data, el)
+    pivotMount(pivot, el, data, drawGraph)
   }
 
   function update(data) {
-    if (data) drawGraph(data, mountRoot)
+    pivotUpdate(pivot, data, drawGraph)
   }
 
   function destroy(el) {
-    try {
-      clearScopedSvgs(el || mountRoot)
-    } catch (e) {
-      /* ignore */
-    }
-    mountRoot = null
+    pivotDestroy(pivot, el)
   }
 
-  function singleSize() {
-    // Mirrors resource.html resize: width-60, h>800||h<550 ? 360 : h-450.
-    if (typeof window === 'undefined' || !window.jQuery) return null
-    const h = window.jQuery(window).height()
-    return {
-      width: window.jQuery(window).width() - 60,
-      height: h > 800 || h < 550 ? 360 : h - 450,
-    }
+  function setMode(m) {
+    pivotSetMode(pivot, m)
   }
+
+  // Mirrors resource.html resize (shared preset).
+  const singleSize = standardSingleSize()
 
   return { init, setMode, crosses, mount, update, destroy, singleSize }
-}
-
-function cap(s) {
-  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s
 }

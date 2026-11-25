@@ -417,51 +417,25 @@ def cockpit_widget_view(request):
 
 @login_required
 def execute_view(request):
-    from freppledb.execute.views import TaskReport
+    # Thin dispatcher: the payload is owned by the execute app.
+    from freppledb.execute import spa as execute_spa
 
-    def serialize(commands):
-        out = []
-        for item in commands:
-            cmd = item["command"]
-            title = getattr(cmd, "title", None) or cmd.name
-            out.append(
-                {
-                    "name": cmd.name,
-                    "title": str(title),
-                    "help_url": getattr(cmd, "help_url", "") or "",
-                    "collapsed": bool(item.get("options", {}).get("collapsed", True)),
-                    "html": str(item.get("html") or ""),
-                }
-            )
-        return out
-
-    ctx = TaskReport.extra_context(request)
-    payload = {
-        "column1": serialize(ctx.get("commandlist1", [])),
-        "column2": serialize(ctx.get("commandlist2", [])),
-    }
-    try:
-        from freppledb.common.templatetags import get_model_dependencies
-
-        payload["models"] = get_model_dependencies()
-    except Exception:
-        payload["models"] = {}
+    payload = execute_spa.execute_payload(request)
     payload.update(menu_sync_payload(request))
     return JsonResponse(payload)
 
 
 @login_required
 def executesql_view(request):
-    if not request.user.is_superuser:
+    # Thin dispatcher: the payload is owned by the executesql app.
+    from django.core.exceptions import PermissionDenied
+
+    from freppledb.executesql import spa as executesql_spa
+
+    try:
+        payload = executesql_spa.executesql_payload(request)
+    except PermissionDenied:
         return JsonResponse({"error": "forbidden"}, status=403)
-    prefs = (
-        request.user.getPreference("executesql.executesql", database=request.database)
-        or {}
-    )
-    payload = {
-        "sql": prefs.get("sql", "") or "",
-        "height": prefs.get("height") or None,
-    }
     payload.update(menu_sync_payload(request))
     return JsonResponse(payload)
 

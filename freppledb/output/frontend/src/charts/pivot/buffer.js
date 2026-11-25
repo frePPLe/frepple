@@ -3,8 +3,17 @@ import {
   resolveTargets,
   measureSingle,
   measureWidth,
-  clearScopedSvgs,
 } from '../../../../../common/frontend/src/d3/scoped.js'
+import {
+  fmt,
+  esc,
+  createPivotState,
+  pivotMount,
+  pivotUpdate,
+  pivotDestroy,
+  pivotSetMode,
+} from '../../../../../common/frontend/src/charts/pivot/shared.js'
+import { caret } from './helpers.js'
 /*
  * Inventory (buffer) pivot renderer.
  *
@@ -27,10 +36,9 @@ export function createBufferRenderer({ prefix = '', t = (s) => s, mode = 'table'
   const field_by_id = {}
   const id_by_field = {}
   let timebuckets = []
-  let mountRoot = null
+  const pivot = createPivotState(mode)
   let crossList = []
   let crossIdx = []
-  let currentMode = mode
 
   function init(crossArg, crossIdxArg, buckets) {
     crossList = crossArg || []
@@ -43,9 +51,6 @@ export function createBufferRenderer({ prefix = '', t = (s) => s, mode = 'table'
       id_by_field[crossList[i].key] = i
     }
   }
-
-  const fmt = (v) => window.grid.formatNumber(v)
-  const esc = (v) => window.admin_escape(v)
 
   function bufferHref(rowdata, options, extra) {
     return (
@@ -245,13 +250,9 @@ export function createBufferRenderer({ prefix = '', t = (s) => s, mode = 'table'
     return result
   }
 
-  function caret(href) {
-    return `&nbsp;<a href="${href}"><span class='context cross fa fa-caret-right'></span></a>`
-  }
-
   function drawGraph(jsondata, hostEl = null) {
-    if (hostEl) mountRoot = hostEl
-    const root = hostEl || mountRoot
+    if (hostEl) pivot.mountRoot = hostEl
+    const root = hostEl || pivot.mountRoot
     const d3 = injectedD3
     if (!d3) return
     const graph = injectedGraph
@@ -279,7 +280,7 @@ export function createBufferRenderer({ prefix = '', t = (s) => s, mode = 'table'
     }
     const x = d3.scale.ordinal().domain(domain_x).rangeRoundBands([0, width], 0)
     const x_width = x.rangeBand()
-    if (!single && currentMode === 'graph' && graph && graph.header) graph.header(margin.left, x)
+    if (!single && pivot.currentMode === 'graph' && graph && graph.header) graph.header(margin.left, x)
 
     const y = d3.scale.linear().rangeRound([height, 0])
 
@@ -597,25 +598,19 @@ export function createBufferRenderer({ prefix = '', t = (s) => s, mode = 'table'
   }
 
   function mount(el, data) {
-    mountRoot = el || null
-    if (data) drawGraph(data, el)
+    pivotMount(pivot, el, data, drawGraph)
   }
 
   function update(data) {
-    if (data) drawGraph(data, mountRoot)
+    pivotUpdate(pivot, data, drawGraph)
   }
 
   function destroy(el) {
-    try {
-      clearScopedSvgs(el || mountRoot)
-    } catch (e) {
-      /* ignore */
-    }
-    mountRoot = null
+    pivotDestroy(pivot, el)
   }
 
   function setMode(m) {
-    currentMode = m || 'table'
+    pivotSetMode(pivot, m)
   }
 
   function singleSize(el) {

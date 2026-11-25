@@ -8,13 +8,19 @@
       {{ t('Failed to load this report.') }}
       <a href="" class="text-decoration-underline ms-2" @click.prevent="reload">{{ t('Retry') }}</a>
     </div>
-    <path-view v-else-if="meta" :meta="meta" :origin="origin" :search="search" />
+    <path-view v-else-if="meta" :meta="meta" :origin="origin" :search="search" :tree-factory="treeFactory" />
   </div>
 </template>
 
 <script setup>
 import PathView from './PathView.vue'
 import { useReportScreen, NotFound, t } from '@spa'
+
+defineProps({
+  // Owned by the app route that declares this screen (the routes are the
+  // registry): a factory turning options into the D3 path renderer.
+  treeFactory: { type: Function, default: null },
+})
 
 // The supply path (upstream) and where-used (downstream) tree screens.
 const { meta, loading, error, isNotFound, reload, origin, search } = useReportScreen(['path'])

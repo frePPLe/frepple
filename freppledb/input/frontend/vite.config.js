@@ -15,7 +15,10 @@ export default defineConfig({
     },
     rollupOptions: {
       external: ['vue', 'vue-router', 'pinia', '@spa'],
-      output: { entryFileNames: 'router.js', chunkFileNames: '[name].js' },
+      output: { entryFileNames: 'router.js', chunkFileNames: '[name].js',
+        // Stable per-app stylesheet name: the shell injects
+        // <static>/<app>/spa/style.css next to each loaded router.js.
+        assetFileNames: 'style.css' },
     },
   },
   plugins: [vue()],

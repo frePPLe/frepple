@@ -22,6 +22,9 @@
 #
 
 import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
 
 from asgiref.sync import async_to_sync
 from django.db import DEFAULT_DB_ALIAS
@@ -159,12 +162,30 @@ class SpaBootstrapTest(TestCase):
         # Only installed Django apps are advertised: an uninstalled
         # optional app has no static files and its router.js would 404
         # as HTML (MIME-type import error in the shell).
-        from freppledb.common.spa_views import SPA_APPS
+        #
+        # The expected set is discovered the same way as the server: every
+        # installed freppledb.* app shipping a spa.py descriptor. Each
+        # advertised entry must have a matching source router.
+        from importlib import import_module
 
-        known = {a["label"]: a["django_app"] for a in SPA_APPS}
+        expected = {}
+        for django_app in settings.INSTALLED_APPS:
+            if not django_app.startswith("freppledb."):
+                continue
+            try:
+                mod = import_module("%s.spa" % django_app)
+            except ImportError:
+                continue
+            if getattr(mod, "SPA_ENTRY", None):
+                expected[mod.SPA_ENTRY.strip("/").split("/")[1]] = django_app
         for app in apps:
-            self.assertIn(app["label"], known)
-            self.assertIn(known[app["label"]], settings.INSTALLED_APPS)
+            self.assertIn(app["label"], expected)
+            self.assertIn(expected[app["label"]], settings.INSTALLED_APPS)
+            self.assertTrue(
+                (ROOT / expected[app["label"]].replace(".", "/")
+                 / "frontend/src/router.js").exists(),
+                "missing source router for %s" % app["label"],
+            )
         if "freppledb.executesql" not in settings.INSTALLED_APPS:
             self.assertNotIn("executesql", labels)
 

@@ -168,6 +168,15 @@ class AppsView(View):
     @classmethod
     def build_app_list(cls):
         """Metadata of installable/installed extension apps, sorted by summary."""
+
+        def _has_spa(appname):
+            try:
+                return bool(
+                    getattr(import_module("%s.spa" % appname), "SPA_ENTRY", None)
+                )
+            except ImportError:
+                return False
+
         apps = {}
         for a in getattr(settings, "INSTALLABLE_APPS", []):
             try:
@@ -187,6 +196,7 @@ class AppsView(View):
                                         "documentation_url": m.get(
                                             "documentation_url", None
                                         ),
+                                        "has_spa": _has_spa(appname),
                                     }
                             except Exception:
                                 pass
@@ -200,6 +210,7 @@ class AppsView(View):
                             "version": m.get("version", None),
                             "description": m.get("description", None),
                             "documentation_url": m.get("documentation_url", None),
+                            "has_spa": _has_spa(a),
                         }
             except Exception:
                 pass
@@ -1346,3 +1357,7 @@ class APIKeyList(GridReport):
 # SPA views
 from freppledb.common.spa_views import *  # noqa
 
+
+# Native SPA renderers owned by the common app (the routes are the registry;
+# see freppledb/common/frontend/src/apps/common/formatters.js).
+GridReport.register_spa_renderer("grid", "userlist", "commentlist", "follower")

@@ -11,7 +11,7 @@ export { NotFound }
  * is answered with a 404 page.
  */
 export async function createSpaRouter(store) {
-  const configured = (store && (store.spaApps || store.spa_apps)) || undefined
+  const configured = (store && (store.spaApps || store.spa_apps)) || []
   const debug = !!(store && store.ui && (store.ui.debug || store.ui.debug_js))
   const appRoutes = await loadAppRoutes(configured, { debug })
   const commonRoutes = (commonApp && (commonApp.routes || (commonApp.default && commonApp.default.routes))) || []

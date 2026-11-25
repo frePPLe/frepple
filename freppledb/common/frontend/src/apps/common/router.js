@@ -3,6 +3,11 @@ import AppsView from './views/AppsView.vue'
 import InboxView from './views/InboxView.vue'
 import PreferencesView from './views/PreferencesView.vue'
 import { GridReportView } from '@spa'
+import {
+  createUserFormatters,
+  createCommentFormatters,
+  createFollowerFormatters,
+} from './formatters.js'
 
 /*
  * Route table of the common app.
@@ -15,10 +20,11 @@ import { GridReportView } from '@spa'
  * (a test asserts that both stay in sync).
  */
 
-const grid = (path, name, reportKey) => ({
+const grid = (path, name, reportKey, formatterFactory) => ({
   path,
   name,
   component: GridReportView,
+  props: { formatterFactory },
   meta: { app: 'common', reportKey },
 })
 
@@ -34,10 +40,10 @@ export const routes = [
   grid('/data/common/attribute/', 'common-attribute-list', 'freppledb.common.views.AttributeList'),
   grid('/data/common/bucket/', 'common-bucket-list', 'freppledb.common.views.BucketList'),
   grid('/data/common/bucketdetail/', 'common-bucketdetail-list', 'freppledb.common.views.BucketDetailList'),
-  grid('/data/common/comment/', 'common-comment-list', 'freppledb.common.views.CommentList'),
-  grid('/data/common/follower/', 'common-follower-list', 'freppledb.common.views.FollowerList'),
+  grid('/data/common/comment/', 'common-comment-list', 'freppledb.common.views.CommentList', () => createCommentFormatters()),
+  grid('/data/common/follower/', 'common-follower-list', 'freppledb.common.views.FollowerList', () => createFollowerFormatters()),
   grid('/data/common/parameter/', 'common-parameter-list', 'freppledb.common.views.ParameterList'),
-  grid('/data/common/user/', 'common-user-list', 'freppledb.common.views.UserList'),
+  grid('/data/common/user/', 'common-user-list', 'freppledb.common.views.UserList', () => createUserFormatters()),
 ]
 
 export const contextPath = '/spa/api/common/context/'

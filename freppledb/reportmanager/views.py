@@ -855,3 +855,7 @@ class ReportManager(GridReport):
 
         else:
             return HttpResponseNotAllowed("Unknown post request")
+
+# Native SPA renderer owned by the reportmanager app (the routes are the
+# registry; see freppledb/reportmanager/frontend/src/router.js factory props).
+GridReport.register_spa_renderer("grid", "reportlist")

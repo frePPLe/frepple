@@ -9,7 +9,10 @@ export default defineConfig({
     outDir: '../static/reportmanager/spa',
     emptyOutDir: true,
     lib: { entry: resolve(__dirname, 'src/router.js'), formats: ['es'], fileName: () => 'router.js' },
-    rollupOptions: { external: ['vue', 'vue-router', 'pinia', '@spa'], output: { entryFileNames: 'router.js', chunkFileNames: '[name].js' } },
+    rollupOptions: { external: ['vue', 'vue-router', 'pinia', '@spa'], output: { entryFileNames: 'router.js', chunkFileNames: '[name].js',
+      // Stable per-app stylesheet name: the shell injects
+      // <static>/<app>/spa/style.css next to each loaded router.js.
+      assetFileNames: 'style.css' } },
   },
   plugins: [vue()],
   resolve: {

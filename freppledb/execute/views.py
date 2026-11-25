@@ -1814,3 +1814,7 @@ def exports(request):
     except Exception as e:
         logger.error("Error updating export: %s" % e)
         return HttpResponseServerError("Error updating export")
+
+# Native SPA renderer owned by the execute app (the routes are the registry;
+# the execute screen passes its formatter factory directly).
+GridReport.register_spa_renderer("grid", "execute")

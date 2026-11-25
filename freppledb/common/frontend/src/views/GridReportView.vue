@@ -8,7 +8,7 @@
       {{ t('Failed to load this report.') }}
       <a href="" class="text-decoration-underline ms-2" @click.prevent="reload">{{ t('Retry') }}</a>
     </div>
-    <frepple-grid v-else-if="meta" :meta="meta" :origin="origin" :search="search" />
+    <frepple-grid v-else-if="meta" :meta="meta" :origin="origin" :search="search" :formatter-factory="formatterFactory" :tree-factory="treeFactory" />
   </div>
 </template>
 
@@ -17,6 +17,14 @@ import FreppleGrid from '../components/grid/FreppleGrid.vue'
 import NotFound from './NotFound.vue'
 import { useReportScreen } from '../composables/useReportScreen'
 import { t } from '../i18n'
+
+defineProps({
+  // Owned by the app route that declares this screen (the routes are the
+  // registry): a factory returning cell-formatter globals for the colmodel.
+  formatterFactory: { type: Function, default: null },
+  // Same for tree renderers (pegging / supply path force graphs).
+  treeFactory: { type: Function, default: null },
+})
 
 // Grid reports, including the tree variants (pegging).
 const { meta, loading, error, isNotFound, reload, origin, search } = useReportScreen(['grid', 'pegging'])

@@ -145,7 +145,6 @@ import { computed, onMounted, onBeforeUnmount, nextTick, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSpaStore } from '../../stores/spaStore'
 import DetailHeader from './DetailHeader.vue'
-import { createPivotRenderer } from '../../charts/pivot/registry'
 import { publishPreferences } from '../../common/preferences'
 import d3 from '../../d3/client.js'
 import graph, { configureGraph } from '../../d3/graph.js'
@@ -295,10 +294,15 @@ function installGlobals() {
     d3,
     graph,
   }
-  const factory =
-    props.rendererFactory ||
-    ((options) => createPivotRenderer(props.meta.renderer, options))
-  renderer = createRenderer(factory, rendererOptions)
+  // The renderer comes from the app route that declares this screen (the
+  // routes are the registry). It receives the report meta as second
+  // argument so routes serving variant renderers (e.g. demand with/without
+  // forecast) can honor the server's renderer choice.
+  const factory = props.rendererFactory
+  renderer = createRenderer(
+    (options) => (factory ? factory(options, props.meta) : null),
+    rendererOptions
+  )
   if (renderer) {
     renderer.init(crosses, crossIndexes, buckets)
     if (typeof renderer.installGlobals === 'function') renderer.installGlobals()

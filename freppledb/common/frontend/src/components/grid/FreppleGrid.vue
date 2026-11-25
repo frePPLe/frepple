@@ -231,8 +231,6 @@
 <script setup>
 import {computed, nextTick, onBeforeUnmount, onMounted, ref} from 'vue';
 import {useSpaStore} from '../../stores/spaStore';
-import {createTreeRenderer, hasTreeRenderer} from '../../charts/tree/registry';
-import {createGridRenderer, hasGridRenderer} from '../../charts/grid/registry';
 import {publishPreferences} from '../../common/preferences';
 import d3 from '../../d3/client.js';
 import graph, {configureGraph} from '../../d3/graph.js';
@@ -247,6 +245,11 @@ const props = defineProps({
   // Optional callback invoked after a successful grid save (frepple.js
   // upload.save accepts an ok_callback).
   saveCallback: {type: Function, default: null},
+  // Owned by the app route that declares this screen (the routes are the
+  // registry): a factory returning cell-formatter globals for the colmodel.
+  formatterFactory: {type: Function, default: null},
+  // Same for tree renderers (pegging / supply path force graphs).
+  treeFactory: {type: Function, default: null},
 });
 
 const emit = defineEmits(['row-selected', 'grid-ready', 'grid-data']);
@@ -341,11 +344,12 @@ function installGlobals() {
     window.viewstart = new Date(window.horizonstart.getTime());
     window.viewend = new Date(window.horizonend.getTime());
   }
-  // TreeGrid renderers (pegging, ...) install their cell formatters as globals
+  // TreeGrid renderers (pegging, supply path) owned by the app route (the
+  // routes are the registry) install their cell formatters as globals
   // BEFORE the colmodel is evaluated, since the colmodel references them by
   // identifier (e.g. "formatter:ganttcell").
-  if (report.value.isTreeView && hasTreeRenderer(props.meta.report_type)) {
-    treeRenderer.value = createTreeRenderer(props.meta.report_type, {
+  if (report.value.isTreeView && typeof props.treeFactory === 'function') {
+    treeRenderer.value = props.treeFactory({
       prefix: store.prefix,
       t,
       d3,
@@ -355,11 +359,12 @@ function installGlobals() {
       Object.assign(window, treeRenderer.value.globals);
     }
   }
-  // Grid formatter renderers (problem/constraint) install their cell formatters
-  // as globals BEFORE the colmodel is evaluated, since the colmodel references
-  // them by identifier (e.g. "formatter:probfmt").
-  if (hasGridRenderer(props.meta.spa_renderer)) {
-    const gridRenderer = createGridRenderer(props.meta.spa_renderer, {
+  // Grid cell formatters owned by the app route (the routes are the
+  // registry) install their globals BEFORE the colmodel is evaluated,
+  // since the colmodel references them by identifier
+  // (e.g. "formatter:probfmt").
+  if (typeof props.formatterFactory === 'function') {
+    const gridRenderer = props.formatterFactory({
       prefix: store.prefix,
       t,
     });

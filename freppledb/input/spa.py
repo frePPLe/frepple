@@ -16,3 +16,10 @@ def context(request):
             "model": cls._model_info(cls.model) if hasattr(cls, "_model_info") else None,
         }
     return JsonResponse({"app": "input", "preferences": preferences, "reports": reports})
+
+
+# SPA frontend descriptor for the input app.
+# Aggregated by freppledb.common.spa_views.get_spa_apps(); the shell loads
+# the entry dynamically, so common never names individual apps.
+SPA_ENTRY = "/static/input/spa/router.js"
+SPA_ORDER = 100

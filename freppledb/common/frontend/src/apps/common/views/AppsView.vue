@@ -77,7 +77,7 @@ import { useSpaStore } from '@spa'
 import { apiFetch, apiGet } from '@spa'
 import { t, capfirst } from '@spa'
 import AppCard from '../../../components/AppCard.vue'
-import { FALLBACK_SPA_APPS, loadAppRoutes } from '../../../router/apps.js'
+import { loadAppRoutes } from '../../../router/apps.js'
 
 const store = useSpaStore()
 const router = useRouter()
@@ -92,9 +92,13 @@ const actionError = ref('')
 const installedApps = computed(() => apps.value.filter((a) => a.installed))
 const installableApps = computed(() => apps.value.filter((a) => !a.installed))
 
-// Labels of apps shipping an SPA frontend (a dynamically imported router.js).
-// Other extension apps only affect the navbar menu, never the route table.
-const KNOWN_SPA_LABELS = new Set(FALLBACK_SPA_APPS.map((a) => a.label))
+// Whether an installable app ships an SPA frontend (a dynamically imported
+// router.js). Other extension apps only affect the navbar menu, never the
+// route table. The server reports this per app (has_spa in build_app_list),
+// so common never names individual apps.
+function appHasSpaFrontend(app) {
+  return !!app && app.has_spa === true
+}
 
 function spaLabel(appName) {
   return String(appName || '').split('.').pop()
@@ -184,7 +188,7 @@ async function updateApp(app, action) {
   actionError.value = ''
   const wantInstalled = action === 'install'
   const label = spaLabel(app.name)
-  const hasSpaFrontend = KNOWN_SPA_LABELS.has(label)
+  const hasSpaFrontend = appHasSpaFrontend(app)
   try {
     await apiFetch(
       '/apps/',

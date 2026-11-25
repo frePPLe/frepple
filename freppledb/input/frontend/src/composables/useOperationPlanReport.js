@@ -22,7 +22,7 @@ const BUNDLE_SCRIPTS = [
 ]
 
 import { ref } from 'vue'
-import { OP_MOUNT, OP_MOUNTED, OP_UNMOUNT, OP_UNMOUNTED, requestWidget } from '@spa/operationplan/protocol'
+import { OP_MOUNT, OP_MOUNTED, OP_UNMOUNT, OP_UNMOUNTED, requestWidget } from '../operationplan/protocol.js'
 import { publishPreferences } from '@spa'
 import { boardDirtyRows, clearBoardChanges, hasBoardChanges } from '../components/operationplan/boardState'
 

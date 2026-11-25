@@ -29,10 +29,10 @@ pin that contract in both directions:
 - every Django report that the SPA renders natively has a route,
 - every route points at a URL that exists on the server.
 
-They also pin the renderer registries: the backend decides which reports are
-native (SPA_PIVOT_RENDERERS, SPA_GRID_RENDERERS), the frontend decides which
-renderers it has. When the two drift apart, a report is announced as native
-but cannot be rendered.
+They also pin the route-owned renderers: the backend decides which reports
+are native while each app route owns its renderer factories
+(rendererFactory / formatterFactory / treeFactory props). When the two drift
+apart, a report is announced as native but cannot be rendered.
 """
 
 import re
@@ -42,12 +42,7 @@ from django.test import TestCase
 from django.urls import get_resolver, resolve
 from django.urls.resolvers import RegexPattern, URLPattern, URLResolver
 
-from freppledb.common.report import (
-    GridReport,
-    SPA_GRID_RENDERERS,
-    SPA_NATIVE_REPORT_TYPES,
-    SPA_PIVOT_RENDERERS,
-)
+from freppledb.common.report import GridReport
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -305,29 +300,186 @@ class SpaRouteTableTest(TestCase):
 
 
 class SpaRendererRegistryTest(TestCase):
-    """The frontend renderer registries match the backend classification."""
+    """Every native report has a route-owned renderer (routes are the registry).
 
-    def renderer_keys(self, table):
-        source = (ROOT / table).read_text()
-        body = source.split("const RENDERERS = {", 1)[1]
-        return set(re.findall(r"^\s{2}([A-Za-z_][A-Za-z0-9_]*):", body, re.M))
+    Pivot renderers, grid formatters and tree renderers live in the app that
+    owns the report and are wired via the route's ``rendererFactory`` /
+    ``formatterFactory`` / ``treeFactory`` props; there is no central
+    registry. The backend sets (populated by per-app
+    ``register_spa_renderer`` calls) declare which ids render natively.
+    """
 
-    def test_pivot_renderers_match(self):
-        keys = self.renderer_keys(
-            "freppledb/common/frontend/src/charts/pivot/registry.js"
+    def test_no_central_pivot_registry(self):
+        self.assertFalse(
+            (
+                ROOT / "freppledb/common/frontend/src/charts/pivot/registry.js"
+            ).exists(),
+            "pivot renderers must be owned by app routes, not a central registry",
         )
-        self.assertEqual(keys, set(SPA_PIVOT_RENDERERS))
 
-    def test_grid_renderers_match(self):
-        keys = self.renderer_keys(
-            "freppledb/common/frontend/src/charts/grid/registry.js"
-        )
-        self.assertEqual(keys, set(SPA_GRID_RENDERERS))
+    def test_pivot_routes_declare_factories(self):
+        for table in (
+            "freppledb/output/frontend/src/router.js",
+            "freppledb/forecast/frontend/src/router.js",
+        ):
+            source = (ROOT / table).read_text()
+            self.assertIn("rendererFactory", source, table)
+        for factory in (
+            "freppledb/output/frontend/src/charts/pivot/resource.js",
+            "freppledb/output/frontend/src/charts/pivot/buffer.js",
+            "freppledb/output/frontend/src/charts/pivot/demand.js",
+            "freppledb/output/frontend/src/charts/pivot/demandForecast.js",
+            "freppledb/output/frontend/src/charts/pivot/operation.js",
+            "freppledb/output/frontend/src/charts/pivot/orderSummary.js",
+            "freppledb/forecast/frontend/src/charts/pivot/forecast.js",
+        ):
+            self.assertTrue(
+                (ROOT / factory).exists(), "missing pivot renderer %s" % factory
+            )
 
-    def test_tree_renderers_cover_the_native_tree_reports(self):
-        keys = self.renderer_keys(
-            "freppledb/common/frontend/src/charts/tree/registry.js"
+    def test_no_central_grid_registry(self):
+        self.assertFalse(
+            (
+                ROOT / "freppledb/common/frontend/src/charts/grid/registry.js"
+            ).exists(),
+            "grid formatters must be owned by app routes, not a central registry",
         )
-        # The calendardetail report has its own screen, the other native
-        # report types are rendered as a tree grid.
-        self.assertEqual(keys, set(SPA_NATIVE_REPORT_TYPES) - {"calendardetail"})
+
+    def test_grid_routes_declare_factories(self):
+        for table, factory in (
+            (
+                "freppledb/output/frontend/src/router.js",
+                "createProblemFormatters",
+            ),
+            (
+                "freppledb/input/frontend/src/router.js",
+                "createDemandFormatters",
+            ),
+            (
+                "freppledb/common/frontend/src/apps/common/router.js",
+                "createUserFormatters",
+            ),
+            (
+                "freppledb/reportmanager/frontend/src/router.js",
+                "createReportFormatters",
+            ),
+        ):
+            source = (ROOT / table).read_text()
+            self.assertIn("formatterFactory", source, table)
+            self.assertIn(factory, source, table)
+        for module in (
+            "freppledb/output/frontend/src/charts/grid/formatters.js",
+            "freppledb/input/frontend/src/charts/grid/formatters.js",
+            "freppledb/common/frontend/src/apps/common/formatters.js",
+            "freppledb/execute/frontend/src/charts/grid/formatters.js",
+            "freppledb/reportmanager/frontend/src/charts/grid/formatters.js",
+        ):
+            self.assertTrue(
+                (ROOT / module).exists(), "missing grid formatters %s" % module
+            )
+
+    def test_backend_registrations_match_contract(self):
+        # The backend declaration of native renderers is populated by
+        # per-app register_spa_renderer calls (common starts empty). This
+        # pins the contract: adding/removing a native report updates both
+        # the owning app's registration and its route factory.
+        import freppledb.common.views
+        import freppledb.execute.views
+        import freppledb.forecast.views
+        import freppledb.input.views
+        import freppledb.output.views
+        import freppledb.reportmanager.views
+        from freppledb.common import report as report_module
+
+        self.assertEqual(
+            set(report_module.SPA_PIVOT_RENDERERS),
+            {
+                "buffer",
+                "resource",
+                "demand",
+                "demand_forecast",
+                "operation",
+                "purchase_order_summary",
+                "distribution_order_summary",
+                "forecast",
+            },
+        )
+        self.assertEqual(
+            set(report_module.SPA_GRID_RENDERERS),
+            {
+                "problem",
+                "demand",
+                "deliveryorder",
+                "userlist",
+                "commentlist",
+                "follower",
+                "execute",
+                "reportlist",
+            },
+        )
+        self.assertEqual(
+            set(report_module.SPA_NATIVE_REPORT_TYPES),
+            {"pegging", "calendardetail", "path"},
+        )
+
+    def test_every_app_registers_its_own_renderers(self):
+        # Common must not name other apps' renderer ids: each registration
+        # call lives in the owning app's views package.
+        ownership = {
+            "freppledb/output/views/__init__.py": [
+                '"pivot"',
+                '"buffer"',
+                '"problem"',
+                '"native"',
+                '"pegging"',
+            ],
+            "freppledb/input/views/__init__.py": [
+                '"grid"',
+                '"demand"',
+                '"native"',
+                '"path"',
+            ],
+            "freppledb/forecast/views.py": ['"pivot"', '"forecast"'],
+            "freppledb/execute/views.py": ['"grid"', '"execute"'],
+            "freppledb/reportmanager/views.py": ['"grid"', '"reportlist"'],
+            "freppledb/common/views.py": ['"grid"', '"userlist"'],
+        }
+        for relpath, markers in ownership.items():
+            source = (ROOT / relpath).read_text()
+            self.assertIn("register_spa_renderer", source, relpath)
+            for marker in markers:
+                self.assertIn(marker, source, "%s: %s" % (relpath, marker))
+
+    def test_no_central_tree_registry(self):
+        self.assertFalse(
+            (
+                ROOT / "freppledb/common/frontend/src/charts/tree/registry.js"
+            ).exists(),
+            "tree renderers must be owned by app routes, not a central registry",
+        )
+
+    def test_tree_routes_declare_factories(self):
+        for table, factory in (
+            (
+                "freppledb/input/frontend/src/router.js",
+                "createPathRenderer",
+            ),
+            (
+                "freppledb/output/frontend/src/router.js",
+                "createPeggingRenderer",
+            ),
+            (
+                "freppledb/forecast/frontend/src/router.js",
+                "createPeggingRenderer",
+            ),
+        ):
+            source = (ROOT / table).read_text()
+            self.assertIn("treeFactory", source, table)
+            self.assertIn(factory, source, table)
+        for module in (
+            "freppledb/input/frontend/src/charts/tree/path.js",
+            "freppledb/output/frontend/src/charts/tree/pegging.js",
+        ):
+            self.assertTrue(
+                (ROOT / module).exists(), "missing tree renderer %s" % module
+            )

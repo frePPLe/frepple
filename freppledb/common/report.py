@@ -599,43 +599,26 @@ class EncodedCSVReader:
         return self
 
 
-# Pivot renderers implemented natively by the SPA.
-# KEEP IN SYNC with freppledb/common/frontend/src/charts/pivot/registry.js
-# (a test asserts the two lists match).
-SPA_PIVOT_RENDERERS = frozenset(
-    {
-        "buffer",
-        "resource",
-        "demand",
-        "demand_forecast",
-        "operation",
-        "purchase_order_summary",
-        "distribution_order_summary",
-        "forecast",
-    }
-)
-
-# Non-grid report types the SPA renders natively without a renderer registry
-# (e.g. "pegging", "path", "calendardetail"). Extended as screens are ported.
-SPA_NATIVE_REPORT_TYPES = frozenset({"pegging", "calendardetail", "path"})
+# Native SPA renderers, populated by per-app registration calls (each app
+# registers the renderer ids of the reports it owns; common itself starts
+# empty). The renderers themselves live in the owning app's frontend tree
+# and are wired via each app router's factory props (the routes are the
+# registry); these sets are the backend's declaration of which ids render
+# natively (used by GridReport.spa_report_type/is_spa_native).
+SPA_PIVOT_RENDERERS = set()
+SPA_GRID_RENDERERS = set()
+SPA_NATIVE_REPORT_TYPES = set()
 
 
-# Grid formatter renderers implemented natively by the SPA. Reports that
-# override the base grid template only to inject extra cell formatters can
-# set ``spa_renderer`` to one of these ids to become native grids.
-# KEEP IN SYNC with freppledb/common/frontend/src/charts/grid/registry.js
-SPA_GRID_RENDERERS = frozenset(
-    {
-        "problem",
-        "demand",
-        "deliveryorder",
-        "userlist",
-        "commentlist",
-        "follower",
-        "execute",
-        "reportlist",
-    }
-)
+def _register_spa_renderer(kind, *ids):
+    if kind == "pivot":
+        SPA_PIVOT_RENDERERS.update(ids)
+    elif kind == "grid":
+        SPA_GRID_RENDERERS.update(ids)
+    elif kind == "native":
+        SPA_NATIVE_REPORT_TYPES.update(ids)
+    else:
+        raise ValueError("unknown spa renderer kind: %s" % kind)
 
 
 class GridReport(View):
@@ -644,6 +627,17 @@ class GridReport(View):
     The parameter values defined here are used as defaults for all reports, but
     can be overwritten.
     """
+
+    @classmethod
+    def register_spa_renderer(cls, kind, *ids):
+        """Register native SPA renderer ids owned by the calling app.
+
+        Each app calls this once per kind from its own views package, e.g.
+        ``GridReport.register_spa_renderer("pivot", "buffer", "resource")``
+        in ``freppledb/output/views/__init__.py``. Common itself registers
+        nothing; the registry starts empty here.
+        """
+        _register_spa_renderer(kind, *ids)
 
     _spa_report_classes = set()
 

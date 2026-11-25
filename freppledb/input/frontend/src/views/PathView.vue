@@ -1,5 +1,5 @@
 <template>
-  <frepple-grid :meta="meta" :origin="origin" :search="search">
+  <frepple-grid :meta="meta" :origin="origin" :search="search" :tree-factory="treeFactory">
     <template #before-table>
       <!-- Force-graph host: owned by Vue via template ref. The path renderer
            scopes to this element (mountRoot) instead of getElementById. -->
@@ -32,6 +32,9 @@ defineProps({
   meta: { type: Object, required: true },
   origin: { type: String, required: true },
   search: { type: String, default: '' },
+  // Owned by the app route that declares this screen (the routes are the
+  // registry): a factory turning options into the D3 path renderer.
+  treeFactory: { type: Function, default: null },
 })
 
 // Template ref owns the D3 force-graph container. FreppleGrid passes its own

@@ -21,7 +21,7 @@
         </button>
       </div>
 
-      <frepple-grid :meta="meta" :origin="origin" :search="search" @grid-data="onGridData"/>
+      <frepple-grid :meta="meta" :origin="origin" :search="search" :formatter-factory="executeFormatters" @grid-data="onGridData"/>
 
       <div class="row" id="tasks">
         <div class="col"><h1>{{ capfirst(t('launch tasks')) }}</h1></div>
@@ -113,7 +113,11 @@
 import {onBeforeUnmount, onMounted, reactive, ref} from 'vue';
 import {apiFetch, capfirst, FreppleGrid, NotFound, t, useReportScreen, useSpaStore} from '@spa';
 import {useExecuteCommands} from '../composables/useExecuteCommands';
+import {createExecuteFormatters} from '../charts/grid/formatters.js';
 import InfoDialog from '@spa/common/components/InfoDialog.vue';
+
+// Cell formatters owned by the execute app (status/log/cancel buttons).
+const executeFormatters = () => createExecuteFormatters();
 
 const store = useSpaStore();
 const {

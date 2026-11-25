@@ -8,7 +8,7 @@
       {{ t('Failed to load this report.') }}
       <a href="" class="text-decoration-underline ms-2" @click.prevent="reload">{{ t('Retry') }}</a>
     </div>
-    <frepple-pivot-grid v-else-if="meta" :meta="meta" :origin="origin" :search="search" />
+    <frepple-pivot-grid v-else-if="meta" :meta="meta" :origin="origin" :search="search" :renderer-factory="rendererFactory" />
   </div>
 </template>
 
@@ -17,6 +17,12 @@ import FrepplePivotGrid from '../components/grid/FrepplePivotGrid.vue'
 import NotFound from './NotFound.vue'
 import { useReportScreen } from '../composables/useReportScreen'
 import { t } from '../i18n'
+
+defineProps({
+  // Owned by the app route that declares this screen (the routes are the
+  // registry): a factory turning renderer options into a D3 pivot renderer.
+  rendererFactory: { type: Function, default: null },
+})
 
 // Cross-tabulation reports, rendered with the D3 chart renderers.
 const { meta, loading, error, isNotFound, reload, origin, search } = useReportScreen(['pivot'])

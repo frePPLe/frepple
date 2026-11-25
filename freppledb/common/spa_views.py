@@ -183,17 +183,19 @@ def _preferences_payload(request):
     return prefs
 
 
-# SPA frontends contributed by each Django app. The shell dynamically imports
-# the ``entry`` module to register the app's routes. Entries must stay in sync
-# with each app's ``frontend/vite.config.js`` ``base`` + ``outDir``.
-SPA_APPS = [
-    {"label": "input", "django_app": "freppledb.input", "entry": "/static/input/spa/router.js", "order": 100},
-    {"label": "output", "django_app": "freppledb.output", "entry": "/static/output/spa/router.js", "order": 200},
-    {"label": "forecast", "django_app": "freppledb.forecast", "entry": "/static/forecast/spa/router.js", "order": 300},
-    {"label": "execute", "django_app": "freppledb.execute", "entry": "/static/execute/spa/router.js", "order": 400},
-    {"label": "executesql", "django_app": "freppledb.executesql", "entry": "/static/executesql/spa/router.js", "order": 500},
-    {"label": "reportmanager", "django_app": "freppledb.reportmanager", "entry": "/static/reportmanager/spa/router.js", "order": 600},
-]
+# SPA frontends are contributed by each Django app through a ``spa.py``
+# descriptor (``SPA_ENTRY`` + ``SPA_ORDER`` next to the app's
+# ``frontend/vite.config.js`` ``base`` + ``outDir``). The shell dynamically
+# imports the ``entry`` module to register the app's routes. Common never
+# names individual apps: get_spa_apps() below aggregates every installed
+# app that ships such a descriptor.
+def _spa_descriptor(django_app):
+    try:
+        from importlib import import_module as _import_module
+
+        return _import_module("%s.spa" % django_app)
+    except ImportError:
+        return None
 
 
 def get_spa_apps(request=None):
@@ -202,15 +204,42 @@ def get_spa_apps(request=None):
     Uninstalled (optional and not enabled) apps have no static files, so
     requesting their ``router.js`` 404s as HTML and dynamic ``import()``
     fails with a MIME-type error. Filtering here prevents the request.
+    Per-app visibility (e.g. executesql is superuser-only) is decided by
+    the app's own ``spa_visible_to_user`` hook, not here.
     """
     installed = set(getattr(settings, "INSTALLED_APPS", []))
-    apps = [a for a in SPA_APPS if a["django_app"] in installed]
+    apps = []
+    for django_app in sorted(installed):
+        if not django_app.startswith("freppledb."):
+            continue
+        mod = _spa_descriptor(django_app)
+        if mod is None:
+            continue
+        entry = getattr(mod, "SPA_ENTRY", None)
+        if not entry:
+            continue
+        label = entry.strip("/").split("/")[1] if "/" in entry.strip("/") else django_app.rsplit(".", 1)[-1]
+        apps.append(
+            {
+                "label": label,
+                "django_app": getattr(mod, "SPA_DJANGO_APP", django_app),
+                "entry": entry,
+                "order": getattr(mod, "SPA_ORDER", 0),
+            }
+        )
     if request is not None:
         try:
-            if not getattr(request.user, "is_superuser", False):
-                apps = [a for a in apps if a["label"] != "executesql"]
+            user = getattr(request, "user", None)
+            filtered = []
+            for a in apps:
+                mod = _spa_descriptor(a["django_app"])
+                visible = getattr(mod, "spa_visible_to_user", None) if mod else None
+                if visible is None or visible(user):
+                    filtered.append(a)
+            apps = filtered
         except Exception:
             pass
+    apps.sort(key=lambda a: (a["order"], a["label"]))
     return apps
 
 

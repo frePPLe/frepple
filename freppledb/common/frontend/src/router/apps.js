@@ -1,11 +1,12 @@
-export const FALLBACK_SPA_APPS = [
-  { label: 'input', entry: '/static/input/spa/router.js', order: 100 },
-  { label: 'output', entry: '/static/output/spa/router.js', order: 200 },
-  { label: 'forecast', entry: '/static/forecast/spa/router.js', order: 300 },
-  { label: 'execute', entry: '/static/execute/spa/router.js', order: 400 },
-  { label: 'executesql', entry: '/static/executesql/spa/router.js', order: 500 },
-  { label: 'reportmanager', entry: '/static/reportmanager/spa/router.js', order: 600 },
-]
+/*
+ * Dynamically imported per-app route tables.
+ *
+ * The server is the source of truth: bootstrap advertises every installed
+ * app that ships an SPA frontend (see each app's spa.py descriptor,
+ * aggregated by get_spa_apps()). Common never names individual apps here.
+ * A URL that no app declares does not exist in the SPA and is answered
+ * with a 404 page.
+ */
 
 async function entryExists(entry) {
   try {
@@ -22,9 +23,38 @@ async function entryExists(entry) {
   }
 }
 
+const injectedStyles = new Set()
+
+function styleUrlFor(entry) {
+  return typeof entry === 'string' && entry.endsWith('/router.js')
+    ? entry.slice(0, -'router.js'.length) + 'style.css'
+    : null
+}
+
+// Per-app stylesheets: each app build emits a style.css next to its
+// router.js (see the app's frontend/vite.config.js). Inject it once so app
+// specific styles (e.g. output's pivot cell colors) load with the app and
+// common never bundles them.
+async function ensureAppStyles(app, debug) {
+  const url = app && styleUrlFor(app.entry)
+  if (!url || injectedStyles.has(url)) return
+  try {
+    const exists = await entryExists(url)
+    if (!exists) return
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
+    link.href = url
+    link.dataset.spaApp = app.label || ''
+    document.head.appendChild(link)
+    injectedStyles.add(url)
+  } catch (e) {
+    if (debug) console.debug('Skipping unloadable SPA app styles', app.label, e)
+  }
+}
+
 export async function loadAppRoutes(apps, options = {}) {
   const routes = []
-  const list = Array.isArray(apps) && apps.length ? apps : FALLBACK_SPA_APPS
+  const list = Array.isArray(apps) ? apps : []
   const debug = !!options.debug
   for (const app of [...list].sort((a, b) => (a.order || 0) - (b.order || 0))) {
     if (!app || !app.entry) continue
@@ -34,6 +64,7 @@ export async function loadAppRoutes(apps, options = {}) {
         if (debug) console.debug('Skipping missing SPA app router', app.label, app.entry)
         continue
       }
+      await ensureAppStyles(app, debug)
       const mod = await import(/* @vite-ignore */ app.entry)
       const appRoutes = (mod && (mod.routes || (mod.default && mod.default.routes))) || []
       for (const r of appRoutes) {

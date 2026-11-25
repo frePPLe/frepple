@@ -3,7 +3,7 @@ import {
   resolveTargets,
   measureSingle,
   measureWidth,
-} from "../../../../../common/frontend/src/d3/scoped.js";
+} from "@spa/d3/scoped.js";
 import {
   cap,
   fmt,
@@ -13,7 +13,7 @@ import {
   pivotUpdate,
   pivotDestroy,
   pivotSetMode,
-} from "../../../../../common/frontend/src/charts/pivot/shared.js";
+} from "@spa/charts/pivot/shared.js";
 import { standardSingleSize } from "./helpers.js";
 /*
  * Demand pivot renderer (no forecast).

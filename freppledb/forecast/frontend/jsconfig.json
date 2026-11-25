@@ -1,7 +1,10 @@
 {
   "compilerOptions": {
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@forecast/*": ["./src/*"],
+      "@spa/*": ["../../common/frontend/src/*"],
+      "@common/*": ["../../common/frontend/src/common/*"]
     }
   },
   "exclude": ["node_modules", "dist"]

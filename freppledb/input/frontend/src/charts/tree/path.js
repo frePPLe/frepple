@@ -1,6 +1,6 @@
 import {
   clearScopedSvgs,
-} from '../../../../../common/frontend/src/d3/scoped.js'
+} from '@spa/d3/scoped.js'
 /*
  * Supply path / where-used renderer.
  *

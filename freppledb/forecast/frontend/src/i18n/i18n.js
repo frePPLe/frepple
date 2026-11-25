@@ -22,7 +22,7 @@
  */
 
 import messages from '@intlify/unplugin-vue-i18n/messages'
-import { createSharedI18n } from '../../../../common/frontend/src/common/vueI18n.js'
+import { createSharedI18n } from '@spa/common/vueI18n.js'
 
 // Create i18n instance - shared options live in common (see createSharedI18n);
 // messages resolve per-widget via this app's VueI18nPlugin include.

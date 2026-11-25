@@ -3,7 +3,7 @@ import {
   resolveTargets,
   measureSingle,
   measureWidth,
-} from '../../../../../common/frontend/src/d3/scoped.js'
+} from '@spa/d3/scoped.js'
 import {
   fmt,
   esc,
@@ -12,7 +12,7 @@ import {
   pivotUpdate,
   pivotDestroy,
   pivotSetMode,
-} from '../../../../../common/frontend/src/charts/pivot/shared.js'
+} from '@spa/charts/pivot/shared.js'
 import { caret } from './helpers.js'
 /*
  * Inventory (buffer) pivot renderer.

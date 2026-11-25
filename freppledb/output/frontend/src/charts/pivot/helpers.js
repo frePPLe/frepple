@@ -3,7 +3,7 @@
  *
  * caret and the detail-mode sizing presets are currently consumed only
  * by output renderers, so they live here — not in the shared pivot
- * module (see common/frontend/src/charts/pivot/shared.js), which is
+ * module (@spa/charts/pivot/shared.js), which is
  * reserved for helpers used by multiple apps. Promote them there if a
  * second app ever needs them.
  */

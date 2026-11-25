@@ -26,6 +26,7 @@ export default defineConfig({
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
       '@spa': fileURLToPath(new URL('../../common/frontend/src', import.meta.url)),
+      '@common': fileURLToPath(new URL('../../common/frontend/src/common', import.meta.url)),
       '@output': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },

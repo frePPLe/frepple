@@ -7,6 +7,7 @@ import { useSpaStore } from './stores/spaStore'
 import { onJsonResponse } from './api/client'
 import { installRequestRewriter } from './interceptRequests'
 import { tooltip } from '@common/directives/tooltip.js'
+import { t, capfirst } from './i18n'
 import './assets/spa.css'
 
 installRequestRewriter()
@@ -38,6 +39,16 @@ async function start() {
   }
 
   createSpaRouter(spa).then((router) => {
+    // Keep the breadcrumb trail in sync with navigation, matching the legacy
+    // server-rendered crumbs tag: dedup by title, move to end, cap at MAX_CRUMBS,
+    // never add home, and never clear the trail when visiting home.
+    router.afterEach((to) => {
+      if (to.meta?.public || to.meta?.reportKey) return
+      if (to.name === 'cockpit' || to.path === '/') return
+      if (to.meta?.crumb) {
+        spa.pushCrumb(capfirst(t(to.meta.crumb)), to.fullPath)
+      }
+    })
     app.use(router)
     router.isReady().then(() => app.mount('#spa-app')).catch((e) => console.error('router ready failed', e))
   }).catch((e) => console.error('createSpaRouter failed', e))

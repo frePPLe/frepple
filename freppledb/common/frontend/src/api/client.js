@@ -80,6 +80,16 @@ export async function apiFetch(path, options = {}, store = null) {
     // X-Login-URL header when present, else reload so a full navigation
     // lets the server 302 to login with the correct ?next=<page>.
     const target = response.headers.get('X-Login-URL')
+    const current = window.location.pathname + window.location.search
+    const isLoginPath = (p) => (p || '').startsWith('/data/login/')
+    const targetUrl = target ? new URL(target, window.location.origin) : null
+    const targetPath = targetUrl ? (targetUrl.pathname + targetUrl.search) : null
+    if (isLoginPath(window.location.pathname) && (!targetPath || isLoginPath(targetUrl.pathname))) {
+      throw new Error('Session expired')
+    }
+    if (targetPath && targetPath === current) {
+      throw new Error('Session expired')
+    }
     if (target) window.location.href = target
     else window.location.reload()
     throw new Error('Session expired')
@@ -98,6 +108,11 @@ export async function apiFetch(path, options = {}, store = null) {
     const error = new Error(`Request failed (${response.status})`)
     error.status = response.status
     error.detail = detail
+    try {
+      error.data = JSON.parse(detail)
+    } catch {
+      /* not JSON */
+    }
     throw error
   }
 

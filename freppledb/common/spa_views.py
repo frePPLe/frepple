@@ -243,11 +243,61 @@ def get_spa_apps(request=None):
     return apps
 
 
-@login_required
 def bootstrap_view(request):
     db = getattr(request, "database", DEFAULT_DB_ALIAS)
+    user = getattr(request, "user", None)
+    authenticated = bool(user and user.is_authenticated)
+    if not authenticated:
+        payload = {
+            "user": {
+                "id": None,
+                "username": "",
+                "first_name": "",
+                "last_name": "",
+                "email": "",
+                "avatar": "",
+                "is_staff": False,
+                "is_superuser": False,
+                "is_authenticated": False,
+                "language": "auto",
+                "theme": getattr(request, "theme", settings.DEFAULT_THEME),
+                "pagesize": getattr(request, "pagesize", settings.DEFAULT_PAGESIZE),
+                "default_scenario": None,
+            },
+            "scenario": {"current": {}, "available": []},
+            "ui": {
+                "theme": getattr(request, "theme", settings.DEFAULT_THEME),
+                "themes": list(settings.THEMES),
+                "language": getattr(request, "LANGUAGE_CODE", settings.LANGUAGE_CODE),
+                "languages": _languages(),
+                "version": __version__,
+                "branding": settings.BRANDING,
+                "dateformat": getattr(settings, "DATE_FORMAT_JS", "yy-mm-dd"),
+                "datetimeformat": getattr(
+                    settings, "DATETIME_FORMAT_JS", "yy-mm-dd HH:MM:SS"
+                ),
+                "pagesize": getattr(request, "pagesize", settings.DEFAULT_PAGESIZE),
+                "debug": bool(settings.DEBUG),
+                "debug_js": bool(getattr(request, "debug_js", False)),
+            },
+            "menu": [],
+            "menu_version": get_menu_version(db),
+            "prefix": getattr(request, "prefix", "") or "",
+            "database": db,
+            "webservice": {"proxied": True, "port": None, "token": None, "database": db},
+            "horizon": {"buckets": [], "user": {}},
+            "unread_messages": 0,
+            "messages": _flash_messages(request),
+            "preferences": {},
+            "spa_apps": [],
+            "public": True,
+        }
+        response = JsonResponse(payload)
+        response[MENU_VERSION_HEADER] = str(payload["menu_version"])
+        return response
+
     payload = {
-        "user": _user_payload(request),
+        "user": {**_user_payload(request), "is_authenticated": True},
         "scenario": _scenario_payload(request),
         "ui": {
             "theme": getattr(request, "theme", settings.DEFAULT_THEME),
@@ -274,6 +324,7 @@ def bootstrap_view(request):
         "messages": _flash_messages(request),
         "preferences": _preferences_payload(request),
         "spa_apps": get_spa_apps(request),
+        "public": False,
     }
     response = JsonResponse(payload)
     response[MENU_VERSION_HEADER] = str(payload["menu_version"])
@@ -798,6 +849,23 @@ def shell_view(request, subpath=None):
             "debug": bool(settings.DEBUG),
             "version": __version__,
             "menu_version": get_menu_version(db),
+            "public_shell": False,
+        },
+    )
+
+
+def public_shell_view(request, subpath=None):
+    db = getattr(request, "database", DEFAULT_DB_ALIAS)
+    return render(
+        request,
+        "spa/shell.html",
+        {
+            "theme": getattr(request, "theme", settings.DEFAULT_THEME),
+            "shell_base": f"{getattr(request, 'prefix', '') or ''}",
+            "debug": bool(settings.DEBUG),
+            "version": __version__,
+            "menu_version": get_menu_version(db),
+            "public_shell": True,
         },
     )
 

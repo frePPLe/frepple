@@ -24,9 +24,10 @@
 Screenshot parity test between the legacy AngularJS operationplan calendar
 and the native Vue calendar.
 
-The legacy implementation is the reference and must not change; this test
-renders both calendars with the same fixture and compares the `#calendar`
-region pixel by pixel.
+The legacy server-rendered implementation is the reference; it remains
+reachable with ``?_server=1`` while the SPA is the default. This test renders
+both calendars with the same fixture and compares the `#calendar` region pixel
+by pixel.
 
 Run with:
     ./frepplectl.py test freppledb.common.tests.test_calendar_parity --keepdb -v 2
@@ -108,7 +109,7 @@ class CalendarParityTest(PlaywrightTest):
     def _assert_parity(self, mode, group_index=None):
         suffix = "" if group_index is None else "-grouped"
         angular = self._capture(
-            f"/data/input/{self.report}/?mode={mode}",
+            f"/data/input/{self.report}/?mode={mode}&_server=1",
             f"angular-{self.report}-{mode}{suffix}.png",
             group_index,
         )

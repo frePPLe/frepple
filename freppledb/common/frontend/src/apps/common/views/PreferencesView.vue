@@ -370,8 +370,20 @@ async function savePassword() {
     password.value = { cur_password: '', new_password1: '', new_password2: '' }
     markSaved()
   } catch (e) {
-    const detail = String((e && e.detail) || '')
-    passwordError.value = detail || 'Save failed'
+    let errors = e?.data?.errors
+    if (!errors) {
+      try {
+        errors = JSON.parse(e?.detail || '').errors
+      } catch {
+        /* not a JSON error payload */
+      }
+    }
+    if (errors && (errors.cur_password || errors.new_password1 || errors.new_password2 || errors.__all__)) {
+      passwordError.value =
+        errors.cur_password || errors.new_password1 || errors.new_password2 || errors.__all__ || 'Save failed'
+    } else {
+      passwordError.value = e?.message || 'Save failed'
+    }
   } finally {
     passwordSaving.value = false
   }

@@ -27,6 +27,12 @@ import { useOperationplansStore } from '@input/stores/operationplansStore.js';
 import { appConfig } from '@input/config.js';
 import { numberFormat, dateTimeFormat, adminEscape, dateFormat } from '@common/utils.js';
 import { computed, defineComponent, ref, watch } from "vue";
+import kanbanCardTemplate from './kanbanCardTemplate.html?raw';
+
+if (typeof window !== 'undefined' && !window.kanban_card_template) {
+  window.kanban_card_template = kanbanCardTemplate;
+  window.kanban_card_template_promise = Promise.resolve(kanbanCardTemplate);
+}
 
 export default defineComponent({
   name: 'KanbanCard',
@@ -212,10 +218,8 @@ export default defineComponent({
   `,
   computed: {
     innerComponent() {
-      if (!window.kanban_card_template) {
-        console.warn('Kanban card template is not loaded, rendering empty cards');
-      }
-      const template = window.kanban_card_template || '<div v-if="false"></div>';
+      if (!window.kanban_card_template) window.kanban_card_template = kanbanCardTemplate;
+      const template = kanbanCardTemplate;
       return defineComponent({
         props: [
           'opplan', 'opplan_index', 'urlPrefix', 'ttt', 'store', 'mode',

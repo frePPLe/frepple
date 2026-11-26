@@ -93,6 +93,26 @@ export const useSpaStore = defineStore('spa', {
         this.loaded = true
         return data
       } catch (error) {
+        if (error && error.status === 401) {
+          this.apply({
+            user: { is_authenticated: false, is_staff: false, is_superuser: false },
+            scenario: { current: {}, available: [] },
+            ui: this.ui || {},
+            menu: [],
+            menu_version: 0,
+            prefix: this.prefix || '',
+            database: this.database || 'default',
+            webservice: { proxied: true, port: null, token: null },
+            horizon: { buckets: [], user: {} },
+            unread_messages: 0,
+            messages: [],
+            preferences: {},
+            spa_apps: [],
+            public: true,
+          })
+          this.loaded = true
+          return null
+        }
         this.error = error
         throw error
       } finally {

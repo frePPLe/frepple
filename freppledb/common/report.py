@@ -776,19 +776,11 @@ class GridReport(View):
         if report_type == "pivot":
             return getattr(cls, "renderer", None) in SPA_PIVOT_RENDERERS
         if report_type == "operationplan":
-            # Table and kanban render natively in the SPA, so plain browser
-            # visits serve the shell. Calendar modes stay
-            # server-rendered with the legacy AngularJS template on plain
-            # (non-SPA) paths; the SPA shell consumes ?format=meta and
-            # renders its native Vue calendar. Explicit ?mode=gantt requests
-            # are rejected with Http404("Invalid mode") before reaching this
-            # classification.
-            return mode not in (
-                "calendarday",
-                "calendarweek",
-                "calendarmonth",
-                "gantt",
-            )
+            # Table, kanban and calendar modes render natively in the SPA.
+            # Explicit ?mode=gantt requests are rejected with
+            # Http404("Invalid mode") before reaching this classification;
+            # the guard is kept here as defense in depth.
+            return mode != "gantt"
         return report_type in SPA_NATIVE_REPORT_TYPES
 
     @classmethod

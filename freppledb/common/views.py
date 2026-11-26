@@ -678,6 +678,26 @@ def userSettings(request):
 
 
 def login(request, extra_context=None):
+    is_xhr = request.headers.get("x-requested-with") == "XMLHttpRequest"
+    if request.method == "GET" and not is_xhr:
+        from freppledb.common.spa_views import public_shell_view
+
+        return public_shell_view(request)
+    if request.method == "GET" and is_xhr:
+        recommend_reset = False
+        try:
+            from freppledb.common.templatetags import checkPassword
+
+            recommend_reset = bool(checkPassword("admin", "admin"))
+        except Exception:
+            pass
+        return JsonResponse(
+            {
+                "next": request.GET.get("next", "/"),
+                "session_cookie_age": bool(settings.SESSION_COOKIE_AGE),
+                "recommend_reset": recommend_reset,
+            }
+        )
     response = data_site.login(request, extra_context)
     if "remember_me" in request.POST and settings.SESSION_COOKIE_AGE:
         request.session.set_expiry(settings.SESSION_COOKIE_AGE)
@@ -695,7 +715,12 @@ def login(request, extra_context=None):
             sc = sorted(request.user.databases)[0]
         if sc:
             # Automatically switch to a non-default scenario
-            return HttpResponseRedirect(f"/{sc}/" if sc != DEFAULT_DB_ALIAS else "/")
+            response = HttpResponseRedirect(f"/{sc}/" if sc != DEFAULT_DB_ALIAS else "/")
+    if is_xhr:
+        if isinstance(response, HttpResponseRedirect):
+            return JsonResponse({"ok": True, "redirect": response.url})
+        # Try to extract form errors from rendered login page? Best-effort.
+        return JsonResponse({"ok": False, "errors": ["Invalid username or password"]}, status=400)
     return response
 
 

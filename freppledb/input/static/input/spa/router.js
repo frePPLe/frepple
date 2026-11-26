@@ -1,19 +1,19 @@
-import { reactive as oo, ref as me, toValue as yn, computed as _e, openBlock as v, createElementBlock as _, normalizeClass as Fe, Fragment as Ce, toDisplayString as H, createCommentVNode as te, normalizeStyle as ut, createElementVNode as d, createTextVNode as ae, renderList as Be, withModifiers as Ae, createVNode as ze, unref as C, watch as bn, onMounted as En, onBeforeUnmount as On, withDirectives as Pe, vShow as zn, nextTick as ao, resolveDirective as io, withCtx as Qt, createBlock as tt, createStaticVNode as so, vModelText as Et, vModelCheckbox as lo, createSlots as uo, renderSlot as co, normalizeProps as po, guardReactiveProps as fo } from "vue";
+import { reactive as oo, ref as me, toValue as yn, computed as xe, openBlock as v, createElementBlock as x, normalizeClass as Fe, Fragment as Ce, toDisplayString as H, createCommentVNode as te, normalizeStyle as ut, createElementVNode as d, createTextVNode as ae, renderList as Be, withModifiers as Ae, createVNode as ze, unref as C, watch as bn, onMounted as En, onBeforeUnmount as On, withDirectives as Pe, vShow as zn, nextTick as ao, resolveDirective as io, withCtx as Qt, createBlock as tt, createStaticVNode as so, vModelText as Et, vModelCheckbox as lo, createSlots as uo, renderSlot as co, normalizeProps as po, guardReactiveProps as fo } from "vue";
 import { useRoute as mo } from "vue-router";
-import { callWidget as Wn, publishPreferences as ho, t as K, useSpaStore as wr, DetailHeader as go, capfirst as xe, useReportScreen as Rn, NotFound as Dn, clearScopedSvgs as Mt, useD3Chart as wo, FreppleGrid as yr, apiFetch as Vn, GridReportView as yo } from "@spa";
-const bo = "operationplan:mount-request", vo = "operationplan:mounted", ko = "operationplan:unmount-request", xo = "operationplan:unmounted", kt = oo({
+import { callWidget as Wn, publishPreferences as ho, t as K, useSpaStore as wr, DetailHeader as go, capfirst as _e, useReportScreen as Rn, NotFound as Dn, clearScopedSvgs as Mt, useD3Chart as wo, FreppleGrid as yr, apiFetch as Vn, GridReportView as yo } from "@spa";
+const bo = "operationplan:mount-request", vo = "operationplan:mounted", ko = "operationplan:unmount-request", _o = "operationplan:unmounted", kt = oo({
   dirty: {}
 });
 function Ot(e) {
   return String(e).padStart(2, "0");
 }
-function _o(e) {
+function xo(e) {
   const t = e instanceof Date ? e : new Date(e);
   return `${t.getFullYear()}-${Ot(t.getMonth() + 1)}-${Ot(t.getDate())} ${Ot(t.getHours())}:${Ot(t.getMinutes())}:${Ot(t.getSeconds())}`;
 }
 function So(e, t, n, r = {}) {
   if (!e || !t) return;
-  const o = n instanceof Date ? _o(n) : n, a = kt.dirty[e] || { id: e };
+  const o = n instanceof Date ? xo(n) : n, a = kt.dirty[e] || { id: e };
   r.hasOperationplanReference && (a.operationplan__reference = e), a[t] = o, kt.dirty[e] = a;
 }
 function Gn() {
@@ -47,7 +47,7 @@ function Co({ meta: e, origin: t, store: n, t: r }) {
   let o = "table";
   const a = me("table");
   let i = "duration", s = "asc", l = null, g = null, f = !1;
-  const x = me("idle"), E = me(null), D = me(null);
+  const _ = me("idle"), E = me(null), D = me(null);
   let A = 0;
   const b = e.extra && e.extra.proxied ? `/svc/${n.database}/` : `${location.protocol}//${e.extra && e.extra.port}/`, B = e.extra && e.extra.token || "";
   let k = e.filters || void 0, $ = k;
@@ -84,7 +84,7 @@ function Co({ meta: e, origin: t, store: n, t: r }) {
   let pe = [];
   function se(u, T) {
     const y = document.getElementById("app"), M = { detail: T };
-    if (x.value === "ready" && y) {
+    if (_.value === "ready" && y) {
       y.dispatchEvent(new CustomEvent(u, M));
       return;
     }
@@ -310,26 +310,26 @@ function Co({ meta: e, origin: t, store: n, t: r }) {
     u("#grid").jqGrid(ge()), U.frozenColumns > 0 && u("#grid").jqGrid("setFrozenColumns"), ie && u("th").bindFirst("click", window.upload.validateSort), e.filters && window.grid.getFilterGroup(u("#grid"), e.filters, !0, u("#curfilter")), u("#grid").jqGrid("setGridParam", { singleSelectClickMode: "selectonly" });
   }
   function Me() {
-    return window.kanban_card_template_promise = fetch(`${n.prefix}/input/kanbancard.html/`, {
+    return window.kanban_card_template ? (window.kanban_card_template_promise = Promise.resolve(window.kanban_card_template), window.kanban_card_template_promise) : (window.kanban_card_template_promise = fetch(`${n.prefix}/input/kanbancard.html/`, {
       credentials: "same-origin"
     }).then((u) => u.ok ? u.text() : "").then((u) => {
       const T = u.replace(/\{%\s*verbatim\s*%\}/g, "").replace(/\{%\s*endverbatim\s*%\}/g, "");
       return window.kanban_card_template = T, T;
-    }).catch(() => ""), window.kanban_card_template_promise;
+    }).catch(() => ""), window.kanban_card_template_promise);
   }
   async function Z() {
     const u = window.jQuery;
     if (f || !u) return;
     f = !0;
     const T = ++A;
-    ce(), await Me(), x.value = "loading", E.value = null;
+    ce(), await Me(), _.value = "loading", E.value = null;
     try {
       await Promise.all(
         Ro.map((y) => Do(y.src, y.module))
       );
     } catch (y) {
       if (T !== A) return;
-      x.value = "error", E.value = y && y.message || String(y), f = !1;
+      _.value = "error", E.value = y && y.message || String(y), f = !1;
       return;
     }
     if (T === A) {
@@ -337,11 +337,11 @@ function Co({ meta: e, origin: t, store: n, t: r }) {
         await Wn(bo, vo, { target: document.getElementById("app") });
       } catch (y) {
         if (T !== A) return;
-        x.value = "error", E.value = y && y.message || "Detail panel failed to load", f = !1;
+        _.value = "error", E.value = y && y.message || "Detail panel failed to load", f = !1;
         return;
       }
       if (T === A) {
-        if (x.value = "ready", E.value = null, re(), $e(), window.preferences && window.preferences.height) {
+        if (_.value = "ready", E.value = null, re(), $e(), window.preferences && window.preferences.height) {
           const y = Math.max(150, Math.floor(window.preferences.height));
           u("#content-main").css("height", y + "px"), D.value = y, setTimeout(de, 100);
         } else
@@ -420,10 +420,10 @@ function Co({ meta: e, origin: t, store: n, t: r }) {
   }
   async function N() {
     const u = window.jQuery;
-    if (++A, x.value = "idle", pe = [], !!u) {
+    if (++A, _.value = "idle", pe = [], !!u) {
       window.removeEventListener("resize", m), clearTimeout(g);
       try {
-        await Wn(ko, xo, {}, 2e3);
+        await Wn(ko, _o, {}, 2e3);
       } catch {
       }
       try {
@@ -441,14 +441,14 @@ function Co({ meta: e, origin: t, store: n, t: r }) {
       window.extraPreference && delete window.extraPreference, window.extraSearchUpdate && delete window.extraSearchUpdate, window.setHeights && delete window.setHeights, window.reportkey = void 0, f = !1;
     }
   }
-  return { init: Z, destroy: N, mode: a, editable: ie, getDirtyData: he, widgetStatus: x, widgetError: E, contentHeight: D };
+  return { init: Z, destroy: N, mode: a, editable: ie, getDirtyData: he, widgetStatus: _, widgetError: E, contentHeight: D };
 }
 function br(e, t) {
   return function() {
     return e.apply(t, arguments);
   };
 }
-const { toString: To } = Object.prototype, { getPrototypeOf: st } = Object, { iterator: At, toStringTag: vr } = Symbol, Tt = (({ hasOwnProperty: e }) => (t, n) => e.call(t, n))(Object.prototype), kr = (e) => typeof e == "string" && (e === "__proto__" || e === "constructor" || e === "prototype"), xr = (e, t, n) => e === Object.prototype || !n && t === null, Po = (e) => {
+const { toString: To } = Object.prototype, { getPrototypeOf: st } = Object, { iterator: At, toStringTag: vr } = Symbol, Tt = (({ hasOwnProperty: e }) => (t, n) => e.call(t, n))(Object.prototype), kr = (e) => typeof e == "string" && (e === "__proto__" || e === "constructor" || e === "prototype"), _r = (e, t, n) => e === Object.prototype || !n && t === null, Po = (e) => {
   if (!Object.isExtensible(e))
     return !1;
   const t = Object.getOwnPropertyNames(e);
@@ -466,7 +466,7 @@ const { toString: To } = Object.prototype, { getPrototypeOf: st } = Object, { it
       return !1;
     r.push(n);
     const o = st(n);
-    if (xr(n, o, n === e))
+    if (_r(n, o, n === e))
       return !1;
     if (Tt(n, t))
       return !0;
@@ -484,7 +484,7 @@ const { toString: To } = Object.prototype, { getPrototypeOf: st } = Object, { it
   for (; a != null && o.indexOf(a) === -1; ) {
     o.push(a);
     const i = a === e ? t : st(a);
-    if (xr(a, i, a === e))
+    if (_r(a, i, a === e))
       break;
     const s = Object.getOwnPropertyNames(a);
     Object.getOwnPropertySymbols && s.push(...Object.getOwnPropertySymbols(a));
@@ -497,16 +497,16 @@ const { toString: To } = Object.prototype, { getPrototypeOf: st } = Object, { it
   const n = To.call(t);
   return e[n] || (e[n] = n.slice(8, -1).toLowerCase());
 })(/* @__PURE__ */ Object.create(null)), et = (e) => (e = e.toLowerCase(), (t) => Cn(t) === e), Jt = (e) => (t) => typeof t === e, { isArray: ft } = Array, mt = Jt("undefined");
-function xt(e) {
+function _t(e) {
   return e !== null && !mt(e) && e.constructor !== null && !mt(e.constructor) && Je(e.constructor.isBuffer) && e.constructor.isBuffer(e);
 }
-const _r = et("ArrayBuffer");
+const xr = et("ArrayBuffer");
 function Lo(e) {
   let t;
-  return typeof ArrayBuffer < "u" && ArrayBuffer.isView ? t = ArrayBuffer.isView(e) : t = e && e.buffer && _r(e.buffer), t;
+  return typeof ArrayBuffer < "u" && ArrayBuffer.isView ? t = ArrayBuffer.isView(e) : t = e && e.buffer && xr(e.buffer), t;
 }
-const Fo = Jt("string"), Je = Jt("function"), Sr = Jt("number"), _t = (e) => e !== null && typeof e == "object", No = (e) => e === !0 || e === !1, qt = (e) => {
-  if (!_t(e))
+const Fo = Jt("string"), Je = Jt("function"), Sr = Jt("number"), xt = (e) => e !== null && typeof e == "object", No = (e) => e === !0 || e === !1, qt = (e) => {
+  if (!xt(e))
     return !1;
   const t = st(e);
   return (t === null || t === Object.prototype || st(t) === null) && // Treat safe own/inherited Symbol.toStringTag or Symbol.iterator members as
@@ -514,14 +514,14 @@ const Fo = Jt("string"), Je = Jt("function"), Sr = Jt("number"), _t = (e) => e !
   // only through shared or terminal prototype boundaries.
   !Pt(e, vr) && !Pt(e, At);
 }, jo = (e) => {
-  if (!_t(e) || xt(e))
+  if (!xt(e) || _t(e))
     return !1;
   try {
     return Object.keys(e).length === 0 && Object.getPrototypeOf(e) === Object.prototype;
   } catch {
     return !1;
   }
-}, Mo = et("Date"), Bo = et("File"), Uo = (e) => !!(e && typeof e.uri < "u"), qo = (e) => e && typeof e.getParts < "u", Io = et("Blob"), Ho = et("FileList"), zo = et("Set"), Wo = (e) => _t(e) && Je(e.pipe);
+}, Mo = et("Date"), Bo = et("File"), Uo = (e) => !!(e && typeof e.uri < "u"), qo = (e) => e && typeof e.getParts < "u", Io = et("Blob"), Ho = et("FileList"), zo = et("Set"), Wo = (e) => xt(e) && Je(e.pipe);
 function Vo() {
   return typeof globalThis < "u" ? globalThis : typeof self < "u" ? self : typeof window < "u" ? window : typeof global < "u" ? global : {};
 }
@@ -547,7 +547,7 @@ function $t(e, t, { allOwnKeys: n = !1 } = {}) {
     for (r = 0, o = e.length; r < o; r++)
       t.call(null, e[r], r, e);
   else {
-    if (xt(e))
+    if (_t(e))
       return;
     const a = n ? Object.getOwnPropertyNames(e) : Object.keys(e), i = a.length;
     let s;
@@ -556,7 +556,7 @@ function $t(e, t, { allOwnKeys: n = !1 } = {}) {
   }
 }
 function Er(e, t) {
-  if (xt(e))
+  if (_t(e))
     return null;
   t = t.toLowerCase();
   const n = Object.keys(e);
@@ -576,7 +576,7 @@ function vn(...e) {
   };
   for (let a = 0, i = e.length; a < i; a++) {
     const s = e[a];
-    if (!s || xt(s) || ($t(s, o), typeof s != "object" || ft(s)))
+    if (!s || _t(s) || ($t(s, o), typeof s != "object" || ft(s)))
       continue;
     const l = Object.getOwnPropertySymbols(s);
     for (let g = 0; g < l.length; g++) {
@@ -690,10 +690,10 @@ function wa(e) {
 }
 const ya = (e) => {
   const t = /* @__PURE__ */ new WeakSet(), n = (r) => {
-    if (_t(r)) {
+    if (xt(r)) {
       if (t.has(r))
         return;
-      if (xt(r))
+      if (_t(r))
         return r;
       if (!("toJSON" in r)) {
         t.add(r);
@@ -715,7 +715,7 @@ const ya = (e) => {
     return r;
   };
   return n(e);
-}, ba = et("AsyncFunction"), va = (e) => e && (_t(e) || Je(e)) && Je(e.then) && Je(e.catch), Dr = ((e, t) => e ? setImmediate : t ? ((n, r) => (ct.addEventListener(
+}, ba = et("AsyncFunction"), va = (e) => e && (xt(e) || Je(e)) && Je(e.then) && Je(e.catch), Dr = ((e, t) => e ? setImmediate : t ? ((n, r) => (ct.addEventListener(
   "message",
   ({ source: o, data: a }) => {
     o === ct && a === n && r.length && r.shift()();
@@ -723,16 +723,16 @@ const ya = (e) => {
   !1
 ), (o) => {
   r.push(o), ct.postMessage(n, "*");
-}))(`axios@${Math.random()}`, []) : (n) => setTimeout(n))(typeof setImmediate == "function", Je(ct.postMessage)), ka = typeof queueMicrotask < "u" ? queueMicrotask.bind(ct) : typeof process < "u" && process.nextTick || Dr, Cr = (e) => e != null && Je(e[At]), xa = (e) => e != null && Pt(e, At) && Cr(e), c = {
+}))(`axios@${Math.random()}`, []) : (n) => setTimeout(n))(typeof setImmediate == "function", Je(ct.postMessage)), ka = typeof queueMicrotask < "u" ? queueMicrotask.bind(ct) : typeof process < "u" && process.nextTick || Dr, Cr = (e) => e != null && Je(e[At]), _a = (e) => e != null && Pt(e, At) && Cr(e), c = {
   isArray: ft,
-  isArrayBuffer: _r,
-  isBuffer: xt,
+  isArrayBuffer: xr,
+  isBuffer: _t,
   isFormData: Go,
   isArrayBufferView: Lo,
   isString: Fo,
   isNumber: Sr,
   isBoolean: No,
-  isObject: _t,
+  isObject: xt,
   isPlainObject: qt,
   isEmptyObject: jo,
   isReadableStream: Qo,
@@ -787,8 +787,8 @@ const ya = (e) => {
   setImmediate: Dr,
   asap: ka,
   isIterable: Cr,
-  isSafeIterable: xa
-}, _a = c.toObjectSet([
+  isSafeIterable: _a
+}, xa = c.toObjectSet([
   "age",
   "authorization",
   "content-length",
@@ -813,7 +813,7 @@ const ya = (e) => {
 `).forEach(function(i) {
     o = i.indexOf(":"), n = i.substring(0, o).trim().toLowerCase(), r = i.substring(o + 1).trim();
     const s = c.hasOwnProp(t, n);
-    !n || s && c.hasOwnProp(_a, n) || (n === "set-cookie" ? s ? t[n].push(r) : t[n] = [r] : t[n] = s ? t[n] + ", " + r : r);
+    !n || s && c.hasOwnProp(xa, n) || (n === "set-cookie" ? s ? t[n].push(r) : t[n] = [r] : t[n] = s ? t[n] + ", " + r : r);
   }), t;
 };
 function Ea(e) {
@@ -897,11 +897,11 @@ function $a(e) {
     const f = rn(l.slice(0, g));
     if (!Pa.test(f))
       return;
-    const x = f.toLowerCase();
-    if (x === "__proto__" || x === "constructor" || x === "prototype")
+    const _ = f.toLowerCase();
+    if (_ === "__proto__" || _ === "constructor" || _ === "prototype")
       return;
     const E = rn(l.slice(g + 1));
-    t[x] = Aa(E);
+    t[_] = Aa(E);
   }
   for (let s = 0; s < n.length; s++) {
     const l = n.charCodeAt(s);
@@ -947,8 +947,8 @@ let Ge = class {
       const f = Rt(l);
       if (!f)
         return;
-      const x = c.findKey(o, f);
-      (!x || o[x] === void 0 || g === !0 || g === void 0 && o[x] !== !1) && (o[x || l] = It(s));
+      const _ = c.findKey(o, f);
+      (!_ || o[_] === void 0 || g === !0 || g === void 0 && o[_] !== !1) && (o[_ || l] = It(s));
     }
     const i = (s, l) => c.forEach(s, (g, f) => a(g, f, l));
     if (c.isPlainObject(t) || t instanceof this.constructor)
@@ -1232,7 +1232,7 @@ function Xt(e, t, n) {
   const r = ($, U) => {
     const W = c.getSafeProp(n, $);
     return c.isUndefined(W) ? U : W;
-  }, o = r("metaTokens", !0), a = r("visitor") || b, i = r("dots", !1), s = r("indexes", !1), l = r("Blob") || typeof Blob < "u" && Blob, g = r("maxDepth", Ar), f = l && c.isSpecCompliantForm(t), x = [];
+  }, o = r("metaTokens", !0), a = r("visitor") || b, i = r("dots", !1), s = r("indexes", !1), l = r("Blob") || typeof Blob < "u" && Blob, g = r("maxDepth", Ar), f = l && c.isSpecCompliantForm(t), _ = [];
   if (!c.isFunction(a))
     throw new TypeError("visitor must be a function");
   function E($) {
@@ -1297,11 +1297,11 @@ function Xt(e, t, n) {
   });
   function k($, U, W = 0) {
     if (!c.isUndefined($)) {
-      if (D(W), x.indexOf($) !== -1)
+      if (D(W), _.indexOf($) !== -1)
         throw new Error("Circular reference detected in " + U.join("."));
-      x.push($), c.forEach($, function(ce, oe) {
+      _.push($), c.forEach($, function(ce, oe) {
         (!(c.isUndefined(ce) || ce === null) && a.call(t, ce, c.isString(oe) ? oe.trim() : oe, U, B)) === !0 && k(ce, U ? U.concat(oe) : [oe], W + 1);
-      }), x.pop();
+      }), _.pop();
     }
   }
   if (!c.isObject(e))
@@ -1461,13 +1461,13 @@ const An = {
     Blob: Va
   },
   protocols: ["http", "https", "file", "blob", "url", "data"]
-}, $n = typeof window < "u" && typeof document < "u", xn = typeof navigator == "object" && navigator || void 0, Ya = $n && (!xn || ["ReactNative", "NativeScript", "NS"].indexOf(xn.product) < 0), Qa = typeof WorkerGlobalScope < "u" && // eslint-disable-next-line no-undef
+}, $n = typeof window < "u" && typeof document < "u", _n = typeof navigator == "object" && navigator || void 0, Ya = $n && (!_n || ["ReactNative", "NativeScript", "NS"].indexOf(_n.product) < 0), Qa = typeof WorkerGlobalScope < "u" && // eslint-disable-next-line no-undef
 self instanceof WorkerGlobalScope && typeof self.importScripts == "function", Ja = $n && window.location.href || "http://localhost", Xa = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   hasBrowserEnv: $n,
   hasStandardBrowserEnv: Ya,
   hasStandardBrowserWebWorkerEnv: Qa,
-  navigator: xn,
+  navigator: _n,
   origin: Ja
 }, Symbol.toStringTag, { value: "Module" })), Ue = {
   ...Xa,
@@ -1672,9 +1672,9 @@ function ri(e, t) {
   return t = t !== void 0 ? t : 1e3, function(l) {
     const g = Date.now(), f = r[a];
     i || (i = g), n[o] = l, r[o] = g;
-    let x = a, E = 0;
-    for (; x !== o; )
-      E += n[x++], x = x % e;
+    let _ = a, E = 0;
+    for (; _ !== o; )
+      E += n[_++], _ = _ % e;
     if (o = (o + 1) % e, o === a && (a = (a + 1) % e), g - i < t)
       return;
     const D = f && g - f;
@@ -1683,12 +1683,12 @@ function ri(e, t) {
 }
 function oi(e, t) {
   let n = 0, r = 1e3 / t, o, a;
-  const i = (f, x = Date.now()) => {
-    n = x, o = null, a && (clearTimeout(a), a = null), e(...f);
+  const i = (f, _ = Date.now()) => {
+    n = _, o = null, a && (clearTimeout(a), a = null), e(...f);
   };
   return [(...f) => {
-    const x = Date.now(), E = x - n;
-    E >= r ? i(f, x) : (o = f, a || (a = setTimeout(() => {
+    const _ = Date.now(), E = _ - n;
+    E >= r ? i(f, _) : (o = f, a || (a = setTimeout(() => {
       a = null, i(o);
     }, r - E)));
   }, () => o && i(o), (...f) => i(f)];
@@ -1701,7 +1701,7 @@ const Vt = (e, t, n = 3) => {
       return;
     const i = a.loaded, s = a.lengthComputable ? a.total : void 0, l = Math.max(0, s != null ? Math.min(i, s) : i), g = Math.max(0, l - r), f = o(g);
     r = Math.max(r, l);
-    const x = {
+    const _ = {
       loaded: l,
       total: s,
       progress: s ? l / s : void 0,
@@ -1712,7 +1712,7 @@ const Vt = (e, t, n = 3) => {
       lengthComputable: s != null,
       [t ? "download" : "upload"]: !0
     };
-    e(x);
+    e(_);
   }, n);
 }, nr = (e, t) => {
   const n = e != null;
@@ -1820,40 +1820,40 @@ function ht(e, t) {
     writable: !0,
     configurable: !0
   });
-  function r(f, x, E, D) {
-    return c.isPlainObject(f) && c.isPlainObject(x) ? c.merge.call({ caseless: D }, f, x) : c.isPlainObject(x) ? c.merge({}, x) : c.isArray(x) ? x.slice() : x;
+  function r(f, _, E, D) {
+    return c.isPlainObject(f) && c.isPlainObject(_) ? c.merge.call({ caseless: D }, f, _) : c.isPlainObject(_) ? c.merge({}, _) : c.isArray(_) ? _.slice() : _;
   }
-  function o(f, x, E, D) {
-    if (c.isUndefined(x)) {
+  function o(f, _, E, D) {
+    if (c.isUndefined(_)) {
       if (!c.isUndefined(f))
         return r(void 0, f, E, D);
-    } else return r(f, x, E, D);
+    } else return r(f, _, E, D);
   }
-  function a(f, x) {
-    if (!c.isUndefined(x))
-      return r(void 0, x);
+  function a(f, _) {
+    if (!c.isUndefined(_))
+      return r(void 0, _);
   }
-  function i(f, x) {
-    if (c.isUndefined(x)) {
+  function i(f, _) {
+    if (c.isUndefined(_)) {
       if (!c.isUndefined(f))
         return r(void 0, f);
-    } else return r(void 0, x);
+    } else return r(void 0, _);
   }
   function s(f) {
-    const x = c.hasOwnProp(t, "transitional") ? t.transitional : void 0;
-    if (!c.isUndefined(x))
-      if (c.isPlainObject(x)) {
-        if (c.hasOwnProp(x, f))
-          return x[f];
+    const _ = c.hasOwnProp(t, "transitional") ? t.transitional : void 0;
+    if (!c.isUndefined(_))
+      if (c.isPlainObject(_)) {
+        if (c.hasOwnProp(_, f))
+          return _[f];
       } else
         return;
     const E = c.hasOwnProp(e, "transitional") ? e.transitional : void 0;
     if (c.isPlainObject(E) && c.hasOwnProp(E, f))
       return E[f];
   }
-  function l(f, x, E) {
+  function l(f, _, E) {
     if (c.hasOwnProp(t, E))
-      return r(f, x);
+      return r(f, _);
     if (c.hasOwnProp(e, E))
       return r(void 0, f);
   }
@@ -1887,12 +1887,12 @@ function ht(e, t) {
     allowedSocketPaths: i,
     responseEncoding: i,
     validateStatus: l,
-    headers: (f, x, E) => o(ar(f), ar(x), E, !0)
+    headers: (f, _, E) => o(ar(f), ar(_), E, !0)
   };
-  return c.forEach(pi({ ...e, ...t }), function(x) {
-    if (x === "__proto__" || x === "constructor" || x === "prototype") return;
-    const E = c.hasOwnProp(g, x) ? g[x] : o, D = c.hasOwnProp(e, x) ? e[x] : void 0, A = c.hasOwnProp(t, x) ? t[x] : void 0, b = E(D, A, x);
-    c.isUndefined(b) && E !== l || (n[x] = b);
+  return c.forEach(pi({ ...e, ...t }), function(_) {
+    if (_ === "__proto__" || _ === "constructor" || _ === "prototype") return;
+    const E = c.hasOwnProp(g, _) ? g[_] : o, D = c.hasOwnProp(e, _) ? e[_] : void 0, A = c.hasOwnProp(t, _) ? t[_] : void 0, b = E(D, A, _);
+    c.isUndefined(b) && E !== l || (n[_] = b);
   }), c.hasOwnProp(t, "validateStatus") && c.isUndefined(t.validateStatus) && s("validateStatusUndefinedResolves") === !1 && (c.hasOwnProp(e, "validateStatus") ? n.validateStatus = r(void 0, e.validateStatus) : delete n.validateStatus), n;
 }
 const fi = ["content-type", "content-length"];
@@ -1914,9 +1914,9 @@ function zr(e) {
   let o = n("withXSRFToken");
   const a = n("xsrfHeaderName"), i = n("xsrfCookieName");
   let s = n("headers");
-  const l = n("auth"), g = n("baseURL"), f = n("allowAbsoluteUrls"), x = n("url");
+  const l = n("auth"), g = n("baseURL"), f = n("allowAbsoluteUrls"), _ = n("url");
   if (t.headers = s = Ge.from(s), t.url = Fr(
-    Hr(g, x, f, t),
+    Hr(g, _, f, t),
     n("params"),
     n("paramsSerializer")
   ), l) {
@@ -1945,7 +1945,7 @@ const gi = typeof XMLHttpRequest < "u", wi = gi && function(e) {
     const o = zr(e);
     let a = o.data;
     const i = Ge.from(o.headers).normalize();
-    let { responseType: s, onUploadProgress: l, onDownloadProgress: g } = o, f, x, E, D, A, b;
+    let { responseType: s, onUploadProgress: l, onDownloadProgress: g } = o, f, _, E, D, A, b;
     function B() {
       D && D(), A && A(), o.cancelToken && o.cancelToken.unsubscribe(f), o.signal && o.signal.removeEventListener("abort", f);
     }
@@ -2010,7 +2010,7 @@ const gi = typeof XMLHttpRequest < "u", wi = gi && function(e) {
     }), c.isUndefined(o.withCredentials) || (k.withCredentials = !!o.withCredentials), s && s !== "json" && (k.responseType = o.responseType), g && ([E, A, b] = Vt(
       g,
       !0
-    ), k.addEventListener("progress", E)), l && k.upload && ([x, D] = Vt(l), k.upload.addEventListener("progress", x), k.upload.addEventListener("loadend", D)), (o.cancelToken || o.signal) && (f = (W) => {
+    ), k.addEventListener("progress", E)), l && k.upload && ([_, D] = Vt(l), k.upload.addEventListener("progress", _), k.upload.addEventListener("loadend", D)), (o.cancelToken || o.signal) && (f = (W) => {
       k && (r(!W || W.type ? new Ft(null, e, k) : W), k.abort(), B(), k = null);
     }, o.cancelToken && o.cancelToken.subscribe(f), o.signal && (o.signal.aborted ? f() : o.signal.addEventListener("abort", f)));
     const U = ln(o.url);
@@ -2101,9 +2101,9 @@ const gi = typeof XMLHttpRequest < "u", wi = gi && function(e) {
             s(), l.close();
             return;
           }
-          let x = f.byteLength;
+          let _ = f.byteLength;
           if (n) {
-            let E = a += x;
+            let E = a += _;
             n(E);
           }
           l.enqueue(new Uint8Array(f));
@@ -2119,13 +2119,13 @@ const gi = typeof XMLHttpRequest < "u", wi = gi && function(e) {
       highWaterMark: 2
     }
   );
-}, sr = (e) => e >= 48 && e <= 57 || e >= 65 && e <= 70 || e >= 97 && e <= 102, Wr = (e, t, n) => t + 2 < n && sr(e.charCodeAt(t + 1)) && sr(e.charCodeAt(t + 2)), lr = (e) => e <= 57 ? e - 48 : (e & 223) - 55, xi = (e) => e >= 65 && e <= 90 || // A-Z
+}, sr = (e) => e >= 48 && e <= 57 || e >= 65 && e <= 70 || e >= 97 && e <= 102, Wr = (e, t, n) => t + 2 < n && sr(e.charCodeAt(t + 1)) && sr(e.charCodeAt(t + 2)), lr = (e) => e <= 57 ? e - 48 : (e & 223) - 55, _i = (e) => e >= 65 && e <= 90 || // A-Z
 e >= 97 && e <= 122 || // a-z
 e >= 48 && e <= 57 || // 0-9
 e === 43 || // +
 e === 47 || // /
 e === 45 || // - (base64url)
-e === 95, _i = (e) => e === 9 || e === 10 || e === 12 || e === 13 || e === 32, Si = (e) => {
+e === 95, xi = (e) => e === 9 || e === 10 || e === 12 || e === 13 || e === 32, Si = (e) => {
   const t = Math.floor(e / 4), n = e % 4;
   return t * 3 + (n === 2 ? 1 : n === 3 ? 2 : 0);
 }, Ei = (e) => {
@@ -2137,12 +2137,12 @@ e === 95, _i = (e) => e === 9 || e === 10 || e === 12 || e === 13 || e === 32, S
   let n = 0, r = 0, o = !1;
   for (let a = 0; a < t; a++) {
     let i = e.charCodeAt(a);
-    if (i === 37 && Wr(e, a, t) && (i = lr(e.charCodeAt(a + 1)) * 16 + lr(e.charCodeAt(a + 2)), a += 2), !_i(i)) {
+    if (i === 37 && Wr(e, a, t) && (i = lr(e.charCodeAt(a + 1)) * 16 + lr(e.charCodeAt(a + 2)), a += 2), !xi(i)) {
       if (i === 61) {
         r++;
         continue;
       }
-      if (!xi(i) || r > 0) {
+      if (!_i(i) || r > 0) {
         o = !0;
         continue;
       }
@@ -2227,7 +2227,7 @@ const Ln = "1.20.0", dr = 64 * 1024, Ci = {
   const { fetch: o, Request: a, Response: i } = e, s = o ? Bt(o) : typeof fetch == "function", l = Bt(a), g = Bt(i);
   if (!s)
     return !1;
-  const f = s && Bt(n), x = s && (typeof r == "function" ? /* @__PURE__ */ ((k) => ($) => k.encode($))(new r()) : async (k) => new Uint8Array(await new a(k).arrayBuffer())), E = l && f && cr(() => {
+  const f = s && Bt(n), _ = s && (typeof r == "function" ? /* @__PURE__ */ ((k) => ($) => k.encode($))(new r()) : async (k) => new Uint8Array(await new a(k).arrayBuffer())), E = l && f && cr(() => {
     let k = !1;
     const $ = new a(Ue.origin, {
       body: new n(),
@@ -2265,7 +2265,7 @@ const Ln = "1.20.0", dr = 64 * 1024, Ci = {
     if (c.isArrayBufferView(k) || c.isArrayBuffer(k))
       return k.byteLength;
     if (c.isURLSearchParams(k) && (k = k + ""), c.isString(k))
-      return (await x(k)).byteLength;
+      return (await _(k)).byteLength;
   }, B = async (k, $) => {
     const U = c.toFiniteNumber(k.getContentLength());
     return U ?? b($);
@@ -2738,17 +2738,17 @@ let pt = class {
     this.interceptors.response.forEach(function(b) {
       g.push(b.fulfilled, b.rejected);
     });
-    let f, x = 0, E;
+    let f, _ = 0, E;
     if (!l) {
       const A = [un.bind(this), void 0];
-      for (A.unshift(...s), A.push(...g), E = A.length, f = Promise.resolve(n); x < E; )
-        f = f.then(A[x++], A[x++]);
+      for (A.unshift(...s), A.push(...g), E = A.length, f = Promise.resolve(n); _ < E; )
+        f = f.then(A[_++], A[_++]);
       return f;
     }
     E = s.length;
     let D = n;
-    for (; x < E; ) {
-      const A = s[x++], b = s[x++];
+    for (; _ < E; ) {
+      const A = s[_++], b = s[_++];
       try {
         D = A ? A(D) : D;
       } catch (B) {
@@ -2773,8 +2773,8 @@ let pt = class {
       } catch (A) {
         f = Promise.reject(A);
       }
-    for (x = 0, E = g.length; x < E; )
-      f = f.then(g[x++], g[x++]);
+    for (_ = 0, E = g.length; _ < E; )
+      f = f.then(g[_++], g[_++]);
     return f;
   }
   getUri(t) {
@@ -3087,7 +3087,7 @@ function hr(e, t = {}) {
     then: (s, l) => i.then(s, l)
   };
 }
-function _n(e, t, n = {}) {
+function xn(e, t, n = {}) {
   const r = yn(e), o = me(null), a = me(null), i = me(!0), s = Zt.post(r, yn(t), {
     headers: n
   }).then((l) => (a.value = l.data, i.value = !1, { loading: i, backendError: o, responseData: a })).catch((l) => (o.value = l, i.value = !1, { loading: i, backendError: o, responseData: a }));
@@ -3102,7 +3102,7 @@ const bt = {
   async wspost(e, t, n = {}) {
     const r = {
       Authorization: "Bearer " + window.service_token
-    }, { loading: o, backendError: a, responseData: i } = await _n(
+    }, { loading: o, backendError: a, responseData: i } = await xn(
       window.service_url + e,
       t,
       { ...r, ...n }
@@ -3127,7 +3127,7 @@ const bt = {
       "X-Requested-With": "XMLHttpRequest",
       "X-CSRFToken": mr(),
       "Content-Type": "application/json;charset=utf-8"
-    }, { loading: o, backendError: a, responseData: i } = await _n(
+    }, { loading: o, backendError: a, responseData: i } = await xn(
       window.location.protocol + "//" + window.location.host + window.url_prefix + "/" + e,
       t,
       { ...r, ...n }
@@ -3160,7 +3160,7 @@ const bt = {
   async postToEngine(e) {
     const t = {
       Authorization: "Bearer " + window.service_token
-    }, { backendError: n } = await _n(
+    }, { backendError: n } = await xn(
       (window.svc_url || window.service_url) + "operationplan/",
       e,
       t
@@ -3374,9 +3374,9 @@ function ss(e, t, n, r = null) {
     case "duration": {
       const l = r && r.start ? new Date(r.start) : null, g = a ? new Date(a) : l ? new Date(l) : null;
       if (!g) return !1;
-      const f = l && g < l ? new Date(l) : g, x = i ? new Date(i) : new Date(g);
-      let E = x;
-      x > g && (E = new Date(x.getTime() - 1));
+      const f = l && g < l ? new Date(l) : g, _ = i ? new Date(i) : new Date(g);
+      let E = _;
+      _ > g && (E = new Date(_.getTime() - 1));
       const D = vt(f), A = vt(E), b = vt(new Date(o));
       return b.getTime() >= D.getTime() && b.getTime() <= A.getTime();
     }
@@ -3402,11 +3402,11 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
     changeCard: { type: Function, required: !0 }
   },
   setup(e) {
-    const t = e, n = me(void 0), r = _e(
+    const t = e, n = me(void 0), r = xe(
       () => Object.prototype.hasOwnProperty.call(t.opplan, "operationplan__" + t.field) ? "operationplan__" + t.field : t.field
-    ), o = _e(() => !!t.opplan.selected), a = _e(
+    ), o = xe(() => !!t.opplan.selected), a = xe(
       () => !!(t.opplan.__dirty && t.opplan.__dirty[r.value])
-    ), i = _e(() => t.opplan[r.value]), s = _e(() => t.kind !== "remark" ? !0 : !!(i.value || t.editable && o.value)), l = _e(() => t.kind === "quantity" ? Sn(i.value !== void 0 ? i.value : 0) : t.kind === "datetime" ? rs(i.value) : Jr(i.value));
+    ), i = xe(() => t.opplan[r.value]), s = xe(() => t.kind !== "remark" ? !0 : !!(i.value || t.editable && o.value)), l = xe(() => t.kind === "quantity" ? Sn(i.value !== void 0 ? i.value : 0) : t.kind === "datetime" ? rs(i.value) : Jr(i.value));
     function g(E) {
       return String(E).padStart(2, "0");
     }
@@ -3417,15 +3417,15 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
       const A = `${D.getFullYear()}-${g(D.getMonth() + 1)}-${g(D.getDate())}`;
       return t.kind === "date" ? A : `${A}T${g(D.getHours())}:${g(D.getMinutes())}`;
     }
-    function x(E) {
+    function _(E) {
       t.changeCard(t.opplan, r.value, n.value, E);
     }
-    return (E, D) => s.value ? (v(), _("p", {
+    return (E, D) => s.value ? (v(), x("p", {
       key: 0,
       class: Fe({ dirty: a.value })
     }, [
-      e.editable && o.value ? (v(), _(Ce, { key: 0 }, [
-        e.kind === "quantity" ? (v(), _("input", {
+      e.editable && o.value ? (v(), x(Ce, { key: 0 }, [
+        e.kind === "quantity" ? (v(), x("input", {
           key: 0,
           class: "form-control",
           type: "number",
@@ -3433,29 +3433,29 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
           min: "0",
           value: i.value,
           onFocus: D[0] || (D[0] = (A) => n.value = i.value),
-          onChange: D[1] || (D[1] = (A) => x(A.target.value))
-        }, null, 40, us)) : e.kind === "date" ? (v(), _("input", {
+          onChange: D[1] || (D[1] = (A) => _(A.target.value))
+        }, null, 40, us)) : e.kind === "date" ? (v(), x("input", {
           key: 1,
           class: "form-control",
           type: "date",
           value: f(i.value),
           onFocus: D[2] || (D[2] = (A) => n.value = i.value),
-          onChange: D[3] || (D[3] = (A) => x(A.target.value))
-        }, null, 40, cs)) : e.kind === "datetime" ? (v(), _("input", {
+          onChange: D[3] || (D[3] = (A) => _(A.target.value))
+        }, null, 40, cs)) : e.kind === "datetime" ? (v(), x("input", {
           key: 2,
           class: "form-control",
           type: "datetime-local",
           value: f(i.value),
           onFocus: D[4] || (D[4] = (A) => n.value = i.value),
-          onChange: D[5] || (D[5] = (A) => x(A.target.value))
-        }, null, 40, ps)) : (v(), _("input", {
+          onChange: D[5] || (D[5] = (A) => _(A.target.value))
+        }, null, 40, ps)) : (v(), x("input", {
           key: 3,
           class: "form-control",
           value: i.value,
           onFocus: D[6] || (D[6] = (A) => n.value = i.value),
-          onChange: D[7] || (D[7] = (A) => x(A.target.value))
+          onChange: D[7] || (D[7] = (A) => _(A.target.value))
         }, null, 40, fs))
-      ], 64)) : (v(), _("span", ms, H(l.value), 1))
+      ], 64)) : (v(), x("span", ms, H(l.value), 1))
     ], 2)) : te("", !0);
   }
 }, hs = ["data-reference", "draggable"], gs = { key: 0 }, ws = {
@@ -3471,7 +3471,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
   key: 4,
   class: "btn-group",
   role: "group"
-}, xs = ["title", "onClick"], _s = ["title", "onClick"], Ss = ["href"], Es = { key: 0 }, Os = ["href"], Rs = ["href"], Ds = { key: 1 }, Cs = {
+}, _s = ["title", "onClick"], xs = ["title", "onClick"], Ss = ["href"], Es = { key: 0 }, Os = ["href"], Rs = ["href"], Ds = { key: 1 }, Cs = {
   key: 0,
   class: "badge bg-danger float-end"
 }, Ts = {
@@ -3514,9 +3514,9 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
     changeCard: { type: Function, required: !0 }
   },
   setup(e) {
-    const t = e, n = ["proposed", "approved", "confirmed", "completed", "closed"], r = _e(() => t.opplan.type || t.opplan.operationplan__type), o = _e(
+    const t = e, n = ["proposed", "approved", "confirmed", "completed", "closed"], r = xe(() => t.opplan.type || t.opplan.operationplan__type), o = xe(
       () => Object.prototype.hasOwnProperty.call(t.opplan, "operationplan__status")
-    ), a = _e(() => t.editable && !!t.opplan.selected);
+    ), a = xe(() => t.editable && !!t.opplan.selected);
     function i(A) {
       return K(A);
     }
@@ -3540,17 +3540,17 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
           return "fa fa-unlock";
       }
     }
-    const f = _e(() => g(t.opplan.status || t.opplan.operationplan__status));
-    function x(A) {
+    const f = xe(() => g(t.opplan.status || t.opplan.operationplan__status));
+    function _(A) {
       return typeof window < "u" && typeof window.admin_escape == "function" ? window.admin_escape(A) : encodeURIComponent(A ?? "");
     }
     function E(A, b) {
-      return `${typeof window < "u" && window.url_prefix || ""}/detail/input/${A}/${x(b)}/`;
+      return `${typeof window < "u" && window.url_prefix || ""}/detail/input/${A}/${_(b)}/`;
     }
     function D(A, b, B) {
       t.changeCard(t.opplan, A, b, B);
     }
-    return (A, b) => (v(), _("div", {
+    return (A, b) => (v(), x("div", {
       class: Fe(["card", {
         "calendar-event-inner": (e.mode === "calendarweek" || e.mode === "calendarday") && e.calendarmode === "duration",
         active: !!e.opplan.selected,
@@ -3560,10 +3560,10 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
       "data-reference": e.opplan.id || e.opplan.reference,
       draggable: e.editable
     }, [
-      r.value === "PO" ? (v(), _("div", gs, [
+      r.value === "PO" ? (v(), x("div", gs, [
         d("p", null, [
-          e.opplan.dirty && !e.opplan.selected ? (v(), _("span", ws, H(i("unsaved")), 1)) : te("", !0),
-          s(e.opplan, e.dt) ? (v(), _("i", ys)) : te("", !0),
+          e.opplan.dirty && !e.opplan.selected ? (v(), x("span", ws, H(i("unsaved")), 1)) : te("", !0),
+          s(e.opplan, e.dt) ? (v(), x("i", ys)) : te("", !0),
           b[11] || (b[11] = ae("  ", -1)),
           d("i", {
             class: "fa fa-shopping-cart",
@@ -3574,16 +3574,16 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
           b[12] || (b[12] = ae("  ", -1)),
           d("strong", null, H(e.opplan.operationplan__reference || e.opplan.reference), 1),
           b[13] || (b[13] = ae("  ", -1)),
-          l(e.opplan, e.dt) ? (v(), _("i", vs)) : te("", !0),
+          l(e.opplan, e.dt) ? (v(), x("i", vs)) : te("", !0),
           b[14] || (b[14] = ae("  ", -1)),
-          a.value ? te("", !0) : (v(), _("i", {
+          a.value ? te("", !0) : (v(), x("i", {
             key: 3,
             class: Fe(f.value),
             "aria-hidden": "true"
           }, null, 2)),
-          a.value ? (v(), _("span", ks, [
-            (v(), _(Ce, null, Be(n, (B) => (v(), _(Ce, { key: B }, [
-              o.value ? (v(), _("button", {
+          a.value ? (v(), x("span", ks, [
+            (v(), x(Ce, null, Be(n, (B) => (v(), x(Ce, { key: B }, [
+              o.value ? (v(), x("button", {
                 key: 1,
                 type: "button",
                 class: Fe(["btn btn-sm btn-primary", { active: e.opplan.operationplan__status === B }]),
@@ -3595,7 +3595,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
                 d("i", {
                   class: Fe(g(B))
                 }, null, 2)
-              ], 10, _s)) : (v(), _("button", {
+              ], 10, xs)) : (v(), x("button", {
                 key: 0,
                 type: "button",
                 class: Fe(["btn btn-sm btn-primary", { active: e.opplan.status === B }]),
@@ -3607,7 +3607,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
                 d("i", {
                   class: Fe(g(B))
                 }, null, 2)
-              ], 10, xs))
+              ], 10, _s))
             ], 64))), 64))
           ])) : te("", !0)
         ]),
@@ -3621,7 +3621,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
             d("i", { class: "fa fa-caret-right" }, null, -1)
           ])], 8, Ss)
         ]),
-        e.opplan.item__description || e.opplan.operationplan__item__description ? (v(), _("p", Es, H(e.opplan.item__description || e.opplan.operationplan__item__description) + "  ", 1)) : te("", !0),
+        e.opplan.item__description || e.opplan.operationplan__item__description ? (v(), x("p", Es, H(e.opplan.item__description || e.opplan.operationplan__item__description) + "  ", 1)) : te("", !0),
         d("p", null, [
           ae(H(e.opplan.location) + "  ", 1),
           d("a", {
@@ -3670,10 +3670,10 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
           editable: e.editable,
           "change-card": e.changeCard
         }, null, 8, ["opplan", "editable", "change-card"])
-      ])) : r.value === "DO" ? (v(), _("div", Ds, [
+      ])) : r.value === "DO" ? (v(), x("div", Ds, [
         d("p", null, [
-          e.opplan.dirty && !e.opplan.selected ? (v(), _("span", Cs, H(i("unsaved")), 1)) : te("", !0),
-          s(e.opplan, e.dt) ? (v(), _("i", Ts)) : te("", !0),
+          e.opplan.dirty && !e.opplan.selected ? (v(), x("span", Cs, H(i("unsaved")), 1)) : te("", !0),
+          s(e.opplan, e.dt) ? (v(), x("i", Ts)) : te("", !0),
           b[18] || (b[18] = ae("  ", -1)),
           d("i", {
             class: "fa fa-truck",
@@ -3684,16 +3684,16 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
           b[19] || (b[19] = ae("  ", -1)),
           d("strong", null, H(e.opplan.operationplan__reference || e.opplan.reference), 1),
           b[20] || (b[20] = ae("  ", -1)),
-          l(e.opplan, e.dt) ? (v(), _("i", As)) : te("", !0),
+          l(e.opplan, e.dt) ? (v(), x("i", As)) : te("", !0),
           b[21] || (b[21] = ae("  ", -1)),
-          a.value ? te("", !0) : (v(), _("i", {
+          a.value ? te("", !0) : (v(), x("i", {
             key: 3,
             class: Fe(f.value),
             "aria-hidden": "true"
           }, null, 2)),
-          a.value ? (v(), _("span", $s, [
-            (v(), _(Ce, null, Be(n, (B) => (v(), _(Ce, { key: B }, [
-              o.value ? (v(), _("button", {
+          a.value ? (v(), x("span", $s, [
+            (v(), x(Ce, null, Be(n, (B) => (v(), x(Ce, { key: B }, [
+              o.value ? (v(), x("button", {
                 key: 1,
                 type: "button",
                 class: Fe(["btn btn-sm btn-primary", { active: e.opplan.operationplan__status === B }]),
@@ -3703,7 +3703,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
                 d("i", {
                   class: Fe(g(B))
                 }, null, 2)
-              ], 10, Fs)) : (v(), _("button", {
+              ], 10, Fs)) : (v(), x("button", {
                 key: 0,
                 type: "button",
                 class: Fe(["btn btn-sm btn-primary", { active: e.opplan.status === B }]),
@@ -3727,7 +3727,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
             d("i", { class: "fa fa-caret-right" }, null, -1)
           ])], 8, Ns)
         ]),
-        e.opplan.item__description || e.opplan.operationplan__item__description ? (v(), _("p", js, H(e.opplan.item__description || e.opplan.operationplan__item__description) + "  ", 1)) : te("", !0),
+        e.opplan.item__description || e.opplan.operationplan__item__description ? (v(), x("p", js, H(e.opplan.item__description || e.opplan.operationplan__item__description) + "  ", 1)) : te("", !0),
         d("p", null, [
           ae(H(e.opplan.operationplan__origin || e.opplan.origin) + "  ", 1),
           d("a", {
@@ -3776,10 +3776,10 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
           editable: e.editable,
           "change-card": e.changeCard
         }, null, 8, ["opplan", "editable", "change-card"])
-      ])) : r.value === "MO" || r.value === "WO" ? (v(), _("div", Us, [
+      ])) : r.value === "MO" || r.value === "WO" ? (v(), x("div", Us, [
         d("p", null, [
-          e.opplan.dirty && !e.opplan.selected ? (v(), _("span", qs, H(i("unsaved")), 1)) : te("", !0),
-          s(e.opplan, e.dt) ? (v(), _("i", Is)) : te("", !0),
+          e.opplan.dirty && !e.opplan.selected ? (v(), x("span", qs, H(i("unsaved")), 1)) : te("", !0),
+          s(e.opplan, e.dt) ? (v(), x("i", Is)) : te("", !0),
           b[25] || (b[25] = ae("  ", -1)),
           d("i", {
             class: "fa fa-wrench",
@@ -3790,16 +3790,16 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
           b[26] || (b[26] = ae("  ", -1)),
           d("strong", null, H(e.opplan.operationplan__reference || e.opplan.reference), 1),
           b[27] || (b[27] = ae("  ", -1)),
-          l(e.opplan, e.dt) ? (v(), _("i", zs)) : te("", !0),
+          l(e.opplan, e.dt) ? (v(), x("i", zs)) : te("", !0),
           b[28] || (b[28] = ae("  ", -1)),
-          a.value ? te("", !0) : (v(), _("i", {
+          a.value ? te("", !0) : (v(), x("i", {
             key: 3,
             class: Fe(f.value),
             "aria-hidden": "true"
           }, null, 2)),
-          a.value ? (v(), _("span", Ws, [
-            (v(), _(Ce, null, Be(n, (B) => (v(), _(Ce, { key: B }, [
-              o.value ? (v(), _("button", {
+          a.value ? (v(), x("span", Ws, [
+            (v(), x(Ce, null, Be(n, (B) => (v(), x(Ce, { key: B }, [
+              o.value ? (v(), x("button", {
                 key: 1,
                 type: "button",
                 class: Fe(["btn btn-sm btn-primary", { active: e.opplan.operationplan__status === B }]),
@@ -3809,7 +3809,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
                 d("i", {
                   class: Fe(g(B))
                 }, null, 2)
-              ], 10, Gs)) : (v(), _("button", {
+              ], 10, Gs)) : (v(), x("button", {
                 key: 0,
                 type: "button",
                 class: Fe(["btn btn-sm btn-primary", { active: e.opplan.status === B }]),
@@ -3823,7 +3823,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
             ], 64))), 64))
           ])) : te("", !0)
         ]),
-        e.opplan.item__name || e.opplan.operationplan__item__name ? (v(), _("p", Ys, [
+        e.opplan.item__name || e.opplan.operationplan__item__name ? (v(), x("p", Ys, [
           ae(H(e.opplan.item__name || e.opplan.operationplan__item__name) + "  ", 1),
           d("a", {
             href: E("item", e.opplan.item__name || e.opplan.operationplan__item__name),
@@ -3833,7 +3833,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
             d("i", { class: "fa fa-caret-right" }, null, -1)
           ])], 8, Qs)
         ])) : te("", !0),
-        e.opplan.item__description || e.opplan.operationplan__item__description ? (v(), _("p", Js, H(e.opplan.item__description || e.opplan.operationplan__item__description) + "  ", 1)) : te("", !0),
+        e.opplan.item__description || e.opplan.operationplan__item__description ? (v(), x("p", Js, H(e.opplan.item__description || e.opplan.operationplan__item__description) + "  ", 1)) : te("", !0),
         d("p", null, [
           ae(H(e.opplan.operationplan__name || e.opplan.operationplan__operation__name || e.opplan.operation) + "  ", 1),
           d("a", {
@@ -3844,7 +3844,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
             d("i", { class: "fa fa-caret-right" }, null, -1)
           ])], 8, Xs)
         ]),
-        e.opplan.operation__description || e.opplan.operationplan__operation__description ? (v(), _("p", Ks, H(e.opplan.operation__description || e.opplan.operationplan__operation__description) + "  ", 1)) : te("", !0),
+        e.opplan.operation__description || e.opplan.operationplan__operation__description ? (v(), x("p", Ks, H(e.opplan.operation__description || e.opplan.operationplan__operation__description) + "  ", 1)) : te("", !0),
         ze(Xe, {
           field: "quantity",
           kind: "quantity",
@@ -3880,7 +3880,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
           editable: e.editable,
           "change-card": e.changeCard
         }, null, 8, ["opplan", "editable", "change-card"])
-      ])) : r.value === "STCK" ? (v(), _("div", Zs, [
+      ])) : r.value === "STCK" ? (v(), x("div", Zs, [
         d("p", null, [
           d("i", {
             class: "fa fa-box",
@@ -3899,9 +3899,9 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
             d("i", { class: "fa fa-caret-right" }, null, -1)
           ])], 8, tl)
         ]),
-        e.opplan.item__description || e.opplan.operationplan__item__description ? (v(), _("p", nl, H(e.opplan.item__description || e.opplan.operationplan__item__description) + "  ", 1)) : te("", !0),
+        e.opplan.item__description || e.opplan.operationplan__item__description ? (v(), x("p", nl, H(e.opplan.item__description || e.opplan.operationplan__item__description) + "  ", 1)) : te("", !0),
         d("p", null, H(C(Sn)(e.opplan.operationplan__quantity || e.opplan.quantity)), 1)
-      ])) : r.value === "DLVR" ? (v(), _("div", rl, [
+      ])) : r.value === "DLVR" ? (v(), x("div", rl, [
         d("p", null, [
           d("i", {
             class: "fa fa-truck",
@@ -3912,7 +3912,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
           b[34] || (b[34] = ae("  ", -1)),
           d("strong", null, H(e.opplan.demands && e.opplan.demands[0] ? e.opplan.demands[0][1] : ""), 1)
         ]),
-        e.opplan.item__name ? (v(), _("p", al, [
+        e.opplan.item__name ? (v(), x("p", al, [
           ae(H(e.opplan.item) + "  ", 1),
           d("a", {
             href: E("item", e.opplan.item__name),
@@ -3922,7 +3922,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
             d("i", { class: "fa fa-caret-right" }, null, -1)
           ])], 8, il)
         ])) : te("", !0),
-        e.opplan.item__description || e.opplan.operationplan__item__description ? (v(), _("p", sl, H(e.opplan.item__description || e.opplan.operationplan__item__description) + "  ", 1)) : te("", !0),
+        e.opplan.item__description || e.opplan.operationplan__item__description ? (v(), x("p", sl, H(e.opplan.item__description || e.opplan.operationplan__item__description) + "  ", 1)) : te("", !0),
         d("p", null, [
           ae(H(e.opplan.location) + "  ", 1),
           d("a", {
@@ -3957,7 +3957,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
 }, wl = ["onClick"], yl = { class: "col-1 hor-align-right ver-align-middle" }, bl = { class: "calendar-header col-2" }, vl = { class: "badge bg-primary" }, kl = {
   key: 0,
   style: { "font-size": "65%" }
-}, xl = { class: "col-1 alignleft ver-align-middle" }, _l = { class: "col-auto ms-auto ver-align-middle" }, Sl = { class: "dropdown" }, El = {
+}, _l = { class: "col-1 alignleft ver-align-middle" }, xl = { class: "col-auto ms-auto ver-align-middle" }, Sl = { class: "dropdown" }, El = {
   class: "form-control dropdown-toggle w-auto",
   type: "button",
   "aria-expanded": "false",
@@ -3984,9 +3984,9 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
     height: { type: Number, default: null }
   },
   setup(e) {
-    const t = e, n = _e(() => "calendar" + t.calendarMode), r = me(!0), o = me(null), a = me([]), i = me(0), s = me(null), l = me(se()), g = me(!0), f = me({}), x = _e(() => Object.keys(f.value).length > 0), E = typeof window < "u" && window.preferences || {}, D = me(E.grouping ?? cn("grouping", null) ?? null), A = me(E.groupingdir || cn("groupingdir", "asc") || "asc"), b = me(
+    const t = e, n = xe(() => "calendar" + t.calendarMode), r = me(!0), o = me(null), a = me([]), i = me(0), s = me(null), l = me(se()), g = me(!0), f = me({}), _ = xe(() => Object.keys(f.value).length > 0), E = typeof window < "u" && window.preferences || {}, D = me(E.grouping ?? cn("grouping", null) ?? null), A = me(E.groupingdir || cn("groupingdir", "asc") || "asc"), b = me(
       E.calendarmode || cn("calendarmode", null) || t.defaultCalendarmode || "duration"
-    ), B = _e(() => ({
+    ), B = xe(() => ({
       start: K("View start events"),
       end: K("View end events"),
       start_end: K("View start and end events"),
@@ -4003,9 +4003,9 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
       }
       return vt(/* @__PURE__ */ new Date());
     }
-    const $ = me(k()), U = _e(() => Gi(n.value, $.value)), W = _e(() => Zi(n.value, U.value)), ie = _e(() => U.value.start), ce = _e(() => mn(U.value.start, 7).map((S) => es(S))), oe = _e(
+    const $ = me(k()), U = xe(() => Gi(n.value, $.value)), W = xe(() => Zi(n.value, U.value)), ie = xe(() => U.value.start), ce = xe(() => mn(U.value.start, 7).map((S) => es(S))), oe = xe(
       () => mn(U.value.start, 7).map((S) => ({ date: S, key: fn(S), label: ns(S) }))
-    ), Q = _e(() => {
+    ), Q = xe(() => {
       const S = mn(U.value.start, 42), m = U.value.start, N = m.getDate(), u = (m.getMonth() + (N !== 1 ? 1 : 0)) % 12, T = S.map((M) => ({
         date: M,
         key: fn(M),
@@ -4017,7 +4017,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
         y.push({ days: V, week: Yi(V[3].date) });
       }
       return y;
-    }), X = _e(() => a.value.filter((S) => ls(S, U.value))), J = _e(() => {
+    }), X = xe(() => a.value.filter((S) => ls(S, U.value))), J = xe(() => {
       if (!D.value) return ["dummy"];
       const S = [];
       for (const m of X.value) {
@@ -4200,24 +4200,24 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
       f.value = typeof window < "u" && window.groupingcfg || {}, l.value = se(), window.addEventListener("spa-board-reload", Ee), z();
     }), On(() => {
       window.removeEventListener("spa-board-reload", Ee);
-    }), (S, m) => (v(), _("div", null, [
-      r.value ? (v(), _("div", dl, [...m[13] || (m[13] = [
+    }), (S, m) => (v(), x("div", null, [
+      r.value ? (v(), x("div", dl, [...m[13] || (m[13] = [
         d("div", {
           class: "spinner-border",
           role: "status",
           "aria-hidden": "true"
         }, null, -1)
-      ])])) : o.value ? (v(), _("div", ul, [
+      ])])) : o.value ? (v(), x("div", ul, [
         ae(H(C(K)("Failed to load calendar data.")) + " ", 1),
         d("a", {
           href: "",
           class: "text-decoration-underline ms-2",
           onClick: Ae(z, ["prevent"])
         }, H(C(K)("Retry")), 1)
-      ])) : (v(), _("div", cl, [
+      ])) : (v(), x("div", cl, [
         d("div", pl, [
           d("div", fl, [
-            x.value ? (v(), _("span", ml, [
+            _.value ? (v(), x("span", ml, [
               d("button", hl, [
                 ae(H(D.value ? C(K)("Group by") + " " + f.value[D.value] : C(K)("No grouping")) + "  ", 1),
                 m[14] || (m[14] = d("i", { class: "caret" }, null, -1))
@@ -4229,7 +4229,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
                     onClick: m[0] || (m[0] = (N) => de(null))
                   }, H(C(K)("No grouping")), 1)
                 ]),
-                (v(!0), _(Ce, null, Be(f.value, (N, u) => (v(), _("li", { key: u }, [
+                (v(!0), x(Ce, null, Be(f.value, (N, u) => (v(), x("li", { key: u }, [
                   d("a", {
                     class: "dropdown-item",
                     onClick: (T) => de(u)
@@ -4251,10 +4251,10 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
             ae(H(W.value) + " ", 1),
             d("span", vl, [
               ae(H(i.value) + " ", 1),
-              i.value > a.value.length ? (v(), _("span", kl, H(a.value.length) + " " + H(C(K)("shown")), 1)) : te("", !0)
+              i.value > a.value.length ? (v(), x("span", kl, H(a.value.length) + " " + H(C(K)("shown")), 1)) : te("", !0)
             ])
           ]),
-          d("div", xl, [
+          d("div", _l, [
             d("button", {
               type: "button",
               class: "btn btn-primary btn-sm",
@@ -4263,7 +4263,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
               d("i", { class: "fa fa-chevron-right" }, null, -1)
             ])])
           ]),
-          d("div", _l, [
+          d("div", xl, [
             d("div", Sl, [
               d("button", El, [
                 ae(H(B.value[b.value]) + "  ", 1),
@@ -4298,12 +4298,12 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
             ])
           ])
         ]),
-        e.calendarMode === "month" ? (v(), _("div", Rl, [
+        e.calendarMode === "month" ? (v(), x("div", Rl, [
           d("div", null, [
             d("table", Dl, [
               d("thead", null, [
                 d("tr", null, [
-                  D.value && A.value !== "desc" ? (v(), _("th", {
+                  D.value && A.value !== "desc" ? (v(), x("th", {
                     key: 0,
                     class: "calendar-sort-column",
                     onClick: m[7] || (m[7] = (N) => Re("desc"))
@@ -4311,7 +4311,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
                     ae(H(f.value[D.value]) + " ", 1),
                     m[18] || (m[18] = d("i", { class: "fa fa-sort-asc" }, null, -1))
                   ])) : te("", !0),
-                  D.value && A.value === "desc" ? (v(), _("th", {
+                  D.value && A.value === "desc" ? (v(), x("th", {
                     key: 1,
                     class: "calendar-sort-column",
                     onClick: m[8] || (m[8] = (N) => Re("asc"))
@@ -4322,7 +4322,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
                   Pe(d("th", Cl, "#", 512), [
                     [zn, g.value]
                   ]),
-                  (v(!0), _(Ce, null, Be(ce.value, (N, u) => (v(), _("th", {
+                  (v(!0), x(Ce, null, Be(ce.value, (N, u) => (v(), x("th", {
                     key: u,
                     class: "text-center"
                   }, [
@@ -4342,12 +4342,12 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
             style: ut({ height: re(45) + "px" })
           }, [
             d("table", Tl, [
-              (v(!0), _(Ce, null, Be(J.value, (N) => (v(), _("tbody", { key: N }, [
-                (v(!0), _(Ce, null, Be(Q.value, (u, T) => (v(), _("tr", {
+              (v(!0), x(Ce, null, Be(J.value, (N) => (v(), x("tbody", { key: N }, [
+                (v(!0), x(Ce, null, Be(Q.value, (u, T) => (v(), x("tr", {
                   key: T,
                   "data-row": N
                 }, [
-                  D.value && T === 0 ? (v(), _("td", {
+                  D.value && T === 0 ? (v(), x("td", {
                     key: 0,
                     rowspan: Q.value.length
                   }, H(N), 9, Al)) : te("", !0),
@@ -4356,7 +4356,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
                   ], 512), [
                     [zn, g.value]
                   ]),
-                  (v(!0), _(Ce, null, Be(u.days, (y) => (v(), _("td", {
+                  (v(!0), x(Ce, null, Be(u.days, (y) => (v(), x("td", {
                     key: y.key,
                     class: Fe(["text-center datecell", { "calendar-outside": y.secondary }]),
                     "data-date": y.key,
@@ -4368,7 +4368,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
                       d("p", null, [
                         d("strong", null, H(y.label), 1)
                       ]),
-                      (v(!0), _(Ce, null, Be(pe(y.date, N), (M) => (v(), _("div", {
+                      (v(!0), x(Ce, null, Be(pe(y.date, N), (M) => (v(), x("div", {
                         key: M.id || M.reference,
                         class: "card-month",
                         onClick: (V) => ge(M),
@@ -4389,12 +4389,12 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
               ]))), 128))
             ])
           ], 4)
-        ])) : e.calendarMode === "week" ? (v(), _("div", Nl, [
+        ])) : e.calendarMode === "week" ? (v(), x("div", Nl, [
           d("div", null, [
             d("table", jl, [
               d("thead", null, [
                 d("tr", null, [
-                  D.value && A.value !== "desc" ? (v(), _("th", {
+                  D.value && A.value !== "desc" ? (v(), x("th", {
                     key: 0,
                     class: "calendar-sort-column",
                     onClick: m[10] || (m[10] = (N) => Re("desc"))
@@ -4402,7 +4402,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
                     ae(H(f.value[D.value]) + " ", 1),
                     m[20] || (m[20] = d("i", { class: "fa fa-sort-asc" }, null, -1))
                   ])) : te("", !0),
-                  D.value && A.value === "desc" ? (v(), _("th", {
+                  D.value && A.value === "desc" ? (v(), x("th", {
                     key: 1,
                     class: "calendar-sort-column",
                     onClick: m[11] || (m[11] = (N) => Re("asc"))
@@ -4410,7 +4410,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
                     ae(H(f.value[D.value]) + " ", 1),
                     m[21] || (m[21] = d("i", { class: "fa fa-sort-desc" }, null, -1))
                   ])) : te("", !0),
-                  (v(!0), _(Ce, null, Be(oe.value, (N) => (v(), _("th", {
+                  (v(!0), x(Ce, null, Be(oe.value, (N) => (v(), x("th", {
                     key: N.key,
                     class: "text-center weekview-header-label"
                   }, H(N.label), 1))), 128)),
@@ -4429,12 +4429,12 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
           }, [
             d("table", Ml, [
               d("tbody", null, [
-                (v(!0), _(Ce, null, Be(J.value, (N) => (v(), _("tr", {
+                (v(!0), x(Ce, null, Be(J.value, (N) => (v(), x("tr", {
                   key: N,
                   "data-row": N
                 }, [
-                  D.value ? (v(), _("td", Ul, H(N), 1)) : te("", !0),
-                  (v(!0), _(Ce, null, Be(oe.value, (u) => (v(), _("td", {
+                  D.value ? (v(), x("td", Ul, H(N), 1)) : te("", !0),
+                  (v(!0), x(Ce, null, Be(oe.value, (u) => (v(), x("td", {
                     key: u.key,
                     class: "datecell",
                     "data-date": u.key,
@@ -4442,7 +4442,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
                     }, ["prevent"])),
                     onDrop: (T) => $e(T, u.key)
                   }, [
-                    (v(!0), _(Ce, null, Be(pe(u.date, N), (T) => (v(), _("div", {
+                    (v(!0), x(Ce, null, Be(pe(u.date, N), (T) => (v(), x("div", {
                       key: T.id || T.reference,
                       class: "card-month",
                       onClick: (y) => ge(T),
@@ -4462,7 +4462,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
               ])
             ])
           ], 4)
-        ])) : (v(), _("div", Hl, [
+        ])) : (v(), x("div", Hl, [
           d("div", {
             id: "scrolldayview",
             class: "scrollable",
@@ -4470,17 +4470,17 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
           }, [
             d("table", zl, [
               d("tbody", null, [
-                (v(!0), _(Ce, null, Be(J.value, (N) => (v(), _("tr", {
+                (v(!0), x(Ce, null, Be(J.value, (N) => (v(), x("tr", {
                   key: N,
                   "data-row": N
                 }, [
-                  D.value ? (v(), _("td", Vl, H(N), 1)) : te("", !0),
+                  D.value ? (v(), x("td", Vl, H(N), 1)) : te("", !0),
                   d("td", {
                     class: "datecell",
                     "data-date": C(fn)(ie.value)
                   }, [
                     d("div", null, [
-                      (v(!0), _(Ce, null, Be(pe(ie.value, N), (u) => (v(), _("div", {
+                      (v(!0), x(Ce, null, Be(pe(ie.value, N), (u) => (v(), x("div", {
                         key: u.id || u.reference,
                         class: "card-month",
                         onClick: (T) => ge(u)
@@ -4560,10 +4560,10 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
 }, bd = { href: "#" }, vd = {
   class: "dropdown-item",
   id: "calendarweek"
-}, kd = { href: "#" }, xd = {
+}, kd = { href: "#" }, _d = {
   class: "dropdown-item",
   id: "calendarday"
-}, _d = { href: "#" }, Sd = { class: "d-inline-block" }, Ed = { class: "d-inline-block" }, Od = {
+}, xd = { href: "#" }, Sd = { class: "d-inline-block" }, Ed = { class: "d-inline-block" }, Od = {
   class: "btn d-none btn-sm btn-primary me-1",
   id: "zoomin",
   "data-bs-placement": "top"
@@ -4589,12 +4589,12 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
     search: { type: String, default: "" }
   },
   setup(e) {
-    const t = e, n = mo(), r = wr(), o = me(0), a = _e(() => t.meta.report || {}), i = _e(() => t.meta.permissions || {}), s = _e(() => t.meta.actions || []), l = _e(() => !!(a.value.editable && i.value.haschangeperm)), g = _e(() => n.path), f = Co({
+    const t = e, n = mo(), r = wr(), o = me(0), a = xe(() => t.meta.report || {}), i = xe(() => t.meta.permissions || {}), s = xe(() => t.meta.actions || []), l = xe(() => !!(a.value.editable && i.value.haschangeperm)), g = xe(() => n.path), f = Co({
       meta: t.meta,
       origin: { path: t.origin, prefix: "", search: t.search },
       store: r,
       t: K
-    }), x = f.contentHeight, E = f.mode, D = f.widgetStatus, A = _e(() => String(E.value).startsWith("calendar")), b = _e(() => E.value === "calendarweek" ? "week" : E.value === "calendarday" ? "day" : "month");
+    }), _ = f.contentHeight, E = f.mode, D = f.widgetStatus, A = xe(() => String(E.value).startsWith("calendar")), b = xe(() => E.value === "calendarweek" ? "week" : E.value === "calendarday" ? "day" : "month");
     bn(
       () => Object.keys(kt.dirty).length,
       (re) => {
@@ -4651,11 +4651,11 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
       window.removeEventListener("spa-board-reload", B), f.destroy();
     }), (re, j) => {
       const R = io("tooltip");
-      return v(), _("div", null, [
+      return v(), x("div", null, [
         ze(C(go), { meta: e.meta }, {
           filter: Qt(() => [
             j[3] || (j[3] = ae(" ", -1)),
-            a.value.filterable ? (v(), _("span", Jl, [
+            a.value.filterable ? (v(), x("span", Jl, [
               j[1] || (j[1] = d("span", { id: "curfilter" }, null, -1)),
               j[2] || (j[2] = ae("   ", -1)),
               d("div", Xl, [
@@ -4669,7 +4669,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
                   onInput: k,
                   onKeydown: $
                 }, null, 40, Kl),
-                Pe((v(), _("button", {
+                Pe((v(), x("button", {
                   class: "input-group-text",
                   type: "button",
                   "data-bs-placement": "top",
@@ -4681,7 +4681,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
                   [R, C(K)("Filter editor")]
                 ])
               ]),
-              Pe((v(), _("div", Zl, [
+              Pe((v(), x("div", Zl, [
                 d("div", null, [
                   d("i", {
                     id: "resetfilter",
@@ -4690,7 +4690,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
                   })
                 ])
               ])), [
-                [R, C(xe)(C(K)("clear filters"))]
+                [R, C(_e)(C(K)("clear filters"))]
               ])
             ])) : te("", !0)
           ]),
@@ -4698,22 +4698,22 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
         }, 8, ["meta"]),
         d("div", ed, [
           d("div", td, [
-            !e.meta.is_popup && a.value.editable && i.value.haschangeperm ? (v(), _(Ce, { key: 0 }, [
-              Pe((v(), _("span", nd, [
+            !e.meta.is_popup && a.value.editable && i.value.haschangeperm ? (v(), x(Ce, { key: 0 }, [
+              Pe((v(), x("span", nd, [
                 d("button", rd, [
                   j[4] || (j[4] = d("i", { class: "fa fa-spinner fa-spin d-none" }, null, -1)),
-                  ae(" " + H(C(xe)(C(K)("Save"))), 1)
+                  ae(" " + H(C(_e)(C(K)("Save"))), 1)
                 ])
               ])), [
-                [R, C(xe)(C(K)("save changes"))]
+                [R, C(_e)(C(K)("save changes"))]
               ]),
-              Pe((v(), _("span", od, [
-                d("button", ad, H(C(xe)(C(K)("Undo"))), 1)
+              Pe((v(), x("span", od, [
+                d("button", ad, H(C(_e)(C(K)("Undo"))), 1)
               ])), [
-                [R, C(xe)(C(K)("undo changes"))]
+                [R, C(_e)(C(K)("undo changes"))]
               ]),
-              s.value.length ? (v(), _(Ce, { key: 0 }, [
-                s.value.length === 1 ? (v(), _(Ce, { key: 0 }, [
+              s.value.length ? (v(), x(Ce, { key: 0 }, [
+                s.value.length === 1 ? (v(), x(Ce, { key: 0 }, [
                   d("input", {
                     type: "hidden",
                     name: "actions",
@@ -4725,8 +4725,8 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
                     disabled: "",
                     id: "actions1",
                     name: s.value[0].name
-                  }, H(C(xe)(s.value[0].label)), 9, sd)
-                ], 64)) : (v(), _(Ce, { key: 1 }, [
+                  }, H(C(_e)(s.value[0].label)), 9, sd)
+                ], 64)) : (v(), x(Ce, { key: 1 }, [
                   j[5] || (j[5] = d("input", {
                     type: "hidden",
                     name: "actions",
@@ -4735,16 +4735,16 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
                   }, null, -1)),
                   d("div", ld, [
                     d("button", dd, [
-                      d("span", null, H(C(xe)(C(K)("select action"))), 1)
+                      d("span", null, H(C(_e)(C(K)("select action"))), 1)
                     ]),
                     d("ul", ud, [
-                      (v(!0), _(Ce, null, Be(s.value, (z) => (v(), _("li", {
+                      (v(!0), x(Ce, null, Be(s.value, (z) => (v(), x("li", {
                         key: z.name
                       }, [
                         d("a", {
                           class: "dropdown-item",
                           name: z.name
-                        }, H(C(xe)(z.label)), 9, cd)
+                        }, H(C(_e)(z.label)), 9, cd)
                       ]))), 128))
                     ])
                   ])
@@ -4754,23 +4754,23 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
           ]),
           d("div", pd, [
             d("div", fd, [
-              Pe((v(), _("button", md, [...j[6] || (j[6] = [
+              Pe((v(), x("button", md, [...j[6] || (j[6] = [
                 d("span", {
                   class: "fa fa-table fa-lg",
                   style: { margin: "2px 0 3px 0" }
                 }, null, -1)
               ])])), [
-                [R, C(xe)(C(K)("display table"))]
+                [R, C(_e)(C(K)("display table"))]
               ]),
-              Pe((v(), _("button", hd, [...j[7] || (j[7] = [
+              Pe((v(), x("button", hd, [...j[7] || (j[7] = [
                 d("span", {
                   class: "fa fa-columns fa-lg",
                   style: { margin: "2px 0 3px 0" }
                 }, null, -1)
               ])])), [
-                [R, C(xe)(C(K)("display kanban cards"))]
+                [R, C(_e)(C(K)("display kanban cards"))]
               ]),
-              Pe((v(), _("div", gd, [
+              Pe((v(), x("div", gd, [
                 j[8] || (j[8] = d("button", {
                   type: "button",
                   id: "calendarmode",
@@ -4785,20 +4785,20 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
                 ], -1)),
                 d("ul", wd, [
                   d("li", yd, [
-                    d("a", bd, H(C(xe)(C(K)("month"))), 1)
+                    d("a", bd, H(C(_e)(C(K)("month"))), 1)
                   ]),
                   d("li", vd, [
-                    d("a", kd, H(C(xe)(C(K)("week"))), 1)
+                    d("a", kd, H(C(_e)(C(K)("week"))), 1)
                   ]),
-                  d("li", xd, [
-                    d("a", _d, H(C(xe)(C(K)("day"))), 1)
+                  d("li", _d, [
+                    d("a", xd, H(C(_e)(C(K)("day"))), 1)
                   ])
                 ])
               ])), [
-                [R, C(xe)(C(K)("display calendar"))]
+                [R, C(_e)(C(K)("display calendar"))]
               ])
             ]),
-            i.value.hasaddperm ? Pe((v(), _("button", {
+            i.value.hasaddperm ? Pe((v(), x("button", {
               key: 0,
               class: "btn btn-sm btn-primary me-1",
               onClick: J,
@@ -4808,8 +4808,8 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
             ])])), [
               [R, C(K)("Create new object")]
             ]) : te("", !0),
-            Pe((v(), _("span", Sd, [
-              i.value.hasaddperm && !e.meta.is_popup && a.value.canDuplicate ? (v(), _("button", {
+            Pe((v(), x("span", Sd, [
+              i.value.hasaddperm && !e.meta.is_popup && a.value.canDuplicate ? (v(), x("button", {
                 key: 0,
                 class: "btn btn-sm btn-primary me-1",
                 disabled: "",
@@ -4820,10 +4820,10 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
                 d("span", { class: "fa fa-copy" }, null, -1)
               ])])) : te("", !0)
             ])), [
-              [R, C(xe)(C(K)("Copy selected objects"))]
+              [R, C(_e)(C(K)("Copy selected objects"))]
             ]),
-            Pe((v(), _("span", Ed, [
-              i.value.hasdeleteperm && !e.meta.is_popup ? (v(), _("button", {
+            Pe((v(), x("span", Ed, [
+              i.value.hasdeleteperm && !e.meta.is_popup ? (v(), x("button", {
                 key: 0,
                 class: "btn btn-sm btn-primary me-1",
                 disabled: "",
@@ -4834,9 +4834,9 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
                 d("span", { class: "fa fa-minus" }, null, -1)
               ])])) : te("", !0)
             ])), [
-              [R, C(xe)(C(K)("Delete selected objects"))]
+              [R, C(_e)(C(K)("Delete selected objects"))]
             ]),
-            a.value.hasTimeBuckets ? Pe((v(), _("button", {
+            a.value.hasTimeBuckets ? Pe((v(), x("button", {
               key: 1,
               class: "btn btn-sm btn-primary me-1",
               onClick: ie,
@@ -4845,19 +4845,19 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
             }, [...j[12] || (j[12] = [
               d("span", { class: "fa fa-clock-o" }, null, -1)
             ])])), [
-              [R, C(xe)(C(K)("set time horizon"))]
+              [R, C(_e)(C(K)("set time horizon"))]
             ]) : te("", !0),
-            Pe((v(), _("button", Od, [...j[13] || (j[13] = [
+            Pe((v(), x("button", Od, [...j[13] || (j[13] = [
               d("span", { class: "fa fa-search-plus" }, null, -1)
             ])])), [
-              [R, C(xe)(C(K)("Zoom in"))]
+              [R, C(_e)(C(K)("Zoom in"))]
             ]),
-            Pe((v(), _("button", Rd, [...j[14] || (j[14] = [
+            Pe((v(), x("button", Rd, [...j[14] || (j[14] = [
               d("span", { class: "fa fa-search-minus" }, null, -1)
             ])])), [
-              [R, C(xe)(C(K)("Zoom out"))]
+              [R, C(_e)(C(K)("Zoom out"))]
             ]),
-            i.value.hasaddperm ? Pe((v(), _("button", {
+            i.value.hasaddperm ? Pe((v(), x("button", {
               key: 2,
               class: "btn btn-sm d-none d-md-inline-block btn-primary me-1",
               id: "csvimport",
@@ -4866,18 +4866,18 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
             }, [...j[15] || (j[15] = [
               d("span", { class: "fa fa-arrow-up" }, null, -1)
             ])])), [
-              [R, C(xe)(C(K)("Import CSV or Excel file"))]
+              [R, C(_e)(C(K)("Import CSV or Excel file"))]
             ]) : te("", !0),
-            Pe((v(), _("button", {
+            Pe((v(), x("button", {
               class: "btn btn-sm btn-primary me-1",
               onClick: ce,
               "data-bs-placement": "top"
             }, [...j[16] || (j[16] = [
               d("span", { class: "fa fa-arrow-down" }, null, -1)
             ])])), [
-              [R, C(xe)(C(K)("export as CSV or Excel file"))]
+              [R, C(_e)(C(K)("export as CSV or Excel file"))]
             ]),
-            Pe((v(), _("button", {
+            Pe((v(), x("button", {
               id: "customize",
               class: "btn btn-sm btn-primary",
               onClick: oe,
@@ -4885,7 +4885,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
             }, [...j[17] || (j[17] = [
               d("span", { class: "fa fa-wrench" }, null, -1)
             ])])), [
-              [R, C(xe)(C(K)("customize"))]
+              [R, C(_e)(C(K)("customize"))]
             ])
           ])
         ]),
@@ -4909,7 +4909,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
               }, [
                 A.value ? (v(), tt(Ql, {
                   key: "cal-" + o.value,
-                  height: C(x),
+                  height: C(_),
                   "report-path": g.value,
                   search: e.search,
                   "calendar-mode": b.value,
@@ -4930,13 +4930,13 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
           j[19] || (j[19] = so('<div class="row" style="text-align:center;"><div class="col"><span id="resize-handle" class="fa fa-bars handle" style="display:inline-block;touch-action:none;cursor:ns-resize;"></span></div></div><svg width="0" height="0"><defs id="gradients"></defs></svg>', 2))
         ]),
         d("div", Td, [
-          C(D) === "loading" ? (v(), _("div", Pd, [...j[20] || (j[20] = [
+          C(D) === "loading" ? (v(), x("div", Pd, [...j[20] || (j[20] = [
             d("div", {
               class: "spinner-border",
               role: "status",
               "aria-hidden": "true"
             }, null, -1)
-          ])])) : C(D) === "error" ? (v(), _("div", Ad, [
+          ])])) : C(D) === "error" ? (v(), x("div", Ad, [
             j[21] || (j[21] = ae(" Detail panel failed to load ", -1)),
             d("button", {
               class: "btn btn-sm btn-outline-secondary ms-2",
@@ -4966,14 +4966,14 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
   __name: "OperationPlanReportView",
   setup(e) {
     const { meta: t, loading: n, error: r, isNotFound: o, reload: a, origin: i, search: s } = Rn(["operationplan"]);
-    return (l, g) => (v(), _("div", null, [
-      C(n) ? (v(), _("div", Ld, [...g[1] || (g[1] = [
+    return (l, g) => (v(), x("div", null, [
+      C(n) ? (v(), x("div", Ld, [...g[1] || (g[1] = [
         d("div", {
           class: "spinner-border",
           role: "status",
           "aria-hidden": "true"
         }, null, -1)
-      ])])) : C(o) ? (v(), tt(C(Dn), { key: 1 })) : C(r) ? (v(), _("div", Fd, [
+      ])])) : C(o) ? (v(), tt(C(Dn), { key: 1 })) : C(r) ? (v(), x("div", Fd, [
         ae(H(C(K)("Failed to load this report.")) + " ", 1),
         d("a", {
           href: "",
@@ -4990,7 +4990,7 @@ const us = ["value"], cs = ["value"], ps = ["value"], fs = ["value"], ms = { key
   }
 };
 function jd({ t: e = (o) => o, onViewChange: t = null, d3: n = null, graph: r = null } = {}) {
-  let o = [], a = /* @__PURE__ */ new Date(), i = /* @__PURE__ */ new Date(), s = /* @__PURE__ */ new Date(), l = /* @__PURE__ */ new Date(), g = 0, f = 0, x = null, E = null, D = null, A = null, b = null, B = null, k = null, $ = null, U = null;
+  let o = [], a = /* @__PURE__ */ new Date(), i = /* @__PURE__ */ new Date(), s = /* @__PURE__ */ new Date(), l = /* @__PURE__ */ new Date(), g = 0, f = 0, _ = null, E = null, D = null, A = null, b = null, B = null, k = null, $ = null, U = null;
   function W(R) {
     var be, de, Re;
     const z = R === "focus" ? $ : U;
@@ -5009,7 +5009,7 @@ function jd({ t: e = (o) => o, onViewChange: t = null, d3: n = null, graph: r = 
   };
   function J() {
     for (const R of o)
-      R[0] = new Date(R[0]), R[1] = new Date(R[1]), x || (x = R[0]), E = R[1], R[3] < g && (g = R[3]), R[3] > f && (f = R[3]), R[5] < g && (g = R[5]), R[5] > f && (f = R[5]);
+      R[0] = new Date(R[0]), R[1] = new Date(R[1]), _ || (_ = R[0]), E = R[1], R[3] < g && (g = R[3]), R[3] > f && (f = R[3]), R[5] < g && (g = R[5]), R[5] > f && (f = R[5]);
   }
   function pe() {
     t && t(s, l);
@@ -5019,7 +5019,7 @@ function jd({ t: e = (o) => o, onViewChange: t = null, d3: n = null, graph: r = 
     if (!R || !R.scale || typeof R.scale.linear != "function") return;
     const z = ie(), be = oe(z), de = Q(z);
     X(z);
-    const Re = R.select(z).append("svg").attr("width", be).attr("height", de), ue = R.scale.linear().rangeRound([50, be]).domain([x, E]), he = R.scale.linear().rangeRound([0, de]).domain([f, g]), ne = [];
+    const Re = R.select(z).append("svg").attr("width", be).attr("height", de), ue = R.scale.linear().rangeRound([50, be]).domain([_, E]), he = R.scale.linear().rangeRound([0, de]).domain([f, g]), ne = [];
     let ge = null, Te = 0;
     for (const Z of o) {
       ge === null && (ne.push([ue(s), he(0)]), ge = he(Z[5]), ne.push([ue(s), ge]));
@@ -5124,7 +5124,7 @@ function jd({ t: e = (o) => o, onViewChange: t = null, d3: n = null, graph: r = 
       R && R.events ? this.setEvents(R.events) : j();
     },
     init(R, z, be) {
-      o = R || [], a = z, i = be, s = new Date(a.getTime()), l = new Date((a.getTime() + i.getTime()) / 2), g = 0, f = 0, x = null, E = null, J(), j(), pe(), k = () => j();
+      o = R || [], a = z, i = be, s = new Date(a.getTime()), l = new Date((a.getTime() + i.getTime()) / 2), g = 0, f = 0, _ = null, E = null, J(), j(), pe(), k = () => j();
       try {
         typeof window < "u" && window.jQuery ? window.jQuery(window).resize(k) : typeof window < "u" && window.addEventListener("resize", k);
       } catch {
@@ -5133,7 +5133,7 @@ function jd({ t: e = (o) => o, onViewChange: t = null, d3: n = null, graph: r = 
     drawFocus: re,
     /** Replace the timeline after the data changed, keeping the view range. */
     setEvents(R) {
-      o = R || [], g = 0, f = 0, x = null, E = null, J(), j();
+      o = R || [], g = 0, f = 0, _ = null, E = null, J(), j();
     },
     destroy(R = null) {
       if (k) {
@@ -5162,7 +5162,7 @@ const Md = { class: "row" }, Bd = { class: "row" }, Ud = { key: 0 }, qd = {
     search: { type: String, default: "" }
   },
   setup(e) {
-    const t = e, n = wr(), r = me(null), o = me(null), a = me(null), i = _e(() => !!(t.meta.permissions && t.meta.permissions.hasaddperm)), s = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"], l = me(s.map(() => !0)), g = me(""), f = me(""), x = me(""), E = me("00:00:00"), D = me("23:59:59");
+    const t = e, n = wr(), r = me(null), o = me(null), a = me(null), i = xe(() => !!(t.meta.permissions && t.meta.permissions.hasaddperm)), s = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"], l = me(s.map(() => !0)), g = me(""), f = me(""), _ = me(""), E = me("00:00:00"), D = me("23:59:59");
     function A(Q, X) {
       if (!Q) return X;
       const J = new Date(typeof Q == "string" ? Q.replace(" ", "T") : Q);
@@ -5221,7 +5221,7 @@ const Md = { class: "row" }, Bd = { class: "row" }, Ud = { key: 0 }, qd = {
           calendar: Q.calendar,
           startdate: g.value,
           enddate: f.value,
-          value: x.value,
+          value: _.value,
           priority: Q.minpriority,
           monday: l.value[0],
           tuesday: l.value[1],
@@ -5276,7 +5276,7 @@ const Md = { class: "row" }, Bd = { class: "row" }, Ud = { key: 0 }, qd = {
             }, null, 512)
           ])
         ], 512),
-        i.value ? (v(), _("form", Ud, [
+        i.value ? (v(), x("form", Ud, [
           d("div", qd, [
             d("div", Id, [
               d("div", Hd, [
@@ -5284,9 +5284,9 @@ const Md = { class: "row" }, Bd = { class: "row" }, Ud = { key: 0 }, qd = {
                   type: "button",
                   class: "btn btn-primary d-block",
                   id: "add_button",
-                  disabled: !x.value,
+                  disabled: !_.value,
                   onClick: oe
-                }, H(C(xe)(C(K)("Add"))), 9, zd)
+                }, H(C(_e)(C(K)("Add"))), 9, zd)
               ]),
               d("div", Wd, [
                 Pe(d("input", {
@@ -5297,7 +5297,7 @@ const Md = { class: "row" }, Bd = { class: "row" }, Ud = { key: 0 }, qd = {
                 }, null, 512), [
                   [Et, g.value]
                 ]),
-                d("div", Vd, H(C(xe)(C(K)("start date"))), 1)
+                d("div", Vd, H(C(_e)(C(K)("start date"))), 1)
               ]),
               d("div", Gd, [
                 Pe(d("input", {
@@ -5308,7 +5308,7 @@ const Md = { class: "row" }, Bd = { class: "row" }, Ud = { key: 0 }, qd = {
                 }, null, 512), [
                   [Et, f.value]
                 ]),
-                d("div", Yd, H(C(xe)(C(K)("end date"))), 1)
+                d("div", Yd, H(C(_e)(C(K)("end date"))), 1)
               ]),
               d("div", Qd, [
                 Pe(d("input", {
@@ -5316,15 +5316,15 @@ const Md = { class: "row" }, Bd = { class: "row" }, Ud = { key: 0 }, qd = {
                   style: { width: "6em" },
                   class: "form-control d-inline",
                   id: "add_value",
-                  "onUpdate:modelValue": X[2] || (X[2] = (J) => x.value = J)
+                  "onUpdate:modelValue": X[2] || (X[2] = (J) => _.value = J)
                 }, null, 512), [
-                  [Et, x.value]
+                  [Et, _.value]
                 ]),
-                d("div", Jd, H(C(xe)(C(K)("value"))), 1)
+                d("div", Jd, H(C(_e)(C(K)("value"))), 1)
               ])
             ]),
             d("div", Xd, [
-              (v(), _(Ce, null, Be(s, (J, pe) => d("div", {
+              (v(), x(Ce, null, Be(s, (J, pe) => d("div", {
                 key: J,
                 class: "d-inline-block",
                 style: { "text-align": "center" }
@@ -5337,7 +5337,7 @@ const Md = { class: "row" }, Bd = { class: "row" }, Ud = { key: 0 }, qd = {
                 }, null, 8, Kd), [
                   [lo, l.value[pe]]
                 ]),
-                d("div", Zd, " " + H(C(xe)(C(K)(J))) + " ", 1)
+                d("div", Zd, " " + H(C(_e)(C(K)(J))) + " ", 1)
               ])), 64))
             ]),
             d("div", eu, [
@@ -5350,7 +5350,7 @@ const Md = { class: "row" }, Bd = { class: "row" }, Ud = { key: 0 }, qd = {
                 }, null, 512), [
                   [Et, E.value]
                 ]),
-                d("div", nu, H(C(xe)(C(K)("start time"))), 1)
+                d("div", nu, H(C(_e)(C(K)("start time"))), 1)
               ]),
               d("div", ru, [
                 Pe(d("input", {
@@ -5361,7 +5361,7 @@ const Md = { class: "row" }, Bd = { class: "row" }, Ud = { key: 0 }, qd = {
                 }, null, 512), [
                   [Et, D.value]
                 ]),
-                d("div", ou, H(C(xe)(C(K)("end time"))), 1)
+                d("div", ou, H(C(_e)(C(K)("end time"))), 1)
               ])
             ])
           ])
@@ -5381,14 +5381,14 @@ const Md = { class: "row" }, Bd = { class: "row" }, Ud = { key: 0 }, qd = {
   __name: "CalendarDetailReportView",
   setup(e) {
     const { meta: t, loading: n, error: r, isNotFound: o, reload: a, origin: i, search: s } = Rn(["calendardetail"]);
-    return (l, g) => (v(), _("div", null, [
-      C(n) ? (v(), _("div", iu, [...g[1] || (g[1] = [
+    return (l, g) => (v(), x("div", null, [
+      C(n) ? (v(), x("div", iu, [...g[1] || (g[1] = [
         d("div", {
           class: "spinner-border",
           role: "status",
           "aria-hidden": "true"
         }, null, -1)
-      ])])) : C(o) ? (v(), tt(C(Dn), { key: 1 })) : C(r) ? (v(), _("div", su, [
+      ])])) : C(o) ? (v(), tt(C(Dn), { key: 1 })) : C(r) ? (v(), x("div", su, [
         ae(H(C(K)("Failed to load this report.")) + " ", 1),
         d("a", {
           href: "",
@@ -5439,13 +5439,13 @@ const Md = { class: "row" }, Bd = { class: "row" }, Ud = { key: 0 }, qd = {
     function f() {
       a = !1;
     }
-    function x() {
+    function _() {
       o.value > r() && (o.value = r());
     }
     return En(() => {
-      window.addEventListener("pointermove", g), window.addEventListener("pointerup", f), window.addEventListener("resize", x);
+      window.addEventListener("pointermove", g), window.addEventListener("pointerup", f), window.addEventListener("resize", _);
     }), On(() => {
-      window.removeEventListener("pointermove", g), window.removeEventListener("pointerup", f), window.removeEventListener("resize", x);
+      window.removeEventListener("pointermove", g), window.removeEventListener("pointerup", f), window.removeEventListener("resize", _);
     }), (E, D) => (v(), tt(C(yr), {
       meta: e.meta,
       origin: e.origin,
@@ -5492,14 +5492,14 @@ const Md = { class: "row" }, Bd = { class: "row" }, Ud = { key: 0 }, qd = {
   },
   setup(e) {
     const { meta: t, loading: n, error: r, isNotFound: o, reload: a, origin: i, search: s } = Rn(["path"]);
-    return (l, g) => (v(), _("div", null, [
-      C(n) ? (v(), _("div", cu, [...g[1] || (g[1] = [
+    return (l, g) => (v(), x("div", null, [
+      C(n) ? (v(), x("div", cu, [...g[1] || (g[1] = [
         d("div", {
           class: "spinner-border",
           role: "status",
           "aria-hidden": "true"
         }, null, -1)
-      ])])) : C(o) ? (v(), tt(C(Dn), { key: 1 })) : C(r) ? (v(), _("div", pu, [
+      ])])) : C(o) ? (v(), tt(C(Dn), { key: 1 })) : C(r) ? (v(), x("div", pu, [
         ae(H(C(K)("Failed to load this report.")) + " ", 1),
         d("a", {
           href: "",
@@ -5600,7 +5600,7 @@ function nt({
   t = (r) => r,
   d3: n = null
 } = {}) {
-  let r = [], o = [], a = {}, i = {}, s = {}, l = {}, g = 0, f = 0, x = 150, E = null, D = null, A = null, b = null, B = null, k = null, $ = null, U = null, W = { translate: [0, 0], scale: 1 }, ie = null, ce = null, oe = null, Q = null, X = !1;
+  let r = [], o = [], a = {}, i = {}, s = {}, l = {}, g = 0, f = 0, _ = 150, E = null, D = null, A = null, b = null, B = null, k = null, $ = null, U = null, W = { translate: [0, 0], scale: 1 }, ie = null, ce = null, oe = null, Q = null, X = !1;
   const J = {}, pe = {}, se = {};
   let re = null;
   function j() {
@@ -6085,8 +6085,8 @@ g.path-node-highlight {
             w.y = r[w.parent].y, w.x = r[w.parent].x - G + Y + (w.suboperindex - 0.5) * (I - 2 * Y) / r[w.parent].numsuboperations;
           }
         else
-          w.x = x * (0.5 + f - w.level), w.type !== "buffer" && (w.y += (1e3 - w.y) * O);
-      else w.parent < 0 && (w.type !== "resource" && (w.x = x * (0.5 + f - w.level)), w.y += (1e3 - w.y) * O);
+          w.x = _ * (0.5 + f - w.level), w.type !== "buffer" && (w.y += (1e3 - w.y) * O);
+      else w.parent < 0 && (w.type !== "resource" && (w.x = _ * (0.5 + f - w.level)), w.y += (1e3 - w.y) * O);
       return eo(w);
     }), no();
   }
@@ -6233,8 +6233,8 @@ g.path-node-highlight {
     }
     l = Se, g = qe.length > 0 ? 0 : g, f = qe.length > 0 ? (qe.length - 1) * 0.5 : f, w.innerHTML = "", j();
     const Qe = V(), Ke = Qe ? Qe.width : w.clientWidth || 800, Nt = 2e3;
-    x = Ke / (f - g + 1), x < 500 && (x = 500);
-    for (const P of r) P.x = x * (0.5 + f - P.level);
+    _ = Ke / (f - g + 1), _ < 500 && (_ = 500);
+    for (const P of r) P.x = _ * (0.5 + f - P.level);
     k = O.layout.force().charge((P) => P.charge || -200).linkDistance(70).size([Ke, Nt]).nodes(r).links(o).start(), E = O.select(w).append("svg").attr("width", Ke).attr("height", Nt).attr("preserveAspectRatio", "xMinYMin meet"), D = E.append("g");
     const jt = E.append("defs"), In = (P, ye) => {
       jt.append("marker").attr("id", P).attr("viewBox", "0 -5 10 10").attr("refX", 10).attr("refY", 0).attr("markerWidth", 6).attr("markerHeight", 6).attr("orient", "auto").append("path").attr("d", "M0,-5L10,0L0,5").attr("fill", ye);
@@ -6271,7 +6271,7 @@ g.path-node-highlight {
     for (let h = 0; h < O.length; h++)
       w.push({
         level: O[h],
-        x: x * (0.5 + f - O[h]),
+        x: _ * (0.5 + f - O[h]),
         y: 900,
         show_upstream: h < O.length - 1,
         show_downstream: h > 0
@@ -6317,7 +6317,7 @@ const Le = hu(mu, "input"), we = (e, t, n) => ({
   name: t,
   component: Nd,
   meta: { app: "input", reportKey: n }
-}), rt = gu(fu, "input"), xu = [
+}), rt = gu(fu, "input"), _u = [
   // Master data grids.
   Le("/data/input/buffer/", "input-buffer-list", "freppledb.input.views.inventory.BufferList"),
   Le("/data/input/calendar/", "input-calendar-list", "freppledb.input.views.manufacturing.CalendarList"),
@@ -6396,9 +6396,9 @@ const Le = hu(mu, "input"), we = (e, t, n) => ({
   rt("/whereused/item/:name(.+)/", "input-whereused-item", "freppledb.input.views.utils.DownstreamItemPath", (e) => nt(e)),
   rt("/whereused/operation/:name(.+)/", "input-whereused-operation", "freppledb.input.views.utils.DownstreamOperationPath", (e) => nt(e)),
   rt("/whereused/resource/:name(.+)/", "input-whereused-resource", "freppledb.input.views.utils.DownstreamResourcePath", (e) => nt(e))
-], _u = "/spa/api/input/context/", Gu = { app: "input", routes: xu, contextPath: _u };
+], xu = "/spa/api/input/context/", Gu = { app: "input", routes: _u, contextPath: xu };
 export {
-  _u as contextPath,
+  xu as contextPath,
   Gu as default,
-  xu as routes
+  _u as routes
 };

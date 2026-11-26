@@ -15,9 +15,11 @@ export async function createSpaRouter(store) {
   const debug = !!(store && store.ui && (store.ui.debug || store.ui.debug_js))
   const appRoutes = await loadAppRoutes(configured, { debug })
   const commonRoutes = (commonApp && (commonApp.routes || (commonApp.default && commonApp.default.routes))) || []
+  const commonFallbackRoutes = (commonApp && (commonApp.fallbackRoutes || (commonApp.default && commonApp.default.fallbackRoutes))) || []
   const routes = [
     ...commonRoutes,
     ...appRoutes,
+    ...commonFallbackRoutes,
     { path: '/:pathMatch(.*)*', name: 'not-found', component: NotFound },
   ]
   return createRouter({

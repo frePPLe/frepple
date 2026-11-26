@@ -38,16 +38,7 @@ if mode == "webserver":
 
     urlpatterns = [
         path("spa/api/input/context/", views.spa_context, name="input_spa_context"),
-        # Overridable card for kanban views
-        path(
-            "input/kanbancard.html/",
-            TemplateView.as_view(template_name="input/kanbancard.html"),
-        ),
-        # Calendar event cards for the AngularJS operationplan calendar
-        path(
-            "input/card.html/",
-            TemplateView.as_view(template_name="input/card.html"),
-        ),
+
         # Model list reports, which override standard admin screens
         path(
             "data/input/buffer/",
@@ -380,6 +371,16 @@ if mode == "webserver":
             "operationplan/",
             views.OperationPlanDetail.as_view(),
             name="operationplandetail",
+        ),
+        # Legacy AngularJS operationplan calendar/kanban card templates.
+        # Kept for _server=1 legacy fallback; SPA uses bundled kanbanCardTemplate.
+        path(
+            "input/kanbancard.html/",
+            TemplateView.as_view(template_name="input/kanbancard.html"),
+        ),
+        path(
+            "input/card.html/",
+            TemplateView.as_view(template_name="input/card.html"),
         ),
     ]
 

@@ -55,14 +55,15 @@ ROUTE_TABLES = [
     "freppledb/execute/frontend/src/router.js",
     "freppledb/executesql/frontend/src/router.js",
     "freppledb/reportmanager/frontend/src/router.js",
+    "freppledb/wizard/frontend/src/router.js",
 ]
 
 # A vue-router path parameter: ":name", ":name(regex)" and ":name(regex)?".
 PARAM_RE = re.compile(r":[A-Za-z_][A-Za-z0-9_]*(\([^)]*\))?(\?)?")
 # A quoted path in a route table.
 QUOTED_RE = re.compile(r"['\"](/[^'\"]*)['\"]")
-# A route declared as a helper call: grid('/path/', 'name', 'reportkey')
-HELPER_RE = re.compile(r"\w+\(\s*'([^']*)'\s*,\s*'([^']*)'\s*,\s*'([^']*)'\s*\)")
+# A route declared as a helper call: grid('/path/', 'name', 'reportkey', ...)
+HELPER_RE = re.compile(r"\w+\(\s*'([^']*)'\s*,\s*'([^']*)'\s*,\s*'([^']*)'")
 OBJECT_RE = re.compile(r"path:\s*'([^']*)'.*?reportKey:\s*'([^']*)'")
 
 
@@ -92,6 +93,10 @@ def route_paths():
             path = match.group(1)
             # The context path of the app is not a route.
             if path.startswith("/spa/api/"):
+                continue
+            # Legacy admin fallback routes are generic catch-alls bridged into
+            # the SPA; they do not map 1:1 to a single Django URL sample.
+            if path.startswith("/data/:app/:model") or path == "/data/:pathMatch(.*)*":
                 continue
             paths.add(path)
     return paths
@@ -365,7 +370,10 @@ class SpaRendererRegistryTest(TestCase):
             ),
         ):
             source = (ROOT / table).read_text()
-            self.assertIn("formatterFactory", source, table)
+            self.assertTrue(
+                "formatterFactory" in source or "gridRoute" in source,
+                table,
+            )
             self.assertIn(factory, source, table)
         for module in (
             "freppledb/output/frontend/src/charts/grid/formatters.js",

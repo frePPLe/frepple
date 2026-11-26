@@ -506,6 +506,10 @@ export function useOperationPlanReport({ meta, origin, store, t }) {
   }
 
   function loadKanbanCardTemplate() {
+    if (window.kanban_card_template) {
+      window.kanban_card_template_promise = Promise.resolve(window.kanban_card_template)
+      return window.kanban_card_template_promise
+    }
     window.kanban_card_template_promise = fetch(`${store.prefix}/input/kanbancard.html/`, {
       credentials: 'same-origin',
     })

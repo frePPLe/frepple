@@ -1,227 +1,227 @@
-import { ref as i, computed as N, watch as K, onMounted as A, openBlock as g, createElementBlock as k, createElementVNode as t, normalizeClass as W, toDisplayString as c, unref as a, createCommentVNode as S, withDirectives as R, vModelText as P, vModelCheckbox as X, createVNode as Y, createBlock as Z, createSlots as ee, renderList as te, withCtx as re, renderSlot as ae, normalizeProps as oe, guardReactiveProps as ne } from "vue";
-import { useRoute as se, useRouter as le } from "vue-router";
-import { useSpaStore as ie, capfirst as s, t as o, FreppleGrid as ce, apiGet as V, apiFetch as L, fetchReportPreferences as de, GridReportView as pe } from "@spa";
-const ue = { class: "row form-group mb-0" }, me = { class: "col-md-5" }, fe = {
+import { ref as d, computed as E, watch as Z, onMounted as ee, openBlock as g, createElementBlock as w, createElementVNode as t, normalizeClass as te, toDisplayString as p, unref as a, createCommentVNode as k, withDirectives as S, vModelText as O, vModelCheckbox as oe, createVNode as ae, provide as re, createBlock as se, withCtx as R, renderSlot as C, normalizeProps as q, guardReactiveProps as T } from "vue";
+import { useRoute as ne, useRouter as le } from "vue-router";
+import { useSpaStore as G, capfirst as l, t as s, FreppleGrid as ie, apiGet as U, apiFetch as D, fetchReportPreferences as ce, FormatterCreatorKey as de, GridReportView as pe } from "@spa";
+const ue = { class: "row form-group mb-0" }, me = { class: "col-md-5" }, ve = {
   key: 0,
   class: "row"
-}, ve = { class: "col mt-2" }, he = { class: "alert alert-danger" }, _e = { id: "editreport" }, ye = { class: "row pt-2 pb-2" }, ge = { class: "col-form-label col-md-2 text-end" }, we = {
+}, fe = { class: "col mt-2" }, _e = { class: "alert alert-danger" }, he = { id: "editreport" }, ge = { class: "row pt-2 pb-2" }, ye = { class: "col-form-label col-md-2 text-end" }, be = {
   class: "fw-bold",
   for: "id_name"
-}, be = { class: "controls col-md-10" }, xe = ["placeholder"], ke = { class: "row pt-2 pb-2" }, Se = { class: "col-form-label col-md-2 text-end" }, Re = { for: "id_description" }, Ce = { class: "controls col-md-10" }, Fe = ["placeholder"], qe = { class: "row pt-2 pb-2" }, Te = { class: "form-check-label col-md-2 text-end" }, Me = { for: "id_public" }, Pe = { class: "controls col-md-10" }, Ve = { key: 0 }, Le = { class: "row text-center" }, Oe = { class: "col-md-12" }, Ue = { style: { "table-layout": "fixed", width: "100%" } }, De = { style: { "padding-right": "5px" } }, Ne = { class: "text-start" }, $e = { style: { width: "28em", "padding-left": "5px", "padding-right": "10px" } }, ze = ["innerHTML"], Be = {
+}, we = { class: "controls col-md-10" }, xe = ["placeholder"], ke = { class: "row pt-2 pb-2" }, Se = { class: "col-form-label col-md-2 text-end" }, Re = { for: "id_description" }, Ce = { class: "controls col-md-10" }, qe = ["placeholder"], Te = { class: "row pt-2 pb-2" }, Me = { class: "form-check-label col-md-2 text-end" }, Pe = { for: "id_public" }, Ve = { class: "controls col-md-10" }, Fe = { key: 0 }, Le = { class: "row text-center" }, $e = { class: "col-md-12" }, Oe = { style: { "table-layout": "fixed", width: "100%" } }, Ue = { style: { "padding-right": "5px" } }, De = { class: "text-start" }, Ne = { style: { width: "28em", "padding-left": "5px", "padding-right": "10px" } }, ze = ["innerHTML"], Be = {
   key: 1,
   class: "mt-3"
 }, Ee = {
   __name: "ReportManagerView",
-  setup(m) {
-    const f = se(), v = le(), p = ie(), d = i(null), h = i(""), w = i(""), y = i(!1), l = i(""), C = i(""), _ = i(""), b = i(!1), x = i(null), U = i(null), $ = i(null);
-    let F = !1;
-    const u = N(() => f.params.id || ""), z = N(() => p.prefix + "/reportmanager/" + u.value + "/");
-    function q(r) {
-      return new URLSearchParams(r).toString();
-    }
-    async function D() {
-      _.value = "", b.value = !1, F = !0;
-      try {
-        const r = u.value ? `/spa/api/reportmanager/?id=${encodeURIComponent(u.value)}` : "/spa/api/reportmanager/", e = await V(r, p);
-        d.value = e.report, h.value = e.report && e.report.name || "", w.value = e.report && e.report.description || "", y.value = !!(e.report && e.report.public), l.value = e.report && e.report.sql || "";
-      } catch {
-        d.value = null;
-      }
-      F = !1, b.value = !1, await B(), await E();
+  setup(M) {
+    const x = ne(), h = le(), u = G(), m = d(null), i = d(""), f = d(""), r = d(!1), c = d(""), P = d(""), _ = d(""), y = d(!1), b = d(null), z = d(null), H = d(null);
+    let V = !1;
+    const v = E(() => x.params.id || ""), j = E(() => u.prefix + "/reportmanager/" + v.value + "/");
+    function F(o) {
+      return new URLSearchParams(o).toString();
     }
     async function B() {
+      _.value = "", y.value = !1, V = !0;
       try {
-        C.value = await V("/reportmanager/schema/", p);
+        const o = v.value ? `/spa/api/reportmanager/?id=${encodeURIComponent(v.value)}` : "/spa/api/reportmanager/", e = await U(o, u);
+        m.value = e.report, i.value = e.report && e.report.name || "", f.value = e.report && e.report.description || "", r.value = !!(e.report && e.report.public), c.value = e.report && e.report.sql || "";
       } catch {
-        C.value = "";
+        m.value = null;
+      }
+      V = !1, y.value = !1, await I(), await J();
+    }
+    async function I() {
+      try {
+        P.value = await U("/reportmanager/schema/", u);
+      } catch {
+        P.value = "";
       }
     }
-    async function E() {
-      if (x.value = null, !!u.value)
+    async function J() {
+      if (b.value = null, !!v.value)
         try {
-          const r = await V(`/reportmanager/${u.value}/?format=meta`, p);
-          if (r && typeof r == "object") {
-            const e = await de(p, r.reportkey);
-            x.value = {
-              ...r,
+          const o = await U(`/reportmanager/${v.value}/?format=meta`, u);
+          if (o && typeof o == "object") {
+            const e = await ce(u, o.reportkey);
+            b.value = {
+              ...o,
               preferences: e,
               favorites: e.favorites || {}
             };
           }
         } catch {
-          x.value = null;
+          b.value = null;
         }
     }
-    function G(r) {
-      const e = r.target.closest("a.schemafield");
+    function K(o) {
+      const e = o.target.closest("a.schemafield");
       if (!e) return;
-      const n = e.querySelector("code"), T = n ? n.textContent : "";
-      if (!T) return;
-      const M = U.value;
-      if (!M) {
-        l.value += T + ", ";
+      const n = e.querySelector("code"), L = n ? n.textContent : "";
+      if (!L) return;
+      const $ = z.value;
+      if (!$) {
+        c.value += L + ", ";
         return;
       }
-      const J = M.selectionStart || 0, Q = M.selectionEnd || 0;
-      l.value = l.value.substring(0, J) + T + ", " + l.value.substring(Q);
+      const X = $.selectionStart || 0, Y = $.selectionEnd || 0;
+      c.value = c.value.substring(0, X) + L + ", " + c.value.substring(Y);
     }
-    async function H() {
-      const r = {
-        sql: l.value,
+    async function Q() {
+      const o = {
+        sql: c.value,
         save: "true",
-        name: h.value,
-        public: y.value ? "true" : "false",
-        description: w.value
+        name: i.value,
+        public: r.value ? "true" : "false",
+        description: f.value
       };
-      u.value && (r.id = u.value);
+      v.value && (o.id = v.value);
       try {
-        const e = await L(
+        const e = await D(
           "/reportmanager/",
           {
             method: "POST",
-            body: q(r),
+            body: F(o),
             headers: { "Content-Type": "application/x-www-form-urlencoded" }
           },
-          p
+          u
         ), n = typeof e == "string" ? JSON.parse(e) : e;
-        n.status === "ok" ? (b.value = !1, v.push("/reportmanager/" + n.id + "/"), await D()) : _.value = s(o("Saving the report failed")) + " : " + n.status;
+        n.status === "ok" ? (y.value = !1, h.push("/reportmanager/" + n.id + "/"), await B()) : _.value = l(s("Saving the report failed")) + " : " + n.status;
       } catch {
-        _.value = s(o("Saving the report failed"));
+        _.value = l(s("Saving the report failed"));
       }
     }
-    async function j() {
+    async function A() {
       try {
-        const r = await L(
+        const o = await D(
           "/reportmanager/",
           {
             method: "POST",
-            body: q({ sql: l.value, format: "true" }),
+            body: F({ sql: c.value, format: "true" }),
             headers: { "Content-Type": "application/x-www-form-urlencoded" }
           },
-          p
-        ), e = typeof r == "string" ? JSON.parse(r) : r;
-        e.formatted !== void 0 && (l.value = e.formatted);
+          u
+        ), e = typeof o == "string" ? JSON.parse(o) : o;
+        e.formatted !== void 0 && (c.value = e.formatted);
       } catch {
       }
     }
-    async function I() {
+    async function W() {
       try {
-        const r = await L(
+        const o = await D(
           "/reportmanager/",
           {
             method: "POST",
-            body: q({ id: u.value, delete: "true" }),
+            body: F({ id: v.value, delete: "true" }),
             headers: { "Content-Type": "application/x-www-form-urlencoded" }
           },
-          p
+          u
         );
-        r === "ok" || r === '"ok"' ? v.push("/data/reportmanager/sqlreport/") : _.value = s(o("Deleting the report failed"));
+        o === "ok" || o === '"ok"' ? h.push("/data/reportmanager/sqlreport/") : _.value = l(s("Deleting the report failed"));
       } catch {
-        _.value = s(o("Deleting the report failed"));
+        _.value = l(s("Deleting the report failed"));
       }
     }
-    return K([l, h, w, y], () => {
-      F || (b.value = !0);
-    }), A(D), (r, e) => (g(), k("div", null, [
+    return Z([c, i, f, r], () => {
+      V || (y.value = !0);
+    }), ee(B), (o, e) => (g(), w("div", null, [
       t("div", ue, [
         t("div", me, [
           t("button", {
-            class: W(["btn", b.value ? "btn-danger" : "btn-primary"]),
-            onClick: H
-          }, c(a(s)(a(o)("save"))), 3),
+            class: te(["btn", y.value ? "btn-danger" : "btn-primary"]),
+            onClick: Q
+          }, p(a(l)(a(s)("save"))), 3),
           t("button", {
             class: "btn btn-primary",
-            onClick: j
-          }, c(a(s)(a(o)("format SQL query"))), 1),
-          d.value && d.value.id ? (g(), k("button", {
+            onClick: A
+          }, p(a(l)(a(s)("format SQL query"))), 1),
+          m.value && m.value.id ? (g(), w("button", {
             key: 0,
             class: "btn btn-primary",
-            onClick: I
-          }, c(a(s)(a(o)("Delete"))), 1)) : S("", !0)
+            onClick: W
+          }, p(a(l)(a(s)("Delete"))), 1)) : k("", !0)
         ])
       ]),
-      _.value ? (g(), k("div", fe, [
-        t("div", ve, [
-          t("div", he, c(_.value), 1)
+      _.value ? (g(), w("div", ve, [
+        t("div", fe, [
+          t("div", _e, p(_.value), 1)
         ])
-      ])) : S("", !0),
-      t("div", _e, [
-        t("div", ye, [
-          t("div", ge, [
-            t("label", we, c(a(s)(a(o)("name"))) + ":", 1)
+      ])) : k("", !0),
+      t("div", he, [
+        t("div", ge, [
+          t("div", ye, [
+            t("label", be, p(a(l)(a(s)("name"))) + ":", 1)
           ]),
-          t("div", be, [
-            R(t("input", {
+          t("div", we, [
+            S(t("input", {
               id: "id_name",
-              "onUpdate:modelValue": e[0] || (e[0] = (n) => h.value = n),
+              "onUpdate:modelValue": e[0] || (e[0] = (n) => i.value = n),
               type: "text",
               class: "form-control vTextField",
               maxlength: "300",
-              placeholder: a(s)(a(o)("name"))
+              placeholder: a(l)(a(s)("name"))
             }, null, 8, xe), [
-              [P, h.value]
+              [O, i.value]
             ])
           ])
         ]),
         t("div", ke, [
           t("div", Se, [
-            t("label", Re, c(a(s)(a(o)("description"))) + ":", 1)
+            t("label", Re, p(a(l)(a(s)("description"))) + ":", 1)
           ]),
           t("div", Ce, [
-            R(t("input", {
+            S(t("input", {
               id: "id_description",
-              "onUpdate:modelValue": e[1] || (e[1] = (n) => w.value = n),
+              "onUpdate:modelValue": e[1] || (e[1] = (n) => f.value = n),
               type: "text",
               class: "form-control vTextField",
               maxlength: "500",
-              placeholder: a(s)(a(o)("description"))
-            }, null, 8, Fe), [
-              [P, w.value]
+              placeholder: a(l)(a(s)("description"))
+            }, null, 8, qe), [
+              [O, f.value]
             ])
           ])
         ]),
-        t("div", qe, [
-          t("div", Te, [
-            t("label", Me, c(a(s)(a(o)("public"))) + ":", 1)
+        t("div", Te, [
+          t("div", Me, [
+            t("label", Pe, p(a(l)(a(s)("public"))) + ":", 1)
           ]),
-          t("div", Pe, [
-            R(t("input", {
+          t("div", Ve, [
+            S(t("input", {
               id: "id_public",
-              "onUpdate:modelValue": e[2] || (e[2] = (n) => y.value = n),
+              "onUpdate:modelValue": e[2] || (e[2] = (n) => r.value = n),
               class: "form-check-input",
               type: "checkbox",
               style: { transform: "scale(1.5)" }
             }, null, 512), [
-              [X, y.value]
+              [oe, r.value]
             ]),
-            y.value && d.value && d.value.user ? (g(), k("span", Ve, "    " + c(a(o)("owned by")) + " " + c(d.value.user.username), 1)) : S("", !0)
+            r.value && m.value && m.value.user ? (g(), w("span", Fe, "    " + p(a(s)("owned by")) + " " + p(m.value.user.username), 1)) : k("", !0)
           ])
         ]),
         t("div", Le, [
-          t("div", Oe, [
-            t("table", Ue, [
+          t("div", $e, [
+            t("table", Oe, [
               t("tr", null, [
-                t("td", De, [
-                  t("h5", Ne, c(a(s)(a(o)("SQL query"))), 1),
-                  R(t("textarea", {
+                t("td", Ue, [
+                  t("h5", De, p(a(l)(a(s)("SQL query"))), 1),
+                  S(t("textarea", {
                     ref_key: "statements",
-                    ref: U,
-                    "onUpdate:modelValue": e[3] || (e[3] = (n) => l.value = n),
+                    ref: z,
+                    "onUpdate:modelValue": e[3] || (e[3] = (n) => c.value = n),
                     rows: "10",
                     class: "form-control w-100 font-monospace",
                     style: { height: "200px", resize: "none", "font-size": "1.25em", "font-family": "courier" }
                   }, null, 512), [
-                    [P, l.value]
+                    [O, c.value]
                   ])
                 ]),
-                t("td", $e, [
-                  t("h5", null, c(a(s)(a(o)("schema"))), 1),
+                t("td", Ne, [
+                  t("h5", null, p(a(l)(a(s)("schema"))), 1),
                   t("div", {
                     ref_key: "schema",
-                    ref: $,
+                    ref: H,
                     style: { "overflow-y": "scroll", height: "200px" },
-                    innerHTML: C.value,
-                    onClick: G
+                    innerHTML: P.value,
+                    onClick: K
                   }, null, 8, ze)
                 ])
               ])
@@ -229,57 +229,56 @@ const ue = { class: "row form-group mb-0" }, me = { class: "col-md-5" }, fe = {
           ])
         ])
       ]),
-      x.value ? (g(), k("div", Be, [
-        Y(a(ce), {
-          meta: x.value,
-          origin: z.value
+      b.value ? (g(), w("div", Be, [
+        ae(a(ie), {
+          meta: b.value,
+          origin: j.value
         }, null, 8, ["meta", "origin"])
-      ])) : S("", !0)
+      ])) : k("", !0)
     ]));
   }
 }, Ge = {
   __name: "ReportListView",
-  props: {
-    // Forwarded to the generic grid screen; owned by the reportmanager routes.
-    formatterFactory: { type: Function, default: null },
-    treeFactory: { type: Function, default: null }
-  },
-  setup(m) {
-    return (f, v) => (g(), Z(a(pe), {
-      "formatter-factory": m.formatterFactory,
-      "tree-factory": m.treeFactory
-    }, ee({ _: 2 }, [
-      te(f.$slots, (p, d) => ({
-        name: d,
-        fn: re((h) => [
-          ae(f.$slots, d, oe(ne(h)))
-        ])
-      }))
-    ]), 1032, ["formatter-factory", "tree-factory"]));
+  setup(M) {
+    const h = G().prefix || "";
+    function u(i, f, r) {
+      return '<a href="' + h + "/reportmanager/" + r.id + '/">' + i + '<span class="ps-2 fa fa-caret-right"></span></a><br>';
+    }
+    function m() {
+      return { globals: { reportlink: u, dont_show_related_objects_for_deletion: !0 } };
+    }
+    return re(de, m), (i, f) => (g(), se(a(pe), null, {
+      save_undo_buttons: R((r) => [
+        C(i.$slots, "save_undo_buttons", q(T(r)))
+      ]),
+      toolicons: R((r) => [
+        C(i.$slots, "toolicons", q(T(r)))
+      ]),
+      "toolicons-extra": R((r) => [
+        C(i.$slots, "toolicons-extra", q(T(r)))
+      ]),
+      after_table: R((r) => [
+        C(i.$slots, "after_table", q(T(r)))
+      ]),
+      _: 3
+    }));
   }
-};
-function He(m, f, v) {
-  return '<a href="' + window.url_prefix + "/reportmanager/" + v.id + '/">' + m + '<span class="ps-2 fa fa-caret-right"></span></a><br>';
-}
-function je() {
-  return { globals: { reportlink: He, dont_show_related_objects_for_deletion: !0 } };
-}
-const O = (m, f, v) => ({
-  path: m,
-  name: f,
+}, N = (M, x, h) => ({
+  path: M,
+  name: x,
   component: Ee,
-  meta: { app: "reportmanager", reportKey: v }
-}), Ie = [
+  meta: { app: "reportmanager", reportKey: h }
+}), He = [
   // The SQL editor: a new report, an existing report, and the classic
   // "add report" url (which opens the same editor on a blank report).
-  O("/reportmanager/", "reportmanager", "freppledb.reportmanager.views.ReportManager"),
-  O("/reportmanager/:id(.+)/", "reportmanager-detail", "freppledb.reportmanager.views.ReportManager"),
-  O("/data/reportmanager/sqlreport/add/", "reportmanager-add", "freppledb.reportmanager.views.ReportManager"),
-  // The list of saved SQL reports.
-  { path: "/data/reportmanager/sqlreport/", name: "reportmanager-sqlreport-list", component: Ge, props: { formatterFactory: () => je() }, meta: { app: "reportmanager", reportKey: "freppledb.reportmanager.views.ReportList" } }
-], Je = "/spa/api/reportmanager/context/", We = { app: "reportmanager", routes: Ie, contextPath: Je };
+  N("/reportmanager/", "reportmanager", "freppledb.reportmanager.views.ReportManager"),
+  N("/reportmanager/:id(.+)/", "reportmanager-detail", "freppledb.reportmanager.views.ReportManager"),
+  N("/data/reportmanager/sqlreport/add/", "reportmanager-add", "freppledb.reportmanager.views.ReportManager"),
+  // The list of saved SQL reports. ReportListView owns its formatters.
+  { path: "/data/reportmanager/sqlreport/", name: "reportmanager-sqlreport-list", component: Ge, meta: { app: "reportmanager", reportKey: "freppledb.reportmanager.views.ReportList" } }
+], je = "/spa/api/reportmanager/context/", Qe = { app: "reportmanager", routes: He, contextPath: je };
 export {
-  Je as contextPath,
-  We as default,
-  Ie as routes
+  je as contextPath,
+  Qe as default,
+  He as routes
 };

@@ -1080,6 +1080,24 @@ class AttributeList(GridReport):
 
 @staff_member_required
 def detail(request, app, model, object_id):
+    # Plain browser navigations boot the SPA shell at the /detail/ URL itself.
+    # The SPA DetailView then resolves the active tab client-side: native
+    # report tabs redirect to their canonical SPA route (which owns the
+    # renderer factories), admin tabs embed in the page. Data requests
+    # (?format=...), XHR and embedded (?_server=1 / ?_embedded=1) requests
+    # keep the legacy dispatch below.
+    # Iframe navigations that lost their embed flags through a form
+    # redirect (Sec-Fetch-Dest: iframe) also keep the classic page, so the
+    # shell is never nested inside its own iframe.
+    if (
+        request.method == "GET"
+        and not request.GET.get("format")
+        and request.headers.get("x-requested-with") != "XMLHttpRequest"
+        and request.GET.get("_server") != "1"
+        and request.GET.get("_embedded") != "1"
+        and request.headers.get("Sec-Fetch-Dest") != "iframe"
+    ):
+        return shell_view(request)
     # Find the object type
     ct = ContentType.objects.get(app_label=app, model=model)
     admn = data_site._registry[ct.model_class()]
@@ -1119,25 +1137,10 @@ def detail(request, app, model, object_id):
         newtab["viewfunc"] = resolve(url).func
         viewfunc = newtab["viewfunc"]
 
-    # Native SPA reports have canonical SPA routes (e.g. /resource/X/); the
-    # SPA route table has no /detail/ aliases, so serving the shell at the
-    # /detail/ URL boots the router on an unknown path (NotFound). Redirect
-    # to the canonical URL instead; it re-evaluates permissions and serves
-    # the shell (or the classic page) there. Non-native tabs keep rendering
-    # the classic page at the /detail/ URL.
-    view_class = getattr(viewfunc, "view_class", None)
-    if (
-        isinstance(view_class, type)
-        and issubclass(view_class, GridReport)
-        and view_class.is_spa_native()
-    ):
-        try:
-            prefix = getattr(request, "prefix", "") or ""
-            return HttpResponseRedirect(
-                prefix + reverse(newtab["view"], args=(object_id,))
-            )
-        except Exception:
-            pass
+    # No canonical redirect: the SPA DetailView resolves the active tab
+    # client-side (native report tabs navigate to their canonical SPA route
+    # in the router, admin tabs embed in the page). Meta (?format=meta) and
+    # data (?format=json) requests are served directly by the tab view here.
 
     # Open the tab, enforcing the noautofilter behavior
     request.GET = request.GET.copy()

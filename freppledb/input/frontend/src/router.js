@@ -1,10 +1,32 @@
+/*
+ * Copyright (C) 2026 by frePPLe bv
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * "Software"), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+ * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+ * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
+ */
+
 import OperationPlanReportView from './views/OperationPlanReportView.vue'
 import CalendarDetailReportView from './views/CalendarDetailReportView.vue'
 import PathReportView from './views/PathReportView.vue'
+import DemandListView from './views/DemandListView.vue'
+import DeliveryOrderListView from './views/DeliveryOrderListView.vue'
 import InputGridReportView from './views/InputGridReportView.vue'
-import { gridRoute, treeRoute } from '@spa/router/factories.js'
-import { createDemandFormatters, createDeliveryOrderFormatters } from './charts/grid/formatters.js'
-import { createPathRenderer } from './charts/tree/path.js'
 
 /*
  * Route table of the input app.
@@ -17,14 +39,25 @@ import { createPathRenderer } from './charts/tree/path.js'
  * (a test asserts that both stay in sync).
  */
 
-const grid = gridRoute(InputGridReportView, 'input')
+// Plain routes: each names the view for its report (path, name, view,
+// report key). Family views import their own renderers; plain grids use
+// the app-owned InputGridReportView seam over the generic grid.
+const report = (component) => (path, name, reportKey) => ({
+  path,
+  name,
+  component,
+  meta: { app: 'input', reportKey },
+})
+const grid = report(InputGridReportView)
+const demandGrid = report(DemandListView)
+const deliveryGrid = report(DeliveryOrderListView)
 const operationplan = (path, name, reportKey) => ({
   path,
   name,
   component: OperationPlanReportView,
   meta: { app: 'input', reportKey },
 })
-const tree = treeRoute(PathReportView, 'input')
+const tree = report(PathReportView)
 
 export const routes = [
   // Master data grids.
@@ -32,8 +65,8 @@ export const routes = [
   grid('/data/input/calendar/', 'input-calendar-list', 'freppledb.input.views.manufacturing.CalendarList'),
   grid('/data/input/calendarbucket/', 'input-calendarbucket-list', 'freppledb.input.views.manufacturing.CalendarBucketList'),
   grid('/data/input/customer/', 'input-customer-list', 'freppledb.input.views.sales.CustomerList'),
-  grid('/data/input/deliveryorder/', 'input-deliveryorder-list', 'freppledb.input.views.sales.DeliveryOrderList', () => createDeliveryOrderFormatters()),
-  grid('/data/input/demand/', 'input-demand-list', 'freppledb.input.views.sales.DemandList', () => createDemandFormatters()),
+  deliveryGrid('/data/input/deliveryorder/', 'input-deliveryorder-list', 'freppledb.input.views.sales.DeliveryOrderList'),
+  demandGrid('/data/input/demand/', 'input-demand-list', 'freppledb.input.views.sales.DemandList'),
   grid('/data/input/item/', 'input-item-list', 'freppledb.input.views.sales.ItemList'),
   grid('/data/input/itemdistribution/', 'input-itemdistribution-list', 'freppledb.input.views.inventory.ItemDistributionList'),
   grid('/data/input/itemsupplier/', 'input-itemsupplier-list', 'freppledb.input.views.purchasing.ItemSupplierList'),
@@ -47,8 +80,8 @@ export const routes = [
   grid('/data/input/setuprule/', 'input-setuprule-list', 'freppledb.input.views.capacity.SetupRuleList'),
   grid('/data/input/skill/', 'input-skill-list', 'freppledb.input.views.capacity.SkillList'),
   grid('/data/input/supplier/', 'input-supplier-list', 'freppledb.input.views.purchasing.SupplierList'),
-  grid('/data/input/deliveryorder/item/:name(.+)/', 'input-deliveryorder-item', 'freppledb.input.views.sales.DeliveryOrderList', () => createDeliveryOrderFormatters()),
-  grid('/data/input/deliveryorder/consumed/:a([^/]+)/:b([^/]+)/:c([^/]+)/:name(.+)/', 'input-deliveryorder-consumed', 'freppledb.input.views.sales.DeliveryOrderList', () => createDeliveryOrderFormatters()),
+  deliveryGrid('/data/input/deliveryorder/item/:name(.+)/', 'input-deliveryorder-item', 'freppledb.input.views.sales.DeliveryOrderList'),
+  deliveryGrid('/data/input/deliveryorder/consumed/:a([^/]+)/:b([^/]+)/:c([^/]+)/:name(.+)/', 'input-deliveryorder-consumed', 'freppledb.input.views.sales.DeliveryOrderList'),
 
   grid('/data/input/resource/', 'input-resource-list', 'freppledb.input.views.capacity.ResourceList'),
 
@@ -102,17 +135,17 @@ export const routes = [
     meta: { app: 'input', reportKey: 'freppledb.input.views.manufacturing.CalendarDetail' },
   },
 
-  // Supply path (upstream) and where-used (downstream) trees. The routes own
-  // their tree renderer via treeFactory (the routes are the registry).
-  tree('/supplypath/buffer/:name(.+)/', 'input-supplypath-buffer', 'freppledb.input.views.utils.UpstreamBufferPath', (o) => createPathRenderer(o)),
-  tree('/supplypath/demand/:name(.+)/', 'input-supplypath-demand', 'freppledb.input.views.utils.UpstreamDemandPath', (o) => createPathRenderer(o)),
-  tree('/supplypath/item/:name(.+)/', 'input-supplypath-item', 'freppledb.input.views.utils.UpstreamItemPath', (o) => createPathRenderer(o)),
-  tree('/supplypath/operation/:name(.+)/', 'input-supplypath-operation', 'freppledb.input.views.utils.UpstreamOperationPath', (o) => createPathRenderer(o)),
-  tree('/supplypath/resource/:name(.+)/', 'input-supplypath-resource', 'freppledb.input.views.utils.UpstreamResourcePath', (o) => createPathRenderer(o)),
-  tree('/whereused/buffer/:name(.+)/', 'input-whereused-buffer', 'freppledb.input.views.utils.DownstreamBufferPath', (o) => createPathRenderer(o)),
-  tree('/whereused/item/:name(.+)/', 'input-whereused-item', 'freppledb.input.views.utils.DownstreamItemPath', (o) => createPathRenderer(o)),
-  tree('/whereused/operation/:name(.+)/', 'input-whereused-operation', 'freppledb.input.views.utils.DownstreamOperationPath', (o) => createPathRenderer(o)),
-  tree('/whereused/resource/:name(.+)/', 'input-whereused-resource', 'freppledb.input.views.utils.DownstreamResourcePath', (o) => createPathRenderer(o)),
+  // Supply path (upstream) and where-used (downstream) trees.
+  // PathReportView imports the D3 path renderer.
+  tree('/supplypath/buffer/:name(.+)/', 'input-supplypath-buffer', 'freppledb.input.views.utils.UpstreamBufferPath'),
+  tree('/supplypath/demand/:name(.+)/', 'input-supplypath-demand', 'freppledb.input.views.utils.UpstreamDemandPath'),
+  tree('/supplypath/item/:name(.+)/', 'input-supplypath-item', 'freppledb.input.views.utils.UpstreamItemPath'),
+  tree('/supplypath/operation/:name(.+)/', 'input-supplypath-operation', 'freppledb.input.views.utils.UpstreamOperationPath'),
+  tree('/supplypath/resource/:name(.+)/', 'input-supplypath-resource', 'freppledb.input.views.utils.UpstreamResourcePath'),
+  tree('/whereused/buffer/:name(.+)/', 'input-whereused-buffer', 'freppledb.input.views.utils.DownstreamBufferPath'),
+  tree('/whereused/item/:name(.+)/', 'input-whereused-item', 'freppledb.input.views.utils.DownstreamItemPath'),
+  tree('/whereused/operation/:name(.+)/', 'input-whereused-operation', 'freppledb.input.views.utils.DownstreamOperationPath'),
+  tree('/whereused/resource/:name(.+)/', 'input-whereused-resource', 'freppledb.input.views.utils.DownstreamResourcePath'),
 ]
 
 export const contextPath = '/spa/api/input/context/'

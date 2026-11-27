@@ -1,18 +1,39 @@
+/*
+ * Copyright (C) 2026 by frePPLe bv
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * "Software"), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+ * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+ * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
+ */
+
 import CockpitView from './views/CockpitView.vue'
 import AppsView from './views/AppsView.vue'
 import InboxView from './views/InboxView.vue'
 import PreferencesView from './views/PreferencesView.vue'
+import DetailView from './views/DetailView.vue'
+import UserListView from './views/UserListView.vue'
+import CommentListView from './views/CommentListView.vue'
+import FollowerListView from './views/FollowerListView.vue'
 import LoginView from './views/LoginView.vue'
 import ForgotPasswordView from './views/ForgotPasswordView.vue'
 import ResetPasswordConfirmView from './views/ResetPasswordConfirmView.vue'
 import LegacyPageView from './views/LegacyPageView.vue'
 import { GridReportView } from '@spa'
-import { gridRoute } from '@spa/router/factories.js'
-import {
-  createUserFormatters,
-  createCommentFormatters,
-  createFollowerFormatters,
-} from './formatters.js'
 
 /*
  * Route table of the common app.
@@ -25,27 +46,50 @@ import {
  * (a test asserts that both stay in sync).
  */
 
-const grid = gridRoute(GridReportView, 'common')
+// Plain local helper: path, name, report key. No factory props —
+ // views own their creators via provide/inject.
+const grid = (path, name, reportKey) => ({
+  path,
+  name,
+  component: GridReportView,
+  meta: { app: 'common', reportKey },
+})
 
 export const routes = [
   { path: '/', name: 'cockpit', component: CockpitView, meta: { app: 'common', crumb: 'Home' } },
   { path: '/apps/', name: 'apps', component: AppsView, meta: { app: 'common', crumb: 'apps' } },
   { path: '/inbox/', name: 'inbox', component: InboxView, meta: { app: 'common', crumb: 'inbox' } },
   { path: '/preferences/', name: 'preferences', component: PreferencesView, meta: { app: 'common', crumb: 'My preferences' } },
+  { path: '/detail/:app/:model/:id/', name: 'detail', component: DetailView, meta: { app: 'common' } },
   { path: '/data/login/', name: 'login', component: LoginView, meta: { app: 'common', public: true } },
   { path: '/reset_password/', name: 'reset-password', component: ForgotPasswordView, meta: { app: 'common', public: true } },
   { path: '/reset_password_confirm/:uidb64-:token/', name: 'reset-password-confirm', component: ResetPasswordConfirmView, meta: { app: 'common', public: true } },
 
-  // Common master data grids.
+  // Common master data grids. Each view imports its own cell formatters.
   grid('/data/auth/group/', 'common-group-list', 'freppledb.common.views.GroupList'),
   grid('/data/common/apikey/', 'common-apikey-list', 'freppledb.common.views.APIKeyList'),
   grid('/data/common/attribute/', 'common-attribute-list', 'freppledb.common.views.AttributeList'),
   grid('/data/common/bucket/', 'common-bucket-list', 'freppledb.common.views.BucketList'),
   grid('/data/common/bucketdetail/', 'common-bucketdetail-list', 'freppledb.common.views.BucketDetailList'),
-  grid('/data/common/comment/', 'common-comment-list', 'freppledb.common.views.CommentList', () => createCommentFormatters()),
-  grid('/data/common/follower/', 'common-follower-list', 'freppledb.common.views.FollowerList', () => createFollowerFormatters()),
+  {
+    path: '/data/common/comment/',
+    name: 'common-comment-list',
+    component: CommentListView,
+    meta: { app: 'common', reportKey: 'freppledb.common.views.CommentList' },
+  },
+  {
+    path: '/data/common/follower/',
+    name: 'common-follower-list',
+    component: FollowerListView,
+    meta: { app: 'common', reportKey: 'freppledb.common.views.FollowerList' },
+  },
   grid('/data/common/parameter/', 'common-parameter-list', 'freppledb.common.views.ParameterList'),
-  grid('/data/common/user/', 'common-user-list', 'freppledb.common.views.UserList', () => createUserFormatters()),
+  {
+    path: '/data/common/user/',
+    name: 'common-user-list',
+    component: UserListView,
+    meta: { app: 'common', reportKey: 'freppledb.common.views.UserList' },
+  },
 ]
 
 // Legacy Django admin/form pages that are not yet SPA-native. Served inside

@@ -305,11 +305,11 @@ class SpaRouteTableTest(TestCase):
 
 
 class SpaRendererRegistryTest(TestCase):
-    """Every native report has a route-owned renderer (routes are the registry).
+    """Every native report has an app-owned renderer (views own the imports).
 
-    Pivot renderers, grid formatters and tree renderers live in the app that
-    owns the report and are wired via the route's ``rendererFactory`` /
-    ``formatterFactory`` / ``treeFactory`` props; there is no central
+    Pivot renderers, grid formatters and tree renderers live in the app
+    that owns the report and are wired by the app-owned view (via
+    provide/inject); routes are purely declarative and there is no central
     registry. The backend sets (populated by per-app
     ``register_spa_renderer`` calls) declare which ids render natively.
     """
@@ -319,16 +319,34 @@ class SpaRendererRegistryTest(TestCase):
             (
                 ROOT / "freppledb/common/frontend/src/charts/pivot/registry.js"
             ).exists(),
-            "pivot renderers must be owned by app routes, not a central registry",
+            "pivot renderers must be owned by app views, not a central registry",
         )
 
-    def test_pivot_routes_declare_factories(self):
-        for table in (
-            "freppledb/output/frontend/src/router.js",
-            "freppledb/forecast/frontend/src/router.js",
-        ):
+    def test_no_factory_props_in_route_tables(self):
+        # The factory paradigm is gone: no route table passes
+        # rendererFactory / formatterFactory / treeFactory anymore. Views
+        # provide their creators (see reportProviders.js).
+        for table in ROUTE_TABLES:
             source = (ROOT / table).read_text()
-            self.assertIn("rendererFactory", source, table)
+            self.assertNotIn("rendererFactory", source, table)
+            self.assertNotIn("formatterFactory", source, table)
+            self.assertNotIn("treeFactory", source, table)
+
+    def test_no_factory_route_helpers(self):
+        # The shared route-table helpers injected the legacy factory props
+        # (formatterFactory / treeFactory / rendererFactory, even when
+        # undefined), so banning the prop names in router sources is not
+        # enough: ban the helper lambdas as well.
+        for table in ROUTE_TABLES:
+            source = (ROOT / table).read_text()
+            self.assertNotIn("gridRoute(", source, table)
+            self.assertNotIn("pivotRoute(", source, table)
+            self.assertNotIn("treeRoute(", source, table)
+            self.assertNotIn("router/factories", source, table)
+        self.assertFalse(
+            (ROOT / "freppledb/common/frontend/src/router/factories.js").exists(),
+            "router/factories.js must be removed with the factory paradigm",
+        )
         for factory in (
             "freppledb/output/frontend/src/charts/pivot/resource.js",
             "freppledb/output/frontend/src/charts/pivot/buffer.js",
@@ -342,45 +360,65 @@ class SpaRendererRegistryTest(TestCase):
                 (ROOT / factory).exists(), "missing pivot renderer %s" % factory
             )
 
+    def test_output_views_own_their_pivot_renderers(self):
+        # Migrated apps own renderers in view files: each output pivot
+        # renderer is imported by an app-owned view, and the output route
+        # table carries no factory props.
+        views = ROOT / "freppledb/output/frontend/src/views"
+        sources = {p.name: p.read_text() for p in views.glob("*ReportView.vue")}
+        for view, renderer in (
+            ("BufferReportView.vue", "createBufferRenderer"),
+            ("DemandReportView.vue", "createDemandRenderer"),
+            ("DemandReportView.vue", "createDemandForecastRenderer"),
+            ("OperationReportView.vue", "createOperationRenderer"),
+            ("OrderSummaryReportView.vue", "createOrderSummaryRenderer"),
+            ("ResourceReportView.vue", "createResourceRenderer"),
+        ):
+            self.assertIn(renderer, sources[view], "%s: %s" % (view, renderer))
+        router = (ROOT / "freppledb/output/frontend/src/router.js").read_text()
+        self.assertNotIn("rendererFactory", router)
+        self.assertNotIn("formatterFactory", router)
+        self.assertNotIn("treeFactory", router)
+
     def test_no_central_grid_registry(self):
         self.assertFalse(
             (
                 ROOT / "freppledb/common/frontend/src/charts/grid/registry.js"
             ).exists(),
-            "grid formatters must be owned by app routes, not a central registry",
+            "grid formatters must be owned by app views, not a central registry",
         )
 
-    def test_grid_routes_declare_factories(self):
-        for table, factory in (
-            (
-                "freppledb/output/frontend/src/router.js",
-                "createProblemFormatters",
-            ),
-            (
-                "freppledb/input/frontend/src/router.js",
-                "createDemandFormatters",
-            ),
-            (
-                "freppledb/common/frontend/src/apps/common/router.js",
-                "createUserFormatters",
-            ),
-            (
-                "freppledb/reportmanager/frontend/src/router.js",
-                "createReportFormatters",
-            ),
-        ):
-            source = (ROOT / table).read_text()
-            self.assertTrue(
-                "formatterFactory" in source or "gridRoute" in source,
-                table,
-            )
-            self.assertIn(factory, source, table)
+    def test_app_views_own_their_grid_formatters(self):
+        # Each grid formatter creator is imported by the app-owned view(s)
+        # that need it; single-view formatters live in the view file,
+        # shared ones in the owning app's charts module.
+        views = ROOT / "freppledb/output/frontend/src/views"
+        sources = {p.name: p.read_text() for p in views.glob("*ReportView.vue")}
+        self.assertIn("createProblemFormatters", sources["ProblemReportView.vue"])
+        views = ROOT / "freppledb/input/frontend/src/views"
+        sources = {p.name: p.read_text() for p in views.glob("*View.vue")}
+        self.assertIn("createDemandFormatters", sources["DemandListView.vue"])
+        self.assertIn(
+            "createDeliveryOrderFormatters", sources["DeliveryOrderListView.vue"]
+        )
+        views = ROOT / "freppledb/common/frontend/src/apps/common/views"
+        sources = {p.name: p.read_text() for p in views.glob("*View.vue")}
+        self.assertIn("grouplistformatter", sources["UserListView.vue"])
+        self.assertIn("attachment", sources["CommentListView.vue"])
+        self.assertIn("createObjectGlobals", sources["CommentListView.vue"])
+        self.assertIn("createObjectGlobals", sources["FollowerListView.vue"])
+        views = ROOT / "freppledb/reportmanager/frontend/src/views"
+        sources = {p.name: p.read_text() for p in views.glob("*View.vue")}
+        self.assertIn("createReportFormatters", sources["ReportListView.vue"])
+        views = ROOT / "freppledb/forecast/frontend/src/views"
+        sources = {p.name: p.read_text() for p in views.glob("*View.vue")}
+        self.assertIn("createForecastRenderer", sources["ForecastPivotView.vue"])
+        self.assertIn("createPeggingRenderer", sources["ForecastPeggingView.vue"])
         for module in (
             "freppledb/output/frontend/src/charts/grid/formatters.js",
             "freppledb/input/frontend/src/charts/grid/formatters.js",
             "freppledb/common/frontend/src/apps/common/formatters.js",
             "freppledb/execute/frontend/src/charts/grid/formatters.js",
-            "freppledb/reportmanager/frontend/src/charts/grid/formatters.js",
         ):
             self.assertTrue(
                 (ROOT / module).exists(), "missing grid formatters %s" % module
@@ -463,27 +501,8 @@ class SpaRendererRegistryTest(TestCase):
             (
                 ROOT / "freppledb/common/frontend/src/charts/tree/registry.js"
             ).exists(),
-            "tree renderers must be owned by app routes, not a central registry",
+            "tree renderers must be owned by app views, not a central registry",
         )
-
-    def test_tree_routes_declare_factories(self):
-        for table, factory in (
-            (
-                "freppledb/input/frontend/src/router.js",
-                "createPathRenderer",
-            ),
-            (
-                "freppledb/output/frontend/src/router.js",
-                "createPeggingRenderer",
-            ),
-            (
-                "freppledb/forecast/frontend/src/router.js",
-                "createPeggingRenderer",
-            ),
-        ):
-            source = (ROOT / table).read_text()
-            self.assertIn("treeFactory", source, table)
-            self.assertIn(factory, source, table)
         for module in (
             "freppledb/input/frontend/src/charts/tree/path.js",
             "freppledb/output/frontend/src/charts/tree/pegging.js",
@@ -491,3 +510,13 @@ class SpaRendererRegistryTest(TestCase):
             self.assertTrue(
                 (ROOT / module).exists(), "missing tree renderer %s" % module
             )
+
+    def test_output_views_own_their_grid_renderers(self):
+        # The output tree renderer is provided by the output-owned view;
+        # the forecast and input apps reuse it via explicit imports.
+        views = ROOT / "freppledb/output/frontend/src/views"
+        sources = {p.name: p.read_text() for p in views.glob("*ReportView.vue")}
+        self.assertIn("createPeggingRenderer", sources["PeggingReportView.vue"])
+        views = ROOT / "freppledb/input/frontend/src/views"
+        sources = {p.name: p.read_text() for p in views.glob("*View.vue")}
+        self.assertIn("createPathRenderer", sources["PathReportView.vue"])

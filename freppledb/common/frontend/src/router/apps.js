@@ -1,4 +1,27 @@
 /*
+ * Copyright (C) 2026 by frePPLe bv
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * "Software"), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+ * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+ * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
+ */
+
+/*
  * Dynamically imported per-app route tables.
  *
  * The server is the source of truth: bootstrap advertises every installed
@@ -31,15 +54,21 @@ function styleUrlFor(entry) {
     : null
 }
 
-// Per-app stylesheets: each app build emits a style.css next to its
-// router.js (see the app's frontend/vite.config.js). Inject it once so app
-// specific styles (e.g. output's pivot cell colors) load with the app and
-// common never bundles them.
+// Per-app stylesheets: each app build that has styles emits a style.css
+// next to its router.js (see the app's frontend/vite.config.js). Inject
+// it once so app specific styles (e.g. output's pivot cell colors) load
+// with the app and common never bundles them. The backend advertises
+// has_style per app, so apps without styles are skipped without a
+// guaranteed-404 probe; probe only when the flag is absent (older
+// bootstrap payloads, e.g. a cached bootstrap).
 async function ensureAppStyles(app, debug) {
   const url = app && styleUrlFor(app.entry)
   if (!url || injectedStyles.has(url)) return
   try {
-    const exists = await entryExists(url)
+    let exists = app.has_style
+    if (exists !== true && exists !== false) {
+      exists = await entryExists(url)
+    }
     if (!exists) return
     const link = document.createElement('link')
     link.rel = 'stylesheet'

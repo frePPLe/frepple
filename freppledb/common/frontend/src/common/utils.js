@@ -168,12 +168,45 @@ function debounce(fn, delay = 150) {
   };
 }
 
-// Admin escape function
+// Admin escape function.
+//
+// Pure implementation of the Django admin escaping, byte-identical to
+// window.admin_escape in frepple.js: escape all special characters the
+// EXACT same way as the django admin does (a custom _XX scheme, NOT
+// percent-encoding). The backend decodes it with django's unquote, so
+// encodeURIComponent must NOT be used here.
 function adminEscape(str) {
-  if (typeof window.admin_escape === 'function') {
-    return window.admin_escape(str);
-  }
-  return encodeURIComponent(str);
+  if (!str) return ''
+  return String(str)
+    .replace(/_/g, '_5F')
+    .replace(/:/g, '_3A')
+    .replace(/\//g, '_2F')
+    .replace(/#/g, '_23')
+    .replace(/\?/g, '_3F')
+    .replace(/;/g, '_3B')
+    .replace(/@/g, '_40')
+    .replace(/&/g, '_26')
+    .replace(/=/g, '_3D')
+    .replace(/\+/g, '_2B')
+    .replace(/\$/g, '_24')
+    .replace(/,/g, '_2C')
+    .replace(/"/g, '_22')
+    .replace(/</g, '_3C')
+    .replace(/>/g, '_3E')
+    .replace(/%/g, '_25')
+    .replace(/\\/g, '_5C')
+    .replace(/\t/g, '%09')
+}
+
+// Escape a value for safe insertion into HTML (same output as
+// jQuery.jgrid.htmlEncode for display purposes).
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
 }
 
 /**
@@ -250,5 +283,6 @@ export {
   debouncedInputHandler,
   debounce,
   adminEscape,
+  escapeHtml,
   createGraphTooltipHelper
 };

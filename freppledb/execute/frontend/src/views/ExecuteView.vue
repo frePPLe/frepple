@@ -1,3 +1,26 @@
+/*
+ * Copyright (C) 2026 by frePPLe bv
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * "Software"), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+ * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+ * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
+ */
+
 <template>
   <div>
     <div v-if="loading" class="text-center mt-5">
@@ -21,7 +44,7 @@
         </button>
       </div>
 
-      <frepple-grid :meta="meta" :origin="origin" :search="search" :formatter-factory="executeFormatters" @grid-data="onGridData"/>
+      <frepple-grid :meta="meta" :origin="origin" :search="search" @grid-data="onGridData"/>
 
       <div class="row" id="tasks">
         <div class="col"><h1>{{ capfirst(t('launch tasks')) }}</h1></div>
@@ -110,14 +133,15 @@
 </template>
 
 <script setup>
-import {onBeforeUnmount, onMounted, reactive, ref} from 'vue';
-import {apiFetch, capfirst, FreppleGrid, NotFound, t, useReportScreen, useSpaStore} from '@spa';
+import {onBeforeUnmount, onMounted, provide, reactive, ref} from 'vue';
+import {apiFetch, capfirst, FormatterCreatorKey, FreppleGrid, NotFound, t, useReportScreen, useSpaStore} from '@spa';
 import {useExecuteCommands} from '../composables/useExecuteCommands';
 import {createExecuteFormatters} from '../charts/grid/formatters.js';
 import InfoDialog from '@spa/common/components/InfoDialog.vue';
 
-// Cell formatters owned by the execute app (status/log/cancel buttons).
-const executeFormatters = () => createExecuteFormatters();
+// Cell formatters owned by the execute app (status/log/cancel buttons),
+// provided for the generic grid (single-use module, kept out of the view).
+provide(FormatterCreatorKey, createExecuteFormatters);
 
 const store = useSpaStore();
 const {

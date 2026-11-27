@@ -1,3 +1,26 @@
+/*
+ * Copyright (C) 2026 by frePPLe bv
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * "Software"), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+ * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+ * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
+ */
+
 <template>
   <div ref="rootEl">
     <!-- Report title + tools + object tabs (shared detail header) -->
@@ -58,7 +81,10 @@
         </template>
       </div>
 
+      <!-- Tool icons (Django block extra_toolicons). The defaults stay
+           as fallback; toolicons-extra appends report-specific buttons. -->
       <div id="toolicons" class="col-auto ver-align-middle ms-auto">
+        <slot name="toolicons">
         <div class="btn-group me-1" role="group" v-if="report.hasTimeBuckets && !single">
           <button
             data-bs-placement="top"
@@ -118,6 +144,8 @@
         >
           <span class="fa fa-wrench"></span>
         </button>
+        </slot>
+        <slot name="toolicons-extra"></slot>
       </div>
     </div>
 
@@ -141,7 +169,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onBeforeUnmount, nextTick, ref } from 'vue'
+import { computed, inject, onMounted, onBeforeUnmount, nextTick, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSpaStore } from '../../stores/spaStore'
 import DetailHeader from './DetailHeader.vue'
@@ -149,17 +177,20 @@ import { publishPreferences } from '../../common/preferences'
 import d3 from '../../d3/client.js'
 import graph, { configureGraph } from '../../d3/graph.js'
 import { createRenderer, destroyRenderer, mountRenderer } from '../../d3/lifecycle.js'
+import { PivotRendererKey } from '../../composables/reportProviders'
 import { t, capfirst } from '../../i18n'
 
 const props = defineProps({
   meta: { type: Object, required: true },
   origin: { type: String, required: true },
   search: { type: String, default: '' },
-  rendererFactory: { type: Function, default: null },
 })
 
 const store = useSpaStore()
 const router = useRouter()
+// inject() only works during setup: resolve the creator here. It is
+// provided by the app-owned view (see reportProviders.js).
+const pivotCreator = inject(PivotRendererKey, null)
 // Template refs own the chart DOM; renderers draw scoped to rootEl instead
 // of document.getElementById / $('#grid').
 const rootEl = ref(null)
@@ -257,7 +288,10 @@ function buildPivotColModel() {
       sortable: false,
       width: 90,
       align: 'center',
-      formatter: (cellvalue, options, rowdata) => renderer.crosses(cellvalue, options, rowdata),
+      // A missing renderer (misconfigured route) renders the raw value
+      // instead of crashing the whole grid.
+      formatter: (cellvalue, options, rowdata) =>
+        renderer ? renderer.crosses(cellvalue, options, rowdata) : cellvalue,
       search: false,
       title: false,
       headerTitle: b.header,
@@ -294,13 +328,12 @@ function installGlobals() {
     d3,
     graph,
   }
-  // The renderer comes from the app route that declares this screen (the
-  // routes are the registry). It receives the report meta as second
-  // argument so routes serving variant renderers (e.g. demand with/without
-  // forecast) can honor the server's renderer choice.
-  const factory = props.rendererFactory
+  // The renderer creator was resolved during setup (inject only works
+  // there). It receives the report meta as second argument so views
+  // serving variant renderers (e.g. demand with/without forecast) can
+  // honor the server's renderer choice.
   renderer = createRenderer(
-    (options) => (factory ? factory(options, props.meta) : null),
+    (options) => (pivotCreator ? pivotCreator(options, props.meta) : null),
     rendererOptions
   )
   if (renderer) {
@@ -443,7 +476,7 @@ function displayGrid() {
     opts.loadComplete = (data) => {
       // Refresh cached meta/preferences from the data response.
       try {
-        if (data && data.meta) store.setReportMeta(props.origin, data.meta)
+        if (data && data.meta) store.setReportMeta(props.origin + props.search, data.meta)
       } catch (e) { /* ignore */ }
       try {
         if (data && data.preferences) {

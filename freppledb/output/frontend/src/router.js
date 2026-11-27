@@ -1,12 +1,33 @@
-import OutputGridReportView from './views/OutputGridReportView.vue'
-import OutputPivotReportView from './views/OutputPivotReportView.vue'
-import { gridRoute, pivotRoute } from '@spa/router/factories.js'
-import { createBufferRenderer } from './charts/pivot/buffer.js'
-import { createResourceRenderer } from './charts/pivot/resource.js'
-import { createDemandRenderer } from './charts/pivot/demand.js'
-import { createDemandForecastRenderer } from './charts/pivot/demandForecast.js'
-import { createOperationRenderer } from './charts/pivot/operation.js'
-import { createOrderSummaryRenderer } from './charts/pivot/orderSummary.js'
+/*
+ * Copyright (C) 2026 by frePPLe bv
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * "Software"), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+ * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+ * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
+ */
+
+import BufferReportView from './views/BufferReportView.vue'
+import DemandReportView from './views/DemandReportView.vue'
+import OperationReportView from './views/OperationReportView.vue'
+import OrderSummaryReportView from './views/OrderSummaryReportView.vue'
+import ResourceReportView from './views/ResourceReportView.vue'
+import ProblemReportView from './views/ProblemReportView.vue'
+import PeggingReportView from './views/PeggingReportView.vue'
 import './assets/pivot.css'
 
 /*
@@ -18,46 +39,58 @@ import './assets/pivot.css'
  *
  * The path patterns mirror the Django url patterns of freppledb/output/urls.py
  * (a test asserts that both stay in sync).
+ *
+ * Routes are purely declarative: each names the app-owned view component
+ * for its report (path, name, view, report key). The views import their
+ * own D3 renderers and cell formatters — no factory props.
  */
 
-const pivot = pivotRoute(OutputPivotReportView, 'output')
-import { createProblemFormatters } from './charts/grid/formatters.js'
-import { createPeggingRenderer } from './charts/tree/pegging.js'
+// (path, name, reportKey, staticProps?) => route. staticProps is plain
+// data (e.g. { kind: 'purchase' }), never a function.
+const report = (component, app = 'output') => (path, name, reportKey, props) => ({
+  path,
+  name,
+  component,
+  ...(props !== undefined ? { props } : {}),
+  meta: { app, reportKey },
+})
 
-const grid = gridRoute(OutputGridReportView, 'output')
+const pivotBuffer = report(BufferReportView)
+const pivotDemand = report(DemandReportView)
+const pivotOperation = report(OperationReportView)
+const pivotOrderSummary = report(OrderSummaryReportView)
+const pivotResource = report(ResourceReportView)
+const gridProblem = report(ProblemReportView)
+const treePegging = report(PeggingReportView)
 
 export const routes = [
-  // Cross-tabulation reports. Each route owns its D3 pivot renderer via
-  // rendererFactory (the routes are the registry); the output pivot view
-  // only forwards it to <FrepplePivotGrid>.
-  pivot('/buffer/', 'output-buffer-list', 'freppledb.output.views.buffer.OverviewReport', (o) => createBufferRenderer(o)),
-  pivot('/buffer/:name(.+)/', 'output-buffer-detail', 'freppledb.output.views.buffer.OverviewReport', (o) => createBufferRenderer(o)),
-  pivot('/buffer/item/:name(.+)/', 'output-buffer-item', 'freppledb.output.views.buffer.OverviewReport', (o) => createBufferRenderer(o)),
+  // Cross-tabulation reports. Each view imports its own D3 pivot renderer.
+  pivotBuffer('/buffer/', 'output-buffer-list', 'freppledb.output.views.buffer.OverviewReport'),
+  pivotBuffer('/buffer/:name(.+)/', 'output-buffer-detail', 'freppledb.output.views.buffer.OverviewReport'),
+  pivotBuffer('/buffer/item/:name(.+)/', 'output-buffer-item', 'freppledb.output.views.buffer.OverviewReport'),
   // The demand report serves two Django renderers (with/without forecast);
-  // the server picks via meta.renderer and the route honors it.
-  pivot('/demand/', 'output-demand-list', 'freppledb.output.views.demand.OverviewReport', (o, m) =>
-    m && m.renderer === 'demand_forecast' ? createDemandForecastRenderer(o) : createDemandRenderer(o)
-  ),
-  pivot('/distribution/', 'output-distribution-list', 'freppledb.output.views.operation.DistributionReport', (o) => createOrderSummaryRenderer({ ...o, kind: 'distribution' })),
-  pivot('/operation/', 'output-operation-list', 'freppledb.output.views.operation.OverviewReport', (o) => createOperationRenderer(o)),
-  pivot('/operation/:name(.+)/', 'output-operation-detail', 'freppledb.output.views.operation.OverviewReport', (o) => createOperationRenderer(o)),
-  pivot('/purchase/', 'output-purchase-list', 'freppledb.output.views.operation.PurchaseReport', (o) => createOrderSummaryRenderer({ ...o, kind: 'purchase' })),
+  // DemandReportView honors the server's meta.renderer choice.
+  pivotDemand('/demand/', 'output-demand-list', 'freppledb.output.views.demand.OverviewReport'),
+  pivotOrderSummary('/distribution/', 'output-distribution-list', 'freppledb.output.views.operation.DistributionReport', { kind: 'distribution' }),
+  pivotOperation('/operation/', 'output-operation-list', 'freppledb.output.views.operation.OverviewReport'),
+  pivotOperation('/operation/:name(.+)/', 'output-operation-detail', 'freppledb.output.views.operation.OverviewReport'),
+  pivotOrderSummary('/purchase/', 'output-purchase-list', 'freppledb.output.views.operation.PurchaseReport', { kind: 'purchase' }),
 
   // The resource report.
-  pivot('/resource/', 'output-resource', 'freppledb.output.views.resource.OverviewReport', (o) => createResourceRenderer(o)),
-  pivot('/resource/:name(.+)/', 'output-resource-detail', 'freppledb.output.views.resource.OverviewReport', (o) => createResourceRenderer(o)),
+  pivotResource('/resource/', 'output-resource', 'freppledb.output.views.resource.OverviewReport'),
+  pivotResource('/resource/:name(.+)/', 'output-resource-detail', 'freppledb.output.views.resource.OverviewReport'),
 
-  // Problem and constraint reports. The routes own their cell formatters
-  // via formatterFactory (the routes are the registry).
-  grid('/problem/', 'output-problem-list', 'freppledb.output.views.problem.Report', () => createProblemFormatters()),
-  grid('/constraint/', 'output-constraint-list', 'freppledb.output.views.constraint.BaseReport', () => createProblemFormatters()),
-  grid('/constraintbuffer/:name(.+)/', 'output-constraint-buffer', 'freppledb.output.views.constraint.ReportByBuffer', () => createProblemFormatters()),
-  grid('/constraintdemand/:name(.+)/', 'output-constraint-demand', 'freppledb.output.views.constraint.ReportByDemand', () => createProblemFormatters()),
-  grid('/constraintoperation/:name(.+)/', 'output-constraint-operation', 'freppledb.output.views.constraint.ReportByOperation', () => createProblemFormatters()),
-  grid('/constraintresource/:name(.+)/', 'output-constraint-resource', 'freppledb.output.views.constraint.ReportByResource', () => createProblemFormatters()),
+  // Problem and constraint reports. ProblemReportView imports the cell
+  // formatters shared by all of them.
+  gridProblem('/problem/', 'output-problem-list', 'freppledb.output.views.problem.Report'),
+  gridProblem('/constraint/', 'output-constraint-list', 'freppledb.output.views.constraint.BaseReport'),
+  gridProblem('/constraintbuffer/:name(.+)/', 'output-constraint-buffer', 'freppledb.output.views.constraint.ReportByBuffer'),
+  gridProblem('/constraintdemand/:name(.+)/', 'output-constraint-demand', 'freppledb.output.views.constraint.ReportByDemand'),
+  gridProblem('/constraintoperation/:name(.+)/', 'output-constraint-operation', 'freppledb.output.views.constraint.ReportByOperation'),
+  gridProblem('/constraintresource/:name(.+)/', 'output-constraint-resource', 'freppledb.output.views.constraint.ReportByResource'),
 
-  // The pegging tree. The route owns its tree renderer via treeFactory.
-  grid('/demandpegging/:name(.+)/', 'output-demandpegging', 'freppledb.output.views.pegging.ReportByDemand', null, (o) => createPeggingRenderer(o)),
+  // The pegging tree. PeggingReportView imports the tree renderer.
+  treePegging('/demandpegging/:name(.+)/', 'output-demandpegging', 'freppledb.output.views.pegging.ReportByDemand'),
 ]
 
 export const contextPath = '/spa/api/output/context/'

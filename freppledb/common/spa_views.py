@@ -198,6 +198,28 @@ def _spa_descriptor(django_app):
         return None
 
 
+def _spa_style_exists(entry):
+    """Whether the app ships a stylesheet next to its router entry.
+
+    The shell injects ``style.css`` next to each app router; advertising
+    the answer avoids a guaranteed-404 probe for apps without styles.
+    Fail open (assume present) so unusual static file storages keep
+    today's probe-everything behavior.
+    """
+    try:
+        from django.conf import settings as _settings
+        from django.contrib.staticfiles import finders as _finders
+
+        base = str(entry or "")
+        static_url = str(getattr(_settings, "STATIC_URL", "/static/") or "/static/")
+        rel = base[len(static_url) :] if base.startswith(static_url) else base.lstrip("/")
+        if not rel.endswith("router.js"):
+            return True
+        return bool(_finders.find(rel[: -len("router.js")] + "style.css"))
+    except Exception:
+        return True
+
+
 def get_spa_apps(request=None):
     """SPA apps the shell should load, filtered by installed Django apps.
 
@@ -225,6 +247,7 @@ def get_spa_apps(request=None):
                 "django_app": getattr(mod, "SPA_DJANGO_APP", django_app),
                 "entry": entry,
                 "order": getattr(mod, "SPA_ORDER", 0),
+                "has_style": _spa_style_exists(entry),
             }
         )
     if request is not None:

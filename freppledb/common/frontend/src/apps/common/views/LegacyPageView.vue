@@ -1,3 +1,26 @@
+/*
+ * Copyright (C) 2026 by frePPLe bv
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * "Software"), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+ * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+ * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
+ */
+
 <template>
   <div class="legacy-page-wrapper">
     <div v-if="loading" class="legacy-page-loading text-center text-muted py-4">
@@ -36,13 +59,23 @@ function onLoad() {
   try {
     const doc = frame.value?.contentDocument
     if (!doc) return
-    // Keep embedded navigation inside the iframe. Links/forms may lose query flags.
+    // Keep embedded navigation inside the iframe. Links/forms may lose query
+    // flags. Detail tab-bar links are the exception: they must navigate the
+    // outer SPA shell (target _top), not the iframe, so report tabs open
+    // their native SPA route instead of a classic page inside the frame.
     doc.querySelectorAll('a[href]').forEach((a) => {
       const href = a.getAttribute('href')
       if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:')) return
       try {
         const url = new URL(href, doc.baseURI)
         if (url.origin !== window.location.origin) return
+        if (a.closest('#tabs')) {
+          url.searchParams.delete('_server')
+          url.searchParams.delete('_embedded')
+          a.setAttribute('href', url.pathname + url.search + url.hash)
+          a.setAttribute('target', '_top')
+          return
+        }
         if (!url.searchParams.has('_embedded')) url.searchParams.set('_embedded', '1')
         if (!url.searchParams.has('_server')) url.searchParams.set('_server', '1')
         a.setAttribute('href', url.pathname + url.search + url.hash)

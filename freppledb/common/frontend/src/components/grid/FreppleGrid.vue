@@ -1,3 +1,26 @@
+/*
+ * Copyright (C) 2026 by frePPLe bv
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * "Software"), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+ * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+ * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
+ */
+
 <template>
   <div ref="rootEl">
     <!-- Report title + tools + object tabs (shared detail header) -->
@@ -45,9 +68,10 @@
       </template>
     </DetailHeader>
 
-    <!-- Save / Undo / Actions -->
+    <!-- Save / Undo / Actions (Django block save_undo_buttons) -->
     <div class="row">
       <div id="save_undo" class="col-auto">
+        <slot name="save_undo_buttons">
         <template v-if="!report.is_popup && report.editable && permissions.haschangeperm">
       <span v-tooltip="capfirst(t('save changes'))" class="d-inline-block">
         <button
@@ -99,9 +123,13 @@
             </template>
           </template>
         </template>
+        </slot>
       </div>
 
+      <!-- Tool icons (Django block actions). The defaults stay as fallback;
+           toolicons-extra appends report-specific buttons. -->
       <div id="toolicons" class="col-auto ms-auto ver-align-middle">
+        <slot name="toolicons">
         <button
             v-if="permissions.hasaddperm"
             class="btn btn-sm btn-primary me-1"
@@ -204,6 +232,8 @@
             <span class="fa fa-search-minus"></span>
           </button>
         </template>
+        </slot>
+        <slot name="toolicons-extra"></slot>
       </div>
     </div>
 
@@ -217,6 +247,8 @@
         <div id="gridpager"></div>
       </div>
     </div>
+    <!-- Content below the table (Django block after_table) -->
+    <slot name="after_table"></slot>
     <div style="text-align: center">
       <span
           id="resize-handle"
@@ -229,8 +261,9 @@
 </template>
 
 <script setup>
-import {computed, nextTick, onBeforeUnmount, onMounted, ref} from 'vue';
+import {computed, inject, nextTick, onBeforeUnmount, onMounted, ref} from 'vue';
 import {useSpaStore} from '../../stores/spaStore';
+import {FormatterCreatorKey, TreeCreatorKey} from '../../composables/reportProviders';
 import {publishPreferences} from '../../common/preferences';
 import d3 from '../../d3/client.js';
 import graph, {configureGraph} from '../../d3/graph.js';
@@ -245,16 +278,15 @@ const props = defineProps({
   // Optional callback invoked after a successful grid save (frepple.js
   // upload.save accepts an ok_callback).
   saveCallback: {type: Function, default: null},
-  // Owned by the app route that declares this screen (the routes are the
-  // registry): a factory returning cell-formatter globals for the colmodel.
-  formatterFactory: {type: Function, default: null},
-  // Same for tree renderers (pegging / supply path force graphs).
-  treeFactory: {type: Function, default: null},
 });
 
 const emit = defineEmits(['row-selected', 'grid-ready', 'grid-data']);
 
 const store = useSpaStore();
+// inject() only works during setup: resolve the creators here. They
+// are provided by the app-owned view (see reportProviders.js).
+const treeCreator = inject(TreeCreatorKey, null);
+const formatterCreator = inject(FormatterCreatorKey, null);
 // Component root owns chart DOM; tree renderers draw scoped to it instead
 // of document.getElementById('svggraph').
 const rootEl = ref(null);
@@ -344,12 +376,12 @@ function installGlobals() {
     window.viewstart = new Date(window.horizonstart.getTime());
     window.viewend = new Date(window.horizonend.getTime());
   }
-  // TreeGrid renderers (pegging, supply path) owned by the app route (the
-  // routes are the registry) install their cell formatters as globals
-  // BEFORE the colmodel is evaluated, since the colmodel references them by
-  // identifier (e.g. "formatter:ganttcell").
-  if (report.value.isTreeView && typeof props.treeFactory === 'function') {
-    treeRenderer.value = props.treeFactory({
+  // TreeGrid renderers (pegging, supply path) are provided by the
+  // app-owned view. They install their
+  // cell formatters as globals BEFORE the colmodel is evaluated, since
+  // the colmodel references them by identifier (e.g. "formatter:ganttcell").
+  if (report.value.isTreeView && typeof treeCreator === 'function') {
+    treeRenderer.value = treeCreator({
       prefix: store.prefix,
       t,
       d3,
@@ -359,12 +391,12 @@ function installGlobals() {
       Object.assign(window, treeRenderer.value.globals);
     }
   }
-  // Grid cell formatters owned by the app route (the routes are the
-  // registry) install their globals BEFORE the colmodel is evaluated,
-  // since the colmodel references them by identifier
-  // (e.g. "formatter:probfmt").
-  if (typeof props.formatterFactory === 'function') {
-    const gridRenderer = props.formatterFactory({
+  // Grid cell formatters are provided by the app-owned view. They
+  // install their globals BEFORE the
+  // colmodel is evaluated, since the colmodel references them by
+  // identifier (e.g. "formatter:probfmt").
+  if (typeof formatterCreator === 'function') {
+    const gridRenderer = formatterCreator({
       prefix: store.prefix,
       t,
     });
@@ -481,7 +513,7 @@ function displayGrid() {
       // Refresh cached meta/preferences from the data response so the store
       // stays in sync with the backend without separate API calls.
       try {
-        if (data && data.meta) store.setReportMeta(props.origin, data.meta);
+        if (data && data.meta) store.setReportMeta(props.origin + props.search, data.meta);
       } catch (e) { /* ignore */
       }
       try {

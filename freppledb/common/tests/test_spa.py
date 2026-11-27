@@ -158,6 +158,10 @@ class SpaBootstrapTest(TestCase):
             self.assertIn("label", app)
             self.assertIn("entry", app)
             self.assertTrue(app["entry"].endswith("/spa/router.js"))
+            # The shell uses this to skip probing for per-app stylesheets
+            # that do not exist.
+            self.assertIn("has_style", app)
+            self.assertIsInstance(app["has_style"], bool)
         labels = {app["label"] for app in apps}
         # Only installed Django apps are advertised: an uninstalled
         # optional app has no static files and its router.js would 404

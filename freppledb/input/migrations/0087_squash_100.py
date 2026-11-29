@@ -20,12 +20,27 @@
 # WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #
 
-from django.conf import settings
-from django.db import connections
 import datetime
+
+from django.conf import settings
 import django.db.models.deletion
 import django.utils.timezone
+from django.core.management import call_command
+from django.db import connections
+import freppledb.input.models.operationplan
 from django.db import migrations, models
+
+
+def loadParameters(apps, schema_editor):
+    from django.core.management.commands.loaddata import Command
+
+    call_command(
+        Command(),
+        "parameters.json",
+        app_label="forecast",
+        verbosity=0,
+        database=schema_editor.connection.alias,
+    )
 
 
 def grant_read_access(apps, schema_editor):
@@ -40,52 +55,169 @@ def grant_read_access(apps, schema_editor):
                 cursor.execute(
                     "create role %s with nologin noinherit role current_user" % (role,)
                 )
+            cursor.execute("grant select on table buffer to %s" % (role,))
+            cursor.execute("grant select on table calendar to %s" % (role,))
+            cursor.execute("grant select on table calendar to %s" % (role,))
+            cursor.execute("grant select on table calendarbucket to %s" % (role,))
+            cursor.execute("grant select on table common_bucket to %s" % (role,))
+            cursor.execute("grant select on table common_bucketdetail to %s" % (role,))
+            cursor.execute("grant select on table common_comment to %s" % (role,))
+            cursor.execute("grant select on table common_parameter to %s" % (role,))
+            cursor.execute("grant select on table common_user to %s" % (role,))
+            cursor.execute("grant select on table customer to %s" % (role,))
+            cursor.execute("grant select on table demand to %s" % (role,))
+            cursor.execute("grant select on table item to %s" % (role,))
+            cursor.execute("grant select on table itemdistribution to %s" % (role,))
+            cursor.execute("grant select on table itemsupplier to %s" % (role,))
+            cursor.execute("grant select on table location to %s" % (role,))
+            cursor.execute("grant select on table operation to %s" % (role,))
+            cursor.execute("grant select on table operationmaterial to %s" % (role,))
+            cursor.execute("grant select on table operationplan to %s" % (role,))
+            cursor.execute(
+                "grant select on table operationplanmaterial to %s" % (role,)
+            )
+            cursor.execute(
+                "grant select on table operationplanresource to %s" % (role,)
+            )
+            cursor.execute("grant select on table operationresource to %s" % (role,))
+            cursor.execute("grant select on table resource to %s" % (role,))
+            cursor.execute("grant select on table resourceskill to %s" % (role,))
+            cursor.execute("grant select on table setupmatrix to %s" % (role,))
+            cursor.execute("grant select on table setuprule to %s" % (role,))
+            cursor.execute("grant select on table skill to %s" % (role,))
             cursor.execute("grant select on table operation_dependency to %s" % (role,))
+            cursor.execute("grant select on table supplier to %s" % (role,))
 
 
-def recreateConstraintsCascade(apps, schema_editor):
-    def getConstraint(cursor, tableName):
-        cursor.execute(
-            """
-            select conname from pg_constraint
-            inner join pg_class opplan on opplan.oid = pg_constraint.confrelid and opplan.relname = 'operationplan'
-            inner join pg_class opm on opm.oid = pg_constraint.conrelid and opm.relname = %s
-            inner join pg_attribute on attname = 'operationplan_id' and attrelid = opm.oid and pg_attribute.attnum = any(conkey)
-            """,
-            (tableName,),
+def SkipIndexLike(apps, schema_editor):
+    schema_editor.deferred_sql[:] = [
+        sql
+        for sql in schema_editor.deferred_sql
+        if not (
+            (sql_text := str(sql)).startswith("CREATE INDEX")
+            and "_like" in sql_text
+            and any(
+                substr in sql_text
+                for substr in (
+                    "buffer_item",
+                    "buffer_location",
+                    "buffer_maximum_calendar",
+                    "buffer_minimum_calendar",
+                    "calendarbucket_calendar",
+                    "customer_owner",
+                    "demand_item",
+                    "demand_location",
+                    "demand_operation",
+                    "demand_customer",
+                    "item_owner",
+                    "item_operation",
+                    "itemdistribution_item",
+                    "itemdistribution_location",
+                    "itemdistribution_origin",
+                    "itemdistribution_resource",
+                    "itemsupplier_item",
+                    "itemsupplier_supplier",
+                    "itemsupplier_resource",
+                    "location_owner",
+                    "location_available",
+                    "operation_owner",
+                    "operation_item",
+                    "operation_location",
+                    "operation_available",
+                    "operationmaterial_operation",
+                    "operationmaterial_location",
+                    "operationmaterial_item",
+                    "operationplan_origin",
+                    "operationplan_destination",
+                    "operationplan_operation",
+                    "operationplan_location",
+                    "operationplan_owner",
+                    "operationplan_supplier",
+                    "operationplan_demand",
+                    "operationplan_item",
+                    "operationplanmateria_operationplan",  # Not a typo
+                    "operationplanmaterial_item",
+                    "operationplanmaterial_location",
+                    "operationplanresourc_operationplan",  # Not a typo
+                    "operationplanresource_resource",
+                    "operationresource_resource",
+                    "operationresource_operation",
+                    "operationresource_skill",
+                    "resource_location",
+                    "resource_setupmatrix",
+                    "resource_available",
+                    "resource_maximum_calendar",
+                    "resource_owner",
+                    "resource_efficiency_calendar",
+                    "resourceskill_resource",
+                    "resourceskill_skill",
+                    "setuprule_setupmatrix",
+                    "setuprule_resource",
+                    "supplier_available",
+                )
+            )
+            and not (
+                "operationplanresource" in sql_text
+                and "ADD CONSTRAINT" in sql_text
+                and "operationplan_id" in sql_text
+            )
+            and not (
+                "operationplanmaterial" in sql_text
+                and "ADD CONSTRAINT" in sql_text
+                and "operationplan_id" in sql_text
+            )
         )
-        return cursor.fetchone()[0]
-
-    with connections[schema_editor.connection.alias].cursor() as cursor:
-        cursor.execute(
-            "alter table operationplanmaterial drop constraint %s"
-            % (getConstraint(cursor, "operationplanmaterial"),)
-        )
-        cursor.execute(
-            "alter table operationplanresource drop constraint %s"
-            % (getConstraint(cursor, "operationplanresource"),)
-        )
-        cursor.execute("""
-            alter table operationplanresource
-            ADD FOREIGN KEY (operationplan_id)
-            REFERENCES public.operationplan (reference) MATCH SIMPLE
-            ON UPDATE NO ACTION
-            ON DELETE CASCADE
-            DEFERRABLE INITIALLY DEFERRED
-            """)
-        cursor.execute("""
-            alter table operationplanmaterial
-                ADD FOREIGN KEY (operationplan_id)
-                REFERENCES public.operationplan (reference) MATCH SIMPLE
-                ON UPDATE NO ACTION
-                ON DELETE CASCADE
-                DEFERRABLE INITIALLY DEFERRED
-            """)
+    ] + [
+        """
+        alter table operationplanresource
+        ADD FOREIGN KEY (operationplan_id)
+        REFERENCES public.operationplan (reference) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE CASCADE
+        DEFERRABLE INITIALLY DEFERRED
+        """,
+        """
+        alter table operationplanmaterial
+        ADD FOREIGN KEY (operationplan_id)
+        REFERENCES public.operationplan (reference) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE CASCADE
+        DEFERRABLE INITIALLY DEFERRED
+        """,
+    ]
 
 
 class Migration(migrations.Migration):
 
+    initial = True
+
+    dependencies = [("common", "0044_parameters")]
+
     replaces = [
+        ("input", "0044_squashed_60"),
+        ("input", "0045_opplan_cascade_delete"),
+        ("input", "0046_sql_role"),
+        ("input", "0047_mto"),
+        ("input", "0048_setuprule_resource"),
+        ("input", "0049_parameter_completed"),
+        ("input", "0050_operationmaterial_offset"),
+        ("input", "0051_item_weight_volume"),
+        ("input", "0052_item_periodofcover"),
+        ("input", "0053_operationplan_quantitycompleted"),
+        ("input", "0054_itemsupplier_batchwindow"),
+        ("input", "0055_itemdistribution_batchwindow"),
+        ("input", "0056_parameter_wipproducefullquantity"),
+        ("input", "0057_itemsupplier_extra_safety_lt"),
+        ("input", "0058_nullable_unique_fields"),
+        ("input", "0059_item_uom"),
+        ("input", "0060_remove_like_indexes"),
+        ("input", "0061_itemsupplier_uniqueness"),
+        ("input", "0062_parameter_fix_supply_path"),
+        ("input", "0063_itemsupplier_hard_safety_leadtime"),
+        ("input", "0064_opm_opr_sequence_cycle"),
+        ("input", "0065_demand_owner"),
+        ("input", "0066_demand_index"),
+        ("input", "0067_itemdistribution_location"),
         ("input", "0069_operation_dependency"),
         ("input", "0070_operationplanresource"),
         ("input", "0071_operation_dependency_access"),
@@ -105,45 +237,919 @@ class Migration(migrations.Migration):
         ("input", "0086_infinitefuturedate"),
     ]
 
-    dependencies = [
-        ("input", "0068_squash_70"),
-    ]
-
     operations = [
-        migrations.AlterField(
-            model_name="operation",
-            name="name",
-            field=models.CharField(
-                primary_key=True, serialize=False, verbose_name="name"
-            ),
-        ),
         migrations.CreateModel(
-            name="OperationDependency",
+            name="Calendar",
             fields=[
                 (
-                    "id",
-                    models.AutoField(
-                        primary_key=True, serialize=False, verbose_name="identifier"
+                    "source",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="source"
+                    ),
+                ),
+                (
+                    "lastmodified",
+                    models.DateTimeField(
+                        db_index=True,
+                        default=django.utils.timezone.now,
+                        editable=False,
+                        verbose_name="last modified",
+                    ),
+                ),
+                (
+                    "name",
+                    models.CharField(
+                        primary_key=True, serialize=False, verbose_name="name"
+                    ),
+                ),
+                (
+                    "description",
+                    models.CharField(blank=True, null=True, verbose_name="description"),
+                ),
+                (
+                    "category",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="category"
+                    ),
+                ),
+                (
+                    "subcategory",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="subcategory"
+                    ),
+                ),
+                (
+                    "defaultvalue",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        default="0.00",
+                        help_text="Value to be used when no entry is effective",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="default value",
+                    ),
+                ),
+            ],
+            options={
+                "verbose_name": "calendar",
+                "verbose_name_plural": "calendars",
+                "db_table": "calendar",
+                "ordering": ["name"],
+                "abstract": False,
+            },
+        ),
+        migrations.CreateModel(
+            name="SetupMatrix",
+            fields=[
+                (
+                    "source",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="source"
+                    ),
+                ),
+                (
+                    "lastmodified",
+                    models.DateTimeField(
+                        db_index=True,
+                        default=django.utils.timezone.now,
+                        editable=False,
+                        verbose_name="last modified",
+                    ),
+                ),
+                (
+                    "name",
+                    models.CharField(
+                        primary_key=True, serialize=False, verbose_name="name"
+                    ),
+                ),
+            ],
+            options={
+                "verbose_name": "setup matrix",
+                "verbose_name_plural": "setup matrices",
+                "db_table": "setupmatrix",
+                "ordering": ["name"],
+                "abstract": False,
+            },
+        ),
+        migrations.CreateModel(
+            name="Skill",
+            fields=[
+                (
+                    "source",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="source"
+                    ),
+                ),
+                (
+                    "lastmodified",
+                    models.DateTimeField(
+                        db_index=True,
+                        default=django.utils.timezone.now,
+                        editable=False,
+                        verbose_name="last modified",
+                    ),
+                ),
+                (
+                    "name",
+                    models.CharField(
+                        help_text="Unique identifier",
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="name",
+                    ),
+                ),
+            ],
+            options={
+                "verbose_name": "skill",
+                "verbose_name_plural": "skills",
+                "db_table": "skill",
+                "ordering": ["name"],
+                "abstract": False,
+            },
+        ),
+        migrations.CreateModel(
+            name="Customer",
+            fields=[
+                (
+                    "lft",
+                    models.PositiveIntegerField(
+                        blank=True, db_index=True, editable=False, null=True
+                    ),
+                ),
+                (
+                    "rght",
+                    models.PositiveIntegerField(blank=True, editable=False, null=True),
+                ),
+                (
+                    "lvl",
+                    models.PositiveIntegerField(blank=True, editable=False, null=True),
+                ),
+                (
+                    "name",
+                    models.CharField(
+                        help_text="Unique identifier",
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="name",
+                    ),
+                ),
+                (
+                    "source",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="source"
+                    ),
+                ),
+                (
+                    "lastmodified",
+                    models.DateTimeField(
+                        db_index=True,
+                        default=django.utils.timezone.now,
+                        editable=False,
+                        verbose_name="last modified",
+                    ),
+                ),
+                (
+                    "description",
+                    models.CharField(blank=True, null=True, verbose_name="description"),
+                ),
+                (
+                    "category",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="category"
+                    ),
+                ),
+                (
+                    "subcategory",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="subcategory"
+                    ),
+                ),
+                (
+                    "owner",
+                    models.ForeignKey(
+                        blank=True,
+                        help_text="Hierarchical parent",
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="xchildren",
+                        to="input.customer",
+                        verbose_name="owner",
+                    ),
+                ),
+            ],
+            options={
+                "verbose_name": "customer",
+                "verbose_name_plural": "customers",
+                "db_table": "customer",
+                "ordering": ["name"],
+                "abstract": False,
+            },
+        ),
+        migrations.CreateModel(
+            name="Item",
+            fields=[
+                (
+                    "lft",
+                    models.PositiveIntegerField(
+                        blank=True, db_index=True, editable=False, null=True
+                    ),
+                ),
+                (
+                    "rght",
+                    models.PositiveIntegerField(blank=True, editable=False, null=True),
+                ),
+                (
+                    "lvl",
+                    models.PositiveIntegerField(blank=True, editable=False, null=True),
+                ),
+                (
+                    "name",
+                    models.CharField(
+                        help_text="Unique identifier",
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="name",
+                    ),
+                ),
+                (
+                    "source",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="source"
+                    ),
+                ),
+                (
+                    "lastmodified",
+                    models.DateTimeField(
+                        db_index=True,
+                        default=django.utils.timezone.now,
+                        editable=False,
+                        verbose_name="last modified",
+                    ),
+                ),
+                (
+                    "description",
+                    models.CharField(blank=True, null=True, verbose_name="description"),
+                ),
+                (
+                    "category",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="category"
+                    ),
+                ),
+                (
+                    "subcategory",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="subcategory"
+                    ),
+                ),
+                (
+                    "cost",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        help_text="Cost of the item",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="cost",
+                    ),
+                ),
+                (
+                    "type",
+                    models.CharField(
+                        blank=True,
+                        choices=[
+                            ("make to stock", "make to stock"),
+                            ("make to order", "make to order"),
+                        ],
+                        null=True,
+                        verbose_name="type",
+                    ),
+                ),
+                (
+                    "weight",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        help_text="Weight of the item",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="weight",
+                    ),
+                ),
+                (
+                    "volume",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        help_text="Volume of the item",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="volume",
+                    ),
+                ),
+                (
+                    "periodofcover",
+                    models.IntegerField(
+                        blank=True,
+                        editable=False,
+                        help_text="Period of cover in days",
+                        null=True,
+                        verbose_name="period of cover",
+                    ),
+                ),
+                (
+                    "uom",
+                    models.CharField(
+                        blank=True, null=True, verbose_name="unit of measure"
+                    ),
+                ),
+                (
+                    "owner",
+                    models.ForeignKey(
+                        blank=True,
+                        help_text="Hierarchical parent",
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="xchildren",
+                        to="input.item",
+                        verbose_name="owner",
+                    ),
+                ),
+            ],
+            options={
+                "verbose_name": "item",
+                "verbose_name_plural": "items",
+                "db_table": "item",
+                "ordering": ["name"],
+                "abstract": False,
+            },
+        ),
+        migrations.CreateModel(
+            name="Location",
+            fields=[
+                (
+                    "lft",
+                    models.PositiveIntegerField(
+                        blank=True, db_index=True, editable=False, null=True
+                    ),
+                ),
+                (
+                    "rght",
+                    models.PositiveIntegerField(blank=True, editable=False, null=True),
+                ),
+                (
+                    "lvl",
+                    models.PositiveIntegerField(blank=True, editable=False, null=True),
+                ),
+                (
+                    "name",
+                    models.CharField(
+                        help_text="Unique identifier",
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="name",
+                    ),
+                ),
+                (
+                    "source",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="source"
+                    ),
+                ),
+                (
+                    "lastmodified",
+                    models.DateTimeField(
+                        db_index=True,
+                        default=django.utils.timezone.now,
+                        editable=False,
+                        verbose_name="last modified",
+                    ),
+                ),
+                (
+                    "description",
+                    models.CharField(blank=True, null=True, verbose_name="description"),
+                ),
+                (
+                    "category",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="category"
+                    ),
+                ),
+                (
+                    "subcategory",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="subcategory"
+                    ),
+                ),
+                (
+                    "available",
+                    models.ForeignKey(
+                        blank=True,
+                        help_text="Calendar defining the working hours and holidays",
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        to="input.calendar",
+                        verbose_name="available",
+                    ),
+                ),
+                (
+                    "owner",
+                    models.ForeignKey(
+                        blank=True,
+                        help_text="Hierarchical parent",
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="xchildren",
+                        to="input.location",
+                        verbose_name="owner",
+                    ),
+                ),
+            ],
+            options={
+                "verbose_name": "location",
+                "verbose_name_plural": "locations",
+                "db_table": "location",
+                "ordering": ["name"],
+                "abstract": False,
+            },
+        ),
+        migrations.CreateModel(
+            name="Operation",
+            fields=[
+                (
+                    "source",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="source"
+                    ),
+                ),
+                (
+                    "lastmodified",
+                    models.DateTimeField(
+                        db_index=True,
+                        default=django.utils.timezone.now,
+                        editable=False,
+                        verbose_name="last modified",
+                    ),
+                ),
+                (
+                    "name",
+                    models.CharField(
+                        primary_key=True, serialize=False, verbose_name="name"
+                    ),
+                ),
+                (
+                    "type",
+                    models.CharField(
+                        blank=True,
+                        choices=[
+                            ("fixed_time", "fixed_time"),
+                            ("time_per", "time_per"),
+                            ("routing", "routing"),
+                            ("alternate", "alternate"),
+                            ("split", "split"),
+                        ],
+                        default="fixed_time",
+                        null=True,
+                        verbose_name="type",
+                    ),
+                ),
+                (
+                    "description",
+                    models.CharField(blank=True, null=True, verbose_name="description"),
+                ),
+                (
+                    "category",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="category"
+                    ),
+                ),
+                (
+                    "subcategory",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="subcategory"
+                    ),
+                ),
+                (
+                    "priority",
+                    models.IntegerField(
+                        blank=True,
+                        default=1,
+                        help_text="Priority among all alternates",
+                        null=True,
+                        verbose_name="priority",
+                    ),
+                ),
+                (
+                    "effective_start",
+                    models.DateTimeField(
+                        blank=True,
+                        help_text="Validity start date",
+                        null=True,
+                        verbose_name="effective start",
+                    ),
+                ),
+                (
+                    "effective_end",
+                    models.DateTimeField(
+                        blank=True,
+                        help_text="Validity end date",
+                        null=True,
+                        verbose_name="effective end",
+                    ),
+                ),
+                (
+                    "fence",
+                    models.DurationField(
+                        blank=True,
+                        help_text="Operationplans within this time window from the current day are expected to be released to production ERP",
+                        null=True,
+                        verbose_name="release fence",
+                    ),
+                ),
+                (
+                    "posttime",
+                    models.DurationField(
+                        blank=True,
+                        help_text="A delay time to be respected as a soft constraint after ending the operation",
+                        null=True,
+                        verbose_name="post-op time",
+                    ),
+                ),
+                (
+                    "sizeminimum",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        default="1.0",
+                        help_text="Minimum production quantity",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="size minimum",
+                    ),
+                ),
+                (
+                    "sizemultiple",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        help_text="Multiple production quantity",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="size multiple",
+                    ),
+                ),
+                (
+                    "sizemaximum",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        help_text="Maximum production quantity",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="size maximum",
+                    ),
+                ),
+                (
+                    "cost",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        help_text="Cost per produced unit",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="cost",
+                    ),
+                ),
+                (
+                    "duration",
+                    models.DurationField(
+                        blank=True,
+                        help_text="Fixed production time for setup and overhead",
+                        null=True,
+                        verbose_name="duration",
+                    ),
+                ),
+                (
+                    "duration_per",
+                    models.DurationField(
+                        blank=True,
+                        help_text="Production time per produced piece",
+                        null=True,
+                        verbose_name="duration per unit",
+                    ),
+                ),
+                (
+                    "search",
+                    models.CharField(
+                        blank=True,
+                        choices=[
+                            ("PRIORITY", "priority"),
+                            ("MINCOST", "minimum cost"),
+                            ("MINPENALTY", "minimum penalty"),
+                            ("MINCOSTPENALTY", "minimum cost plus penalty"),
+                        ],
+                        help_text="Method to select preferred alternate",
+                        null=True,
+                        verbose_name="search mode",
+                    ),
+                ),
+                (
+                    "batchwindow",
+                    models.DurationField(
+                        blank=True,
+                        help_text="The solver algorithm will scan for opportunities to create batches within this time window before and after the requirement date",
+                        null=True,
+                        verbose_name="batching window",
+                    ),
+                ),
+                (
+                    "available",
+                    models.ForeignKey(
+                        blank=True,
+                        help_text="Calendar defining the working hours and holidays",
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        to="input.calendar",
+                        verbose_name="available",
+                    ),
+                ),
+                (
+                    "item",
+                    models.ForeignKey(
+                        blank=True,
+                        help_text="Item produced by this operation",
+                        null=True,
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="operations",
+                        to="input.item",
+                        verbose_name="item",
+                    ),
+                ),
+                (
+                    "location",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        to="input.location",
+                        verbose_name="location",
+                    ),
+                ),
+                (
+                    "owner",
+                    models.ForeignKey(
+                        blank=True,
+                        help_text="Parent operation (which must be of type routing, alternate or split)",
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="childoperations",
+                        to="input.operation",
+                        verbose_name="owner",
+                    ),
+                ),
+            ],
+            options={
+                "verbose_name": "operation",
+                "verbose_name_plural": "operations",
+                "db_table": "operation",
+                "ordering": ["name"],
+                "abstract": False,
+            },
+        ),
+        migrations.CreateModel(
+            name="Demand",
+            fields=[
+                (
+                    "source",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="source"
+                    ),
+                ),
+                (
+                    "lastmodified",
+                    models.DateTimeField(
+                        db_index=True,
+                        default=django.utils.timezone.now,
+                        editable=False,
+                        verbose_name="last modified",
+                    ),
+                ),
+                (
+                    "name",
+                    models.CharField(
+                        help_text="Unique identifier",
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="name",
+                    ),
+                ),
+                (
+                    "owner",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="owner"
+                    ),
+                ),
+                (
+                    "description",
+                    models.CharField(blank=True, null=True, verbose_name="description"),
+                ),
+                (
+                    "category",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="category"
+                    ),
+                ),
+                (
+                    "subcategory",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="subcategory"
+                    ),
+                ),
+                (
+                    "due",
+                    models.DateTimeField(
+                        db_index=True,
+                        help_text="Due date of the sales order",
+                        verbose_name="due",
+                    ),
+                ),
+                (
+                    "status",
+                    models.CharField(
+                        blank=True,
+                        choices=[
+                            ("inquiry", "inquiry"),
+                            ("quote", "quote"),
+                            ("open", "open"),
+                            ("closed", "closed"),
+                            ("canceled", "canceled"),
+                        ],
+                        default="open",
+                        help_text='Status of the demand. Only "open" and "quote" demands are planned',
+                        null=True,
+                        verbose_name="status",
+                    ),
+                ),
+                (
+                    "quantity",
+                    models.DecimalField(
+                        decimal_places=8, max_digits=20, verbose_name="quantity"
+                    ),
+                ),
+                (
+                    "priority",
+                    models.IntegerField(
+                        default=10,
+                        help_text="Priority of the demand (lower numbers indicate more important demands)",
+                        verbose_name="priority",
+                    ),
+                ),
+                (
+                    "minshipment",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        help_text="Minimum shipment quantity when planning this demand",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="minimum shipment",
+                    ),
+                ),
+                (
+                    "maxlateness",
+                    models.DurationField(
+                        blank=True,
+                        help_text="Maximum lateness allowed when planning this demand",
+                        null=True,
+                        verbose_name="maximum lateness",
+                    ),
+                ),
+                (
+                    "policy",
+                    models.CharField(
+                        blank=True,
+                        choices=[
+                            ("independent", "independent"),
+                            ("alltogether", "all together"),
+                            ("inratio", "in ratio"),
+                        ],
+                        default="independent",
+                        help_text="Defines how sales orders are shipped together",
+                        null=True,
+                        verbose_name="policy",
+                    ),
+                ),
+                (
+                    "batch",
+                    models.CharField(
+                        blank=True,
+                        db_index=True,
+                        help_text="MTO batch name",
+                        null=True,
+                        verbose_name="batch",
+                    ),
+                ),
+                (
+                    "delay",
+                    models.DurationField(
+                        blank=True, editable=False, null=True, verbose_name="delay"
+                    ),
+                ),
+                (
+                    "plannedquantity",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        editable=False,
+                        help_text="Quantity planned for delivery",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="planned quantity",
+                    ),
+                ),
+                (
+                    "deliverydate",
+                    models.DateTimeField(
+                        blank=True,
+                        editable=False,
+                        help_text="Delivery date of the demand",
+                        null=True,
+                        verbose_name="delivery date",
+                    ),
+                ),
+                (
+                    "plan",
+                    models.JSONField(
+                        blank=True, default=dict, editable=False, null=True
+                    ),
+                ),
+                (
+                    "customer",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        to="input.customer",
+                        verbose_name="customer",
+                    ),
+                ),
+                (
+                    "item",
+                    models.ForeignKey(
+                        db_index=False,
+                        on_delete=django.db.models.deletion.CASCADE,
+                        to="input.item",
+                        verbose_name="item",
+                    ),
+                ),
+                (
+                    "location",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        to="input.location",
+                        verbose_name="location",
                     ),
                 ),
                 (
                     "operation",
                     models.ForeignKey(
-                        help_text="operation",
-                        on_delete=django.db.models.deletion.CASCADE,
-                        related_name="dependencies",
+                        blank=True,
+                        help_text="Operation used to satisfy this demand",
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="used_demand",
                         to="input.operation",
-                        verbose_name="operation",
+                        verbose_name="delivery operation",
+                    ),
+                ),
+            ],
+            options={
+                "verbose_name": "sales order",
+                "verbose_name_plural": "sales orders",
+                "db_table": "demand",
+                "ordering": ["name"],
+                "abstract": False,
+            },
+        ),
+        migrations.CreateModel(
+            name="OperationDependency",
+            fields=[
+                (
+                    "source",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="source"
                     ),
                 ),
                 (
-                    "blockedby",
-                    models.ForeignKey(
-                        help_text="blocked by operation",
-                        on_delete=django.db.models.deletion.CASCADE,
-                        related_name="dependents",
-                        to="input.operation",
-                        verbose_name="blocked by operation",
+                    "lastmodified",
+                    models.DateTimeField(
+                        db_index=True,
+                        default=django.utils.timezone.now,
+                        editable=False,
+                        verbose_name="last modified",
+                    ),
+                ),
+                (
+                    "id",
+                    models.AutoField(
+                        primary_key=True, serialize=False, verbose_name="identifier"
                     ),
                 ),
                 (
@@ -177,6 +1183,38 @@ class Migration(migrations.Migration):
                     ),
                 ),
                 (
+                    "blockedby",
+                    models.ForeignKey(
+                        help_text="blocked by operation",
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="dependents",
+                        to="input.operation",
+                        verbose_name="blocked by operation",
+                    ),
+                ),
+                (
+                    "operation",
+                    models.ForeignKey(
+                        help_text="operation",
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="dependencies",
+                        to="input.operation",
+                        verbose_name="operation",
+                    ),
+                ),
+            ],
+            options={
+                "verbose_name": "operation dependency",
+                "verbose_name_plural": "operation dependencies",
+                "db_table": "operation_dependency",
+                "ordering": ["operation", "blockedby"],
+                "abstract": False,
+            },
+        ),
+        migrations.CreateModel(
+            name="OperationMaterial",
+            fields=[
+                (
                     "source",
                     models.CharField(
                         blank=True, db_index=True, null=True, verbose_name="source"
@@ -191,1319 +1229,441 @@ class Migration(migrations.Migration):
                         verbose_name="last modified",
                     ),
                 ),
+                (
+                    "id",
+                    models.AutoField(
+                        primary_key=True, serialize=False, verbose_name="identifier"
+                    ),
+                ),
+                (
+                    "quantity",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        default="1.00",
+                        help_text="Quantity to consume or produce per piece",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="quantity",
+                    ),
+                ),
+                (
+                    "quantity_fixed",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        help_text="Fixed quantity to consume or produce",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="fixed quantity",
+                    ),
+                ),
+                (
+                    "type",
+                    models.CharField(
+                        blank=True,
+                        choices=[("start", "Start"), ("end", "End")],
+                        default="start",
+                        help_text="Consume/produce material at the start or the end of the operationplan",
+                        null=True,
+                        verbose_name="type",
+                    ),
+                ),
+                (
+                    "effective_start",
+                    models.DateTimeField(
+                        blank=True,
+                        default=datetime.datetime(1971, 1, 1, 0, 0),
+                        help_text="Validity start date",
+                        null=True,
+                        verbose_name="effective start",
+                    ),
+                ),
+                (
+                    "effective_end",
+                    models.DateTimeField(
+                        blank=True,
+                        default=datetime.datetime(2100, 12, 31, 0, 0),
+                        help_text="Validity end date",
+                        null=True,
+                        verbose_name="effective end",
+                    ),
+                ),
+                (
+                    "name",
+                    models.CharField(
+                        blank=True,
+                        help_text="Name of this operation material to identify alternates",
+                        null=True,
+                        verbose_name="name",
+                    ),
+                ),
+                (
+                    "priority",
+                    models.IntegerField(
+                        blank=True,
+                        default=1,
+                        help_text="Priority of this operation material in a group of alternates",
+                        null=True,
+                        verbose_name="priority",
+                    ),
+                ),
+                (
+                    "search",
+                    models.CharField(
+                        blank=True,
+                        choices=[
+                            ("PRIORITY", "priority"),
+                            ("MINCOST", "minimum cost"),
+                            ("MINPENALTY", "minimum penalty"),
+                            ("MINCOSTPENALTY", "minimum cost plus penalty"),
+                        ],
+                        help_text="Method to select preferred alternate",
+                        null=True,
+                        verbose_name="search mode",
+                    ),
+                ),
+                (
+                    "offset",
+                    models.DurationField(
+                        blank=True,
+                        help_text="Time offset from the start or end to consume or produce material",
+                        null=True,
+                        verbose_name="offset",
+                    ),
+                ),
+                (
+                    "item",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="operationmaterials",
+                        to="input.item",
+                        verbose_name="item",
+                    ),
+                ),
+                (
+                    "location",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="operationmaterials",
+                        to="input.location",
+                        verbose_name="location",
+                    ),
+                ),
+                (
+                    "operation",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="operationmaterials",
+                        to="input.operation",
+                        verbose_name="operation",
+                    ),
+                ),
             ],
             options={
-                "verbose_name": "operation dependency",
-                "verbose_name_plural": "operation dependencies",
-                "db_table": "operation_dependency",
-                "ordering": ["operation", "blockedby"],
+                "verbose_name": "operation material",
+                "verbose_name_plural": "operation materials",
+                "db_table": "operationmaterial",
                 "abstract": False,
-                "unique_together": {("operation", "blockedby")},
             },
         ),
-        migrations.RemoveField(
-            model_name="operationplanresource",
-            name="enddate",
-        ),
-        migrations.RemoveField(
-            model_name="operationplanresource",
-            name="startdate",
-        ),
-        migrations.RunPython(code=grant_read_access),
-        migrations.RunSQL(
-            sql="alter table operation_dependency alter column lastmodified set default now()",
-        ),
-        migrations.AddField(
-            model_name="buffer",
-            name="maximum",
-            field=models.DecimalField(
-                blank=True,
-                decimal_places=8,
-                default="0.00",
-                help_text="maximum stock",
-                max_digits=20,
-                null=True,
-                verbose_name="maximum",
-            ),
-        ),
-        migrations.AddField(
-            model_name="buffer",
-            name="maximum_calendar",
-            field=models.ForeignKey(
-                blank=True,
-                help_text="Calendar storing a time-dependent maximum stock profile",
-                null=True,
-                on_delete=django.db.models.deletion.SET_NULL,
-                related_name="buffermaxima",
-                to="input.calendar",
-                verbose_name="maximum calendar",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="buffer",
-            name="minimum_calendar",
-            field=models.ForeignKey(
-                blank=True,
-                help_text="Calendar storing a time-dependent safety stock profile",
-                null=True,
-                on_delete=django.db.models.deletion.SET_NULL,
-                related_name="bufferminima",
-                to="input.calendar",
-                verbose_name="minimum calendar",
-            ),
-        ),
-        migrations.AddField(
-            model_name="operationmaterial",
-            name="location",
-            field=models.ForeignKey(
-                blank=True,
-                null=True,
-                on_delete=django.db.models.deletion.SET_NULL,
-                related_name="operationmaterials",
-                to="input.location",
-                verbose_name="location",
-            ),
-        ),
-        migrations.AddField(
-            model_name="operationplan",
-            name="remark",
-            field=models.CharField(
-                blank=True,
-                help_text="remark",
-                null=True,
-                verbose_name="remark",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationresource",
-            name="quantity",
-            field=models.DecimalField(
-                blank=True,
-                decimal_places=8,
-                default="1.00",
-                help_text="Required quantity of the resource",
-                max_digits=20,
-                null=True,
-                verbose_name="quantity",
-            ),
-        ),
-        migrations.RunSQL(
-            sql="drop materialized view if exists forecastreport_view",
-            reverse_sql="",
-        ),
-        migrations.AlterModelOptions(
-            name="operationplan",
+        migrations.CreateModel(
+            name="OperationPlan",
+            fields=[
+                (
+                    "source",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="source"
+                    ),
+                ),
+                (
+                    "lastmodified",
+                    models.DateTimeField(
+                        db_index=True,
+                        default=django.utils.timezone.now,
+                        editable=False,
+                        verbose_name="last modified",
+                    ),
+                ),
+                (
+                    "reference",
+                    models.CharField(
+                        help_text="Unique identifier",
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="reference",
+                    ),
+                ),
+                (
+                    "status",
+                    models.CharField(
+                        blank=True,
+                        choices=[
+                            ("proposed", "proposed"),
+                            ("approved", "approved"),
+                            ("confirmed", "confirmed"),
+                            ("completed", "completed"),
+                            ("closed", "closed"),
+                        ],
+                        help_text="Status of the order",
+                        null=True,
+                        verbose_name="status",
+                    ),
+                ),
+                (
+                    "type",
+                    models.CharField(
+                        choices=[
+                            ("STCK", "inventory"),
+                            ("MO", "manufacturing order"),
+                            ("WO", "work order"),
+                            ("PO", "purchase order"),
+                            ("DO", "distribution order"),
+                            ("DLVR", "delivery order"),
+                        ],
+                        db_index=True,
+                        default="MO",
+                        help_text="Order type",
+                        verbose_name="type",
+                    ),
+                ),
+                (
+                    "quantity",
+                    models.DecimalField(
+                        decimal_places=8,
+                        default="1.00",
+                        max_digits=20,
+                        verbose_name="quantity",
+                    ),
+                ),
+                (
+                    "quantity_completed",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        max_digits=20,
+                        null=True,
+                        verbose_name="completed quantity",
+                    ),
+                ),
+                (
+                    "color",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        default="0.00",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="color",
+                    ),
+                ),
+                (
+                    "startdate",
+                    models.DateTimeField(
+                        blank=True,
+                        db_index=True,
+                        help_text="start date",
+                        null=True,
+                        verbose_name="start date",
+                    ),
+                ),
+                (
+                    "enddate",
+                    models.DateTimeField(
+                        blank=True,
+                        db_index=True,
+                        help_text="end date",
+                        null=True,
+                        verbose_name="end date",
+                    ),
+                ),
+                (
+                    "remark",
+                    models.CharField(
+                        blank=True, help_text="remark", null=True, verbose_name="remark"
+                    ),
+                ),
+                (
+                    "criticality",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        editable=False,
+                        max_digits=20,
+                        null=True,
+                        verbose_name="criticality",
+                    ),
+                ),
+                (
+                    "delay",
+                    models.DurationField(
+                        blank=True, editable=False, null=True, verbose_name="delay"
+                    ),
+                ),
+                (
+                    "plan",
+                    models.JSONField(
+                        blank=True, default=dict, editable=False, null=True
+                    ),
+                ),
+                (
+                    "batch",
+                    models.CharField(
+                        blank=True,
+                        db_index=True,
+                        help_text="MTO batch name",
+                        null=True,
+                        verbose_name="batch",
+                    ),
+                ),
+                (
+                    "due",
+                    models.DateTimeField(
+                        blank=True,
+                        editable=False,
+                        help_text="Due date of the demand/forecast",
+                        null=True,
+                        verbose_name="due",
+                    ),
+                ),
+                (
+                    "name",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="name"
+                    ),
+                ),
+                (
+                    "demand",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.CASCADE,
+                        to="input.demand",
+                        verbose_name="demand",
+                    ),
+                ),
+                (
+                    "destination",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="destinations",
+                        to="input.location",
+                        verbose_name="destination",
+                    ),
+                ),
+                (
+                    "item",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.CASCADE,
+                        to="input.item",
+                        verbose_name="item",
+                    ),
+                ),
+                (
+                    "location",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.CASCADE,
+                        to="input.location",
+                        verbose_name="location",
+                    ),
+                ),
+                (
+                    "operation",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.CASCADE,
+                        to="input.operation",
+                        verbose_name="operation",
+                    ),
+                ),
+                (
+                    "origin",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="origins",
+                        to="input.location",
+                        verbose_name="origin",
+                    ),
+                ),
+                (
+                    "owner",
+                    models.ForeignKey(
+                        blank=True,
+                        help_text="Hierarchical parent",
+                        null=True,
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="xchildren",
+                        to="input.operationplan",
+                        verbose_name="owner",
+                    ),
+                ),
+            ],
             options={
-                "ordering": ["reference"],
                 "verbose_name": "operationplan",
                 "verbose_name_plural": "operationplans",
+                "db_table": "operationplan",
+                "ordering": ["reference"],
+                "abstract": False,
             },
         ),
-        migrations.AlterModelOptions(
-            name="operationplanmaterial",
+        migrations.CreateModel(
+            name="DeliveryOrder",
+            fields=[],
             options={
-                "ordering": ["item", "location", "flowdate"],
-                "verbose_name": "inventory detail",
-                "verbose_name_plural": "inventory detail",
+                "verbose_name": "delivery order",
+                "verbose_name_plural": "delivery orders",
+                "proxy": True,
+                "indexes": [],
+                "constraints": [],
             },
+            bases=("input.operationplan",),
         ),
-        migrations.AlterModelOptions(
-            name="operationplanresource",
+        migrations.CreateModel(
+            name="DistributionOrder",
+            fields=[],
             options={
-                "ordering": ["resource", "operationplan"],
-                "verbose_name": "resource detail",
-                "verbose_name_plural": "resource detail",
+                "verbose_name": "distribution order",
+                "verbose_name_plural": "distribution orders",
+                "proxy": True,
+                "indexes": [],
+                "constraints": [],
             },
-        ),
-        migrations.AlterField(
-            model_name="buffer",
-            name="batch",
-            field=models.CharField(
-                blank=True, default="", null=True, verbose_name="batch"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="buffer",
-            name="category",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="category"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="buffer",
-            name="description",
-            field=models.CharField(blank=True, null=True, verbose_name="description"),
-        ),
-        migrations.AlterField(
-            model_name="buffer",
-            name="source",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="source"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="buffer",
-            name="subcategory",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="subcategory"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="buffer",
-            name="type",
-            field=models.CharField(
-                blank=True,
-                choices=[("default", "default"), ("infinite", "infinite")],
-                default="default",
-                null=True,
-                verbose_name="type",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="calendar",
-            name="category",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="category"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="calendar",
-            name="description",
-            field=models.CharField(blank=True, null=True, verbose_name="description"),
-        ),
-        migrations.AlterField(
-            model_name="calendar",
-            name="name",
-            field=models.CharField(
-                primary_key=True, serialize=False, verbose_name="name"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="calendar",
-            name="source",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="source"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="calendar",
-            name="subcategory",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="subcategory"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="calendarbucket",
-            name="friday",
-            field=models.BooleanField(blank=True, default=True, verbose_name="Friday"),
-        ),
-        migrations.AlterField(
-            model_name="calendarbucket",
-            name="monday",
-            field=models.BooleanField(blank=True, default=True, verbose_name="Monday"),
-        ),
-        migrations.AlterField(
-            model_name="calendarbucket",
-            name="saturday",
-            field=models.BooleanField(
-                blank=True, default=True, verbose_name="Saturday"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="calendarbucket",
-            name="source",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="source"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="calendarbucket",
-            name="startdate",
-            field=models.DateTimeField(
-                blank=True,
-                default=datetime.datetime(1971, 1, 1, 0, 0),
-                null=True,
-                verbose_name="start date",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="calendarbucket",
-            name="sunday",
-            field=models.BooleanField(blank=True, default=True, verbose_name="Sunday"),
-        ),
-        migrations.AlterField(
-            model_name="calendarbucket",
-            name="thursday",
-            field=models.BooleanField(
-                blank=True, default=True, verbose_name="Thursday"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="calendarbucket",
-            name="tuesday",
-            field=models.BooleanField(blank=True, default=True, verbose_name="Tuesday"),
-        ),
-        migrations.AlterField(
-            model_name="calendarbucket",
-            name="wednesday",
-            field=models.BooleanField(
-                blank=True, default=True, verbose_name="Wednesday"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="customer",
-            name="category",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="category"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="customer",
-            name="description",
-            field=models.CharField(blank=True, null=True, verbose_name="description"),
-        ),
-        migrations.AlterField(
-            model_name="customer",
-            name="name",
-            field=models.CharField(
-                help_text="Unique identifier",
-                primary_key=True,
-                serialize=False,
-                verbose_name="name",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="customer",
-            name="source",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="source"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="customer",
-            name="subcategory",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="subcategory"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="demand",
-            name="batch",
-            field=models.CharField(
-                blank=True,
-                db_index=True,
-                help_text="MTO batch name",
-                null=True,
-                verbose_name="batch",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="demand",
-            name="category",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="category"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="demand",
-            name="description",
-            field=models.CharField(blank=True, null=True, verbose_name="description"),
-        ),
-        migrations.AlterField(
-            model_name="demand",
-            name="due",
-            field=models.DateTimeField(
-                db_index=True,
-                help_text="Due date of the sales order",
-                verbose_name="due",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="demand",
-            name="name",
-            field=models.CharField(
-                help_text="Unique identifier",
-                primary_key=True,
-                serialize=False,
-                verbose_name="name",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="demand",
-            name="owner",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="owner"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="demand",
-            name="plan",
-            field=models.JSONField(blank=True, default=dict, editable=False, null=True),
-        ),
-        migrations.AlterField(
-            model_name="demand",
-            name="policy",
-            field=models.CharField(
-                blank=True,
-                choices=[
-                    ("independent", "independent"),
-                    ("alltogether", "all together"),
-                    ("inratio", "in ratio"),
-                ],
-                default="independent",
-                help_text="Defines how sales orders are shipped together",
-                null=True,
-                verbose_name="policy",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="demand",
-            name="quantity",
-            field=models.DecimalField(
-                decimal_places=8, max_digits=20, verbose_name="quantity"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="demand",
-            name="source",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="source"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="demand",
-            name="status",
-            field=models.CharField(
-                blank=True,
-                choices=[
-                    ("inquiry", "inquiry"),
-                    ("quote", "quote"),
-                    ("open", "open"),
-                    ("closed", "closed"),
-                    ("canceled", "canceled"),
-                ],
-                default="open",
-                help_text='Status of the demand. Only "open" and "quote" demands are planned',
-                null=True,
-                verbose_name="status",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="demand",
-            name="subcategory",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="subcategory"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="item",
-            name="category",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="category"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="item",
-            name="description",
-            field=models.CharField(blank=True, null=True, verbose_name="description"),
-        ),
-        migrations.AlterField(
-            model_name="item",
-            name="name",
-            field=models.CharField(
-                help_text="Unique identifier",
-                primary_key=True,
-                serialize=False,
-                verbose_name="name",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="item",
-            name="periodofcover",
-            field=models.IntegerField(
-                blank=True,
-                editable=False,
-                help_text="Period of cover in days",
-                null=True,
-                verbose_name="period of cover",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="item",
-            name="source",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="source"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="item",
-            name="subcategory",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="subcategory"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="item",
-            name="type",
-            field=models.CharField(
-                blank=True,
-                choices=[
-                    ("make to stock", "make to stock"),
-                    ("make to order", "make to order"),
-                ],
-                null=True,
-                verbose_name="type",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="item",
-            name="uom",
-            field=models.CharField(
-                blank=True, null=True, verbose_name="unit of measure"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="itemdistribution",
-            name="effective_end",
-            field=models.DateTimeField(
-                blank=True,
-                default=datetime.datetime(2030, 12, 31, 0, 0),
-                help_text="Validity end date",
-                null=True,
-                verbose_name="effective end",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="itemdistribution",
-            name="effective_start",
-            field=models.DateTimeField(
-                blank=True,
-                default=datetime.datetime(1971, 1, 1, 0, 0),
-                help_text="Validity start date",
-                null=True,
-                verbose_name="effective start",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="itemdistribution",
-            name="leadtime",
-            field=models.DurationField(
-                blank=True,
-                help_text="Transport lead time",
-                null=True,
-                verbose_name="lead time",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="itemdistribution",
-            name="origin",
-            field=models.ForeignKey(
-                help_text="Source location shipping the item",
-                on_delete=django.db.models.deletion.CASCADE,
-                related_name="itemdistributions_origin",
-                to="input.location",
-                verbose_name="origin",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="itemdistribution",
-            name="source",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="source"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="itemsupplier",
-            name="effective_end",
-            field=models.DateTimeField(
-                blank=True,
-                default=datetime.datetime(2030, 12, 31, 0, 0),
-                help_text="Validity end date",
-                null=True,
-                verbose_name="effective end",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="itemsupplier",
-            name="effective_start",
-            field=models.DateTimeField(
-                blank=True,
-                default=datetime.datetime(1971, 1, 1, 0, 0),
-                help_text="Validity start date",
-                null=True,
-                verbose_name="effective start",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="itemsupplier",
-            name="extra_safety_leadtime",
-            field=models.DurationField(
-                blank=True,
-                help_text="soft safety lead time",
-                null=True,
-                verbose_name="soft safety lead time",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="itemsupplier",
-            name="source",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="source"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="location",
-            name="category",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="category"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="location",
-            name="description",
-            field=models.CharField(blank=True, null=True, verbose_name="description"),
-        ),
-        migrations.AlterField(
-            model_name="location",
-            name="name",
-            field=models.CharField(
-                help_text="Unique identifier",
-                primary_key=True,
-                serialize=False,
-                verbose_name="name",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="location",
-            name="source",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="source"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="location",
-            name="subcategory",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="subcategory"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operation",
-            name="category",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="category"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operation",
-            name="cost",
-            field=models.DecimalField(
-                blank=True,
-                decimal_places=8,
-                help_text="Cost per produced unit",
-                max_digits=20,
-                null=True,
-                verbose_name="cost",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operation",
-            name="description",
-            field=models.CharField(blank=True, null=True, verbose_name="description"),
-        ),
-        migrations.AlterField(
-            model_name="operation",
-            name="duration",
-            field=models.DurationField(
-                blank=True,
-                help_text="Fixed production time for setup and overhead",
-                null=True,
-                verbose_name="duration",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operation",
-            name="duration_per",
-            field=models.DurationField(
-                blank=True,
-                help_text="Production time per produced piece",
-                null=True,
-                verbose_name="duration per unit",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operation",
-            name="item",
-            field=models.ForeignKey(
-                blank=True,
-                help_text="Item produced by this operation",
-                null=True,
-                on_delete=django.db.models.deletion.CASCADE,
-                related_name="operations",
-                to="input.item",
-                verbose_name="item",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operation",
-            name="owner",
-            field=models.ForeignKey(
-                blank=True,
-                help_text="Parent operation (which must be of type routing, alternate or split)",
-                null=True,
-                on_delete=django.db.models.deletion.SET_NULL,
-                related_name="childoperations",
-                to="input.operation",
-                verbose_name="owner",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operation",
-            name="search",
-            field=models.CharField(
-                blank=True,
-                help_text="Method to select preferred alternate",
-                null=True,
-                verbose_name="search mode",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operation",
-            name="sizemaximum",
-            field=models.DecimalField(
-                blank=True,
-                decimal_places=8,
-                help_text="Maximum production quantity",
-                max_digits=20,
-                null=True,
-                verbose_name="size maximum",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operation",
-            name="sizeminimum",
-            field=models.DecimalField(
-                blank=True,
-                decimal_places=8,
-                default="1.0",
-                help_text="Minimum production quantity",
-                max_digits=20,
-                null=True,
-                verbose_name="size minimum",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operation",
-            name="sizemultiple",
-            field=models.DecimalField(
-                blank=True,
-                decimal_places=8,
-                help_text="Multiple production quantity",
-                max_digits=20,
-                null=True,
-                verbose_name="size multiple",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operation",
-            name="source",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="source"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operation",
-            name="subcategory",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="subcategory"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operation",
-            name="type",
-            field=models.CharField(
-                blank=True, default="fixed_time", null=True, verbose_name="type"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationmaterial",
-            name="effective_end",
-            field=models.DateTimeField(
-                blank=True,
-                default=datetime.datetime(2030, 12, 31, 0, 0),
-                help_text="Validity end date",
-                null=True,
-                verbose_name="effective end",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationmaterial",
-            name="effective_start",
-            field=models.DateTimeField(
-                blank=True,
-                default=datetime.datetime(1971, 1, 1, 0, 0),
-                help_text="Validity start date",
-                null=True,
-                verbose_name="effective start",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationmaterial",
-            name="name",
-            field=models.CharField(
-                blank=True,
-                help_text="Name of this operation material to identify alternates",
-                null=True,
-                verbose_name="name",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationmaterial",
-            name="quantity",
-            field=models.DecimalField(
-                blank=True,
-                decimal_places=8,
-                default="1.00",
-                help_text="Quantity to consume or produce per piece",
-                max_digits=20,
-                null=True,
-                verbose_name="quantity",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationmaterial",
-            name="search",
-            field=models.CharField(
-                blank=True,
-                help_text="Method to select preferred alternate",
-                null=True,
-                verbose_name="search mode",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationmaterial",
-            name="source",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="source"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationmaterial",
-            name="type",
-            field=models.CharField(
-                blank=True,
-                default="start",
-                help_text="Consume/produce material at the start or the end of the operationplan",
-                null=True,
-                verbose_name="type",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationplan",
-            name="batch",
-            field=models.CharField(
-                blank=True,
-                db_index=True,
-                help_text="MTO batch name",
-                null=True,
-                verbose_name="batch",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationplan",
-            name="name",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="name"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationplan",
-            name="plan",
-            field=models.JSONField(blank=True, default=dict, editable=False, null=True),
-        ),
-        migrations.AlterField(
-            model_name="operationplan",
-            name="quantity_completed",
-            field=models.DecimalField(
-                blank=True,
-                decimal_places=8,
-                max_digits=20,
-                null=True,
-                verbose_name="completed quantity",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationplan",
-            name="reference",
-            field=models.CharField(
-                help_text="Unique identifier",
-                primary_key=True,
-                serialize=False,
-                verbose_name="reference",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationplan",
-            name="remark",
-            field=models.CharField(
-                blank=True, help_text="remark", null=True, verbose_name="remark"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationplan",
-            name="source",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="source"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationplan",
-            name="status",
-            field=models.CharField(
-                blank=True,
-                help_text="Status of the order",
-                null=True,
-                verbose_name="status",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationplan",
-            name="type",
-            field=models.CharField(
-                db_index=True, default="MO", help_text="Order type", verbose_name="type"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationplanmaterial",
-            name="id",
-            field=models.AutoField(
-                primary_key=True, serialize=False, verbose_name="identifier"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationplanmaterial",
-            name="item",
-            field=models.ForeignKey(
-                on_delete=django.db.models.deletion.CASCADE,
-                related_name="operationplanmaterials",
-                to="input.item",
-                verbose_name="item",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationplanmaterial",
-            name="location",
-            field=models.ForeignKey(
-                on_delete=django.db.models.deletion.CASCADE,
-                related_name="operationplanmaterials",
-                to="input.location",
-                verbose_name="location",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationplanmaterial",
-            name="operationplan",
-            field=models.ForeignKey(
-                on_delete=django.db.models.deletion.CASCADE,
-                related_name="materials",
-                to="input.operationplan",
-                verbose_name="reference",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationplanmaterial",
-            name="source",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="source"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationplanmaterial",
-            name="status",
-            field=models.CharField(
-                blank=True,
-                choices=[
-                    ("proposed", "proposed"),
-                    ("confirmed", "confirmed"),
-                    ("closed", "closed"),
-                ],
-                help_text="status of the material production or consumption",
-                null=True,
-                verbose_name="material status",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationplanresource",
-            name="id",
-            field=models.AutoField(
-                primary_key=True, serialize=False, verbose_name="identifier"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationplanresource",
-            name="operationplan",
-            field=models.ForeignKey(
-                on_delete=django.db.models.deletion.CASCADE,
-                related_name="resources",
-                to="input.operationplan",
-                verbose_name="reference",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationplanresource",
-            name="quantity",
-            field=models.DecimalField(
-                blank=True,
-                decimal_places=8,
-                default=1.0,
-                max_digits=20,
-                null=True,
-                verbose_name="quantity",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationplanresource",
-            name="setup",
-            field=models.CharField(blank=True, null=True, verbose_name="setup"),
-        ),
-        migrations.AlterField(
-            model_name="operationplanresource",
-            name="source",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="source"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationplanresource",
-            name="status",
-            field=models.CharField(
-                blank=True,
-                help_text="Status of the resource assignment",
-                null=True,
-                verbose_name="load status",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationresource",
-            name="effective_end",
-            field=models.DateTimeField(
-                blank=True,
-                default=datetime.datetime(2030, 12, 31, 0, 0),
-                help_text="Validity end date",
-                null=True,
-                verbose_name="effective end",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationresource",
-            name="effective_start",
-            field=models.DateTimeField(
-                blank=True,
-                default=datetime.datetime(1971, 1, 1, 0, 0),
-                help_text="Validity start date",
-                null=True,
-                verbose_name="effective start",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationresource",
-            name="name",
-            field=models.CharField(
-                blank=True,
-                help_text="Name of this operation resource to identify alternates",
-                null=True,
-                verbose_name="name",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationresource",
-            name="priority",
-            field=models.IntegerField(
-                blank=True,
-                default=1,
-                help_text="Priority of this operation resource in a group of alternates",
-                null=True,
-                verbose_name="priority",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationresource",
-            name="quantity_fixed",
-            field=models.DecimalField(
-                blank=True,
-                decimal_places=8,
-                help_text="Constant part of the capacity consumption (bucketized resources only)",
-                max_digits=20,
-                null=True,
-                verbose_name="quantity fixed",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationresource",
-            name="search",
-            field=models.CharField(
-                blank=True,
-                help_text="Method to select preferred alternate",
-                null=True,
-                verbose_name="search mode",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationresource",
-            name="setup",
-            field=models.CharField(
-                blank=True,
-                help_text="Setup required on the resource for this operation",
-                null=True,
-                verbose_name="setup",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationresource",
-            name="skill",
-            field=models.ForeignKey(
-                blank=True,
-                help_text="Required skill to perform the operation",
-                null=True,
-                on_delete=django.db.models.deletion.SET_NULL,
-                related_name="operationresources",
-                to="input.skill",
-                verbose_name="skill",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="operationresource",
-            name="source",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="source"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="resource",
-            name="category",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="category"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="resource",
-            name="constrained",
-            field=models.BooleanField(
-                blank=True,
-                help_text="controls whether or not this resource is planned in finite capacity mode",
-                null=True,
-                verbose_name="constrained",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="resource",
-            name="description",
-            field=models.CharField(blank=True, null=True, verbose_name="description"),
-        ),
-        migrations.AlterField(
-            model_name="resource",
-            name="name",
-            field=models.CharField(
-                help_text="Unique identifier",
-                primary_key=True,
-                serialize=False,
-                verbose_name="name",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="resource",
-            name="setup",
-            field=models.CharField(
-                blank=True,
-                help_text="Setup of the resource at the start of the plan",
-                null=True,
-                verbose_name="setup",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="resource",
-            name="setupmatrix",
-            field=models.ForeignKey(
-                blank=True,
-                help_text="Setup matrix defining the conversion time and cost",
-                null=True,
-                on_delete=django.db.models.deletion.CASCADE,
-                to="input.setupmatrix",
-                verbose_name="setup matrix",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="resource",
-            name="source",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="source"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="resource",
-            name="subcategory",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="subcategory"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="resource",
-            name="type",
-            field=models.CharField(
-                blank=True,
-                choices=[
-                    ("default", "default"),
-                    ("buckets", "buckets"),
-                    ("buckets_day", "buckets_day"),
-                    ("buckets_week", "buckets_week"),
-                    ("buckets_month", "buckets_month"),
-                    ("infinite", "infinite"),
-                ],
-                default="default",
-                null=True,
-                verbose_name="type",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="resourceskill",
-            name="source",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="source"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="setupmatrix",
-            name="name",
-            field=models.CharField(
-                primary_key=True, serialize=False, verbose_name="name"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="setupmatrix",
-            name="source",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="source"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="setuprule",
-            name="fromsetup",
-            field=models.CharField(
-                blank=True,
-                help_text="Name of the old setup (wildcard characters are supported)",
-                null=True,
-                verbose_name="from setup",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="setuprule",
-            name="id",
-            field=models.AutoField(
-                primary_key=True, serialize=False, verbose_name="identifier"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="setuprule",
-            name="source",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="source"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="setuprule",
-            name="tosetup",
-            field=models.CharField(
-                blank=True,
-                help_text="Name of the new setup (wildcard characters are supported)",
-                null=True,
-                verbose_name="to setup",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="skill",
-            name="name",
-            field=models.CharField(
-                help_text="Unique identifier",
-                primary_key=True,
-                serialize=False,
-                verbose_name="name",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="skill",
-            name="source",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="source"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="suboperation",
-            name="effective_end",
-            field=models.DateTimeField(
-                blank=True,
-                default=datetime.datetime(2030, 12, 31, 0, 0),
-                help_text="Validity end date",
-                null=True,
-                verbose_name="effective end",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="suboperation",
-            name="effective_start",
-            field=models.DateTimeField(
-                blank=True,
-                default=datetime.datetime(1971, 1, 1, 0, 0),
-                help_text="Validity start date",
-                null=True,
-                verbose_name="effective start",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="suboperation",
-            name="source",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="source"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="supplier",
-            name="category",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="category"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="supplier",
-            name="description",
-            field=models.CharField(blank=True, null=True, verbose_name="description"),
-        ),
-        migrations.AlterField(
-            model_name="supplier",
-            name="name",
-            field=models.CharField(
-                help_text="Unique identifier",
-                primary_key=True,
-                serialize=False,
-                verbose_name="name",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="supplier",
-            name="source",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="source"
-            ),
-        ),
-        migrations.AlterField(
-            model_name="supplier",
-            name="subcategory",
-            field=models.CharField(
-                blank=True, db_index=True, null=True, verbose_name="subcategory"
-            ),
-        ),
-        migrations.RunPython(
-            code=recreateConstraintsCascade,
-            reverse_code=migrations.RunPython.noop,
+            bases=("input.operationplan",),
+        ),
+        migrations.CreateModel(
+            name="ManufacturingOrder",
+            fields=[],
+            options={
+                "verbose_name": "manufacturing order",
+                "verbose_name_plural": "manufacturing orders",
+                "proxy": True,
+                "indexes": [],
+                "constraints": [],
+            },
+            bases=("input.operationplan",),
+        ),
+        migrations.CreateModel(
+            name="PurchaseOrder",
+            fields=[],
+            options={
+                "verbose_name": "purchase order",
+                "verbose_name_plural": "purchase orders",
+                "proxy": True,
+                "indexes": [],
+                "constraints": [],
+            },
+            bases=("input.operationplan",),
         ),
         migrations.CreateModel(
             name="WorkOrder",
@@ -1517,103 +1677,1560 @@ class Migration(migrations.Migration):
             },
             bases=("input.operationplan",),
         ),
-        migrations.AlterField(
-            model_name="operationplan",
-            name="type",
-            field=models.CharField(
-                choices=[
-                    ("STCK", "inventory"),
-                    ("MO", "manufacturing order"),
-                    ("WO", "work order"),
-                    ("PO", "purchase order"),
-                    ("DO", "distribution order"),
-                    ("DLVR", "delivery order"),
-                ],
-                db_index=True,
-                default="MO",
-                help_text="Order type",
-                verbose_name="type",
+        migrations.CreateModel(
+            name="OperationPlanMaterial",
+            fields=[
+                (
+                    "source",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="source"
+                    ),
+                ),
+                (
+                    "lastmodified",
+                    models.DateTimeField(
+                        db_index=True,
+                        default=django.utils.timezone.now,
+                        editable=False,
+                        verbose_name="last modified",
+                    ),
+                ),
+                (
+                    "id",
+                    models.AutoField(
+                        primary_key=True, serialize=False, verbose_name="identifier"
+                    ),
+                ),
+                (
+                    "quantity",
+                    models.DecimalField(
+                        decimal_places=8, max_digits=20, verbose_name="quantity"
+                    ),
+                ),
+                ("flowdate", models.DateTimeField(db_index=True, verbose_name="date")),
+                (
+                    "onhand",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        max_digits=20,
+                        null=True,
+                        verbose_name="onhand",
+                    ),
+                ),
+                (
+                    "minimum",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        max_digits=20,
+                        null=True,
+                        verbose_name="minimum",
+                    ),
+                ),
+                (
+                    "periodofcover",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        max_digits=20,
+                        null=True,
+                        verbose_name="period of cover",
+                    ),
+                ),
+                (
+                    "item",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="operationplanmaterials",
+                        to="input.item",
+                        verbose_name="item",
+                    ),
+                ),
+                (
+                    "location",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="operationplanmaterials",
+                        to="input.location",
+                        verbose_name="location",
+                    ),
+                ),
+                (
+                    "operationplan",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="materials",
+                        to="input.operationplan",
+                        verbose_name="reference",
+                    ),
+                ),
+            ],
+            options={
+                "verbose_name": "inventory detail",
+                "verbose_name_plural": "inventory detail",
+                "db_table": "operationplanmaterial",
+                "ordering": ["item", "location", "flowdate"],
+            },
+            bases=(
+                models.Model,
+                freppledb.input.models.operationplan.OperationPlanRelatedMixin,
             ),
+        ),
+        migrations.CreateModel(
+            name="Resource",
+            fields=[
+                (
+                    "lft",
+                    models.PositiveIntegerField(
+                        blank=True, db_index=True, editable=False, null=True
+                    ),
+                ),
+                (
+                    "rght",
+                    models.PositiveIntegerField(blank=True, editable=False, null=True),
+                ),
+                (
+                    "lvl",
+                    models.PositiveIntegerField(blank=True, editable=False, null=True),
+                ),
+                (
+                    "name",
+                    models.CharField(
+                        help_text="Unique identifier",
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="name",
+                    ),
+                ),
+                (
+                    "source",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="source"
+                    ),
+                ),
+                (
+                    "lastmodified",
+                    models.DateTimeField(
+                        db_index=True,
+                        default=django.utils.timezone.now,
+                        editable=False,
+                        verbose_name="last modified",
+                    ),
+                ),
+                (
+                    "description",
+                    models.CharField(blank=True, null=True, verbose_name="description"),
+                ),
+                (
+                    "category",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="category"
+                    ),
+                ),
+                (
+                    "subcategory",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="subcategory"
+                    ),
+                ),
+                (
+                    "type",
+                    models.CharField(
+                        blank=True,
+                        choices=[
+                            ("default", "default"),
+                            ("buckets", "buckets"),
+                            ("buckets_day", "buckets_day"),
+                            ("buckets_week", "buckets_week"),
+                            ("buckets_month", "buckets_month"),
+                            ("infinite", "infinite"),
+                        ],
+                        default="default",
+                        null=True,
+                        verbose_name="type",
+                    ),
+                ),
+                (
+                    "constrained",
+                    models.BooleanField(
+                        blank=True,
+                        help_text="controls whether or not this resource is planned in finite capacity mode",
+                        null=True,
+                        verbose_name="constrained",
+                    ),
+                ),
+                (
+                    "maximum",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        default="1.00",
+                        help_text="Size of the resource",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="maximum",
+                    ),
+                ),
+                (
+                    "cost",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        help_text="Cost for using 1 unit of the resource for 1 hour",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="cost",
+                    ),
+                ),
+                (
+                    "maxearly",
+                    models.DurationField(
+                        blank=True,
+                        help_text="Time window before the ask date where we look for available capacity",
+                        null=True,
+                        verbose_name="max early",
+                    ),
+                ),
+                (
+                    "setup",
+                    models.CharField(
+                        blank=True,
+                        help_text="Setup of the resource at the start of the plan",
+                        null=True,
+                        verbose_name="setup",
+                    ),
+                ),
+                (
+                    "efficiency",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        help_text="Efficiency percentage.  Operations will take longer on resources with efficiency less than 100%.",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="efficiency %",
+                    ),
+                ),
+                (
+                    "available",
+                    models.ForeignKey(
+                        blank=True,
+                        help_text="Calendar defining the working hours and holidays",
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="+",
+                        to="input.calendar",
+                        verbose_name="available",
+                    ),
+                ),
+                (
+                    "efficiency_calendar",
+                    models.ForeignKey(
+                        blank=True,
+                        help_text="Calendar defining the efficiency percentage varying over time",
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="+",
+                        to="input.calendar",
+                        verbose_name="efficiency % calendar",
+                    ),
+                ),
+                (
+                    "location",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.CASCADE,
+                        to="input.location",
+                        verbose_name="location",
+                    ),
+                ),
+                (
+                    "maximum_calendar",
+                    models.ForeignKey(
+                        blank=True,
+                        help_text="Calendar defining the resource size varying over time",
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="+",
+                        to="input.calendar",
+                        verbose_name="maximum calendar",
+                    ),
+                ),
+                (
+                    "owner",
+                    models.ForeignKey(
+                        blank=True,
+                        help_text="Hierarchical parent",
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="xchildren",
+                        to="input.resource",
+                        verbose_name="owner",
+                    ),
+                ),
+                (
+                    "setupmatrix",
+                    models.ForeignKey(
+                        blank=True,
+                        help_text="Setup matrix defining the conversion time and cost",
+                        null=True,
+                        on_delete=django.db.models.deletion.CASCADE,
+                        to="input.setupmatrix",
+                        verbose_name="setup matrix",
+                    ),
+                ),
+            ],
+            options={
+                "verbose_name": "resource",
+                "verbose_name_plural": "resources",
+                "db_table": "resource",
+                "ordering": ["name"],
+                "abstract": False,
+            },
+        ),
+        migrations.CreateModel(
+            name="OperationPlanResource",
+            fields=[
+                (
+                    "source",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="source"
+                    ),
+                ),
+                (
+                    "lastmodified",
+                    models.DateTimeField(
+                        db_index=True,
+                        default=django.utils.timezone.now,
+                        editable=False,
+                        verbose_name="last modified",
+                    ),
+                ),
+                (
+                    "id",
+                    models.AutoField(
+                        primary_key=True, serialize=False, verbose_name="identifier"
+                    ),
+                ),
+                (
+                    "quantity",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        default=1.0,
+                        max_digits=20,
+                        null=True,
+                        verbose_name="quantity",
+                    ),
+                ),
+                (
+                    "setup",
+                    models.CharField(blank=True, null=True, verbose_name="setup"),
+                ),
+                (
+                    "operationplan",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="resources",
+                        to="input.operationplan",
+                        verbose_name="reference",
+                    ),
+                ),
+                (
+                    "resource",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="operationplanresources",
+                        to="input.resource",
+                        verbose_name="resource",
+                    ),
+                ),
+            ],
+            options={
+                "verbose_name": "resource detail",
+                "verbose_name_plural": "resource detail",
+                "db_table": "operationplanresource",
+                "ordering": ["resource", "operationplan"],
+            },
+            bases=(
+                models.Model,
+                freppledb.input.models.operationplan.OperationPlanRelatedMixin,
+            ),
+        ),
+        migrations.CreateModel(
+            name="ItemDistribution",
+            fields=[
+                (
+                    "source",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="source"
+                    ),
+                ),
+                (
+                    "lastmodified",
+                    models.DateTimeField(
+                        db_index=True,
+                        default=django.utils.timezone.now,
+                        editable=False,
+                        verbose_name="last modified",
+                    ),
+                ),
+                (
+                    "id",
+                    models.AutoField(
+                        primary_key=True, serialize=False, verbose_name="identifier"
+                    ),
+                ),
+                (
+                    "leadtime",
+                    models.DurationField(
+                        blank=True,
+                        help_text="Transport lead time",
+                        null=True,
+                        verbose_name="lead time",
+                    ),
+                ),
+                (
+                    "sizeminimum",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        default="1.0",
+                        help_text="A minimum shipping quantity",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="size minimum",
+                    ),
+                ),
+                (
+                    "sizemultiple",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        help_text="A multiple shipping quantity",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="size multiple",
+                    ),
+                ),
+                (
+                    "sizemaximum",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        help_text="A maximum shipping quantity",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="size maximum",
+                    ),
+                ),
+                (
+                    "batchwindow",
+                    models.DurationField(
+                        blank=True,
+                        default=datetime.timedelta(days=7),
+                        help_text="Proposed distribution orders within this window will be grouped together",
+                        null=True,
+                        verbose_name="batching window",
+                    ),
+                ),
+                (
+                    "cost",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        help_text="Shipping cost per unit",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="cost",
+                    ),
+                ),
+                (
+                    "priority",
+                    models.IntegerField(
+                        blank=True,
+                        default=1,
+                        help_text="Priority among all alternates",
+                        null=True,
+                        verbose_name="priority",
+                    ),
+                ),
+                (
+                    "effective_start",
+                    models.DateTimeField(
+                        blank=True,
+                        default=datetime.datetime(1971, 1, 1, 0, 0),
+                        help_text="Validity start date",
+                        null=True,
+                        verbose_name="effective start",
+                    ),
+                ),
+                (
+                    "effective_end",
+                    models.DateTimeField(
+                        blank=True,
+                        default=datetime.datetime(2100, 12, 31, 0, 0),
+                        help_text="Validity end date",
+                        null=True,
+                        verbose_name="effective end",
+                    ),
+                ),
+                (
+                    "resource_qty",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        default="1.0",
+                        help_text="Resource capacity consumed per distributed unit",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="resource quantity",
+                    ),
+                ),
+                (
+                    "fence",
+                    models.DurationField(
+                        blank=True,
+                        help_text="Frozen fence for creating new shipments",
+                        null=True,
+                        verbose_name="fence",
+                    ),
+                ),
+                (
+                    "item",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="distributions",
+                        to="input.item",
+                        verbose_name="item",
+                    ),
+                ),
+                (
+                    "location",
+                    models.ForeignKey(
+                        help_text="Destination location to be replenished",
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="itemdistributions_destination",
+                        to="input.location",
+                        verbose_name="location",
+                    ),
+                ),
+                (
+                    "origin",
+                    models.ForeignKey(
+                        help_text="Source location shipping the item",
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="itemdistributions_origin",
+                        to="input.location",
+                        verbose_name="origin",
+                    ),
+                ),
+                (
+                    "resource",
+                    models.ForeignKey(
+                        blank=True,
+                        help_text="Resource to model the distribution capacity",
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="itemdistributions",
+                        to="input.resource",
+                        verbose_name="resource",
+                    ),
+                ),
+            ],
+            options={
+                "verbose_name": "item distribution",
+                "verbose_name_plural": "item distributions",
+                "db_table": "itemdistribution",
+                "abstract": False,
+            },
+        ),
+        migrations.CreateModel(
+            name="SetupRule",
+            fields=[
+                (
+                    "source",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="source"
+                    ),
+                ),
+                (
+                    "lastmodified",
+                    models.DateTimeField(
+                        db_index=True,
+                        default=django.utils.timezone.now,
+                        editable=False,
+                        verbose_name="last modified",
+                    ),
+                ),
+                (
+                    "id",
+                    models.AutoField(
+                        primary_key=True, serialize=False, verbose_name="identifier"
+                    ),
+                ),
+                ("priority", models.IntegerField(verbose_name="priority")),
+                (
+                    "fromsetup",
+                    models.CharField(
+                        blank=True,
+                        help_text="Name of the old setup (wildcard characters are supported)",
+                        null=True,
+                        verbose_name="from setup",
+                    ),
+                ),
+                (
+                    "tosetup",
+                    models.CharField(
+                        blank=True,
+                        help_text="Name of the new setup (wildcard characters are supported)",
+                        null=True,
+                        verbose_name="to setup",
+                    ),
+                ),
+                (
+                    "duration",
+                    models.DurationField(
+                        blank=True,
+                        help_text="Duration of the changeover",
+                        null=True,
+                        verbose_name="duration",
+                    ),
+                ),
+                (
+                    "cost",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        help_text="Cost of the conversion",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="cost",
+                    ),
+                ),
+                (
+                    "resource",
+                    models.ForeignKey(
+                        blank=True,
+                        help_text="Extra resource used during this changeover",
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="setuprules",
+                        to="input.resource",
+                        verbose_name="resource",
+                    ),
+                ),
+                (
+                    "setupmatrix",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="rules",
+                        to="input.setupmatrix",
+                        verbose_name="setup matrix",
+                    ),
+                ),
+            ],
+            options={
+                "verbose_name": "setup matrix rule",
+                "verbose_name_plural": "setup matrix rules",
+                "db_table": "setuprule",
+                "ordering": ["priority"],
+                "abstract": False,
+            },
+        ),
+        migrations.CreateModel(
+            name="ResourceSkill",
+            fields=[
+                (
+                    "source",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="source"
+                    ),
+                ),
+                (
+                    "lastmodified",
+                    models.DateTimeField(
+                        db_index=True,
+                        default=django.utils.timezone.now,
+                        editable=False,
+                        verbose_name="last modified",
+                    ),
+                ),
+                (
+                    "id",
+                    models.AutoField(
+                        primary_key=True, serialize=False, verbose_name="identifier"
+                    ),
+                ),
+                (
+                    "effective_start",
+                    models.DateTimeField(
+                        blank=True,
+                        help_text="Validity start date",
+                        null=True,
+                        verbose_name="effective start",
+                    ),
+                ),
+                (
+                    "effective_end",
+                    models.DateTimeField(
+                        blank=True,
+                        help_text="Validity end date",
+                        null=True,
+                        verbose_name="effective end",
+                    ),
+                ),
+                (
+                    "priority",
+                    models.IntegerField(
+                        blank=True,
+                        default=1,
+                        help_text="Priority of this skill in a group of alternates",
+                        null=True,
+                        verbose_name="priority",
+                    ),
+                ),
+                (
+                    "resource",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="skills",
+                        to="input.resource",
+                        verbose_name="resource",
+                    ),
+                ),
+                (
+                    "skill",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="resources",
+                        to="input.skill",
+                        verbose_name="skill",
+                    ),
+                ),
+            ],
+            options={
+                "verbose_name": "resource skill",
+                "verbose_name_plural": "resource skills",
+                "db_table": "resourceskill",
+                "ordering": ["resource", "skill"],
+                "abstract": False,
+            },
+        ),
+        migrations.CreateModel(
+            name="OperationResource",
+            fields=[
+                (
+                    "source",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="source"
+                    ),
+                ),
+                (
+                    "lastmodified",
+                    models.DateTimeField(
+                        db_index=True,
+                        default=django.utils.timezone.now,
+                        editable=False,
+                        verbose_name="last modified",
+                    ),
+                ),
+                (
+                    "id",
+                    models.AutoField(
+                        primary_key=True, serialize=False, verbose_name="identifier"
+                    ),
+                ),
+                (
+                    "quantity",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        default="1.00",
+                        help_text="Required quantity of the resource",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="quantity",
+                    ),
+                ),
+                (
+                    "quantity_fixed",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        help_text="Constant part of the capacity consumption (bucketized resources only)",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="quantity fixed",
+                    ),
+                ),
+                (
+                    "effective_start",
+                    models.DateTimeField(
+                        blank=True,
+                        default=datetime.datetime(1971, 1, 1, 0, 0),
+                        help_text="Validity start date",
+                        null=True,
+                        verbose_name="effective start",
+                    ),
+                ),
+                (
+                    "effective_end",
+                    models.DateTimeField(
+                        blank=True,
+                        default=datetime.datetime(2100, 12, 31, 0, 0),
+                        help_text="Validity end date",
+                        null=True,
+                        verbose_name="effective end",
+                    ),
+                ),
+                (
+                    "name",
+                    models.CharField(
+                        blank=True,
+                        help_text="Name of this operation resource to identify alternates",
+                        null=True,
+                        verbose_name="name",
+                    ),
+                ),
+                (
+                    "priority",
+                    models.IntegerField(
+                        blank=True,
+                        default=1,
+                        help_text="Priority of this operation resource in a group of alternates",
+                        null=True,
+                        verbose_name="priority",
+                    ),
+                ),
+                (
+                    "setup",
+                    models.CharField(
+                        blank=True,
+                        help_text="Setup required on the resource for this operation",
+                        null=True,
+                        verbose_name="setup",
+                    ),
+                ),
+                (
+                    "search",
+                    models.CharField(
+                        blank=True,
+                        choices=[
+                            ("PRIORITY", "priority"),
+                            ("MINCOST", "minimum cost"),
+                            ("MINPENALTY", "minimum penalty"),
+                            ("MINCOSTPENALTY", "minimum cost plus penalty"),
+                        ],
+                        help_text="Method to select preferred alternate",
+                        null=True,
+                        verbose_name="search mode",
+                    ),
+                ),
+                (
+                    "operation",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="operationresources",
+                        to="input.operation",
+                        verbose_name="operation",
+                    ),
+                ),
+                (
+                    "resource",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="operationresources",
+                        to="input.resource",
+                        verbose_name="resource",
+                    ),
+                ),
+                (
+                    "skill",
+                    models.ForeignKey(
+                        blank=True,
+                        help_text="Required skill to perform the operation",
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="operationresources",
+                        to="input.skill",
+                        verbose_name="skill",
+                    ),
+                ),
+            ],
+            options={
+                "verbose_name": "operation resource",
+                "verbose_name_plural": "operation resources",
+                "db_table": "operationresource",
+                "abstract": False,
+            },
+        ),
+        migrations.CreateModel(
+            name="Supplier",
+            fields=[
+                (
+                    "source",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="source"
+                    ),
+                ),
+                (
+                    "lastmodified",
+                    models.DateTimeField(
+                        db_index=True,
+                        default=django.utils.timezone.now,
+                        editable=False,
+                        verbose_name="last modified",
+                    ),
+                ),
+                (
+                    "name",
+                    models.CharField(
+                        help_text="Unique identifier",
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="name",
+                    ),
+                ),
+                (
+                    "description",
+                    models.CharField(blank=True, null=True, verbose_name="description"),
+                ),
+                (
+                    "category",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="category"
+                    ),
+                ),
+                (
+                    "subcategory",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="subcategory"
+                    ),
+                ),
+                (
+                    "available",
+                    models.ForeignKey(
+                        blank=True,
+                        help_text="Calendar defining the working hours and holidays",
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        to="input.calendar",
+                        verbose_name="available",
+                    ),
+                ),
+            ],
+            options={
+                "verbose_name": "supplier",
+                "verbose_name_plural": "suppliers",
+                "db_table": "supplier",
+                "ordering": ["name"],
+                "abstract": False,
+            },
         ),
         migrations.AddField(
-            model_name="operation",
-            name="batchwindow",
-            field=models.DurationField(
+            model_name="operationplan",
+            name="supplier",
+            field=models.ForeignKey(
                 blank=True,
-                help_text="The solver algorithm will scan for opportunities to create batches within this time window before and after the requirement date",
                 null=True,
-                verbose_name="batching window",
+                on_delete=django.db.models.deletion.CASCADE,
+                to="input.supplier",
+                verbose_name="supplier",
             ),
         ),
-        migrations.RunSQL(
-            sql="""
-            insert into common_parameter (name, value, lastmodified, description)
-            values (
-              'plan.deliveryDuration', '0', now(),
-              'The duration (in working hours) for the final shipment of a sales order to the customer. Default: 0'
-            ), (
-              'plan.move_approved_early', '0', now(),
-              'Controls rescheduling approved orders early. Values: 0 (inactive, default), 1 (active preserving existing resource assignments, 2 (active replanning resource assignments)'
-            ), (
-              'pathreport_optimization', 'false', now(),
-              'Activates a fast version of the supply path report, suitable for deep bill of materials with many components. Default: false.'
-            ), (
-              'plan.solver', 'heuristic', now(),
-              'Selects the algorithm to use for generating the plan. Possible choices are "heuristic" (default), "heuristic_2" (an emerging evolution of the heuristic algorithm).'
-            )
-            on conflict (name) do nothing
-            """,
-            reverse_sql="""
-            delete from common_parameter
-            where name in (
-              'plan.deliveryDuration',
-              'plan.move_approved_early',
-              'pathreport_optimization',
-              'plan.solver'
-            )
-            """,
+        migrations.CreateModel(
+            name="ItemSupplier",
+            fields=[
+                (
+                    "source",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="source"
+                    ),
+                ),
+                (
+                    "lastmodified",
+                    models.DateTimeField(
+                        db_index=True,
+                        default=django.utils.timezone.now,
+                        editable=False,
+                        verbose_name="last modified",
+                    ),
+                ),
+                (
+                    "id",
+                    models.AutoField(
+                        primary_key=True, serialize=False, verbose_name="identifier"
+                    ),
+                ),
+                (
+                    "leadtime",
+                    models.DurationField(
+                        blank=True,
+                        help_text="Purchasing lead time",
+                        null=True,
+                        verbose_name="lead time",
+                    ),
+                ),
+                (
+                    "extra_safety_leadtime",
+                    models.DurationField(
+                        blank=True,
+                        help_text="soft safety lead time",
+                        null=True,
+                        verbose_name="soft safety lead time",
+                    ),
+                ),
+                (
+                    "hard_safety_leadtime",
+                    models.DurationField(
+                        blank=True,
+                        help_text="hard safety lead time",
+                        null=True,
+                        verbose_name="hard safety lead time",
+                    ),
+                ),
+                (
+                    "sizeminimum",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        default="1.0",
+                        help_text="A minimum purchasing quantity",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="size minimum",
+                    ),
+                ),
+                (
+                    "sizemultiple",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        help_text="A multiple purchasing quantity",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="size multiple",
+                    ),
+                ),
+                (
+                    "sizemaximum",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        help_text="A maximum purchasing quantity",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="size maximum",
+                    ),
+                ),
+                (
+                    "batchwindow",
+                    models.DurationField(
+                        blank=True,
+                        default=datetime.timedelta(days=7),
+                        help_text="Proposed purchase orders within this window will be grouped together",
+                        null=True,
+                        verbose_name="batching window",
+                    ),
+                ),
+                (
+                    "cost",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        help_text="Purchasing cost per unit",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="cost",
+                    ),
+                ),
+                (
+                    "priority",
+                    models.IntegerField(
+                        blank=True,
+                        default=1,
+                        help_text="Priority among all alternates",
+                        null=True,
+                        verbose_name="priority",
+                    ),
+                ),
+                (
+                    "effective_start",
+                    models.DateTimeField(
+                        blank=True,
+                        default=datetime.datetime(1971, 1, 1, 0, 0),
+                        help_text="Validity start date",
+                        null=True,
+                        verbose_name="effective start",
+                    ),
+                ),
+                (
+                    "effective_end",
+                    models.DateTimeField(
+                        blank=True,
+                        default=datetime.datetime(2100, 12, 31, 0, 0),
+                        help_text="Validity end date",
+                        null=True,
+                        verbose_name="effective end",
+                    ),
+                ),
+                (
+                    "resource_qty",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        default="1.0",
+                        help_text="Resource capacity consumed per purchased unit",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="resource quantity",
+                    ),
+                ),
+                (
+                    "fence",
+                    models.DurationField(
+                        blank=True,
+                        help_text="Frozen fence for creating new procurements",
+                        null=True,
+                        verbose_name="fence",
+                    ),
+                ),
+                (
+                    "item",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="itemsuppliers",
+                        to="input.item",
+                        verbose_name="item",
+                    ),
+                ),
+                (
+                    "location",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="itemsuppliers",
+                        to="input.location",
+                        verbose_name="location",
+                    ),
+                ),
+                (
+                    "resource",
+                    models.ForeignKey(
+                        blank=True,
+                        help_text="Resource to model the supplier capacity",
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="itemsuppliers",
+                        to="input.resource",
+                        verbose_name="resource",
+                    ),
+                ),
+                (
+                    "supplier",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="suppliers",
+                        to="input.supplier",
+                        verbose_name="supplier",
+                    ),
+                ),
+            ],
+            options={
+                "verbose_name": "item supplier",
+                "verbose_name_plural": "item suppliers",
+                "db_table": "itemsupplier",
+                "abstract": False,
+            },
         ),
-        migrations.RunSQL(
-            sql="""
-            update operationplan set type = 'WO'
-            where type = 'MO' and exists
-            (select 1 from operation inner join operationplan opplan on opplan.operation_id = operation.name where operation.type = 'routing' and opplan.reference = operationplan.owner_id)
-            """,
-            reverse_sql="update operationplan set type = 'MO' where type = 'WO'",
+        migrations.CreateModel(
+            name="CalendarBucket",
+            fields=[
+                (
+                    "source",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="source"
+                    ),
+                ),
+                (
+                    "lastmodified",
+                    models.DateTimeField(
+                        db_index=True,
+                        default=django.utils.timezone.now,
+                        editable=False,
+                        verbose_name="last modified",
+                    ),
+                ),
+                (
+                    "id",
+                    models.AutoField(
+                        primary_key=True, serialize=False, verbose_name="identifier"
+                    ),
+                ),
+                (
+                    "startdate",
+                    models.DateTimeField(
+                        blank=True,
+                        default=datetime.datetime(1971, 1, 1, 0, 0),
+                        null=True,
+                        verbose_name="start date",
+                    ),
+                ),
+                (
+                    "enddate",
+                    models.DateTimeField(
+                        blank=True,
+                        default=datetime.datetime(2100, 12, 31, 0, 0),
+                        null=True,
+                        verbose_name="end date",
+                    ),
+                ),
+                (
+                    "value",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        default="0.00",
+                        max_digits=20,
+                        verbose_name="value",
+                    ),
+                ),
+                (
+                    "priority",
+                    models.IntegerField(
+                        blank=True, default=0, null=True, verbose_name="priority"
+                    ),
+                ),
+                (
+                    "monday",
+                    models.BooleanField(
+                        blank=True, default=True, verbose_name="Monday"
+                    ),
+                ),
+                (
+                    "tuesday",
+                    models.BooleanField(
+                        blank=True, default=True, verbose_name="Tuesday"
+                    ),
+                ),
+                (
+                    "wednesday",
+                    models.BooleanField(
+                        blank=True, default=True, verbose_name="Wednesday"
+                    ),
+                ),
+                (
+                    "thursday",
+                    models.BooleanField(
+                        blank=True, default=True, verbose_name="Thursday"
+                    ),
+                ),
+                (
+                    "friday",
+                    models.BooleanField(
+                        blank=True, default=True, verbose_name="Friday"
+                    ),
+                ),
+                (
+                    "saturday",
+                    models.BooleanField(
+                        blank=True, default=True, verbose_name="Saturday"
+                    ),
+                ),
+                (
+                    "sunday",
+                    models.BooleanField(
+                        blank=True, default=True, verbose_name="Sunday"
+                    ),
+                ),
+                (
+                    "starttime",
+                    models.TimeField(
+                        blank=True,
+                        default=datetime.time(0, 0),
+                        null=True,
+                        verbose_name="start time",
+                    ),
+                ),
+                (
+                    "endtime",
+                    models.TimeField(
+                        blank=True,
+                        default=datetime.time(23, 59, 59),
+                        null=True,
+                        verbose_name="end time",
+                    ),
+                ),
+                (
+                    "calendar",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="buckets",
+                        to="input.calendar",
+                        verbose_name="calendar",
+                    ),
+                ),
+            ],
+            options={
+                "verbose_name": "calendar bucket",
+                "verbose_name_plural": "calendar buckets",
+                "db_table": "calendarbucket",
+                "ordering": ["calendar", "id"],
+                "abstract": False,
+                "unique_together": {("calendar", "startdate", "enddate", "priority")},
+            },
         ),
-        migrations.RemoveField(
+        migrations.CreateModel(
+            name="Buffer",
+            fields=[
+                (
+                    "source",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="source"
+                    ),
+                ),
+                (
+                    "lastmodified",
+                    models.DateTimeField(
+                        db_index=True,
+                        default=django.utils.timezone.now,
+                        editable=False,
+                        verbose_name="last modified",
+                    ),
+                ),
+                (
+                    "id",
+                    models.AutoField(
+                        primary_key=True, serialize=False, verbose_name="identifier"
+                    ),
+                ),
+                (
+                    "description",
+                    models.CharField(blank=True, null=True, verbose_name="description"),
+                ),
+                (
+                    "category",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="category"
+                    ),
+                ),
+                (
+                    "subcategory",
+                    models.CharField(
+                        blank=True, db_index=True, null=True, verbose_name="subcategory"
+                    ),
+                ),
+                (
+                    "type",
+                    models.CharField(
+                        blank=True,
+                        choices=[("default", "default"), ("infinite", "infinite")],
+                        default="default",
+                        null=True,
+                        verbose_name="type",
+                    ),
+                ),
+                (
+                    "batch",
+                    models.CharField(
+                        blank=True, default="", null=True, verbose_name="batch"
+                    ),
+                ),
+                (
+                    "onhand",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        default="0.00",
+                        help_text="current inventory",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="onhand",
+                    ),
+                ),
+                (
+                    "minimum",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        default="0.00",
+                        help_text="safety stock",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="minimum",
+                    ),
+                ),
+                (
+                    "min_interval",
+                    models.DurationField(
+                        blank=True,
+                        help_text="Batching window for grouping replenishments in batches",
+                        null=True,
+                        verbose_name="min_interval",
+                    ),
+                ),
+                (
+                    "maximum",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=8,
+                        default="0.00",
+                        help_text="maximum stock",
+                        max_digits=20,
+                        null=True,
+                        verbose_name="maximum",
+                    ),
+                ),
+                (
+                    "maximum_calendar",
+                    models.ForeignKey(
+                        blank=True,
+                        help_text="Calendar storing a time-dependent maximum stock profile",
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="buffermaxima",
+                        to="input.calendar",
+                        verbose_name="maximum calendar",
+                    ),
+                ),
+                (
+                    "minimum_calendar",
+                    models.ForeignKey(
+                        blank=True,
+                        help_text="Calendar storing a time-dependent safety stock profile",
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="bufferminima",
+                        to="input.calendar",
+                        verbose_name="minimum calendar",
+                    ),
+                ),
+                (
+                    "item",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        to="input.item",
+                        verbose_name="item",
+                    ),
+                ),
+                (
+                    "location",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        to="input.location",
+                        verbose_name="location",
+                    ),
+                ),
+            ],
+            options={
+                "verbose_name": "buffer",
+                "verbose_name_plural": "buffers",
+                "db_table": "buffer",
+                "ordering": ["item", "location", "batch"],
+                "abstract": False,
+                "unique_together": {("item", "location", "batch")},
+            },
+        ),
+        migrations.AddIndex(
+            model_name="demand",
+            index=models.Index(
+                fields=["item", "location", "customer", "due"], name="demand_sorted"
+            ),
+        ),
+        migrations.AlterUniqueTogether(
+            name="operationdependency",
+            unique_together={("operation", "blockedby")},
+        ),
+        migrations.AlterUniqueTogether(
+            name="operationmaterial",
+            unique_together={("operation", "item", "effective_start")},
+        ),
+        migrations.AddIndex(
             model_name="operationplanmaterial",
-            name="status",
+            index=models.Index(fields=["item", "location"], name="opplanmat_itemloc"),
         ),
-        migrations.RemoveField(
-            model_name="operationplanresource",
-            name="status",
+        migrations.AlterUniqueTogether(
+            name="operationplanresource",
+            unique_together={("resource", "operationplan")},
         ),
-        migrations.RemoveField(
-            model_name="supplier",
-            name="lft",
+        migrations.AlterUniqueTogether(
+            name="itemdistribution",
+            unique_together={("item", "location", "origin", "effective_start")},
         ),
-        migrations.RemoveField(
-            model_name="supplier",
-            name="lvl",
+        migrations.AlterUniqueTogether(
+            name="setuprule",
+            unique_together={("setupmatrix", "priority")},
         ),
-        migrations.RemoveField(
-            model_name="supplier",
-            name="owner",
+        migrations.AlterUniqueTogether(
+            name="resourceskill",
+            unique_together={("resource", "skill")},
         ),
-        migrations.RemoveField(
-            model_name="supplier",
-            name="rght",
+        migrations.AlterUniqueTogether(
+            name="operationresource",
+            unique_together={("operation", "resource", "effective_start")},
         ),
-        migrations.RemoveField(
-            model_name="operationmaterial",
-            name="transferbatch",
+        migrations.AddConstraint(
+            model_name="itemsupplier",
+            constraint=models.UniqueConstraint(
+                condition=models.Q(("location__isnull", True)),
+                fields=("item", "supplier", "effective_start"),
+                name="itemsupplier_partial2",
+            ),
         ),
-        migrations.DeleteModel(
-            name="SubOperation",
+        migrations.AlterUniqueTogether(
+            name="itemsupplier",
+            unique_together={("item", "location", "supplier", "effective_start")},
         ),
         migrations.RunSQL(
-            sql="ALTER TABLE calendarbucket ALTER COLUMN enddate SET DEFAULT '2100-12-31'::timestamp",
-            reverse_sql="ALTER TABLE calendarbucket ALTER COLUMN enddate SET DEFAULT '2030-12-31'::timestamp",
+            """
+            alter sequence operationplanmaterial_id_seq cycle;
+            alter sequence operationplanresource_id_seq cycle;
+            """,
         ),
+        migrations.RunSQL("""
+            alter table buffer alter column batch set default '';
+            alter table calendarbucket alter column startdate set default '1971-01-01'::timestamp;
+            alter table calendarbucket alter column enddate set default '2100-12-31'::timestamp;
+            alter table calendarbucket alter column priority set default 0;
+            alter table operationmaterial alter column effective_start set default '1971-01-01'::timestamp;
+            alter table operationresource alter column effective_start set default '1971-01-01'::timestamp;
+            alter table itemsupplier alter column effective_start set default '1971-01-01'::timestamp;
+            alter table itemdistribution alter column effective_start set default '1971-01-01'::timestamp;
+            """),
+        migrations.RunSQL(sql="""
+            alter table buffer alter column lastmodified set default now();
+            alter table calendar alter column lastmodified set default now();
+            alter table calendarbucket alter column lastmodified set default now();
+            alter table common_bucket alter column lastmodified set default now();
+            alter table common_bucketdetail alter column lastmodified set default now();
+            alter table common_comment alter column lastmodified set default now();
+            alter table common_parameter alter column lastmodified set default now();
+            alter table common_user alter column lastmodified set default now();
+            alter table customer alter column lastmodified set default now();
+            alter table demand alter column lastmodified set default now();
+            alter table item alter column lastmodified set default now();
+            alter table itemdistribution alter column lastmodified set default now();
+            alter table itemsupplier alter column lastmodified set default now();
+            alter table location alter column lastmodified set default now();
+            alter table operation alter column lastmodified set default now();
+            alter table operationmaterial alter column lastmodified set default now();
+            alter table operationplan alter column lastmodified set default now();
+            alter table operationplanmaterial alter column lastmodified set default now();
+            alter table operationplanresource alter column lastmodified set default now();
+            alter table operationresource alter column lastmodified set default now();
+            alter table resource alter column lastmodified set default now();
+            alter table resourceskill alter column lastmodified set default now();
+            alter table setupmatrix alter column lastmodified set default now();
+            alter table setuprule alter column lastmodified set default now();
+            alter table skill alter column lastmodified set default now();
+            alter table operation_dependency alter column lastmodified set default now();
+            alter table supplier alter column lastmodified set default now();
+            """),
+        migrations.RunPython(code=loadParameters),
+        migrations.RunPython(code=grant_read_access),
+        migrations.RunPython(code=SkipIndexLike),
     ]

@@ -1,0 +1,3 @@
+# Runtime HTML template with non-standard markup that Prettier cannot parse.
+# It is imported raw by KanbanCard.vue and compiled at runtime; do not format.
+freppledb/input/frontend/src/components/kanbanCardTemplate.html

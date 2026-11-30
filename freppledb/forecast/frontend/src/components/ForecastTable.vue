@@ -1,34 +1,34 @@
-/*
- * Copyright (C) 2025 by frePPLe bv
- *
- * Permission is hereby granted, free of charge, to any person obtaining
- * a copy of this software and associated documentation files (the
- * "Software"), to deal in the Software without restriction, including
- * without limitation the rights to use, copy, modify, merge, publish,
- * distribute, sublicense, and/or sell copies of the Software, and to
- * permit persons to whom the Software is furnished to do so, subject to
- * the following conditions:
- *
- * The above copyright notice and this permission notice shall be
- * included in all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
- * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
- * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
- * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
- */
+<!--
+  Copyright (C) 2025 by frePPLe bv
+
+  Permission is hereby granted, free of charge, to any person obtaining
+  a copy of this software and associated documentation files (the
+  "Software"), to deal in the Software without restriction, including
+  without limitation the rights to use, copy, modify, merge, publish,
+  distribute, sublicense, and/or sell copies of the Software, and to
+  permit persons to whom the Software is furnished to do so, subject to
+  the following conditions:
+
+  The above copyright notice and this permission notice shall be
+  included in all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+  EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+  MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+  NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+  LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+  OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+  WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
+-->
 
 <script setup>
-import {computed, nextTick, watch} from 'vue';
-import {useI18n} from 'vue-i18n';
-import {useForecastsStore} from '../stores/forecastsStore.js';
+import { computed, nextTick, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useForecastsStore } from '../stores/forecastsStore.js';
 
-const { t: ttt, locale, availableLocales } = useI18n({
-  useScope: 'global',  // This is crucial for reactivity
-  inheritLocale: true
+const { t: ttt } = useI18n({
+  useScope: 'global', // This is crucial for reactivity
+  inheritLocale: true,
 });
 
 const store = useForecastsStore();
@@ -100,22 +100,23 @@ const getCellData = (bucket, row) => {
     outlier = bucket['outlier'];
   }
 
-  return {value, idx, outlier};
+  return { value, idx, outlier };
 };
 
 const onCellFocus = (bucketName, row) => {
   const bucketIndex = store.getBucketIndexFromName(bucketName);
-  store.setEditFormValues("startDate", forecastData.value[bucketIndex].startdate.split(' ')[0]);
-  store.setEditFormValues("endDate", forecastData.value[bucketIndex].enddate.split(' ')[0]);
-  store.setEditFormValues("selectedMeasure", measures[row]);
-  store.setEditFormValues("mode", "set");
-  store.setEditFormValues("setTo", forecastData.value[bucketIndex][row]);
+  store.setEditFormValues('startDate', forecastData.value[bucketIndex].startdate.split(' ')[0]);
+  store.setEditFormValues('endDate', forecastData.value[bucketIndex].enddate.split(' ')[0]);
+  store.setEditFormValues('selectedMeasure', measures[row]);
+  store.setEditFormValues('mode', 'set');
+  store.setEditFormValues('setTo', forecastData.value[bucketIndex][row]);
 
   store.setPreselectedBucketIndexes();
 };
 
 const getCellValue = (bucket, row) => {
-  if (isDirtyCell(bucket.bucket, row)) return store.bucketChanges[store.getBucketIndexFromName(bucket.bucket)][row];
+  if (isDirtyCell(bucket.bucket, row))
+    return store.bucketChanges[store.getBucketIndexFromName(bucket.bucket)][row];
   const cellData = getCellData(bucket, row, visibleBuckets.value.indexOf(bucket));
   return cellData?.value ?? null;
 };
@@ -139,14 +140,20 @@ const isOutlierBucket = (bucket, row) => {
 
 const isEditCell = (bucketName, row) => {
   if (!store.editForm.selectedMeasure) return false;
-  return preselectedIndexes.value.indexOf(store.getBucketIndexFromName(bucketName)) > -1 && row === store.editForm.selectedMeasure.name;
+  return (
+    preselectedIndexes.value.indexOf(store.getBucketIndexFromName(bucketName)) > -1 &&
+    row === store.editForm.selectedMeasure.name
+  );
 };
 
 const isDirtyCell = (bucketName, row) => {
   if (!store.editForm.selectedMeasure) return false;
   const bucketIndex = store.getBucketIndexFromName(bucketName).toString();
 
-  return Object.keys(store.bucketChanges).includes(bucketIndex) && store.bucketChanges[bucketIndex][row] !== undefined;
+  return (
+    Object.keys(store.bucketChanges).includes(bucketIndex) &&
+    store.bucketChanges[bucketIndex][row] !== undefined
+  );
 };
 
 const shouldShowDrilldownLink = (row, bucket) => {
@@ -154,10 +161,16 @@ const shouldShowDrilldownLink = (row, bucket) => {
   if (!value || value === 0) return false;
 
   const drilldownMeasures = [
-    'ordersopen', 'ordersopenvalue', 'orderstotal', 'orderstotalvalue',
-    'orderstotal1ago', 'orderstotalvalue1ago',
-    'orderstotal2ago', 'orderstotalvalue2ago',
-    'orderstotal3ago', 'orderstotalvalue3ago'
+    'ordersopen',
+    'ordersopenvalue',
+    'orderstotal',
+    'orderstotalvalue',
+    'orderstotal1ago',
+    'orderstotalvalue1ago',
+    'orderstotal2ago',
+    'orderstotalvalue2ago',
+    'orderstotal3ago',
+    'orderstotalvalue3ago',
   ];
 
   return drilldownMeasures.includes(measures[row]?.name);
@@ -170,8 +183,8 @@ const getDrilldownUrl = (row, bucket) => {
   const location = encodeURIComponent(store.location.Name || 'All locations');
   const customer = encodeURIComponent(store.customer.Name || 'Generic customer');
 
-  let startdate = bucket.startdate.split("-");
-  let enddate = bucket.enddate.split("-");
+  let startdate = bucket.startdate.split('-');
+  let enddate = bucket.enddate.split('-');
   if (row.endsWith('1ago')) {
     startdate[0] = parseInt(startdate[0]) - 1;
     enddate[0] = parseInt(enddate[0]) - 1;
@@ -182,16 +195,16 @@ const getDrilldownUrl = (row, bucket) => {
     startdate[0] = parseInt(startdate[0]) - 3;
     enddate[0] = parseInt(enddate[0]) - 3;
   }
-  startdate = startdate.join("-");
-  enddate = enddate.join("-");
+  startdate = startdate.join('-');
+  enddate = enddate.join('-');
   return `${window.url_prefix || ''}/forecast/demand/?noautofilter&item__name__ico=${item}&location__name__ico=${location}&customer__name__ico=${customer}&due__gte=${startdate}&due__lt=${enddate}`;
 };
 
-import { debouncedInputHandler } from "@common/utils.js";
+import { debouncedInputHandler } from '@common/utils.js';
 
 const updateCellValueDebounced = debouncedInputHandler((bucket, row, value) => {
-  store.setEditFormValues("mode", "set");
-  store.setEditFormValues("setTo", value);
+  store.setEditFormValues('mode', 'set');
+  store.setEditFormValues('setTo', value);
   store.applyForecastChanges();
 }, 300);
 
@@ -201,20 +214,31 @@ const updateCellValue = (bucket, row, event) => {
 };
 
 // Add this watcher to force input field updates when bucketChanges are updated
-watch(() => JSON.stringify(store.bucketChanges), () => {
-  // Force Vue to update the DOM for all affected inputs
-  nextTick(() => {
-    const inputs = document.querySelectorAll('input.ng-dirty');
-    inputs.forEach(input => {
-      const bucketIndex = input.getAttribute('data-index');
-      const measure = input.getAttribute('data-measure');
-      if (bucketIndex && measure &&
-          store.bucketChanges[store.getBucketIndexFromName(visibleBuckets.value[bucketIndex].bucket)]) {
-        input.value = store.bucketChanges[store.getBucketIndexFromName(visibleBuckets.value[bucketIndex].bucket)][measure] || input.value;
-      }
+watch(
+  () => JSON.stringify(store.bucketChanges),
+  () => {
+    // Force Vue to update the DOM for all affected inputs
+    nextTick(() => {
+      const inputs = document.querySelectorAll('input.ng-dirty');
+      inputs.forEach((input) => {
+        const bucketIndex = input.getAttribute('data-index');
+        const measure = input.getAttribute('data-measure');
+        if (
+          bucketIndex &&
+          measure &&
+          store.bucketChanges[
+            store.getBucketIndexFromName(visibleBuckets.value[bucketIndex].bucket)
+          ]
+        ) {
+          input.value =
+            store.bucketChanges[
+              store.getBucketIndexFromName(visibleBuckets.value[bucketIndex].bucket)
+            ][measure] || input.value;
+        }
+      });
     });
-  });
-});
+  }
+);
 
 const navigateToDrilldown = (event) => {
   const href = event.target.closest('a')?.getAttribute('href');
@@ -222,65 +246,79 @@ const navigateToDrilldown = (event) => {
     window.location.href = href;
   }
 };
-
 </script>
 
 <template>
   <div class="row mb-3">
     <div class="col">
-      <div class="card" id="forecastgrid" style="background-color: transparent;">
+      <div class="card" id="forecastgrid" style="background-color: transparent">
         <div class="forecast-grid-container">
           <!-- Row labels table -->
-          <div class="pull-left" style="border-top-left-radius: 6px; border-bottom-left-radius: 6px;">
+          <div
+            class="pull-left"
+            style="border-top-left-radius: 6px; border-bottom-left-radius: 6px"
+          >
             <table class="table-sm table-hover" id="forecasttabletags">
               <thead class="thead-default">
-              <tr>
-                <th style="background-color: var(--bs-card-cap-bg); border-top-left-radius: 6px">&nbsp;</th>
-              </tr>
+                <tr>
+                  <th style="background-color: var(--bs-card-cap-bg); border-top-left-radius: 6px">
+                    &nbsp;
+                  </th>
+                </tr>
               </thead>
               <tbody>
-              <tr v-for="row in store.tableRows" :key="row">
-                <td v-if="measures[row]['mode_future'] !== 'edit'"
-                    style="white-space: nowrap; text-transform: capitalize;">
-                  {{ measures[row].label || row }}
-                </td>
-                <td v-else style="white-space: nowrap; text-transform: capitalize;">
-                  {{ measures[row].label || row }}
-                  <input style="width: 0" class="invisible">
-                </td>
-              </tr>
+                <tr v-for="row in store.tableRows" :key="row">
+                  <td
+                    v-if="measures[row]['mode_future'] !== 'edit'"
+                    style="white-space: nowrap; text-transform: capitalize"
+                  >
+                    {{ measures[row].label || row }}
+                  </td>
+                  <td v-else style="white-space: nowrap; text-transform: capitalize">
+                    {{ measures[row].label || row }}
+                    <input style="width: 0" class="invisible" />
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
 
           <!-- Data table -->
           <form
-              id="forecasttable"
-              name="forecasttable" class="scrollbar"
-              style="overflow-x: scroll; border-top-right-radius: 6px; border-bottom-right-radius: 6px;"
+            id="forecasttable"
+            name="forecasttable"
+            class="scrollbar"
+            style="
+              overflow-x: scroll;
+              border-top-right-radius: 6px;
+              border-bottom-right-radius: 6px;
+            "
           >
             <table class="table-sm table-hover" id="fforecasttable">
               <thead class="thead-default" id="fforecasttablehead">
-              <tr id="row0">
-                <th
+                <tr id="row0">
+                  <th
                     v-for="(bucket, bucketIndex) in visibleBuckets"
                     :key="bucketIndex"
                     class="text-center text-nowrap"
                     style="background-color: var(--bs-card-cap-bg)"
                     v-tooltip="`${formatDate(bucket.startdate)} - ${formatDate(bucket.enddate)}`"
-                >
-                  {{ bucket.bucket }}
-                </th>
-              </tr>
+                  >
+                    {{ bucket.bucket }}
+                  </th>
+                </tr>
               </thead>
               <tbody id="forecasttablebody">
-              <tr v-for="(row, rowIndex) in store.tableRows" :key="rowIndex">
-                <td v-for="(bucket, bucketIndex) in visibleBuckets" :key="bucketIndex">
-                  <template v-if="getCellData(bucket, row, rowIndex) !== undefined">
-                    <!-- Editable cell -->
-                    <template v-if="measures[row].mode_future === 'edit'">
-                      <input
-                          :class="{'edit-cell' : isEditCell(bucket.bucket, row), 'ng-dirty': isDirtyCell(bucket.bucket, row)}"
+                <tr v-for="(row, rowIndex) in store.tableRows" :key="rowIndex">
+                  <td v-for="(bucket, bucketIndex) in visibleBuckets" :key="bucketIndex">
+                    <template v-if="getCellData(bucket, row, rowIndex) !== undefined">
+                      <!-- Editable cell -->
+                      <template v-if="measures[row].mode_future === 'edit'">
+                        <input
+                          :class="{
+                            'edit-cell': isEditCell(bucket.bucket, row),
+                            'ng-dirty': isDirtyCell(bucket.bucket, row),
+                          }"
                           class="smallpadding"
                           :data-index="bucketIndex"
                           :data-measure="store.getBaseMeasureName(row)"
@@ -289,39 +327,46 @@ const navigateToDrilldown = (event) => {
                           :tabindex="rowIndex"
                           @input="updateCellValue(bucket, row, $event)"
                           @focus="onCellFocus(bucket.bucket, row)"
-                      >
-                      <br>
-                    </template>
-                    <!-- Read-only cell -->
-                    <template v-else>
-                      <div class="text-center text-nowrap">
-                        <span v-if="isBacklogRow(row) && getCellValue(bucket, row) > 0" class="red">
-                          {{ formatCellValue(getCellValue(bucket, row), measures[row]) }}
-                        </span>
-                        <span v-else>
+                        />
+                        <br />
+                      </template>
+                      <!-- Read-only cell -->
+                      <template v-else>
+                        <div class="text-center text-nowrap">
+                          <span
+                            v-if="isBacklogRow(row) && getCellValue(bucket, row) > 0"
+                            class="red"
+                          >
                             {{ formatCellValue(getCellValue(bucket, row), measures[row]) }}
-                        </span>
-
-                        <!-- Drilldown links -->
-                        <a v-if="shouldShowDrilldownLink(row, bucket)"
-                           :href="getDrilldownUrl(row, bucket)"
-                           @click.prevent.stop="navigateToDrilldown">
-                          <span class="ps-1 fa fa-caret-right"></span>
-                        </a>
-
-                        <!-- Outlier warning -->
-                        <span v-if="isOutlierBucket(bucket, row)"
-                              class="fa fa-warning text-danger"
-                              v-tooltip="outlierString">
                           </span>
-                      </div>
+                          <span v-else>
+                            {{ formatCellValue(getCellValue(bucket, row), measures[row]) }}
+                          </span>
+
+                          <!-- Drilldown links -->
+                          <a
+                            v-if="shouldShowDrilldownLink(row, bucket)"
+                            :href="getDrilldownUrl(row, bucket)"
+                            @click.prevent.stop="navigateToDrilldown"
+                          >
+                            <span class="ps-1 fa fa-caret-right"></span>
+                          </a>
+
+                          <!-- Outlier warning -->
+                          <span
+                            v-if="isOutlierBucket(bucket, row)"
+                            class="fa fa-warning text-danger"
+                            v-tooltip="outlierString"
+                          >
+                          </span>
+                        </div>
+                      </template>
                     </template>
-                  </template>
-                  <template v-else>
-                    <!-- Empty cell -->
-                  </template>
-                </td>
-              </tr>
+                    <template v-else>
+                      <!-- Empty cell -->
+                    </template>
+                  </td>
+                </tr>
               </tbody>
             </table>
           </form>

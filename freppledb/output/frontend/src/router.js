@@ -21,14 +21,14 @@
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
  */
 
-import BufferReportView from './views/BufferReportView.vue'
-import DemandReportView from './views/DemandReportView.vue'
-import OperationReportView from './views/OperationReportView.vue'
-import OrderSummaryReportView from './views/OrderSummaryReportView.vue'
-import ResourceReportView from './views/ResourceReportView.vue'
-import ProblemReportView from './views/ProblemReportView.vue'
-import PeggingReportView from './views/PeggingReportView.vue'
-import './assets/pivot.css'
+import BufferReportView from './views/BufferReportView.vue';
+import DemandReportView from './views/DemandReportView.vue';
+import OperationReportView from './views/OperationReportView.vue';
+import OrderSummaryReportView from './views/OrderSummaryReportView.vue';
+import ResourceReportView from './views/ResourceReportView.vue';
+import ProblemReportView from './views/ProblemReportView.vue';
+import PeggingReportView from './views/PeggingReportView.vue';
+import './assets/pivot.css';
 
 /*
  * Route table of the output app.
@@ -47,51 +47,123 @@ import './assets/pivot.css'
 
 // (path, name, reportKey, staticProps?) => route. staticProps is plain
 // data (e.g. { kind: 'purchase' }), never a function.
-const report = (component, app = 'output') => (path, name, reportKey, props) => ({
-  path,
-  name,
-  component,
-  ...(props !== undefined ? { props } : {}),
-  meta: { app, reportKey },
-})
+const report =
+  (component, app = 'output') =>
+  (path, name, reportKey, props) => ({
+    path,
+    name,
+    component,
+    ...(props !== undefined ? { props } : {}),
+    meta: { app, reportKey },
+  });
 
-const pivotBuffer = report(BufferReportView)
-const pivotDemand = report(DemandReportView)
-const pivotOperation = report(OperationReportView)
-const pivotOrderSummary = report(OrderSummaryReportView)
-const pivotResource = report(ResourceReportView)
-const gridProblem = report(ProblemReportView)
-const treePegging = report(PeggingReportView)
+const pivotBuffer = report(BufferReportView);
+const pivotDemand = report(DemandReportView);
+const pivotOperation = report(OperationReportView);
+const pivotOrderSummary = report(OrderSummaryReportView);
+const pivotResource = report(ResourceReportView);
+const gridProblem = report(ProblemReportView);
+const treePegging = report(PeggingReportView);
 
 export const routes = [
   // Cross-tabulation reports. Each view imports its own D3 pivot renderer.
-  pivotBuffer('/buffer/', 'output-buffer-list', 'freppledb.output.views.buffer.OverviewReport'),
-  pivotBuffer('/buffer/:name(.+)/', 'output-buffer-detail', 'freppledb.output.views.buffer.OverviewReport'),
-  pivotBuffer('/buffer/item/:name(.+)/', 'output-buffer-item', 'freppledb.output.views.buffer.OverviewReport'),
+  pivotBuffer(
+    '/buffer/',
+    'output-buffer-list',
+    'freppledb.output.views.buffer.OverviewReport',
+  ),
+  pivotBuffer(
+    '/buffer/:name(.+)/',
+    'output-buffer-detail',
+    'freppledb.output.views.buffer.OverviewReport',
+  ),
+  pivotBuffer(
+    '/buffer/item/:name(.+)/',
+    'output-buffer-item',
+    'freppledb.output.views.buffer.OverviewReport',
+  ),
   // The demand report serves two Django renderers (with/without forecast);
   // DemandReportView honors the server's meta.renderer choice.
-  pivotDemand('/demand/', 'output-demand-list', 'freppledb.output.views.demand.OverviewReport'),
-  pivotOrderSummary('/distribution/', 'output-distribution-list', 'freppledb.output.views.operation.DistributionReport', { kind: 'distribution' }),
-  pivotOperation('/operation/', 'output-operation-list', 'freppledb.output.views.operation.OverviewReport'),
-  pivotOperation('/operation/:name(.+)/', 'output-operation-detail', 'freppledb.output.views.operation.OverviewReport'),
-  pivotOrderSummary('/purchase/', 'output-purchase-list', 'freppledb.output.views.operation.PurchaseReport', { kind: 'purchase' }),
+  pivotDemand(
+    '/demand/',
+    'output-demand-list',
+    'freppledb.output.views.demand.OverviewReport',
+  ),
+  pivotOrderSummary(
+    '/distribution/',
+    'output-distribution-list',
+    'freppledb.output.views.operation.DistributionReport',
+    { kind: 'distribution' },
+  ),
+  pivotOperation(
+    '/operation/',
+    'output-operation-list',
+    'freppledb.output.views.operation.OverviewReport',
+  ),
+  pivotOperation(
+    '/operation/:name(.+)/',
+    'output-operation-detail',
+    'freppledb.output.views.operation.OverviewReport',
+  ),
+  pivotOrderSummary(
+    '/purchase/',
+    'output-purchase-list',
+    'freppledb.output.views.operation.PurchaseReport',
+    { kind: 'purchase' },
+  ),
 
   // The resource report.
-  pivotResource('/resource/', 'output-resource', 'freppledb.output.views.resource.OverviewReport'),
-  pivotResource('/resource/:name(.+)/', 'output-resource-detail', 'freppledb.output.views.resource.OverviewReport'),
+  pivotResource(
+    '/resource/',
+    'output-resource',
+    'freppledb.output.views.resource.OverviewReport',
+  ),
+  pivotResource(
+    '/resource/:name(.+)/',
+    'output-resource-detail',
+    'freppledb.output.views.resource.OverviewReport',
+  ),
 
   // Problem and constraint reports. ProblemReportView imports the cell
   // formatters shared by all of them.
-  gridProblem('/problem/', 'output-problem-list', 'freppledb.output.views.problem.Report'),
-  gridProblem('/constraint/', 'output-constraint-list', 'freppledb.output.views.constraint.BaseReport'),
-  gridProblem('/constraintbuffer/:name(.+)/', 'output-constraint-buffer', 'freppledb.output.views.constraint.ReportByBuffer'),
-  gridProblem('/constraintdemand/:name(.+)/', 'output-constraint-demand', 'freppledb.output.views.constraint.ReportByDemand'),
-  gridProblem('/constraintoperation/:name(.+)/', 'output-constraint-operation', 'freppledb.output.views.constraint.ReportByOperation'),
-  gridProblem('/constraintresource/:name(.+)/', 'output-constraint-resource', 'freppledb.output.views.constraint.ReportByResource'),
+  gridProblem(
+    '/problem/',
+    'output-problem-list',
+    'freppledb.output.views.problem.Report',
+  ),
+  gridProblem(
+    '/constraint/',
+    'output-constraint-list',
+    'freppledb.output.views.constraint.BaseReport',
+  ),
+  gridProblem(
+    '/constraintbuffer/:name(.+)/',
+    'output-constraint-buffer',
+    'freppledb.output.views.constraint.ReportByBuffer',
+  ),
+  gridProblem(
+    '/constraintdemand/:name(.+)/',
+    'output-constraint-demand',
+    'freppledb.output.views.constraint.ReportByDemand',
+  ),
+  gridProblem(
+    '/constraintoperation/:name(.+)/',
+    'output-constraint-operation',
+    'freppledb.output.views.constraint.ReportByOperation',
+  ),
+  gridProblem(
+    '/constraintresource/:name(.+)/',
+    'output-constraint-resource',
+    'freppledb.output.views.constraint.ReportByResource',
+  ),
 
   // The pegging tree. PeggingReportView imports the tree renderer.
-  treePegging('/demandpegging/:name(.+)/', 'output-demandpegging', 'freppledb.output.views.pegging.ReportByDemand'),
-]
+  treePegging(
+    '/demandpegging/:name(.+)/',
+    'output-demandpegging',
+    'freppledb.output.views.pegging.ReportByDemand',
+  ),
+];
 
-export const contextPath = '/spa/api/output/context/'
-export default { app: 'output', routes, contextPath }
+export const contextPath = '/spa/api/output/context/';
+export default { app: 'output', routes, contextPath };

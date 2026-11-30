@@ -1,32 +1,33 @@
-/*
- * Copyright (C) 2025 by frePPLe bv
- *
- * Permission is hereby granted, free of charge, to any person obtaining
- * a copy of this software and associated documentation files (the
- * "Software"), to deal in the Software without restriction, including
- * without limitation the rights to use, copy, modify, merge, publish,
- * distribute, sublicense, and/or sell copies of the Software, and to
- * permit persons to whom the Software is furnished to do so, subject to
- * the following conditions:
- *
- * The above copyright notice and this permission notice shall be
- * included in all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
- * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
- * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
- * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
- */
+<!--
+  Copyright (C) 2025 by frePPLe bv
+
+  Permission is hereby granted, free of charge, to any person obtaining
+  a copy of this software and associated documentation files (the
+  "Software"), to deal in the Software without restriction, including
+  without limitation the rights to use, copy, modify, merge, publish,
+  distribute, sublicense, and/or sell copies of the Software, and to
+  permit persons to whom the Software is furnished to do so, subject to
+  the following conditions:
+
+  The above copyright notice and this permission notice shall be
+  included in all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+  EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+  MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+  NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+  LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+  OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+  WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
+-->
 
 <script lang="js">
+/* eslint-disable vue/no-dupe-keys -- runtime-compiled kanbanCardTemplate.html needs explicit render bindings, including props */
 import { useI18n } from 'vue-i18n';
 import { useOperationplansStore } from '@input/stores/operationplansStore.js';
 import { appConfig } from '@input/config.js';
 import { numberFormat, dateTimeFormat, adminEscape, dateFormat } from '@common/utils.js';
-import { computed, defineComponent, ref, watch } from "vue";
+import { computed, defineComponent, ref, watch } from 'vue';
 import kanbanCardTemplate from './kanbanCardTemplate.html?raw';
 
 if (typeof window !== 'undefined' && !window.kanban_card_template) {
@@ -58,7 +59,9 @@ export default defineComponent({
     const cardVersion = ref(0);
     watch(
       () => [props.opplan?.quantity, props.opplan?.operationplan__quantity],
-      () => { cardVersion.value++; },
+      () => {
+        cardVersion.value++;
+      },
       { deep: true }
     );
 
@@ -102,12 +105,14 @@ export default defineComponent({
     }
 
     function getStatus(op) {
-      return op && Object.prototype.hasOwnProperty.call(op, 'operationplan__status') ? op.operationplan__status : op?.status;
+      return op && Object.prototype.hasOwnProperty.call(op, 'operationplan__status')
+        ? op.operationplan__status
+        : op?.status;
     }
 
     function setStatus(op, s) {
       if (!op) return;
-      const field = op.hasOwnProperty('operationplan__status') ? 'operationplan__status' : 'status';
+      const field = Object.hasOwn(op, 'operationplan__status') ? 'operationplan__status' : 'status';
       const oldVal = op[field];
       // Use store to sync changes to OperationplanFormCard
       const ref = op.reference || op.operationplan__reference;
@@ -222,11 +227,28 @@ export default defineComponent({
       const template = kanbanCardTemplate;
       return defineComponent({
         props: [
-          'opplan', 'opplan_index', 'urlPrefix', 'ttt', 'store', 'mode',
-          'reportKey', 'editable', 'actions', 'calendarmode', 'isStart',
-          'isEnd', 'isSelected', 'getStatus', 'setStatus', 'changeCard',
-          'getStatusIcon', 'displayStatusIcon', 'numberFormat',
-          'dateTimeFormat', 'adminEscape', 'dateFormat'
+          'opplan',
+          'opplan_index',
+          'urlPrefix',
+          'ttt',
+          'store',
+          'mode',
+          'reportKey',
+          'editable',
+          'actions',
+          'calendarmode',
+          'isStart',
+          'isEnd',
+          'isSelected',
+          'getStatus',
+          'setStatus',
+          'changeCard',
+          'getStatusIcon',
+          'displayStatusIcon',
+          'numberFormat',
+          'dateTimeFormat',
+          'adminEscape',
+          'dateFormat',
         ],
         setup(props) {
           return {

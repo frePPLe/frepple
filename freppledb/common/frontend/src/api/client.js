@@ -29,13 +29,13 @@
  */
 
 export function getCsrfToken() {
-  const name = 'csrftoken='
-  const decoded = decodeURIComponent(document.cookie)
+  const name = 'csrftoken=';
+  const decoded = decodeURIComponent(document.cookie);
   for (let part of decoded.split(';')) {
-    part = part.trim()
-    if (part.indexOf(name) === 0) return part.substring(name.length)
+    part = part.trim();
+    if (part.indexOf(name) === 0) return part.substring(name.length);
   }
-  return ''
+  return '';
 }
 
 /**
@@ -43,21 +43,21 @@ export function getCsrfToken() {
  * caches (navigation menu) in sync with data the backend already computed.
  * Handlers must be best-effort: exceptions are swallowed by the caller.
  */
-const jsonResponseHandlers = []
+const jsonResponseHandlers = [];
 
 export function onJsonResponse(handler) {
-  if (typeof handler === 'function') jsonResponseHandlers.push(handler)
+  if (typeof handler === 'function') jsonResponseHandlers.push(handler);
   return () => {
-    const i = jsonResponseHandlers.indexOf(handler)
-    if (i !== -1) jsonResponseHandlers.splice(i, 1)
-  }
+    const i = jsonResponseHandlers.indexOf(handler);
+    if (i !== -1) jsonResponseHandlers.splice(i, 1);
+  };
 }
 
 function notifyJsonResponse(payload, store) {
-  if (!payload || typeof payload !== 'object') return
+  if (!payload || typeof payload !== 'object') return;
   for (const handler of jsonResponseHandlers.slice()) {
     try {
-      handler(payload, store)
+      handler(payload, store);
     } catch {
       /* best-effort only */
     }
@@ -73,22 +73,29 @@ function notifyJsonResponse(payload, store) {
  * @param {{prefix?: string}|null} store
  */
 export async function apiFetch(path, options = {}, store = null) {
-  const prefix = (store && store.prefix) || ''
-  const url = prefix + path
-  const method = (options.method || 'GET').toUpperCase()
-  const headers = { 'X-Requested-With': 'XMLHttpRequest', ...(options.headers || {}) }
+  const prefix = (store && store.prefix) || '';
+  const url = prefix + path;
+  const method = (options.method || 'GET').toUpperCase();
+  const headers = {
+    'X-Requested-With': 'XMLHttpRequest',
+    ...(options.headers || {}),
+  };
 
   // Tell the backend which menu version we have, so it can push a fresh
   // menu together with the data when we are stale (no polling needed).
   if (store && store.menuVersion != null && !headers['X-Menu-Version']) {
-    headers['X-Menu-Version'] = String(store.menuVersion)
+    headers['X-Menu-Version'] = String(store.menuVersion);
   }
 
-  if (options.body && !headers['Content-Type'] && typeof options.body === 'string') {
-    headers['Content-Type'] = 'application/json'
+  if (
+    options.body &&
+    !headers['Content-Type'] &&
+    typeof options.body === 'string'
+  ) {
+    headers['Content-Type'] = 'application/json';
   }
   if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {
-    headers['X-CSRFToken'] = getCsrfToken()
+    headers['X-CSRFToken'] = getCsrfToken();
   }
 
   const response = await fetch(url, {
@@ -96,61 +103,64 @@ export async function apiFetch(path, options = {}, store = null) {
     ...options,
     method,
     headers,
-  })
+  });
 
   if (response.status === 401) {
     // Session expired. The backend owns the login URL: prefer the
     // X-Login-URL header when present, else reload so a full navigation
     // lets the server 302 to login with the correct ?next=<page>.
-    const target = response.headers.get('X-Login-URL')
-    const current = window.location.pathname + window.location.search
-    const isLoginPath = (p) => (p || '').startsWith('/data/login/')
-    const targetUrl = target ? new URL(target, window.location.origin) : null
-    const targetPath = targetUrl ? (targetUrl.pathname + targetUrl.search) : null
-    if (isLoginPath(window.location.pathname) && (!targetPath || isLoginPath(targetUrl.pathname))) {
-      throw new Error('Session expired')
+    const target = response.headers.get('X-Login-URL');
+    const current = window.location.pathname + window.location.search;
+    const isLoginPath = (p) => (p || '').startsWith('/data/login/');
+    const targetUrl = target ? new URL(target, window.location.origin) : null;
+    const targetPath = targetUrl ? targetUrl.pathname + targetUrl.search : null;
+    if (
+      isLoginPath(window.location.pathname) &&
+      (!targetPath || isLoginPath(targetUrl.pathname))
+    ) {
+      throw new Error('Session expired');
     }
     if (targetPath && targetPath === current) {
-      throw new Error('Session expired')
+      throw new Error('Session expired');
     }
-    if (target) window.location.href = target
-    else window.location.reload()
-    throw new Error('Session expired')
+    if (target) window.location.href = target;
+    else window.location.reload();
+    throw new Error('Session expired');
   }
   if (response.redirected) {
     // A login redirect fetch silently followed (HTML login page instead
     // of the expected payload): reload so the server redirect wins.
-    const ct = (response.headers.get('content-type') || '').toLowerCase()
+    const ct = (response.headers.get('content-type') || '').toLowerCase();
     if (ct.includes('text/html')) {
-      window.location.reload()
-      throw new Error('Session expired')
+      window.location.reload();
+      throw new Error('Session expired');
     }
   }
   if (!response.ok) {
-    const detail = await response.text().catch(() => '')
-    const error = new Error(`Request failed (${response.status})`)
-    error.status = response.status
-    error.detail = detail
+    const detail = await response.text().catch(() => '');
+    const error = new Error(`Request failed (${response.status})`);
+    error.status = response.status;
+    error.detail = detail;
     try {
-      error.data = JSON.parse(detail)
+      error.data = JSON.parse(detail);
     } catch {
       /* not JSON */
     }
-    throw error
+    throw error;
   }
 
-  const contentType = response.headers.get('content-type') || ''
+  const contentType = response.headers.get('content-type') || '';
   if (contentType.includes('application/json')) {
-    const payload = await response.json()
-    notifyJsonResponse(payload, store)
-    return payload
+    const payload = await response.json();
+    notifyJsonResponse(payload, store);
+    return payload;
   }
-  return response.text()
+  return response.text();
 }
 
 /** GET JSON helper. */
 export function apiGet(path, store = null, options = {}) {
-  return apiFetch(path, { ...options, method: 'GET' }, store)
+  return apiFetch(path, { ...options, method: 'GET' }, store);
 }
 
 /** POST JSON helper. */
@@ -163,5 +173,5 @@ export function apiPost(path, body, store = null, options = {}) {
       body: typeof body === 'string' ? body : JSON.stringify(body),
     },
     store,
-  )
+  );
 }

@@ -31,7 +31,7 @@
 //
 // d3 v3 is kept on purpose: the chart code is written against its API
 // (d3.scale.ordinal, d3.svg.axis, d3.event, ...).
-import d3 from 'd3'
+import d3 from 'd3';
 
-export default d3
-export { d3 }
+export default d3;
+export { d3 };

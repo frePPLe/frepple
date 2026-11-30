@@ -21,5 +21,5 @@
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
  */
 
-export { default } from './src/router.js'
-export * from './src/router.js'
+export { default } from './src/router.js';
+export * from './src/router.js';

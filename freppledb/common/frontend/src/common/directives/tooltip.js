@@ -46,23 +46,23 @@
 const DEFAULT_DELAY = { show: 500, hide: 100 };
 
 function normalizeOptions(value) {
-  return typeof value === "string" ? { title: value } : { ...(value || {}) };
+  return typeof value === 'string' ? { title: value } : { ...(value || {}) };
 }
 
 function resolveTitle(el, opts) {
   return (
     opts.title ??
-    el.getAttribute("data-bs-title") ??
-    el.getAttribute("title") ??
-    ""
+    el.getAttribute('data-bs-title') ??
+    el.getAttribute('title') ??
+    ''
   );
 }
 
 function resolveDelay(el, opts) {
-  if (el.hasAttribute("data-bs-delay")) {
+  if (el.hasAttribute('data-bs-delay')) {
     try {
-      return JSON.parse(el.getAttribute("data-bs-delay"));
-    } catch (e) {
+      return JSON.parse(el.getAttribute('data-bs-delay'));
+    } catch {
       // Fall through to Django-compatible defaults on malformed input
     }
   }
@@ -73,10 +73,10 @@ function signature(el, value) {
   const opts = normalizeOptions(value);
   return JSON.stringify([
     resolveTitle(el, opts),
-    opts.placement ?? el.getAttribute("data-bs-placement") ?? "top",
-    opts.trigger ?? "hover",
+    opts.placement ?? el.getAttribute('data-bs-placement') ?? 'top',
+    opts.trigger ?? 'hover',
     resolveDelay(el, opts),
-    opts.html ?? el.getAttribute("data-bs-html") ?? "false",
+    opts.html ?? el.getAttribute('data-bs-html') ?? 'false',
   ]);
 }
 
@@ -84,30 +84,31 @@ function createInstance(el, value) {
   const opts = normalizeOptions(value);
   const title = resolveTitle(el, opts);
   if (title) {
-    el.setAttribute("data-bs-title", title);
+    el.setAttribute('data-bs-title', title);
   }
-  const htmlAttr = el.getAttribute("data-bs-html");
+  const htmlAttr = el.getAttribute('data-bs-html');
   return window.bootstrap.Tooltip.getOrCreateInstance(el, {
-    container: "body",
-    trigger: opts.trigger ?? "hover",
-    placement:
-      opts.placement ?? el.getAttribute("data-bs-placement") ?? "top",
+    container: 'body',
+    trigger: opts.trigger ?? 'hover',
+    placement: opts.placement ?? el.getAttribute('data-bs-placement') ?? 'top',
     delay: resolveDelay(el, opts),
-    html: opts.html ?? (htmlAttr === "true"),
+    html: opts.html ?? htmlAttr === 'true',
   });
 }
 
 function enabled(value) {
   if (value === null || value === undefined || value === false) return false;
-  if (typeof value === "string") return value !== "";
-  return value.title !== null && value.title !== undefined && value.title !== "";
+  if (typeof value === 'string') return value !== '';
+  return (
+    value.title !== null && value.title !== undefined && value.title !== ''
+  );
 }
 
 function ownsOpenMenu(el) {
   return dropdownToggles(el).some(
-    toggle =>
-      toggle.classList.contains("show") ||
-      toggle.getAttribute("aria-expanded") === "true"
+    (toggle) =>
+      toggle.classList.contains('show') ||
+      toggle.getAttribute('aria-expanded') === 'true',
   );
 }
 
@@ -117,7 +118,7 @@ function refresh(el, value) {
     instance.dispose();
   }
   // Drop Bootstrap's cached title so the new text takes effect
-  el.removeAttribute("data-bs-original-title");
+  el.removeAttribute('data-bs-original-title');
   if (!enabled(value)) {
     el._vTooltipSig = null;
     return;
@@ -158,20 +159,20 @@ function wireDropdownSuppression(el) {
   const onHide = () => {
     window.bootstrap.Tooltip.getInstance(el)?.enable();
   };
-  toggles.forEach(toggle => {
-    toggle.addEventListener("show.bs.dropdown", onShow);
-    toggle.addEventListener("hide.bs.dropdown", onHide);
+  toggles.forEach((toggle) => {
+    toggle.addEventListener('show.bs.dropdown', onShow);
+    toggle.addEventListener('hide.bs.dropdown', onHide);
   });
   return () => {
-    toggles.forEach(toggle => {
-      toggle.removeEventListener("show.bs.dropdown", onShow);
-      toggle.removeEventListener("hide.bs.dropdown", onHide);
+    toggles.forEach((toggle) => {
+      toggle.removeEventListener('show.bs.dropdown', onShow);
+      toggle.removeEventListener('hide.bs.dropdown', onHide);
     });
   };
 }
 
 function unwireDropdownSuppression(el) {
-  if (typeof el._vTooltipDropdownCleanup === "function") {
+  if (typeof el._vTooltipDropdownCleanup === 'function') {
     el._vTooltipDropdownCleanup();
     el._vTooltipDropdownCleanup = null;
   }

@@ -35,11 +35,14 @@ const vueApps = [
 ];
 
 // Process each Vue app
-vueApps.forEach(appName => {
+vueApps.forEach((appName) => {
   console.log(`Processing ${appName} app...`);
 
   // Create output directory if it doesn't exist
-  const outputDir = path.resolve(__dirname, `freppledb/${appName}/static/${appName}/i18n`);
+  const outputDir = path.resolve(
+    __dirname,
+    `freppledb/${appName}/static/${appName}/i18n`,
+  );
   if (!fs.existsSync(outputDir)) {
     fs.mkdirSync(outputDir, { recursive: true });
   }
@@ -53,7 +56,9 @@ vueApps.forEach(appName => {
     return;
   }
 
-  console.log(`Found ${vueFiles.length} Vue files and ${jsFiles.length} JS files in ${appName} app.`);
+  console.log(
+    `Found ${vueFiles.length} Vue files and ${jsFiles.length} JS files in ${appName} app.`,
+  );
 
   // Extract translations manually using regex
   const translations = new Set();
@@ -103,7 +108,7 @@ msgstr ""
 `;
 
   // Add each translation string
-  translations.forEach(text => {
+  translations.forEach((text) => {
     // Escape quotes in the msgid
     const escapedText = text.replace(/"/g, '\\"');
     potContent += `\nmsgid "${escapedText}"\nmsgstr ""\n`;

@@ -41,32 +41,32 @@
  */
 
 export function createRenderer(factory, options) {
-  return factory(options)
+  return factory(options);
 }
 
 export function mountRenderer(renderer, el, data = null, mountArgs = null) {
-  if (!renderer || !el) return false
+  if (!renderer || !el) return false;
   if (typeof renderer.mount === 'function') {
-    renderer.mount(el, data, mountArgs)
-    return true
+    renderer.mount(el, data, mountArgs);
+    return true;
   }
   // A renderer without mount (e.g. pegging) draws its initial data through
   // update() and manages its own DOM through the legacy globals.
   if (data && typeof renderer.update === 'function') {
-    renderer.update(data)
-    return true
+    renderer.update(data);
+    return true;
   }
-  return false
+  return false;
 }
 
 export function updateRenderer(renderer, data) {
-  if (!renderer || typeof renderer.update !== 'function') return false
-  renderer.update(data)
-  return true
+  if (!renderer || typeof renderer.update !== 'function') return false;
+  renderer.update(data);
+  return true;
 }
 
 export function destroyRenderer(renderer, el = null) {
-  if (!renderer || typeof renderer.destroy !== 'function') return false
-  renderer.destroy(el)
-  return true
+  if (!renderer || typeof renderer.destroy !== 'function') return false;
+  renderer.destroy(el);
+  return true;
 }

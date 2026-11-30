@@ -73,23 +73,23 @@ export function getCsrfToken() {
 
 // Add axios interceptor to add CSRF token to each request
 axiosInstance.interceptors.request.use(
-  config => {
+  (config) => {
     // // Add CSRF token to headers
     // config.headers['X-CSRFToken'] = getCsrfToken();
     return config;
   },
-  error => {
+  (error) => {
     return Promise.reject(error);
   },
 );
 
 // Add response interceptor to capture errors and handle them globally
 axiosInstance.interceptors.response.use(
-  response => {
+  (response) => {
     // Any status code within the range of 2xx causes this function to trigger
     return response;
   },
-  error => {
+  (error) => {
     if (error.response) {
       switch (error.response.status) {
         case 401:
@@ -136,7 +136,7 @@ axiosInstance.interceptors.response.use(
   },
 );
 
-export function useGetBackendData(inputValue, headers={}) {
+export function useGetBackendData(inputValue, headers = {}) {
   const url = toValue(inputValue);
   const backendError = ref(null);
   const responseData = ref(null);
@@ -145,14 +145,14 @@ export function useGetBackendData(inputValue, headers={}) {
   // Return a promise that resolves with the refs
   const promise = axiosInstance
     .get(url, {
-      headers: headers
+      headers: headers,
     })
-    .then(response => {
+    .then((response) => {
       responseData.value = response.data;
       loading.value = false;
       return { loading, backendError, responseData };
     })
-    .catch(error => {
+    .catch((error) => {
       backendError.value = error;
       loading.value = false;
       return { loading, backendError, responseData };
@@ -163,11 +163,11 @@ export function useGetBackendData(inputValue, headers={}) {
     loading,
     backendError,
     responseData,
-    then: (onFulfilled, onRejected) => promise.then(onFulfilled, onRejected)
+    then: (onFulfilled, onRejected) => promise.then(onFulfilled, onRejected),
   };
 }
 
-export function usePostBackendData(inputValue, inputData, headers={}) {
+export function usePostBackendData(inputValue, inputData, headers = {}) {
   const url = toValue(inputValue);
   const backendError = ref(null);
   const responseData = ref(null);
@@ -176,14 +176,14 @@ export function usePostBackendData(inputValue, inputData, headers={}) {
   // Return a promise that resolves with the refs
   const promise = axiosInstance
     .post(url, toValue(inputData), {
-      headers: headers
+      headers: headers,
     })
-    .then(response => {
+    .then((response) => {
       responseData.value = response.data;
       loading.value = false;
       return { loading, backendError, responseData };
     })
-    .catch(error => {
+    .catch((error) => {
       backendError.value = error;
       loading.value = false;
       return { loading, backendError, responseData };
@@ -194,11 +194,11 @@ export function usePostBackendData(inputValue, inputData, headers={}) {
     loading,
     backendError,
     responseData,
-    then: (onFulfilled, onRejected) => promise.then(onFulfilled, onRejected)
+    then: (onFulfilled, onRejected) => promise.then(onFulfilled, onRejected),
   };
 }
 
-export function usePutBackendData(inputValue, inputData, headers={}) {
+export function usePutBackendData(inputValue, inputData, headers = {}) {
   const url = toValue(inputValue);
   const backendError = ref(null);
   const backendData = toValue(inputData);
@@ -206,14 +206,14 @@ export function usePutBackendData(inputValue, inputData, headers={}) {
 
   const promise = axiosInstance
     .put(url, backendData, {
-      headers: headers
+      headers: headers,
     })
-    .then(response => {
+    .then((response) => {
       console.log(response.statusText);
       loading.value = false;
       return { loading, backendError };
     })
-    .catch(error => {
+    .catch((error) => {
       console.log(error);
       backendError.value = error;
       loading.value = false;
@@ -223,11 +223,11 @@ export function usePutBackendData(inputValue, inputData, headers={}) {
   return {
     loading,
     backendError,
-    then: (onFulfilled, onRejected) => promise.then(onFulfilled, onRejected)
+    then: (onFulfilled, onRejected) => promise.then(onFulfilled, onRejected),
   };
 }
 
-export function usePatchBackendData(inputValue, inputData, headers={}) {
+export function usePatchBackendData(inputValue, inputData, headers = {}) {
   const url = toValue(inputValue);
   const backendError = ref(null);
   const backendData = toValue(inputData);
@@ -235,13 +235,13 @@ export function usePatchBackendData(inputValue, inputData, headers={}) {
 
   const promise = axiosInstance
     .patch(url, backendData, {
-      headers: headers
+      headers: headers,
     })
-    .then(response => {
+    .then(() => {
       loading.value = false;
       return { loading, backendError };
     })
-    .catch(error => {
+    .catch((error) => {
       console.log(error);
       backendError.value = error;
       loading.value = false;
@@ -251,24 +251,24 @@ export function usePatchBackendData(inputValue, inputData, headers={}) {
   return {
     loading,
     backendError,
-    then: (onFulfilled, onRejected) => promise.then(onFulfilled, onRejected)
+    then: (onFulfilled, onRejected) => promise.then(onFulfilled, onRejected),
   };
 }
 
-export function useDeleteBackendData(inputValue, headers={}) {
+export function useDeleteBackendData(inputValue, headers = {}) {
   const url = toValue(inputValue);
   const backendError = ref(null);
   const loading = ref(true);
 
   const promise = axiosInstance
     .delete(url, {
-      headers: headers
+      headers: headers,
     })
-    .then(response => {
+    .then(() => {
       loading.value = false;
       return { loading, backendError };
     })
-    .catch(error => {
+    .catch((error) => {
       console.log(error);
       backendError.value = error;
       loading.value = false;
@@ -278,6 +278,6 @@ export function useDeleteBackendData(inputValue, headers={}) {
   return {
     loading,
     backendError,
-    then: (onFulfilled, onRejected) => promise.then(onFulfilled, onRejected)
+    then: (onFulfilled, onRejected) => promise.then(onFulfilled, onRejected),
   };
 }

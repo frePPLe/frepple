@@ -18,12 +18,7 @@ import App from './App.vue';
 import { createPinia } from 'pinia';
 import { i18n } from '@/i18n/i18n.js';
 import { tooltip } from '@common/directives/tooltip.js';
-import {
-  OP_MOUNT,
-  OP_MOUNTED,
-  OP_UNMOUNT,
-  OP_UNMOUNTED,
-} from './operationplan/protocol.js';
+import { OP_MOUNT, OP_MOUNTED, OP_UNMOUNT, OP_UNMOUNTED } from './operationplan/protocol.js';
 
 let app = null;
 let mountedEl = null;
@@ -32,8 +27,7 @@ let mountedEl = null;
 // previous one first. Callers may pass the element to mount or omit it to
 // use the #app node that legacy pages render.
 function mountWidget(target) {
-  const el =
-    target instanceof HTMLElement ? target : document.getElementById('app');
+  const el = target instanceof HTMLElement ? target : document.getElementById('app');
   if (!el) throw new Error('operationplan widget host "#app" not found');
 
   // Re-mounting the exact same (still live) element is a no-op so we never
@@ -59,7 +53,7 @@ function unmountWidget() {
   if (app) {
     try {
       app.unmount();
-    } catch (e) {
+    } catch {
       /* best effort: keep app stale-free below */
     }
     app = null;
@@ -81,9 +75,7 @@ function onMountRequest(e) {
     ok = false;
     error = (err && err.message) || String(err);
   }
-  document.dispatchEvent(
-    new CustomEvent(OP_MOUNTED, { detail: { requestId, ok, error } }),
-  );
+  document.dispatchEvent(new CustomEvent(OP_MOUNTED, { detail: { requestId, ok, error } }));
 }
 
 function onUnmountRequest(e) {
@@ -92,12 +84,10 @@ function onUnmountRequest(e) {
   let ok = true;
   try {
     unmountWidget();
-  } catch (err) {
+  } catch {
     ok = false;
   }
-  document.dispatchEvent(
-    new CustomEvent(OP_UNMOUNTED, { detail: { requestId, ok } }),
-  );
+  document.dispatchEvent(new CustomEvent(OP_UNMOUNTED, { detail: { requestId, ok } }));
 }
 
 document.addEventListener(OP_MOUNT, onMountRequest);
@@ -106,7 +96,7 @@ document.addEventListener(OP_UNMOUNT, onUnmountRequest);
 const mountOnReady = () => {
   try {
     mountWidget();
-  } catch (e) {
+  } catch {
     /* Legacy pages fall through to the no-widget state; no crash. */
   }
 };

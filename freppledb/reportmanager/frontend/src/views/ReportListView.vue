@@ -1,26 +1,27 @@
-/*
- * Copyright (C) 2026 by frePPLe bv
- *
- * Permission is hereby granted, free of charge, to any person obtaining
- * a copy of this software and associated documentation files (the
- * "Software"), to deal in the Software without restriction, including
- * without limitation the rights to use, copy, modify, merge, publish,
- * distribute, sublicense, and/or sell copies of the Software, and to
- * permit persons to whom the Software is furnished to do so, subject to
- * the following conditions:
- *
- * The above copyright notice and this permission notice shall be
- * included in all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
- * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
- * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
- * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
- */
+<!--
+  Copyright (C) 2026 by frePPLe bv
 
+  Permission is hereby granted, free of charge, to any person obtaining
+  a copy of this software and associated documentation files (the
+  "Software"), to deal in the Software without restriction, including
+  without limitation the rights to use, copy, modify, merge, publish,
+  distribute, sublicense, and/or sell copies of the Software, and to
+  permit persons to whom the Software is furnished to do so, subject to
+  the following conditions:
+
+  The above copyright notice and this permission notice shall be
+  included in all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+  EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+  MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+  NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+  LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+  OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+  WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
+-->
+
+<!-- Forwards GridReportView/FreppleGrid slots with scope: `save_undo_buttons`, `toolicons`, `toolicons-extra`, `after_table`. Override with <template #name="scope"> in the parent. -->
 <template>
   <!--
     Saved-SQL-reports list screen.
@@ -29,19 +30,27 @@
     (e.g. <template #toolicons-extra>), exactly like Django blocks.
   -->
   <grid-report-view>
-    <template #save_undo_buttons="scope"><slot name="save_undo_buttons" v-bind="scope" /></template>
-    <template #toolicons="scope"><slot name="toolicons" v-bind="scope" /></template>
-    <template #toolicons-extra="scope"><slot name="toolicons-extra" v-bind="scope" /></template>
-    <template #after_table="scope"><slot name="after_table" v-bind="scope" /></template>
+    <template #save_undo_buttons="scope"
+      ><slot name="save_undo_buttons" v-bind="scope"
+    /></template>
+    <template #toolicons="scope"
+      ><slot name="toolicons" v-bind="scope"
+    /></template>
+    <template #toolicons-extra="scope"
+      ><slot name="toolicons-extra" v-bind="scope"
+    /></template>
+    <template #after_table="scope"
+      ><slot name="after_table" v-bind="scope"
+    /></template>
   </grid-report-view>
 </template>
 
 <script setup>
-import { provide } from 'vue'
-import { GridReportView, FormatterCreatorKey, useSpaStore } from '@spa'
+import { provide } from 'vue';
+import { GridReportView, FormatterCreatorKey, useSpaStore } from '@spa';
 
-const store = useSpaStore()
-const prefix = store.prefix || ''
+const store = useSpaStore();
+const prefix = store.prefix || '';
 
 function reportlink(cellvalue, options, row) {
   return (
@@ -52,12 +61,14 @@ function reportlink(cellvalue, options, row) {
     '/">' +
     cellvalue +
     '<span class="ps-2 fa fa-caret-right"></span></a><br>'
-  )
+  );
 }
 
 function createReportFormatters() {
-  return { globals: { reportlink, dont_show_related_objects_for_deletion: true } }
+  return {
+    globals: { reportlink, dont_show_related_objects_for_deletion: true },
+  };
 }
 
-provide(FormatterCreatorKey, createReportFormatters)
+provide(FormatterCreatorKey, createReportFormatters);
 </script>

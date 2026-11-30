@@ -63,4 +63,17 @@ export default defineConfig([
   js.configs.recommended,
   ...pluginVue.configs['flat/essential'],
   prettier,
+
+  {
+    name: 'app/blank-line-before-function',
+    rules: {
+      // Inlined modules land directly after imports; keep a blank line
+      // before function declarations. Placed after the prettier entry so
+      // it stays enabled. First statement in a block is exempt by design.
+      'padding-line-between-statements': [
+        'error',
+        { blankLine: 'always', prev: '*', next: 'function' },
+      ],
+    },
+  },
 ]);

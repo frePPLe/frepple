@@ -31,12 +31,12 @@
  */
 
 export function publishPreferences(meta) {
-  const preferences = (meta && meta.preferences) || {}
-  const favorites = preferences.favorites || (meta && meta.favorites) || {}
-  preferences.favorites = favorites
-  window.preferences = preferences
+  const preferences = (meta && meta.preferences) || {};
+  const favorites = preferences.favorites || (meta && meta.favorites) || {};
+  preferences.favorites = favorites;
+  window.preferences = preferences;
   // Read the favorites back from the preferences: both globals must point at
   // the same object, or a preference write drops a stored favorite.
-  window.favorites = preferences.favorites
-  return { preferences, favorites: preferences.favorites }
+  window.favorites = preferences.favorites;
+  return { preferences, favorites: preferences.favorites };
 }

@@ -167,13 +167,7 @@ export const useOperationplansStore = defineStore('operationplans', {
         );
     },
 
-    async loadOperationplans(
-      references = [],
-      selectedFlag,
-      selectedRows,
-      isDataSaved = false,
-      forceRefresh = false
-    ) {
+    async loadOperationplans(references = [], selectedFlag, selectedRows) {
       this.selectedOperationplans.length = 0;
       this.selectedOperationplans.push(...toRaw(selectedRows));
       if (references.length === 0) {
@@ -780,7 +774,7 @@ export const useOperationplansStore = defineStore('operationplans', {
       });
       aggregatedopplan.loadplans = Array.from(resourceMap.entries())
         .sort((a, b) => a[0].localeCompare(b[0]))
-        .map(([_, entry]) => ({
+        .map(([, entry]) => ({
           resource: entry.resource,
           alternates: Array.from(entry.alternates).map((n) => ({ name: n })),
         }));
@@ -790,16 +784,16 @@ export const useOperationplansStore = defineStore('operationplans', {
 
     async fetchMultiSelectLoadplans(operationplans) {
       const refs = operationplans
-        .map(op => typeof op === 'string' ? op : (op.reference || op.operationplan__reference))
+        .map((op) => (typeof op === 'string' ? op : op.reference || op.operationplan__reference))
         .filter(Boolean);
 
-      const missing = refs.filter(r => !this.multiSelectLoadplans[r]);
+      const missing = refs.filter((r) => !this.multiSelectLoadplans[r]);
       if (missing.length === 0) return;
 
       try {
         const response = await operationplanService.getOperationplanDetailsBatch(missing);
         const data = response.responseData?.value || response.data || [];
-        data.forEach(op => {
+        data.forEach((op) => {
           if (op.loadplans) {
             this.multiSelectLoadplans[op.reference] = op.loadplans;
           }

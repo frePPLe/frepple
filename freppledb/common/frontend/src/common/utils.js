@@ -23,11 +23,11 @@
 
 import { ref } from 'vue';
 
-const isEmpty = data => data === null || data === undefined;
+const isEmpty = (data) => data === null || data === undefined;
 
-const isObject = data => data && typeof data === 'object';
+const isObject = (data) => data && typeof data === 'object';
 
-const isBlank = data => {
+const isBlank = (data) => {
   return (
     isEmpty(data) ||
     (Array.isArray(data) && data.length === 0) ||
@@ -36,7 +36,7 @@ const isBlank = data => {
   );
 };
 
-const isNumeric = value => {
+const isNumeric = (value) => {
   if (value === '' || value === null || value === undefined) return false;
   return !isNaN(parseFloat(value)) && isFinite(value);
 };
@@ -53,7 +53,7 @@ const dateTimeFormat = (input, fmt) => {
   return moment(date).format(fmt ? fmt : window.datetimeformat);
 };
 
-function getDjangoTemplateVariable(key, options = { reactive: false }) {
+function getDjangoTemplateVariable(key) {
   return ref(window[key]);
 }
 
@@ -66,7 +66,7 @@ const dateFormat = (input, fmt) => {
 const timeFormat = (input) => {
   if (!input) return '';
   const date = new Date(input);
-  return moment(date).format("HH:mm:ss");
+  return moment(date).format('HH:mm:ss');
 };
 
 const dateToISO = (input) => {
@@ -105,14 +105,14 @@ function debouncedInputHandler(func, delay = 300) {
 const numberFormat = (nData, maxdecimals = 6) => {
   // Number formatting function copied from free-jqgrid.
   // Adapted to show a max number of decimal places.
-  if (typeof (nData) === 'undefined' || nData === '')
-    return '';
+  if (typeof nData === 'undefined' || nData === '') return '';
 
-  const isNumber = nData !== '' && nData !== null && !isNaN(nData) && isFinite(nData);
+  const isNumber =
+    nData !== '' && nData !== null && !isNaN(nData) && isFinite(nData);
 
   if (isNumber) {
     nData *= 1;
-    const bNegative = (nData < 0);
+    const bNegative = nData < 0;
     const absData = Math.abs(nData);
     let sOutput = 0.0;
 
@@ -128,26 +128,35 @@ const numberFormat = (nData, maxdecimals = 6) => {
       sOutput = String(parseFloat(absData.toFixed(4)));
     else if (absData > 1 || maxdecimals <= 5)
       sOutput = String(parseFloat(absData.toFixed(5)));
-    else
-      sOutput = String(parseFloat(absData.toFixed(maxdecimals)));
+    else sOutput = String(parseFloat(absData.toFixed(maxdecimals)));
 
-    sOutput = (bNegative ? "-" : "") + sOutput;
+    sOutput = (bNegative ? '-' : '') + sOutput;
 
-    const sDecimalSeparator = jQuery("#grid").jqGrid("getGridRes", "formatter.number.decimalSeparator") || ".";
-    if (sDecimalSeparator !== ".")
+    const sDecimalSeparator =
+      jQuery('#grid').jqGrid(
+        'getGridRes',
+        'formatter.number.decimalSeparator',
+      ) || '.';
+    if (sDecimalSeparator !== '.')
       // Replace the "."
-      sOutput = sOutput.replace(".", sDecimalSeparator);
-    const sThousandsSeparator = jQuery("#grid").jqGrid("getGridRes", "formatter.number.thousandsSeparator") || ",";
+      sOutput = sOutput.replace('.', sDecimalSeparator);
+    const sThousandsSeparator =
+      jQuery('#grid').jqGrid(
+        'getGridRes',
+        'formatter.number.thousandsSeparator',
+      ) || ',';
     if (sThousandsSeparator && absData >= 1000) {
       let nDotIndex = sOutput.lastIndexOf(sDecimalSeparator);
-      nDotIndex = (nDotIndex > -1) ? nDotIndex : sOutput.length;
+      nDotIndex = nDotIndex > -1 ? nDotIndex : sOutput.length;
       // we cut the part after the point for integer numbers
       // it will prevent storing/restoring of wrong numbers during inline editing
-      let sNewOutput = sDecimalSeparator === undefined ? "" : sOutput.substring(nDotIndex);
-      let nCount = -1, i;
+      let sNewOutput =
+        sDecimalSeparator === undefined ? '' : sOutput.substring(nDotIndex);
+      let nCount = -1,
+        i;
       for (i = nDotIndex; i > 0; i--) {
         nCount++;
-        if ((nCount % 3 === 0) && (i !== nDotIndex) && (!bNegative || (i > 1))) {
+        if (nCount % 3 === 0 && i !== nDotIndex && (!bNegative || i > 1)) {
           sNewOutput = sThousandsSeparator + sNewOutput;
         }
         sNewOutput = sOutput.charAt(i - 1) + sNewOutput;
@@ -157,7 +166,7 @@ const numberFormat = (nData, maxdecimals = 6) => {
     return sOutput;
   }
   return (nData ? nData.toLocaleString() : null) || '0';
-}
+};
 
 // Simple debounce function
 function debounce(fn, delay = 150) {
@@ -176,7 +185,7 @@ function debounce(fn, delay = 150) {
 // percent-encoding). The backend decodes it with django's unquote, so
 // encodeURIComponent must NOT be used here.
 function adminEscape(str) {
-  if (!str) return ''
+  if (!str) return '';
   return String(str)
     .replace(/_/g, '_5F')
     .replace(/:/g, '_3A')
@@ -195,7 +204,7 @@ function adminEscape(str) {
     .replace(/>/g, '_3E')
     .replace(/%/g, '_25')
     .replace(/\\/g, '_5C')
-    .replace(/\t/g, '%09')
+    .replace(/\t/g, '%09');
 }
 
 // Escape a value for safe insertion into HTML (same output as
@@ -206,7 +215,7 @@ function escapeHtml(value) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
+    .replace(/'/g, '&#39;');
 }
 
 /**
@@ -223,7 +232,7 @@ function createGraphTooltipHelper(d3Instance) {
     return {
       showTooltip: () => {},
       hideTooltip: () => {},
-      moveTooltip: () => {}
+      moveTooltip: () => {},
     };
   }
 
@@ -231,7 +240,8 @@ function createGraphTooltipHelper(d3Instance) {
     showTooltip: function (txt) {
       let tt = d3Instance.select('#tooltip');
       if (tt.empty()) {
-        tt = d3Instance.select('body')
+        tt = d3Instance
+          .select('body')
           .append('div')
           .attr('id', 'tooltip')
           .attr('role', 'tooltip')
@@ -264,7 +274,7 @@ function createGraphTooltipHelper(d3Instance) {
       tooltipEl.style('left', xpos + 'px');
       tooltipEl.style('top', ypos + 'px');
       d3Instance.event.stopPropagation();
-    }
+    },
   };
 }
 
@@ -284,5 +294,5 @@ export {
   debounce,
   adminEscape,
   escapeHtml,
-  createGraphTooltipHelper
+  createGraphTooltipHelper,
 };

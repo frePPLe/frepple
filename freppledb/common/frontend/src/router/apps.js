@@ -33,25 +33,28 @@
 
 async function entryExists(entry) {
   try {
-    const res = await fetch(entry, { method: 'HEAD', credentials: 'same-origin' })
-    if (!res.ok) return false
-    const contentType = (res.headers.get('content-type') || '').toLowerCase()
+    const res = await fetch(entry, {
+      method: 'HEAD',
+      credentials: 'same-origin',
+    });
+    if (!res.ok) return false;
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
     // A missing static file 404s as an HTML page (shell/404 handler).
     // Importing HTML as a JS module fails with a MIME-type error, so skip it.
-    if (contentType.includes('text/html')) return false
-    return true
+    if (contentType.includes('text/html')) return false;
+    return true;
   } catch {
     // Some servers/proxies reject HEAD: fall through and try the import.
-    return null
+    return null;
   }
 }
 
-const injectedStyles = new Set()
+const injectedStyles = new Set();
 
 function styleUrlFor(entry) {
   return typeof entry === 'string' && entry.endsWith('/router.js')
     ? entry.slice(0, -'router.js'.length) + 'style.css'
-    : null
+    : null;
 }
 
 // Per-app stylesheets: each app build that has styles emits a style.css
@@ -62,51 +65,62 @@ function styleUrlFor(entry) {
 // guaranteed-404 probe; probe only when the flag is absent (older
 // bootstrap payloads, e.g. a cached bootstrap).
 async function ensureAppStyles(app, debug) {
-  const url = app && styleUrlFor(app.entry)
-  if (!url || injectedStyles.has(url)) return
+  const url = app && styleUrlFor(app.entry);
+  if (!url || injectedStyles.has(url)) return;
   try {
-    let exists = app.has_style
+    let exists = app.has_style;
     if (exists !== true && exists !== false) {
-      exists = await entryExists(url)
+      exists = await entryExists(url);
     }
-    if (!exists) return
-    const link = document.createElement('link')
-    link.rel = 'stylesheet'
-    link.href = url
-    link.dataset.spaApp = app.label || ''
-    document.head.appendChild(link)
-    injectedStyles.add(url)
+    if (!exists) return;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = url;
+    link.dataset.spaApp = app.label || '';
+    document.head.appendChild(link);
+    injectedStyles.add(url);
   } catch (e) {
-    if (debug) console.debug('Skipping unloadable SPA app styles', app.label, e)
+    if (debug)
+      console.debug('Skipping unloadable SPA app styles', app.label, e);
   }
 }
 
 export async function loadAppRoutes(apps, options = {}) {
-  const routes = []
-  const list = Array.isArray(apps) ? apps : []
-  const debug = !!options.debug
+  const routes = [];
+  const list = Array.isArray(apps) ? apps : [];
+  const debug = !!options.debug;
   for (const app of [...list].sort((a, b) => (a.order || 0) - (b.order || 0))) {
-    if (!app || !app.entry) continue
+    if (!app || !app.entry) continue;
     try {
-      const exists = await entryExists(app.entry)
+      const exists = await entryExists(app.entry);
       if (exists === false) {
-        if (debug) console.debug('Skipping missing SPA app router', app.label, app.entry)
-        continue
+        if (debug)
+          console.debug(
+            'Skipping missing SPA app router',
+            app.label,
+            app.entry,
+          );
+        continue;
       }
-      await ensureAppStyles(app, debug)
-      const mod = await import(/* @vite-ignore */ app.entry)
-      const appRoutes = (mod && (mod.routes || (mod.default && mod.default.routes))) || []
+      await ensureAppStyles(app, debug);
+      const mod = await import(/* @vite-ignore */ app.entry);
+      const appRoutes =
+        (mod && (mod.routes || (mod.default && mod.default.routes))) || [];
       for (const r of appRoutes) {
-        r.meta = { ...(r.meta || {}), app: (r.meta && r.meta.app) || app.label }
-        routes.push(r)
+        r.meta = {
+          ...(r.meta || {}),
+          app: (r.meta && r.meta.app) || app.label,
+        };
+        routes.push(r);
       }
     } catch (e) {
       // Disabled/uninstalled apps, stale collectstatic output or a login
       // redirect all surface here as a failed import (MIME-type mismatch,
       // NS_ERROR_CORRUPTED_CONTENT, ...). Skip quietly; a missing optional
       // app is not an error for the shell.
-      if (debug) console.debug('Skipping unloadable SPA app router', app.label, e)
+      if (debug)
+        console.debug('Skipping unloadable SPA app router', app.label, e);
     }
   }
-  return routes
+  return routes;
 }

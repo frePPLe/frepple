@@ -34,64 +34,68 @@
  * window globals that the classic pages publish. jQuery is still used for
  * measuring and positioning, as on every frepple page.
  */
-import d3 from './client.js'
+import d3 from './client.js';
 
-let context = { timebuckets: [], formatNumber: (value) => value }
+let context = { timebuckets: [], formatNumber: (value) => value };
 
 /** Configure the data-dependent helpers of the charts. */
 export function configureGraph({ timebuckets = [], formatNumber = null } = {}) {
   context = {
     timebuckets,
-    formatNumber: typeof formatNumber === 'function' ? formatNumber : (value) => value,
-  }
+    formatNumber:
+      typeof formatNumber === 'function' ? formatNumber : (value) => value,
+  };
 }
 
 function jq() {
-  return typeof window !== 'undefined' ? window.jQuery : null
+  return typeof window !== 'undefined' ? window.jQuery : null;
 }
 
 export const graph = {
   header(margin, scale) {
-    const $ = jq()
-    if (!$) return
-    const el = $('#grid_graph')
-    el.html('')
-    const scaleStops = scale.range()
-    const scaleWidth = scale.rangeBand()
-    const svg = d3.select(el.get(0)).append('svg')
-    svg.attr('height', '15px')
-    svg.attr('width', Math.max(el.width(), 0))
-    const timebuckets = context.timebuckets
-    let wt = 0
+    const $ = jq();
+    if (!$) return;
+    const el = $('#grid_graph');
+    el.html('');
+    const scaleStops = scale.range();
+    const scaleWidth = scale.rangeBand();
+    const svg = d3.select(el.get(0)).append('svg');
+    svg.attr('height', '15px');
+    svg.attr('width', Math.max(el.width(), 0));
+    const timebuckets = context.timebuckets;
+    let wt = 0;
     for (const i in timebuckets) {
-      const w = margin + scaleStops[i] + scaleWidth / 2
+      const w = margin + scaleStops[i] + scaleWidth / 2;
       if (wt <= w) {
         const t = svg
           .append('text')
-          .attr('class', timebuckets[i].history ? 'svgheaderhistory' : 'svgheadertext')
+          .attr(
+            'class',
+            timebuckets[i].history ? 'svgheaderhistory' : 'svgheadertext',
+          )
           .attr('x', w)
           .attr('y', '12')
           .attr('data-bucket', i)
           .text(timebuckets[i].name)
           .on('mouseenter', function () {
-            const bucket = parseInt($(this).attr('data-bucket'))
+            const bucket = parseInt($(this).attr('data-bucket'));
             const tiptext =
               '&nbsp;' +
               timebuckets[bucket].startdate +
               ' - ' +
               timebuckets[bucket].enddate +
-              '&nbsp;'
-            graph.showTooltip(tiptext.replaceAll(' 00:00:00', ''))
+              '&nbsp;';
+            graph.showTooltip(tiptext.replaceAll(' 00:00:00', ''));
           })
           .on('mouseleave', graph.hideTooltip)
-          .on('mousemove', graph.moveTooltip)
-        wt = w + t.node().getComputedTextLength() + 12
+          .on('mousemove', graph.moveTooltip);
+        wt = w + t.node().getComputedTextLength() + 12;
       }
     }
   },
 
   showTooltip(txt) {
-    let tt = d3.select('#tooltip')
+    let tt = d3.select('#tooltip');
     if (tt.empty())
       tt = d3
         .select('body')
@@ -99,53 +103,53 @@ export const graph = {
         .attr('id', 'tooltip')
         .attr('role', 'tooltip')
         .attr('class', 'card p-2')
-        .style('position', 'absolute')
-    tt.html('' + txt).style('display', 'block')
-    graph.moveTooltip()
+        .style('position', 'absolute');
+    tt.html('' + txt).style('display', 'block');
+    graph.moveTooltip();
   },
 
   hideTooltip() {
-    d3.select('#tooltip').style('display', 'none')
-    if (d3.event) d3.event.stopPropagation()
+    d3.select('#tooltip').style('display', 'none');
+    if (d3.event) d3.event.stopPropagation();
   },
 
   moveTooltip() {
-    const $ = jq()
-    if (!$) return
-    let xpos = d3.event.pageX + 5
-    let ypos = d3.event.pageY - 28
-    const xlimit = $(window).width() - $('#tooltip').width() - 20
-    const ylimit = $(window).height() - $('#tooltip').height() - 20
+    const $ = jq();
+    if (!$) return;
+    let xpos = d3.event.pageX + 5;
+    let ypos = d3.event.pageY - 28;
+    const xlimit = $(window).width() - $('#tooltip').width() - 20;
+    const ylimit = $(window).height() - $('#tooltip').height() - 20;
     if (xpos > xlimit) {
-      xpos = xlimit
-      ypos = d3.event.pageY + 5
+      xpos = xlimit;
+      ypos = d3.event.pageY + 5;
     }
-    if (ypos > ylimit) ypos = d3.event.pageY - $('#tooltip').height() - 25
-    d3.select('#tooltip').style({ left: xpos + 'px', top: ypos + 'px' })
-    if (d3.event) d3.event.stopPropagation()
+    if (ypos > ylimit) ypos = d3.event.pageY - $('#tooltip').height() - 25;
+    d3.select('#tooltip').style({ left: xpos + 'px', top: ypos + 'px' });
+    if (d3.event) d3.event.stopPropagation();
   },
 
   miniAxis(s) {
-    const sc = this.scale().range()
-    const dm = this.scale().domain()
+    const sc = this.scale().range();
+    const dm = this.scale().domain();
     s.append('path')
       .attr('class', 'domain')
-      .attr('d', 'M-10 0 H0 V' + (sc[0] - 2) + ' H-10')
+      .attr('d', 'M-10 0 H0 V' + (sc[0] - 2) + ' H-10');
     s.append('text')
       .attr('x', -2)
       .attr('y', 13)
       .attr('text-anchor', 'end')
-      .text(formatNumber(Math.round(dm[1])))
+      .text(formatNumber(Math.round(dm[1])));
     s.append('text')
       .attr('x', -2)
       .attr('y', sc[0] - 5)
       .attr('text-anchor', 'end')
-      .text(Math.round(dm[0], 0))
+      .text(Math.round(dm[0], 0));
   },
-}
+};
 
 function formatNumber(value) {
-  return context.formatNumber(value)
+  return context.formatNumber(value);
 }
 
-export default graph
+export default graph;

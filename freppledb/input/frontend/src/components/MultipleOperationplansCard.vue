@@ -1,25 +1,25 @@
-/*
- * Copyright (C) 2025 by frePPLe bv
- *
- * Permission is hereby granted, free of charge, to any person obtaining
- * a copy of this software and associated documentation files (the
- * "Software"), to deal in the Software without restriction, including
- * without limitation the rights to use, copy, modify, merge, publish,
- * distribute, sublicense, and/or sell copies of the Software, and to
- * permit persons to whom the Software is furnished to do so, subject to
- * the following conditions:
- *
- * The above copyright notice and this permission notice shall be
- * included in all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
- * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
- * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
- * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
- */
+<!--
+  Copyright (C) 2025 by frePPLe bv
+
+  Permission is hereby granted, free of charge, to any person obtaining
+  a copy of this software and associated documentation files (the
+  "Software"), to deal in the Software without restriction, including
+  without limitation the rights to use, copy, modify, merge, publish,
+  distribute, sublicense, and/or sell copies of the Software, and to
+  permit persons to whom the Software is furnished to do so, subject to
+  the following conditions:
+
+  The above copyright notice and this permission notice shall be
+  included in all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+  EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+  MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+  NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+  LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+  OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+  WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
+-->
 
 <script setup lang="js">
 import { computed } from 'vue';
@@ -46,7 +46,9 @@ const isCollapsed = computed(() => props.widget[1]?.collapsed ?? false);
 const handleToggle = () => {
   if (props.widget?.[0]) {
     document.getElementById('app').dispatchEvent(
-      new CustomEvent('widget-toggle', { detail: { widget: props.widget[0], state: !isCollapsed.value } })
+      new CustomEvent('widget-toggle', {
+        detail: { widget: props.widget[0], state: !isCollapsed.value },
+      })
     );
   }
 };
@@ -119,11 +121,12 @@ function getDetailUrl(row) {
   else if (isBuffer.value) ordertype = row.operationplan?.ordertype;
   else if (isDemand.value) ordertype = row.operationplan?.ordertype;
   if (ordertype === 'STCK') return '';
-  const path = ({
-    PO: 'purchaseorder',
-    DO: 'distributionorder',
-    WO: 'workorder',
-  })[ordertype] || 'manufacturingorder';
+  const path =
+    {
+      PO: 'purchaseorder',
+      DO: 'distributionorder',
+      WO: 'workorder',
+    }[ordertype] || 'manufacturingorder';
   return `${urlPrefix}/detail/input/${path}/${adminEscape(ref)}/`;
 }
 
@@ -150,18 +153,20 @@ function getOperationUrl(row) {
       <span class="fa fa-arrows align-middle w-auto widget-handle"></span>
     </div>
 
-    <div
-      id="widget_multiple_gantt"
-      class="card-body collapse"
-      :class="{ show: !isCollapsed }"
-    >
+    <div id="widget_multiple_gantt" class="card-body collapse" :class="{ show: !isCollapsed }">
       <div class="table-responsive">
         <table class="table table-hover table-sm table-borderless">
           <thead>
             <tr>
-              <th><b class="text-capitalize">{{ ttt('reference') }}</b></th>
-              <th><b class="text-capitalize">{{ ttt('operation') }}</b></th>
-              <th><b class="text-capitalize">{{ ttt('quantity') }}</b></th>
+              <th>
+                <b class="text-capitalize">{{ ttt('reference') }}</b>
+              </th>
+              <th>
+                <b class="text-capitalize">{{ ttt('operation') }}</b>
+              </th>
+              <th>
+                <b class="text-capitalize">{{ ttt('quantity') }}</b>
+              </th>
               <th v-if="isBuffer">
                 <b class="text-capitalize">{{ ttt('onhand') }}</b>
               </th>

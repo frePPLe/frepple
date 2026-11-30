@@ -26,7 +26,7 @@ import { usePostBackendData, useGetBackendData, getCsrfToken } from '@common/use
 export const api = {
   async wspost(endpoint, data, options = {}) {
     const defaultHeaders = {
-      'Authorization': 'Bearer ' + window.service_token
+      Authorization: 'Bearer ' + window.service_token,
     };
 
     const { loading, backendError, responseData } = await usePostBackendData(
@@ -44,7 +44,7 @@ export const api = {
 
   async wsget(endpoint, options = {}) {
     const defaultHeaders = {
-      'Authorization': 'Bearer ' + window.service_token
+      Authorization: 'Bearer ' + window.service_token,
     };
 
     const { loading, backendError, responseData } = await useGetBackendData(
@@ -63,7 +63,7 @@ export const api = {
     const defaultHeaders = {
       'X-Requested-With': 'XMLHttpRequest',
       'X-CSRFToken': getCsrfToken(),
-      'Content-Type': 'application/json;charset=utf-8'
+      'Content-Type': 'application/json;charset=utf-8',
     };
 
     const { loading, backendError, responseData } = await usePostBackendData(
@@ -83,7 +83,7 @@ export const api = {
     const defaultHeaders = {
       'X-Requested-With': 'XMLHttpRequest',
       'X-CSRFToken': getCsrfToken(),
-      'Content-Type': 'application/json;charset=utf-8'
+      'Content-Type': 'application/json;charset=utf-8',
     };
 
     const { loading, backendError, responseData } = await useGetBackendData(
@@ -96,5 +96,5 @@ export const api = {
     }
 
     return { loading, responseData };
-  }
+  },
 };

@@ -31,8 +31,8 @@
  * InfoDialog component instead of the legacy #popup helpers.
  */
 
-import {reactive} from 'vue';
-import {apiFetch, apiGet, apiPost, getCsrfToken, t, useSpaStore} from '@spa';
+import { reactive } from 'vue';
+import { apiFetch, apiGet, apiPost, getCsrfToken, t, useSpaStore } from '@spa';
 
 let modelDependencies = {};
 
@@ -57,7 +57,8 @@ function weekstartSelected(text, index) {
 function syncExportWorkbook(target, card) {
   if (target.classList.contains('chck_all')) {
     const name = target.getAttribute('name');
-    const tables = name === 'alldata' ? 'data' : name === 'alladmin' ? 'admin' : null;
+    const tables =
+      name === 'alldata' ? 'data' : name === 'alladmin' ? 'admin' : null;
     if (!tables) return false;
     card
       .querySelectorAll(`.chck_entity[data-tables="${tables}"]`)
@@ -68,11 +69,14 @@ function syncExportWorkbook(target, card) {
   }
   if (target.classList.contains('chck_entity')) {
     const tables = target.getAttribute('data-tables');
-    const entities = [...card.querySelectorAll(`.chck_entity[data-tables="${tables}"]`)];
+    const entities = [
+      ...card.querySelectorAll(`.chck_entity[data-tables="${tables}"]`),
+    ];
     const all = card.querySelector(
-      `.chck_all[name="${tables === 'data' ? 'alldata' : 'alladmin'}"]`
+      `.chck_all[name="${tables === 'data' ? 'alldata' : 'alladmin'}"]`,
     );
-    if (all) all.checked = entities.length > 0 && entities.every((cb) => cb.checked);
+    if (all)
+      all.checked = entities.length > 0 && entities.every((cb) => cb.checked);
     return true;
   }
   return false;
@@ -93,9 +97,9 @@ function checkChildren(card, value, seen = new Set()) {
   seen.add(value);
   const children = modelDependencies[value] || [];
   if (!children.length) return;
-  const matched = [...card.querySelectorAll(".empty_entity[data-tables='data']")].filter(
-    (cb) => children.indexOf(cb.value) >= 0
-  );
+  const matched = [
+    ...card.querySelectorAll(".empty_entity[data-tables='data']"),
+  ].filter((cb) => children.indexOf(cb.value) >= 0);
   matched.forEach((cb) => {
     cb.checked = true;
   });
@@ -125,10 +129,17 @@ function syncEmpty(target, card) {
   if (target.classList.contains('empty_entity')) {
     const tables = target.getAttribute('data-tables');
     const allName =
-      tables === 'data' ? 'alldata' : tables === 'admin' ? 'alladmin' : 'allhistory';
-    const entities = [...card.querySelectorAll(`.empty_entity[data-tables="${tables}"]`)];
+      tables === 'data'
+        ? 'alldata'
+        : tables === 'admin'
+          ? 'alladmin'
+          : 'allhistory';
+    const entities = [
+      ...card.querySelectorAll(`.empty_entity[data-tables="${tables}"]`),
+    ];
     const all = card.querySelector(`.empty_all[name="${allName}"]`);
-    if (all) all.checked = entities.length > 0 && entities.every((cb) => cb.checked);
+    if (all)
+      all.checked = entities.length > 0 && entities.every((cb) => cb.checked);
     if (target.checked && tables === 'data') {
       const id = target.getAttribute('id') || '';
       checkChildren(card, id.substring(6));
@@ -154,7 +165,7 @@ function validateEmailReport(card) {
   const ok = emails.value !== '' && emailPattern.test(emails.value);
   emails.setAttribute(
     'data-bs-title',
-    ok ? emails.dataset.msgEmpty || '' : emails.dataset.msgInvalid || ''
+    ok ? emails.dataset.msgEmpty || '' : emails.dataset.msgInvalid || '',
   );
   const tooltipApi = window.bootstrap && window.bootstrap.Tooltip;
   if (tooltipApi) {
@@ -230,7 +241,7 @@ function showScenarioToast(message) {
   const toastApi = window.bootstrap && window.bootstrap.Toast;
   if (toastApi) {
     try {
-      toastApi.getOrCreateInstance(toast, {delay: 5000}).show();
+      toastApi.getOrCreateInstance(toast, { delay: 5000 }).show();
     } catch {
       /* best effort */
     }
@@ -261,7 +272,7 @@ async function handleScenarioAction(action, store, onCommandsChanged) {
   const prefix = (store && store.prefix) || '';
   const response = await scenarioPost(
     `${prefix}/execute/scenario_${action}/`,
-    {}
+    {},
   ).catch(() => null);
   if (response && response.status === 401) {
     window.location.reload();
@@ -284,11 +295,6 @@ const pendingScenarioTasks = new Map();
 const statusFetchInFlight = new Set();
 let pendingScenarioRefresh = 0;
 
-function scenarioCount(store) {
-  const available = (store && store.scenarios) || [];
-  return Array.isArray(available) ? available.length : 0;
-}
-
 async function refreshScenarioList(store) {
   try {
     const data = await apiGet('/spa/api/bootstrap/', store);
@@ -306,8 +312,7 @@ function queueScenarioRefresh(store, cycles = 3) {
   // The web server can lag behind database changes: retry a few times,
   // driven by the grid's own refresh events (see onGridData).
   pendingScenarioRefresh = cycles;
-  refreshScenarioList(store).catch(() => {
-  });
+  refreshScenarioList(store).catch(() => {});
 }
 
 async function fetchTaskStatus(base, taskid) {
@@ -323,9 +328,9 @@ async function fetchTaskStatus(base, taskid) {
           'X-Requested-With': 'XMLHttpRequest',
           'X-CSRFToken': getCsrfToken(),
         },
-      }
+      },
     );
-    if (!response.ok) return {httpError: response.status};
+    if (!response.ok) return { httpError: response.status };
     const data = await response.json();
     return (data && (data[taskid] || data[String(taskid)])) || null;
   } catch {
@@ -340,16 +345,16 @@ async function launchScenarioTask(base, fields) {
   try {
     response = await scenarioPost(`${base}/execute/api/scenario_copy/`, fields);
   } catch {
-    return {error: 'Request failed'};
+    return { error: 'Request failed' };
   }
   if (response.status === 401) {
     window.location.reload();
-    return {error: 'Session expired'};
+    return { error: 'Session expired' };
   }
   try {
     const data = await response.json();
-    if (data && data.taskid) return {taskid: data.taskid};
-    if (data && data.message) return {message: data.message};
+    if (data && data.taskid) return { taskid: data.taskid };
+    if (data && data.message) return { message: data.message };
   } catch {
     /* non-JSON: nothing trackable */
   }
@@ -367,7 +372,7 @@ function downloadFromFolder(store, folder, filename) {
 
 export function useExecuteCommands(options = {}) {
   const store = useSpaStore();
-  const {onDataChanged, onCommandsChanged} = options;
+  const { onDataChanged, onCommandsChanged } = options;
 
   const dialog = reactive({
     visible: false,
@@ -417,7 +422,9 @@ export function useExecuteCommands(options = {}) {
     for (const item of completed) {
       if (item.status === 'Done') {
         showScenarioToast(
-          item.destination ? `${item.verb} finished: ${item.destination}` : `${item.verb} finished`
+          item.destination
+            ? `${item.verb} finished: ${item.destination}`
+            : `${item.verb} finished`,
         );
       } else {
         alertDialog(t('Error'), item.message || `${item.verb} failed`, 'error');
@@ -427,7 +434,7 @@ export function useExecuteCommands(options = {}) {
 
   function trackScenarioTask(taskid, meta) {
     if (taskid) {
-      pendingScenarioTasks.set(taskid, {...meta, launchedAt: Date.now()});
+      pendingScenarioTasks.set(taskid, { ...meta, launchedAt: Date.now() });
       return true;
     }
     return false;
@@ -445,13 +452,13 @@ export function useExecuteCommands(options = {}) {
       } catch {
         /* best effort: the bootstrap refresh below still runs */
       }
-      refreshScenarioList(store).catch(() => {
-      });
+      refreshScenarioList(store).catch(() => {});
     }
     if (pendingScenarioTasks.size === 0) return;
     const now = Date.now();
     for (const [taskid, meta] of [...pendingScenarioTasks]) {
-      if (now - meta.launchedAt > scenarioTaskTTL) pendingScenarioTasks.delete(taskid);
+      if (now - meta.launchedAt > scenarioTaskTTL)
+        pendingScenarioTasks.delete(taskid);
     }
     if (pendingScenarioTasks.size === 0) return;
     const rows = (data && data.rows) || [];
@@ -461,11 +468,15 @@ export function useExecuteCommands(options = {}) {
       const row = rows.find((r) => String(r.id) === String(taskid));
       const status = row && row.status;
       if (status === 'Done' || status === 'Failed' || status === 'Canceled') {
-        done.push({taskid, status, message: row.message, ...meta});
-      } else if (!row && lastCompleted && Number(taskid) === Number(lastCompleted)) {
+        done.push({ taskid, status, message: row.message, ...meta });
+      } else if (
+        !row &&
+        lastCompleted &&
+        Number(taskid) === Number(lastCompleted)
+      ) {
         // This task itself is the newest completed one: certain, even
         // though its row aged off the current grid page.
-        done.push({taskid, status: 'Done', ...meta});
+        done.push({ taskid, status: 'Done', ...meta });
       } else if (!row && !statusFetchInFlight.has(taskid)) {
         // Row not on this page and completion order is inconclusive:
         // ask the task endpoint directly (same DB the task runs in).
@@ -485,18 +496,26 @@ export function useExecuteCommands(options = {}) {
               // current database.
               pendingScenarioTasks.delete(taskid);
               if (onCommandsChanged) onCommandsChanged();
-              refreshScenarioList(store).catch(() => {
-              });
+              refreshScenarioList(store).catch(() => {});
               return;
             }
-            if (result.status === 'Done' || result.status === 'Failed' || result.status === 'Canceled') {
+            if (
+              result.status === 'Done' ||
+              result.status === 'Failed' ||
+              result.status === 'Canceled'
+            ) {
               pendingScenarioTasks.delete(taskid);
               finalizeScenarioTasks([
-                {taskid, status: result.status, message: result.message, ...meta},
+                {
+                  taskid,
+                  status: result.status,
+                  message: result.message,
+                  ...meta,
+                },
               ]);
             }
           },
-          () => statusFetchInFlight.delete(taskid)
+          () => statusFetchInFlight.delete(taskid),
         );
       }
     }
@@ -547,7 +566,7 @@ export function useExecuteCommands(options = {}) {
           if (progress && last) {
             progress.textContent = t('%s records processed').replace(
               '%s',
-              last.getAttribute('data-cnt')
+              last.getAttribute('data-cnt'),
             );
           }
           if (el.getAttribute('data-scrolled') !== 'true') {
@@ -583,17 +602,20 @@ export function useExecuteCommands(options = {}) {
     const data = new FormData(form || undefined);
     if (form) {
       const fileInput = form.querySelector('#fileupload');
-      if (fileInput && fileInput.files && fileInput.files.length) data.delete('fileupload');
+      if (fileInput && fileInput.files && fileInput.files.length)
+        data.delete('fileupload');
     }
     for (const file of files) data.append(file.name, file);
     if (label) label.classList.add('d-none');
     if (files.length === 1 && msg1) {
       const span = msg1.querySelector('span');
-      if (span) span.textContent = t('Uploading file %s').replace('%s', files[0].name);
+      if (span)
+        span.textContent = t('Uploading file %s').replace('%s', files[0].name);
       msg1.classList.remove('d-none');
     } else if (msg2) {
       const span = msg2.querySelector('span');
-      if (span) span.textContent = t('Uploading %s files').replace('%s', files.length);
+      if (span)
+        span.textContent = t('Uploading %s files').replace('%s', files.length);
       msg2.classList.remove('d-none');
     }
     try {
@@ -601,7 +623,7 @@ export function useExecuteCommands(options = {}) {
       const response = await fetch(`${prefix}/execute/uploadtofolder/0/`, {
         method: 'POST',
         credentials: 'same-origin',
-        headers: {'X-CSRFToken': getCsrfToken()},
+        headers: { 'X-CSRFToken': getCsrfToken() },
         body: data,
       });
       if (!response.ok) {
@@ -653,14 +675,16 @@ export function useExecuteCommands(options = {}) {
     const col = el.closest('.col');
     if (!col) return;
     col.querySelectorAll('.optional').forEach((panel) => {
-      panel.classList.toggle('d-none', panel.getAttribute('data-type') !== type);
+      panel.classList.toggle(
+        'd-none',
+        panel.getAttribute('data-type') !== type,
+      );
     });
   }
 
   function setDropdownValue(item) {
     const dropdown = item.closest('.dropdown');
-    const button =
-      dropdown && dropdown.querySelector('.dropdown-toggle');
+    const button = dropdown && dropdown.querySelector('.dropdown-toggle');
     if (!button) return null;
     button.textContent = item.textContent;
     button.setAttribute('data-value', item.getAttribute('data-value'));
@@ -672,7 +696,7 @@ export function useExecuteCommands(options = {}) {
     return button ? button.getAttribute('data-value') : null;
   }
 
-  async function saveExport(el, card) {
+  async function saveExport(el) {
     const myform = el.closest('.row');
     if (!myform) return;
     const nameInput = myform.querySelector('.add-export-name');
@@ -702,7 +726,11 @@ export function useExecuteCommands(options = {}) {
       await apiPost('/execute/exports/', data, store);
       window.location.reload();
     } catch (e) {
-      alertDialog(t('Error'), (e && e.detail) || String((e && e.message) || e), 'error');
+      alertDialog(
+        t('Error'),
+        (e && e.detail) || String((e && e.message) || e),
+        'error',
+      );
     }
   }
 
@@ -711,10 +739,14 @@ export function useExecuteCommands(options = {}) {
     const name = row && row.getAttribute('data-file');
     if (!name) return;
     try {
-      await apiPost('/execute/exports/', {delete: name}, store);
+      await apiPost('/execute/exports/', { delete: name }, store);
       window.location.reload();
     } catch (e) {
-      alertDialog(t('Error'), (e && e.detail) || String((e && e.message) || e), 'error');
+      alertDialog(
+        t('Error'),
+        (e && e.detail) || String((e && e.message) || e),
+        'error',
+      );
     }
   }
 
@@ -724,7 +756,7 @@ export function useExecuteCommands(options = {}) {
       t('Delete file'),
       all
         ? t('You are about to delete all files')
-        : t('You are about to delete file %s').replace('%s', filename)
+        : t('You are about to delete file %s').replace('%s', filename),
     );
     if (!confirmed) return;
     try {
@@ -739,7 +771,7 @@ export function useExecuteCommands(options = {}) {
             'X-Requested-With': 'XMLHttpRequest',
             'X-CSRFToken': getCsrfToken(),
           },
-        }
+        },
       );
       if (response.status === 401) {
         window.location.reload();
@@ -761,7 +793,9 @@ export function useExecuteCommands(options = {}) {
         const match = part.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
         if (!match) return -1;
         return (
-          Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3] || 0)
+          Number(match[1]) * 3600 +
+          Number(match[2]) * 60 +
+          Number(match[3] || 0)
         );
       })
       .filter((seconds) => seconds >= 0 && seconds < 86400)
@@ -817,7 +851,11 @@ export function useExecuteCommands(options = {}) {
     if (!form) return;
     const payload = collectScheduleData(form);
     try {
-      const nextRunResponse = await apiPost('/execute/scheduletasks/', payload, store);
+      const nextRunResponse = await apiPost(
+        '/execute/scheduletasks/',
+        payload,
+        store,
+      );
       const nextRun =
         typeof nextRunResponse === 'string' ? nextRunResponse : '';
       if (payload.oldname === '') {
@@ -858,7 +896,11 @@ export function useExecuteCommands(options = {}) {
         window.location.reload();
         return;
       }
-      alertDialog(t('Error'), (e && e.detail) || String((e && e.message) || e), 'error');
+      alertDialog(
+        t('Error'),
+        (e && e.detail) || String((e && e.message) || e),
+        'error',
+      );
     }
   }
 
@@ -873,7 +915,8 @@ export function useExecuteCommands(options = {}) {
     const weekLink = target.closest('#weekstartul a');
     if (weekLink) {
       const li = weekLink.parentElement;
-      const siblings = li && li.parentElement ? [...li.parentElement.children] : [];
+      const siblings =
+        li && li.parentElement ? [...li.parentElement.children] : [];
       weekstartSelected(weekLink.textContent.trim(), siblings.indexOf(li));
       return;
     }
@@ -890,15 +933,17 @@ export function useExecuteCommands(options = {}) {
       if (button) changeExportType(button);
       return;
     }
-    const exportExtensionItem = target.closest('[data-action="set-export-extension"]');
+    const exportExtensionItem = target.closest(
+      '[data-action="set-export-extension"]',
+    );
     if (exportExtensionItem) {
       event.preventDefault();
       const card = closestCard(exportExtensionItem);
       const col = exportExtensionItem.closest('.col');
-      const extensionBtn =
-        col && col.querySelector('.add-export-extension');
+      const extensionBtn = col && col.querySelector('.add-export-extension');
       if (extensionBtn) {
-        extensionBtn.textContent = exportExtensionItem.getAttribute('data-extension');
+        extensionBtn.textContent =
+          exportExtensionItem.getAttribute('data-extension');
       }
       if (col) updateExportTypeOptions(col);
       else if (card) {
@@ -914,7 +959,7 @@ export function useExecuteCommands(options = {}) {
           importButton.getAttribute('data-title') || '',
           null,
           true,
-          importWorkbookConfig()
+          importWorkbookConfig(),
         );
       }
       return;
@@ -928,8 +973,7 @@ export function useExecuteCommands(options = {}) {
     const saveExportBtn = target.closest('[data-action="save-export"]');
     if (saveExportBtn) {
       event.preventDefault();
-      const card = closestCard(saveExportBtn);
-      if (card) saveExport(saveExportBtn, card);
+      if (closestCard(saveExportBtn)) saveExport(saveExportBtn);
       return;
     }
     const deleteExportBtn = target.closest('[data-action="delete-export"]');
@@ -940,27 +984,39 @@ export function useExecuteCommands(options = {}) {
     }
     const downloadExportBtn = target.closest('[data-action="download-export"]');
     if (downloadExportBtn) {
-      downloadFromFolder(store, downloadExportBtn.getAttribute('data-folder') || '1', downloadExportBtn.getAttribute('data-file') || undefined);
+      downloadFromFolder(
+        store,
+        downloadExportBtn.getAttribute('data-folder') || '1',
+        downloadExportBtn.getAttribute('data-file') || undefined,
+      );
       return;
     }
-    const deleteExportFileBtn = target.closest('[data-action="delete-export-file"]');
+    const deleteExportFileBtn = target.closest(
+      '[data-action="delete-export-file"]',
+    );
     if (deleteExportFileBtn) {
       const all = deleteExportFileBtn.hasAttribute('data-all');
       deleteExportFile(
         deleteExportFileBtn.getAttribute('data-folder') || '1',
-        all ? undefined : deleteExportFileBtn.getAttribute('data-file')
+        all ? undefined : deleteExportFileBtn.getAttribute('data-file'),
       );
       return;
     }
     const downloadImportBtn = target.closest('[data-action="download-import"]');
     if (downloadImportBtn) {
-      downloadFromFolder(store, downloadImportBtn.getAttribute('data-folder') || '0', downloadImportBtn.getAttribute('data-file') || undefined);
+      downloadFromFolder(
+        store,
+        downloadImportBtn.getAttribute('data-folder') || '0',
+        downloadImportBtn.getAttribute('data-file') || undefined,
+      );
       return;
     }
     const deleteImportBtn = target.closest('[data-action="delete-import"]');
     if (deleteImportBtn) {
       const all = deleteImportBtn.hasAttribute('data-all');
-      const filename = all ? undefined : deleteImportBtn.getAttribute('data-file');
+      const filename = all
+        ? undefined
+        : deleteImportBtn.getAttribute('data-file');
       const message = all
         ? t('You are about to delete all files')
         : t('You are about to delete file %s').replace('%s', filename || '');
@@ -977,14 +1033,13 @@ export function useExecuteCommands(options = {}) {
               'X-Requested-With': 'XMLHttpRequest',
               'X-CSRFToken': getCsrfToken(),
             },
-          }
+          },
         ).then(
           (response) => {
             if (response.status === 401) window.location.reload();
             else window.location.reload();
           },
-          () => {
-          }
+          () => {},
         );
       });
       return;
@@ -995,7 +1050,8 @@ export function useExecuteCommands(options = {}) {
       const header = editScheduleBtn.closest('[data-schedule-name]');
       if (header) {
         header.classList.add('d-none');
-        if (header.nextElementSibling) header.nextElementSibling.classList.remove('d-none');
+        if (header.nextElementSibling)
+          header.nextElementSibling.classList.remove('d-none');
       }
       return;
     }
@@ -1004,7 +1060,10 @@ export function useExecuteCommands(options = {}) {
       event.preventDefault();
       const form = closeScheduleBtn.closest('[data-schedule-name]');
       if (!form) return;
-      if (!form.getAttribute('data-schedule-name') && !form.getAttribute('id')) {
+      if (
+        !form.getAttribute('data-schedule-name') &&
+        !form.getAttribute('id')
+      ) {
         // Unsaved add-flow form: remove it without a trace, no backend call.
         form.remove();
       } else if (form.getAttribute('data-schedule-name')) {
@@ -1023,8 +1082,8 @@ export function useExecuteCommands(options = {}) {
       const name = form.getAttribute('data-schedule-name') || '';
       apiFetch(
         '/execute/scheduletasks/',
-        {method: 'DELETE', body: JSON.stringify({name})},
-        store
+        { method: 'DELETE', body: JSON.stringify({ name }) },
+        store,
       ).then(
         () => {
           if (form.previousElementSibling) form.previousElementSibling.remove();
@@ -1035,8 +1094,12 @@ export function useExecuteCommands(options = {}) {
             window.location.reload();
             return;
           }
-          alertDialog(t('Error'), (e && e.detail) || String((e && e.message) || e), 'error');
-        }
+          alertDialog(
+            t('Error'),
+            (e && e.detail) || String((e && e.message) || e),
+            'error',
+          );
+        },
       );
       return;
     }
@@ -1068,7 +1131,10 @@ export function useExecuteCommands(options = {}) {
       event.preventDefault();
       const row = moveTaskBtn.closest('.data-task');
       if (!row) return;
-      if (moveTaskBtn.hasAttribute('data-action') && moveTaskBtn.getAttribute('data-action') === 'move-task-down') {
+      if (
+        moveTaskBtn.hasAttribute('data-action') &&
+        moveTaskBtn.getAttribute('data-action') === 'move-task-down'
+      ) {
         if (row.nextElementSibling) row.nextElementSibling.after(row);
       } else if (row.previousElementSibling) {
         row.previousElementSibling.before(row);
@@ -1079,7 +1145,8 @@ export function useExecuteCommands(options = {}) {
     if (addTaskBtn) {
       event.preventDefault();
       const card = closestCard(addTaskBtn);
-      const template = card && card.querySelector('#scheduledtask_tasktemplate');
+      const template =
+        card && card.querySelector('#scheduledtask_tasktemplate');
       const row = addTaskBtn.closest('.row');
       if (template && row) {
         const clone = template.cloneNode(true);
@@ -1110,7 +1177,7 @@ export function useExecuteCommands(options = {}) {
       }).then((result) => {
         showScenarioToast('Launched copy task');
         if (result && result.taskid) {
-          trackScenarioTask(result.taskid, {verb: 'Copy', destination, base});
+          trackScenarioTask(result.taskid, { verb: 'Copy', destination, base });
         } else if (onCommandsChanged) {
           onCommandsChanged();
         }
@@ -1156,7 +1223,11 @@ export function useExecuteCommands(options = {}) {
       }).then((result) => {
         showScenarioToast('Launched promotion task');
         if (result && result.taskid) {
-          trackScenarioTask(result.taskid, {verb: 'Promote', destination, base});
+          trackScenarioTask(result.taskid, {
+            verb: 'Promote',
+            destination,
+            base,
+          });
         } else if (onCommandsChanged) {
           onCommandsChanged();
         }
@@ -1178,19 +1249,19 @@ export function useExecuteCommands(options = {}) {
             theme: themeLink.getAttribute('data-theme') || '',
           }),
         },
-        store
+        store,
       ).then(
         () => {
           if (card) {
             const button = card.querySelector(
-              `[data-bs-target="${scenarioName}"] .dropdown-toggle`
+              `[data-bs-target="${scenarioName}"] .dropdown-toggle`,
             );
-            if (button) button.textContent = themeLink.getAttribute('data-theme');
+            if (button)
+              button.textContent = themeLink.getAttribute('data-theme');
           }
           if (store.database === scenarioName) window.location.reload();
         },
-        () => {
-        }
+        () => {},
       );
       return;
     }
@@ -1234,9 +1305,8 @@ export function useExecuteCommands(options = {}) {
             description: target.value || '',
           }),
         },
-        store
-      ).catch(() => {
-      });
+        store,
+      ).catch(() => {});
       return;
     }
     const card = closestCard(target);
@@ -1251,7 +1321,8 @@ export function useExecuteCommands(options = {}) {
     const target = event.target;
     if (!target || target.id !== 'emails') return;
     const card = closestCard(target);
-    if (card && card.querySelector('[data-email-file]')) validateEmailReport(card);
+    if (card && card.querySelector('[data-email-file]'))
+      validateEmailReport(card);
   }
 
   function onCommandSubmit(event) {
@@ -1279,13 +1350,17 @@ export function useExecuteCommands(options = {}) {
         }
         if (!response.ok) {
           throw new Error(
-            await response.text().catch(() => `Request failed (${response.status})`)
+            await response
+              .text()
+              .catch(() => `Request failed (${response.status})`),
           );
         }
         if (onDataChanged) onDataChanged();
         if (onCommandsChanged) onCommandsChanged();
       })
-      .catch((e) => alertDialog(t('Error'), (e && e.message) || String(e), 'error'));
+      .catch((e) =>
+        alertDialog(t('Error'), (e && e.message) || String(e), 'error'),
+      );
   }
 
   function onCommandDragOver(event) {

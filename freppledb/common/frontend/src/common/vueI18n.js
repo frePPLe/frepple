@@ -31,7 +31,7 @@
  * Imported via relative path so it bundles per-widget; `@spa` is
  * externalized in router builds and `shared.js` has no i18n plugin.
  */
-import { createI18n } from 'vue-i18n'
+import { createI18n } from 'vue-i18n';
 
 export function createSharedI18n(messages) {
   return createI18n({
@@ -43,5 +43,5 @@ export function createSharedI18n(messages) {
     missingWarn: false,
     fallbackWarn: false,
     silentTranslationWarn: true,
-  })
+  });
 }

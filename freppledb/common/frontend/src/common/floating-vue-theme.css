@@ -40,7 +40,8 @@
   background: var(--bs-emphasis-color, #212529);
   color: var(--bs-body-bg, #fff);
   border-radius: var(--bs-border-radius, 0.25rem);
-  padding: var(--bs-tooltip-padding-y, 0.25rem) var(--bs-tooltip-padding-x, 0.5rem);
+  padding: var(--bs-tooltip-padding-y, 0.25rem)
+    var(--bs-tooltip-padding-x, 0.5rem);
   font-size: var(--bs-tooltip-font-size, 0.875rem);
   max-width: var(--bs-tooltip-max-width, 200px);
   opacity: var(--bs-tooltip-opacity, 0.9);
@@ -60,7 +61,9 @@
 .v-popper--theme-tooltip.v-popper__popper--hidden {
   visibility: hidden;
   opacity: 0;
-  transition: opacity 0.15s, visibility 0.15s;
+  transition:
+    opacity 0.15s,
+    visibility 0.15s;
 }
 
 .v-popper--theme-tooltip.v-popper__popper--shown {

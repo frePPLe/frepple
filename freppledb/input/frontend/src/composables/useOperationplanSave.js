@@ -32,7 +32,6 @@ import { getPreference } from '@input/services/preferences.js';
  * @param {Object} store - the Pinia operationplans store
  */
 export function useOperationplanSave(store) {
-
   function collectPayload() {
     const changes = [];
     for (const [key, value] of Object.entries(store.operationplanChanges)) {
@@ -49,7 +48,8 @@ export function useOperationplanSave(store) {
       delete c.start;
       if (c.startdate) c.startdate = dateToISO(c.startdate);
       if (c.enddate) c.enddate = dateToISO(c.enddate);
-      if (c.operationplan__startdate) c.operationplan__startdate = dateToISO(c.operationplan__startdate);
+      if (c.operationplan__startdate)
+        c.operationplan__startdate = dateToISO(c.operationplan__startdate);
       if (c.operationplan__enddate) c.operationplan__enddate = dateToISO(c.operationplan__enddate);
       return c;
     });

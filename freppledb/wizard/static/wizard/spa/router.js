@@ -312,13 +312,13 @@ rect.ok, rect.nok {
 }, vt = { class: "card" }, wt = { class: "card-header" }, _t = { class: "card-title" }, kt = { class: "card-body" }, $t = ["innerHTML"], zt = ["innerHTML"], Y = {
   __name: "WizardLoadView",
   setup(P) {
-    const L = lt(), d = O(), k = q(!0), p = q(!1), f = q(null);
+    const L = lt(), d = O(), k = q(!0), p = q(!1), h = q(null);
     function s() {
       window.showModalImage || (window.showModalImage = function($, y) {
         var R, E;
         $.preventDefault();
-        const n = (R = $.currentTarget) == null ? void 0 : R.querySelector("img"), h = n == null ? void 0 : n.getAttribute("src");
-        if (!h) return;
+        const n = (R = $.currentTarget) == null ? void 0 : R.querySelector("img"), f = n == null ? void 0 : n.getAttribute("src");
+        if (!f) return;
         let b = document.getElementById("wizardImageModal");
         b || (b = document.createElement("div"), b.id = "wizardImageModal", b.className = "modal fade", b.tabIndex = -1, b.innerHTML = `
         <div class="modal-dialog modal-lg modal-dialog-centered">
@@ -329,7 +329,7 @@ rect.ok, rect.nok {
             </div>
             <div class="modal-body text-center"><img style="max-width:100%" /></div>
           </div>
-        </div>`, document.body.appendChild(b)), b.querySelector(".modal-title").textContent = y || "", b.querySelector(".modal-body img").setAttribute("src", h), (E = window.bootstrap) != null && E.Modal ? window.bootstrap.Modal.getOrCreateInstance(b).show() : (b.style.display = "block", b.classList.add("show"));
+        </div>`, document.body.appendChild(b)), b.querySelector(".modal-title").textContent = y || "", b.querySelector(".modal-body img").setAttribute("src", f), (E = window.bootstrap) != null && E.Modal ? window.bootstrap.Modal.getOrCreateInstance(b).show() : (b.style.display = "block", b.classList.add("show"));
       });
     }
     async function v() {
@@ -337,7 +337,7 @@ rect.ok, rect.nok {
       try {
         s();
         const $ = L.params.mode, y = $ ? `/spa/api/wizard/load/${encodeURIComponent($)}/` : "/spa/api/wizard/load/";
-        f.value = await j(y, {}, d), await nt(), w();
+        h.value = await j(y, {}, d), await nt(), w();
       } catch {
         p.value = !0;
       } finally {
@@ -346,12 +346,12 @@ rect.ok, rect.nok {
     }
     function w() {
       var y, n;
-      const $ = (n = (y = f.value) == null ? void 0 : y.wizard) == null ? void 0 : n.script;
+      const $ = (n = (y = h.value) == null ? void 0 : y.wizard) == null ? void 0 : n.script;
       if ($)
         try {
           new Function($)();
-        } catch (h) {
-          console.error("Wizard script failed", h);
+        } catch (f) {
+          console.error("Wizard script failed", f);
         }
     }
     return et(() => L.fullPath, v), H(v), ($, y) => (i(), r("div", dt, [
@@ -368,19 +368,27 @@ rect.ok, rect.nok {
           class: "text-decoration-underline ms-2",
           onClick: S(v, ["prevent"])
         }, x(l(C)("Retry")), 1)
-      ])) : f.value && f.value.wizard ? (i(), r("div", ut, [
+      ])) : h.value && h.value.wizard ? (i(), r("div", ut, [
         t("div", mt, [
-          (i(!0), r(V, null, T(f.value.wizard.steps || [], (n) => (i(), r("div", {
+          (i(!0), r(V, null, T(h.value.wizard.steps || [], (n) => (i(), r("div", {
             key: n.index,
             class: "card mb-2",
             id: "wizard-" + n.index
           }, [
-            t("div", st({
-              id: "wizardhead-" + n.index,
-              "data-bs-target": "#wizardcontent-" + n.index,
-              class: "card-header",
-              role: "tab"
-            }, { ref_for: !0 }, n.locked ? { "data-bs-toggle": "tooltip", "data-bs-placement": "top", title: l(C)("Complete the previous step to earn access!") } : { "data-bs-toggle": "collapse" }), [
+            t("div", st(
+              {
+                id: "wizardhead-" + n.index,
+                "data-bs-target": "#wizardcontent-" + n.index,
+                class: "card-header",
+                role: "tab"
+              },
+              { ref_for: !0 },
+              n.locked ? {
+                "data-bs-toggle": "tooltip",
+                "data-bs-placement": "top",
+                title: l(C)("Complete the previous step to earn access!")
+              } : { "data-bs-toggle": "collapse" }
+            ), [
               n.icon ? (i(), r("span", {
                 key: 0,
                 style: { "font-size": "1.5em" },
@@ -397,7 +405,7 @@ rect.ok, rect.nok {
               key: 0,
               id: "wizardcontent-" + n.index,
               "aria-labelledby": "wizardhead-" + n.index,
-              class: D({ collapse: n.index !== f.value.currentstep }),
+              class: D({ collapse: n.index !== h.value.currentstep }),
               role: "tabpanel"
             }, [
               t("div", {
@@ -407,13 +415,13 @@ rect.ok, rect.nok {
             ], 10, bt)) : U("", !0)
           ], 8, ft))), 128))
         ]),
-        f.value.mode ? (i(), r("div", xt, [
+        h.value.mode ? (i(), r("div", xt, [
           t("div", vt, [
             t("div", wt, [
               t("h5", _t, x(l(C)("Your progress")), 1)
             ]),
             t("div", kt, [
-              f.value.wizard.mode === "forecast" ? (i(), r("div", {
+              h.value.wizard.mode === "forecast" ? (i(), r("div", {
                 key: 0,
                 innerHTML: l(it)
               }, null, 8, $t)) : (i(), r("div", {
@@ -477,16 +485,16 @@ rect.ok, rect.nok {
 }, pe = ["href"], ue = ["innerHTML"], me = { class: "disc" }, fe = ["href"], he = { class: "disc" }, ye = ["href"], be = {
   __name: "QuickStartForecastView",
   setup(P) {
-    const L = O(), d = L.prefix || "", k = q(!1), p = q(null), f = q(""), s = G({ item: "", location: "", customer: "", history: "" });
+    const L = O(), d = L.prefix || "", k = q(!1), p = q(null), h = q(""), s = G({ item: "", location: "", customer: "", history: "" });
     async function v() {
       const y = await j("/wizard/quickstart/forecast/", {}, L);
-      f.value = y.buckets || "", p.value = y.post || null;
+      h.value = y.buckets || "", p.value = y.post || null;
     }
     async function w() {
       var y;
       k.value = !0;
       try {
-        const n = new URLSearchParams(s), h = await fetch(d + "/wizard/quickstart/forecast/", {
+        const n = new URLSearchParams(s), f = await fetch(d + "/wizard/quickstart/forecast/", {
           method: "POST",
           credentials: "same-origin",
           headers: {
@@ -496,11 +504,11 @@ rect.ok, rect.nok {
           },
           body: n.toString()
         });
-        if (h.redirected) {
-          window.location.href = h.url;
+        if (f.redirected) {
+          window.location.href = f.url;
           return;
         }
-        const b = await h.text();
+        const b = await f.text();
         try {
           const R = JSON.parse(b);
           p.value = R.post || R;
@@ -531,14 +539,14 @@ rect.ok, rect.nok {
                 })
               ]),
               t("p", null, [
-                o("The forecasting module analyzes the sales history (the "),
+                o(" The forecasting module analyzes the sales history (the "),
                 t("span", { style: { color: "rgb(139, 186, 0)" } }, "green line"),
                 o(" in the graph) and computes the estimated sales for the future periods (the "),
                 t("span", { style: { color: "rgb(255, 0, 0)" } }, "red line"),
                 o(" in the graph). ")
               ]),
-              t("p", null, "You can review the forecast results, collaborate with your team members, adjust the forecast manually and upload your own forecast values."),
-              t("p", null, "Let's start simple by giving us the sales history for a single item + location + customer combination.")
+              t("p", null, " You can review the forecast results, collaborate with your team members, adjust the forecast manually and upload your own forecast values. "),
+              t("p", null, " Let's start simple by giving us the sales history for a single item + location + customer combination. ")
             ])
           ])
         ])
@@ -565,7 +573,7 @@ rect.ok, rect.nok {
             t("div", ae, [
               t("div", le, [
                 t("div", null, [
-                  t("p", null, "Here are the forecasts for " + x(p.value.item) + " - " + x(p.value.location) + " - " + x(p.value.customer) + ":", 1)
+                  t("p", null, " Here are the forecasts for " + x(p.value.item) + " - " + x(p.value.location) + " - " + x(p.value.customer) + ": ", 1)
                 ]),
                 t("div", ie, [
                   t("div", re, [
@@ -606,11 +614,11 @@ rect.ok, rect.nok {
                 t("div", null, [
                   n[13] || (n[13] = t("p", null, "Check out what we did with your input data:", -1)),
                   t("ul", null, [
-                    (i(!0), r(V, null, T(p.value.messages || [], (h, b) => (i(), r("li", {
+                    (i(!0), r(V, null, T(p.value.messages || [], (f, b) => (i(), r("li", {
                       key: b,
                       class: "disc"
                     }, [
-                      t("p", { innerHTML: h }, null, 8, ue)
+                      t("p", { innerHTML: f }, null, 8, ue)
                     ]))), 128))
                   ])
                 ]),
@@ -624,7 +632,7 @@ rect.ok, rect.nok {
                           href: l(d) + "/wizard/quickstart/forecast/",
                           onClick: S($, ["prevent"])
                         }, "Repeat these steps", 8, fe),
-                        n[14] || (n[14] = o(" for another item + location + customer.", -1))
+                        n[14] || (n[14] = o(" for another item + location + customer. ", -1))
                       ])
                     ]),
                     t("li", he, [
@@ -635,7 +643,7 @@ rect.ok, rect.nok {
                           target: "_blank",
                           rel: "noopener"
                         }, "Learn how to load Excel spreadsheets", 8, ye),
-                        n[15] || (n[15] = o(" to repeat this calculation for many items, locations and customers.", -1))
+                        n[15] || (n[15] = o(" to repeat this calculation for many items, locations and customers. ", -1))
                       ])
                     ])
                   ])
@@ -660,7 +668,7 @@ rect.ok, rect.nok {
             ], -1)),
             t("div", Lt, [
               t("div", It, [
-                n[8] || (n[8] = t("h2", { style: { "margin-top": "0", "margin-bottom": "10px" } }, "Enter the sales history of a item + location + customer combination", -1)),
+                n[8] || (n[8] = t("h2", { style: { "margin-top": "0", "margin-bottom": "10px" } }, " Enter the sales history of a item + location + customer combination ", -1)),
                 t("form", {
                   onSubmit: S(w, ["prevent"])
                 }, [
@@ -674,7 +682,7 @@ rect.ok, rect.nok {
                         type: "text",
                         class: "form-control",
                         id: "wizarditem",
-                        "onUpdate:modelValue": n[0] || (n[0] = (h) => s.item = h),
+                        "onUpdate:modelValue": n[0] || (n[0] = (f) => s.item = f),
                         required: "",
                         maxlength: "300",
                         placeholder: l(I)(l(C)("item name"))
@@ -693,7 +701,7 @@ rect.ok, rect.nok {
                         type: "text",
                         class: "form-control",
                         id: "wizardlocation",
-                        "onUpdate:modelValue": n[1] || (n[1] = (h) => s.location = h),
+                        "onUpdate:modelValue": n[1] || (n[1] = (f) => s.location = f),
                         required: "",
                         maxlength: "300",
                         placeholder: l(I)(l(C)("location name"))
@@ -712,7 +720,7 @@ rect.ok, rect.nok {
                         type: "text",
                         class: "form-control",
                         id: "wizardcustomer",
-                        "onUpdate:modelValue": n[2] || (n[2] = (h) => s.customer = h),
+                        "onUpdate:modelValue": n[2] || (n[2] = (f) => s.customer = f),
                         required: "",
                         maxlength: "300",
                         placeholder: l(I)(l(C)("customer name"))
@@ -723,7 +731,7 @@ rect.ok, rect.nok {
                   ]),
                   t("div", At, [
                     t("label", Bt, [
-                      o(x(l(I)(l(C)("sales history"))) + " (" + x(f.value) + ") ", 1),
+                      o(x(l(I)(l(C)("sales history"))) + " (" + x(h.value) + ") ", 1),
                       n[7] || (n[7] = t("i", { class: "fa fa-question-circle" }, null, -1))
                     ]),
                     t("div", Nt, [
@@ -732,7 +740,7 @@ rect.ok, rect.nok {
                         required: "",
                         class: "form-control",
                         id: "wizardhistory",
-                        "onUpdate:modelValue": n[3] || (n[3] = (h) => s.history = h),
+                        "onUpdate:modelValue": n[3] || (n[3] = (f) => s.history = f),
                         pattern: "[0-9 \\t]*",
                         placeholder: l(I)(l(C)("a list of integers:eg 10  20  30"))
                       }, null, 8, Xt), [
@@ -815,7 +823,7 @@ rect.ok, rect.nok {
 }, tn = ["href"], en = ["innerHTML"], sn = { class: "disc" }, nn = ["href"], on = { class: "disc" }, an = ["href"], ln = {
   __name: "QuickStartProductionView",
   setup(P) {
-    const L = O(), d = L.prefix || "", k = q(1), p = q(null), f = q(!1), s = q(!1), v = q([]), w = G({
+    const L = O(), d = L.prefix || "", k = q(1), p = q(null), h = q(!1), s = q(!1), v = q([]), w = G({
       name: "",
       item: "",
       location: "",
@@ -827,7 +835,13 @@ rect.ok, rect.nok {
       { name: "item", label: "Item", placeholder: "item name" },
       { name: "location", label: "Location", placeholder: "location name" },
       { name: "customer", label: "Customer", placeholder: "customer name" },
-      { name: "quantity", label: "Quantity", placeholder: "quantity", type: "number", min: 1 },
+      {
+        name: "quantity",
+        label: "Quantity",
+        placeholder: "quantity",
+        type: "number",
+        min: 1
+      },
       { name: "due", label: "Due date", placeholder: "due date", type: "date" }
     ];
     let y = 0;
@@ -837,17 +851,29 @@ rect.ok, rect.nok {
         item: c,
         location: e,
         buy: { supplier: "", leadtime: "" },
-        make: { operation: `make ${c} @ ${e}`, duration: "", durationper: "", resource: "", consumed: [{ item: "", quantity: "" }] },
+        make: {
+          operation: `make ${c} @ ${e}`,
+          duration: "",
+          durationper: "",
+          resource: "",
+          consumed: [{ item: "", quantity: "" }]
+        },
         ship: { origin: "", leadtime: "" }
       };
     }
-    function h(c) {
+    function f(c) {
       const e = document.cookie.match("(^|;)\\s*" + c + "\\s*=\\s*([^;]+)");
       return e ? decodeURIComponent(e.pop()) : "";
     }
     async function b(c, e) {
       try {
-        return await (await fetch(`${d}/wizard/supplypath/?item=${encodeURIComponent(c)}&location=${encodeURIComponent(e)}`, { credentials: "same-origin", headers: { "X-Requested-With": "XMLHttpRequest" } })).json();
+        return await (await fetch(
+          `${d}/wizard/supplypath/?item=${encodeURIComponent(c)}&location=${encodeURIComponent(e)}`,
+          {
+            credentials: "same-origin",
+            headers: { "X-Requested-With": "XMLHttpRequest" }
+          }
+        )).json();
       } catch {
         return [];
       }
@@ -861,39 +887,67 @@ rect.ok, rect.nok {
     async function E(c, e) {
       if (e.item && c.location) {
         const a = await b(e.item, c.location);
-        Array.isArray(a) && !a.length && !v.value.some((u) => u.item === e.item && u.location === c.location) && v.value.push(n(e.item, c.location));
+        Array.isArray(a) && !a.length && !v.value.some(
+          (u) => u.item === e.item && u.location === c.location
+        ) && v.value.push(n(e.item, c.location));
       }
     }
     async function J(c) {
       if (c.ship.origin && c.item) {
         const e = await b(c.item, c.ship.origin);
-        Array.isArray(e) && !e.length && !v.value.some((a) => a.item === c.item && a.location === c.ship.origin) && v.value.push(n(c.item, c.ship.origin));
+        Array.isArray(e) && !e.length && !v.value.some(
+          (a) => a.item === c.item && a.location === c.ship.origin
+        ) && v.value.push(n(c.item, c.ship.origin));
       }
     }
     async function A() {
       var c, e, a;
-      f.value = !0;
+      h.value = !0;
       try {
         const u = { ...w };
         if (u.supply = [], !s.value)
           for (const g of v.value) {
             const M = v.value.indexOf(g), K = (c = document.getElementById(`collapse${M}-buy`)) == null ? void 0 : c.classList.contains("show"), Z = (e = document.getElementById(`collapse${M}-produce`)) == null ? void 0 : e.classList.contains("show"), tt = (a = document.getElementById(`collapse${M}-ship`)) == null ? void 0 : a.classList.contains("show");
             if (K)
-              u.supply.push({ type: "PO", item: g.item, location: g.location, supplier: g.buy.supplier, leadtime: g.buy.leadtime });
+              u.supply.push({
+                type: "PO",
+                item: g.item,
+                location: g.location,
+                supplier: g.buy.supplier,
+                leadtime: g.buy.leadtime
+              });
             else if (Z) {
-              const F = { type: "MO", item: g.item, location: g.location, operation: g.make.operation, duration: g.make.duration, durationper: g.make.durationper, resource: g.make.resource };
+              const F = {
+                type: "MO",
+                item: g.item,
+                location: g.location,
+                operation: g.make.operation,
+                duration: g.make.duration,
+                durationper: g.make.durationper,
+                resource: g.make.resource
+              };
               g.make.consumed.forEach((X, W) => {
                 F[`consumeditem-${W}`] = X.item, F[`consumedquantity-${W}`] = X.quantity;
               }), u.supply.push(F);
             } else if (tt)
-              u.supply.push({ type: "DO", item: g.item, location: g.location, origin: g.ship.origin, leadtime: g.ship.leadtime });
+              u.supply.push({
+                type: "DO",
+                item: g.item,
+                location: g.location,
+                origin: g.ship.origin,
+                leadtime: g.ship.leadtime
+              });
             else
               throw new Error("Select a supply option for each item");
           }
         const m = await fetch(d + "/wizard/quickstart/production/", {
           method: "POST",
           credentials: "same-origin",
-          headers: { "X-Requested-With": "XMLHttpRequest", "Content-Type": "application/json", "X-CSRFToken": h("csrftoken") },
+          headers: {
+            "X-Requested-With": "XMLHttpRequest",
+            "Content-Type": "application/json",
+            "X-CSRFToken": f("csrftoken")
+          },
           body: JSON.stringify(u)
         });
         if (!m.ok) throw new Error(await m.text());
@@ -901,7 +955,7 @@ rect.ok, rect.nok {
       } catch (u) {
         window.alert(u.message || "Error");
       } finally {
-        f.value = !1;
+        h.value = !1;
       }
     }
     async function B() {
@@ -927,9 +981,9 @@ rect.ok, rect.nok {
                   alt: "Plan editor"
                 })
               ]),
-              t("p", null, "The production planning module plans sales orders and forecast. It generates manufacturing orders, distribution orders and purchase orders for all steps in the bill of material."),
-              t("p", null, "You can review the resource loading, identify bottlenecks causing late deliveries and manually adjust the plan. You can monitor the progress of the manufacturing orders, distribution orders and purchase orders, or export them to your ERP for execution."),
-              t("p", null, "Let's start simple by inputting a single sales order and its bill of material.")
+              t("p", null, " The production planning module plans sales orders and forecast. It generates manufacturing orders, distribution orders and purchase orders for all steps in the bill of material. "),
+              t("p", null, " You can review the resource loading, identify bottlenecks causing late deliveries and manually adjust the plan. You can monitor the progress of the manufacturing orders, distribution orders and purchase orders, or export them to your ERP for execution. "),
+              t("p", null, " Let's start simple by inputting a single sales order and its bill of material. ")
             ])
           ])
         ])
@@ -955,7 +1009,7 @@ rect.ok, rect.nok {
               ])
             ]),
             t("div", Ns, [
-              t("p", null, "Here is the production plan for your sales order " + x(p.value.salesorder) + ":", 1),
+              t("p", null, " Here is the production plan for your sales order " + x(p.value.salesorder) + ": ", 1),
               t("div", Xs, [
                 t("div", Ws, [
                   t("p", null, [
@@ -1045,7 +1099,7 @@ rect.ok, rect.nok {
                         href: l(d) + "/wizard/quickstart/production/",
                         onClick: S(N, ["prevent"])
                       }, "Repeat these steps", 8, nn),
-                      e[37] || (e[37] = o(" for another sales order.", -1))
+                      e[37] || (e[37] = o(" for another sales order. ", -1))
                     ])
                   ]),
                   t("li", on, [
@@ -1056,7 +1110,7 @@ rect.ok, rect.nok {
                         href: l(d) + "/wizard/load/production/",
                         target: "_blank"
                       }, "Learn how to load Excel spreadsheets", 8, an),
-                      e[38] || (e[38] = o(" to repeat this calculation for many sales orders.", -1))
+                      e[38] || (e[38] = o(" to repeat this calculation for many sales orders. ", -1))
                     ])
                   ])
                 ])
@@ -1081,7 +1135,7 @@ rect.ok, rect.nok {
                 ])
               ], -1)),
               t("div", ke, [
-                e[6] || (e[6] = t("h2", { style: { "margin-top": "0", "margin-bottom": "10px" } }, "Create a sales order", -1)),
+                e[6] || (e[6] = t("h2", { style: { "margin-top": "0", "margin-bottom": "10px" } }, " Create a sales order ", -1)),
                 t("form", {
                   onSubmit: S(R, ["prevent"])
                 }, [
@@ -1146,30 +1200,30 @@ rect.ok, rect.nok {
               ]),
               t("div", Ve, [
                 s.value ? (i(), r("div", Ue, [
-                  e[10] || (e[10] = t("h2", null, "The supply path for this sales order is already defined.", -1)),
+                  e[10] || (e[10] = t("h2", null, " The supply path for this sales order is already defined. ", -1)),
                   e[11] || (e[11] = t("p", null, "You can skip this step and move on to the results.", -1)),
                   t("div", Te, [
                     t("button", {
                       type: "button",
                       class: "btn btn-primary mx-auto",
                       onClick: A,
-                      disabled: f.value
-                    }, "Go to results", 8, Ee)
+                      disabled: h.value
+                    }, " Go to results ", 8, Ee)
                   ])
                 ])) : (i(), r("div", Oe, [
-                  e[28] || (e[28] = t("h2", null, "The supply path defines all activities to deliver this sales order.", -1)),
-                  e[29] || (e[29] = t("p", null, "It can contain multiple levels in the bill of material and bill of distribution.", -1)),
+                  e[28] || (e[28] = t("h2", null, " The supply path defines all activities to deliver this sales order. ", -1)),
+                  e[29] || (e[29] = t("p", null, " It can contain multiple levels in the bill of material and bill of distribution. ", -1)),
                   t("div", Pe, [
                     (i(!0), r(V, null, T(v.value, (a, u) => (i(), r("div", {
                       key: a.id,
                       class: "supply mb-3"
                     }, [
                       t("h2", null, [
-                        o("Question " + x(u + 1) + ': How do you replenish item "', 1),
+                        o(" Question " + x(u + 1) + ': How do you replenish item "', 1),
                         t("span", Fe, x(a.item), 1),
                         e[12] || (e[12] = o('" in location "', -1)),
                         t("span", De, x(a.location), 1),
-                        e[13] || (e[13] = o('"?', -1))
+                        e[13] || (e[13] = o('"? ', -1))
                       ]),
                       t("div", {
                         class: "accordion",
@@ -1182,7 +1236,7 @@ rect.ok, rect.nok {
                               type: "button",
                               "data-bs-toggle": "collapse",
                               "data-bs-target": "#collapse" + u + "-buy"
-                            }, "Choice 1: I buy this item", 8, Be)
+                            }, " Choice 1: I buy this item ", 8, Be)
                           ]),
                           t("div", {
                             id: "collapse" + u + "-buy",
@@ -1190,7 +1244,7 @@ rect.ok, rect.nok {
                             "data-bs-parent": "#accordion" + u
                           }, [
                             t("div", Xe, [
-                              e[16] || (e[16] = t("p", null, "Define the supplier and lead time for purchasing this item.", -1)),
+                              e[16] || (e[16] = t("p", null, " Define the supplier and lead time for purchasing this item. ", -1)),
                               t("form", {
                                 onSubmit: e[1] || (e[1] = S(() => {
                                 }, ["prevent"]))
@@ -1240,7 +1294,7 @@ rect.ok, rect.nok {
                               type: "button",
                               "data-bs-toggle": "collapse",
                               "data-bs-target": "#collapse" + u + "-produce"
-                            }, "Choice 2: I produce this item", 8, es)
+                            }, " Choice 2: I produce this item ", 8, es)
                           ]),
                           t("div", {
                             id: "collapse" + u + "-produce",
@@ -1248,7 +1302,7 @@ rect.ok, rect.nok {
                             "data-bs-parent": "#accordion" + u
                           }, [
                             t("div", ns, [
-                              e[23] || (e[23] = t("p", null, "Define the time, resource and materials to produce this item.", -1)),
+                              e[23] || (e[23] = t("p", null, " Define the time, resource and materials to produce this item. ", -1)),
                               t("form", {
                                 onSubmit: e[2] || (e[2] = S(() => {
                                 }, ["prevent"]))
@@ -1325,7 +1379,9 @@ rect.ok, rect.nok {
                                     t("i", { class: "fa fa-question-circle" }, null, -1)
                                   ])])) : U("", !0),
                                   t("div", {
-                                    class: D(g === 0 ? "col-sm-6" : "offset-3 col-sm-6")
+                                    class: D(
+                                      g === 0 ? "col-sm-6" : "offset-3 col-sm-6"
+                                    )
                                   }, [
                                     _(t("input", {
                                       class: "form-control",
@@ -1352,7 +1408,10 @@ rect.ok, rect.nok {
                                   t("button", {
                                     class: "btn btn-sm btn-primary",
                                     type: "button",
-                                    onClick: (m) => a.make.consumed.push({ item: "", quantity: "" })
+                                    onClick: (m) => a.make.consumed.push({
+                                      item: "",
+                                      quantity: ""
+                                    })
                                   }, [...e[22] || (e[22] = [
                                     t("i", { class: "fa fa-plus" }, null, -1)
                                   ])], 8, ws)
@@ -1368,7 +1427,7 @@ rect.ok, rect.nok {
                               type: "button",
                               "data-bs-toggle": "collapse",
                               "data-bs-target": "#collapse" + u + "-ship"
-                            }, "Choice 3: I ship this item from another location", 8, $s)
+                            }, " Choice 3: I ship this item from another location ", 8, $s)
                           ]),
                           t("div", {
                             id: "collapse" + u + "-ship",
@@ -1376,7 +1435,7 @@ rect.ok, rect.nok {
                             "data-bs-parent": "#accordion" + u
                           }, [
                             t("div", Cs, [
-                              e[26] || (e[26] = t("p", null, "Define the origin location that can ship material to this location.", -1)),
+                              e[26] || (e[26] = t("p", null, " Define the origin location that can ship material to this location. ", -1)),
                               t("form", {
                                 onSubmit: e[3] || (e[3] = S(() => {
                                 }, ["prevent"]))
@@ -1429,9 +1488,9 @@ rect.ok, rect.nok {
                         type: "button",
                         class: "btn btn-primary w-auto createsupplypath",
                         onClick: A,
-                        disabled: f.value
+                        disabled: h.value
                       }, [
-                        f.value ? (i(), r("i", Es)) : U("", !0),
+                        h.value ? (i(), r("i", Es)) : U("", !0),
                         e[27] || (e[27] = o("Create supply path ", -1))
                       ], 8, Ts)
                     ])
@@ -1458,22 +1517,25 @@ rect.ok, rect.nok {
         await fetch(d + "/api/preferences/", {
           method: "POST",
           credentials: "same-origin",
-          headers: { "Content-Type": "application/json", "X-CSRFToken": p("csrftoken") },
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": p("csrftoken")
+          },
           body: JSON.stringify({ "freppledb.wizard": { mode: "dashboard" } })
         });
       } catch {
       }
       window.location.href = d + "/";
     }
-    function p(f) {
-      const s = document.cookie.match("(^|;)\\s*" + f + "\\s*=\\s*([^;]+)");
+    function p(h) {
+      const s = document.cookie.match("(^|;)\\s*" + h + "\\s*=\\s*([^;]+)");
       return s ? decodeURIComponent(s.pop()) : "";
     }
-    return (f, s) => (i(), r("div", rn, [
+    return (h, s) => (i(), r("div", rn, [
       t("div", { class: "row" }, [
         t("div", { class: "col" }, [
           t("h1", null, [
-            s[2] || (s[2] = o("Explore features ", -1)),
+            s[2] || (s[2] = o(" Explore features ", -1)),
             t("div", {
               id: "toolicons",
               style: { float: "right", "line-height": "1em" }
@@ -1524,13 +1586,19 @@ rect.ok, rect.nok {
                   width: "150px",
                   src: "https://www.youtube.com/embed/GVr27OmDP7w",
                   frameborder: "0",
-                  allow: "accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
+                  allow: `
+                  accelerometer;
+                  clipboard-write;
+                  encrypted-media;
+                  gyroscope;
+                  picture-in-picture;
+                `,
                   allowfullscreen: ""
                 })
               ]),
-              t("p", null, "FrePPLe is an advanced planning and scheduling tool for your supply chain."),
-              t("p", null, "FrePPLe manages your planning process from sales forecasting, inventory planning, purchasing and production planning. All integrated in a single application."),
-              t("p", null, "Frustrated with your Excel spreadsheets? Explore frePPLe to boost your planning process to the next level!")
+              t("p", null, " FrePPLe is an advanced planning and scheduling tool for your supply chain. "),
+              t("p", null, " FrePPLe manages your planning process from sales forecasting, inventory planning, purchasing and production planning. All integrated in a single application. "),
+              t("p", null, " Frustrated with your Excel spreadsheets? Explore frePPLe to boost your planning process to the next level! ")
             ])
           ])
         ], -1)),
@@ -1555,7 +1623,7 @@ rect.ok, rect.nok {
               t("ul", null, [
                 s[6] || (s[6] = t("li", { class: "disc" }, [
                   t("p", null, [
-                    o("Finite material and capacity plans created by an "),
+                    o(" Finite material and capacity plans created by an "),
                     t("a", {
                       class: "text-decoration-underline",
                       target: "_blank",
@@ -1569,7 +1637,7 @@ rect.ok, rect.nok {
                 ], -1)),
                 t("li", mn, [
                   t("p", null, [
-                    s[3] || (s[3] = o("Review ", -1)),
+                    s[3] || (s[3] = o(" Review ", -1)),
                     t("a", {
                       class: "text-decoration-underline",
                       href: l(d) + "/resource/"
@@ -1578,17 +1646,17 @@ rect.ok, rect.nok {
                 ]),
                 t("li", hn, [
                   t("p", null, [
-                    s[4] || (s[4] = o("Review ", -1)),
+                    s[4] || (s[4] = o(" Review ", -1)),
                     t("a", {
                       class: "text-decoration-underline",
                       href: l(d) + "/data/input/manufacturingorder/"
                     }, "manufacturing orders", 8, yn),
-                    s[5] || (s[5] = o(" and track their status", -1))
+                    s[5] || (s[5] = o(" and track their status ", -1))
                   ])
                 ]),
                 s[7] || (s[7] = t("li", { class: "disc" }, [
                   t("p", null, [
-                    o("Check out the "),
+                    o(" Check out the "),
                     t("a", {
                       class: "text-decoration-underline",
                       target: "_blank",
@@ -1632,23 +1700,23 @@ rect.ok, rect.nok {
                     t("button", {
                       class: "btn btn-sm btn-primary",
                       style: { "text-transform": "capitalize", cursor: "default" }
-                    }, "Follow"),
-                    o(" items, resources, sales orders, purchase orders, suppliers, ...")
+                    }, " Follow "),
+                    o(" items, resources, sales orders, purchase orders, suppliers, ... ")
                   ])
                 ], -1)),
                 t("li", _n, [
                   t("p", null, [
-                    s[12] || (s[12] = o("Get notification emails or ", -1)),
+                    s[12] || (s[12] = o(" Get notification emails or ", -1)),
                     t("a", {
                       class: "text-decoration-underline",
                       href: l(d) + "/inbox/"
                     }, "messages in your inbox", 8, kn),
-                    s[13] || (s[13] = o(" upon activity", -1))
+                    s[13] || (s[13] = o(" upon activity ", -1))
                   ])
                 ]),
                 t("li", $n, [
                   t("p", null, [
-                    s[14] || (s[14] = o("Evaluate what-if plans by ", -1)),
+                    s[14] || (s[14] = o(" Evaluate what-if plans by ", -1)),
                     t("a", {
                       class: "text-decoration-underline",
                       href: l(d) + "/execute/#scenario_copy"
@@ -1679,7 +1747,7 @@ rect.ok, rect.nok {
                       class: "text-decoration-underline",
                       href: l(d) + "/execute/#importfromfolder"
                     }, "Import data files", 8, Mn),
-                    s[19] || (s[19] = o(" in CSV or Excel format", -1))
+                    s[19] || (s[19] = o(" in CSV or Excel format ", -1))
                   ])
                 ]),
                 t("li", Rn, [
@@ -1688,12 +1756,12 @@ rect.ok, rect.nok {
                       class: "text-decoration-underline",
                       href: l(d) + "/execute/#exporttofolder"
                     }, "Export plan results", 8, Vn),
-                    s[20] || (s[20] = o(" as CSV and Excel files", -1))
+                    s[20] || (s[20] = o(" as CSV and Excel files ", -1))
                   ])
                 ]),
                 t("li", Un, [
                   t("p", null, [
-                    s[21] || (s[21] = o("Explore the ", -1)),
+                    s[21] || (s[21] = o(" Explore the ", -1)),
                     t("a", {
                       class: "text-decoration-underline",
                       href: l(d) + "/api/"
@@ -1702,7 +1770,7 @@ rect.ok, rect.nok {
                 ]),
                 s[22] || (s[22] = t("li", { class: "disc" }, [
                   t("p", null, [
-                    o("Learn about the "),
+                    o(" Learn about the "),
                     t("a", {
                       rel: "noopener",
                       class: "text-decoration-underline",
@@ -1730,20 +1798,20 @@ rect.ok, rect.nok {
             t("div", Pn, [
               s[29] || (s[29] = t("p", null, "Tailor the application to your needs", -1)),
               t("ul", null, [
-                s[27] || (s[27] = at('<li class="disc"><p>Set your own preferences <button class="btn btn-sm btn-primary" style="cursor:default;"><span class="fa fa-wrench"></span></button> and favorites <button class="btn btn-sm btn-primary" style="cursor:default;"><span class="fa fa-star"></span></button> for each screen</p></li>', 1)),
+                s[27] || (s[27] = at('<li class="disc"><p> Set your own preferences <button class="btn btn-sm btn-primary" style="cursor:default;"><span class="fa fa-wrench"></span></button> and favorites <button class="btn btn-sm btn-primary" style="cursor:default;"><span class="fa fa-star"></span></button> for each screen </p></li>', 1)),
                 t("li", Fn, [
                   t("p", null, [
-                    s[25] || (s[25] = o("Add ", -1)),
+                    s[25] || (s[25] = o(" Add ", -1)),
                     t("a", {
                       class: "text-decoration-underline",
                       href: l(d) + "/data/reportmanager/sqlreport/"
                     }, "custom reports", 8, Dn),
-                    s[26] || (s[26] = o(" with an SQL query", -1))
+                    s[26] || (s[26] = o(" with an SQL query ", -1))
                   ])
                 ]),
                 s[28] || (s[28] = t("li", { class: "disc" }, [
                   t("p", null, [
-                    o("Learn how to "),
+                    o(" Learn how to "),
                     t("a", {
                       rel: "noopener",
                       class: "text-decoration-underline",
@@ -1753,7 +1821,7 @@ rect.ok, rect.nok {
                       o("create extension apps "),
                       t("i", { class: "fa fa-external-link" })
                     ]),
-                    o(" in Python")
+                    o(" in Python ")
                   ])
                 ], -1))
               ])
@@ -1774,7 +1842,7 @@ rect.ok, rect.nok {
               t("ul", null, [
                 t("li", { class: "disc" }, [
                   t("p", null, [
-                    o("Complete "),
+                    o(" Complete "),
                     t("a", {
                       class: "text-decoration-underline",
                       href: "https://frepple.com/docs/current",
@@ -1788,7 +1856,7 @@ rect.ok, rect.nok {
                 ]),
                 t("li", { class: "disc" }, [
                   t("p", null, [
-                    o("Visit the "),
+                    o(" Visit the "),
                     t("a", {
                       class: "text-decoration-underline",
                       href: "https://github.com/frePPLe/frepple/discussions",
@@ -1802,7 +1870,7 @@ rect.ok, rect.nok {
                 ]),
                 t("li", { class: "disc" }, [
                   t("p", null, [
-                    o("Follow us on "),
+                    o(" Follow us on "),
                     t("a", {
                       class: "text-decoration-underline",
                       href: "https://www.linkedin.com/company/frepple/",
@@ -1822,11 +1890,36 @@ rect.ok, rect.nok {
     ]));
   }
 }, jn = [
-  { path: "/wizard/load/", name: "wizard-load", component: Y, meta: { app: "wizard" } },
-  { path: "/wizard/load/:mode/", name: "wizard-load-mode", component: Y, meta: { app: "wizard" } },
-  { path: "/wizard/quickstart/forecast/", name: "wizard-quickstart-forecast", component: be, meta: { app: "wizard" } },
-  { path: "/wizard/quickstart/production/", name: "wizard-quickstart-production", component: ln, meta: { app: "wizard" } },
-  { path: "/wizard/features/", name: "wizard-features", component: Hn, meta: { app: "wizard" } }
+  {
+    path: "/wizard/load/",
+    name: "wizard-load",
+    component: Y,
+    meta: { app: "wizard" }
+  },
+  {
+    path: "/wizard/load/:mode/",
+    name: "wizard-load-mode",
+    component: Y,
+    meta: { app: "wizard" }
+  },
+  {
+    path: "/wizard/quickstart/forecast/",
+    name: "wizard-quickstart-forecast",
+    component: be,
+    meta: { app: "wizard" }
+  },
+  {
+    path: "/wizard/quickstart/production/",
+    name: "wizard-quickstart-production",
+    component: ln,
+    meta: { app: "wizard" }
+  },
+  {
+    path: "/wizard/features/",
+    name: "wizard-features",
+    component: Hn,
+    meta: { app: "wizard" }
+  }
 ], An = "/spa/api/wizard/context/", Wn = { app: "wizard", routes: jn, contextPath: An };
 export {
   An as contextPath,

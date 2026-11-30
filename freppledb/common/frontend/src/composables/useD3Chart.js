@@ -21,15 +21,22 @@
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
  */
 
-import { nextTick, onBeforeUnmount, onMounted, shallowRef, toValue, watch } from 'vue'
-import d3 from '../d3/client.js'
-import graph from '../d3/graph.js'
+import {
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  shallowRef,
+  toValue,
+  watch,
+} from 'vue';
+import d3 from '../d3/client.js';
+import graph from '../d3/graph.js';
 import {
   createRenderer,
   destroyRenderer,
   mountRenderer,
   updateRenderer,
-} from '../d3/lifecycle.js'
+} from '../d3/lifecycle.js';
 
 /*
  * Vue lifecycle for the imperative D3 renderers.
@@ -66,114 +73,124 @@ export function useD3Chart({
   onMount = null,
   onUpdate = null,
 } = {}) {
-  const el = hostEl || shallowRef(null)
-  const renderer = shallowRef(null)
-  const error = shallowRef(null)
-  let resizeObserver = null
-  let resizeTimer = null
-  let prepared = false
+  const el = hostEl || shallowRef(null);
+  const renderer = shallowRef(null);
+  const error = shallowRef(null);
+  let resizeObserver = null;
+  let resizeTimer = null;
+  let prepared = false;
 
-  const payload = () => toValue(data)
-  const args = () => toValue(mountArgs)
-  const context = () => ({ el: el.value, renderer: renderer.value })
+  const payload = () => toValue(data);
+  const args = () => toValue(mountArgs);
+  const context = () => ({ el: el.value, renderer: renderer.value });
 
   function report(message, e) {
-    console.error(message, e)
-    error.value = e
-    return false
+    console.error(message, e);
+    error.value = e;
+    return false;
   }
 
   function build() {
     try {
-      return createRenderer(factory, { ...toValue(rendererOptions), d3, graph })
+      return createRenderer(factory, {
+        ...toValue(rendererOptions),
+        d3,
+        graph,
+      });
     } catch (e) {
-      report('Failed to create D3 renderer', e)
-      return null
+      report('Failed to create D3 renderer', e);
+      return null;
     }
   }
 
   function mount(overrideArgs) {
-    if (!el.value) return false
+    if (!el.value) return false;
     if (!renderer.value) {
-      renderer.value = build()
-      if (!renderer.value) return false
+      renderer.value = build();
+      if (!renderer.value) return false;
     }
-    error.value = null
+    error.value = null;
     try {
-      mountRenderer(renderer.value, el.value, payload(), overrideArgs ?? args())
+      mountRenderer(
+        renderer.value,
+        el.value,
+        payload(),
+        overrideArgs ?? args(),
+      );
     } catch (e) {
-      return report('Failed to mount D3 chart', e)
+      return report('Failed to mount D3 chart', e);
     }
     if (!prepared) {
-      prepared = true
+      prepared = true;
       if (typeof prepare === 'function') {
         try {
-          prepare(renderer.value, el.value)
+          prepare(renderer.value, el.value);
         } catch (e) {
-          report('Failed to prepare D3 chart', e)
+          report('Failed to prepare D3 chart', e);
         }
       }
     }
-    if (typeof onMount === 'function') onMount(context())
-    return true
+    if (typeof onMount === 'function') onMount(context());
+    return true;
   }
 
   function update(next) {
-    if (!renderer.value) return false
+    if (!renderer.value) return false;
     try {
-      if (!updateRenderer(renderer.value, next ?? payload())) return false
+      if (!updateRenderer(renderer.value, next ?? payload())) return false;
     } catch (e) {
-      return report('Failed to update D3 chart', e)
+      return report('Failed to update D3 chart', e);
     }
-    if (typeof onUpdate === 'function') onUpdate(context())
-    return true
+    if (typeof onUpdate === 'function') onUpdate(context());
+    return true;
   }
 
   function destroy() {
     try {
-      destroyRenderer(renderer.value, el.value)
-    } catch (e) {
+      destroyRenderer(renderer.value, el.value);
+    } catch {
       /* the renderer may already be gone */
     }
-    renderer.value = null
-    prepared = false
+    renderer.value = null;
+    prepared = false;
   }
 
   function remount() {
-    destroy()
-    return mount()
+    destroy();
+    return mount();
   }
 
   function setupResize() {
-    if (!autoResize || typeof ResizeObserver === 'undefined' || !el.value) return
+    if (!autoResize || typeof ResizeObserver === 'undefined' || !el.value)
+      return;
     resizeObserver = new ResizeObserver(() => {
-      clearTimeout(resizeTimer)
-      resizeTimer = setTimeout(() => update(), 150)
-    })
-    resizeObserver.observe(el.value)
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => update(), 150);
+    });
+    resizeObserver.observe(el.value);
   }
 
   onMounted(async () => {
-    await nextTick()
-    if (enabled) mount()
-    setupResize()
-  })
+    await nextTick();
+    if (enabled) mount();
+    setupResize();
+  });
 
   watch(
     () => toValue(data),
     (next) => {
-      if (renderer.value) update(next)
-    }
-  )
+      if (renderer.value) update(next);
+    },
+  );
 
   onBeforeUnmount(() => {
-    clearTimeout(resizeTimer)
+    clearTimeout(resizeTimer);
     if (resizeObserver) {
-      resizeObserver.disconnect()
-      resizeObserver = null
+      resizeObserver.disconnect();
+      resizeObserver = null;
     }
-    destroy()
-  })
+    destroy();
+  });
 
-  return { el, renderer, error, mount, update, remount }
+  return { el, renderer, error, mount, update, remount };
 }

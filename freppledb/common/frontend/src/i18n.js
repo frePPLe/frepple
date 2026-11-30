@@ -33,32 +33,35 @@
  * a language change re-renders all translated labels in place, without a
  * full page reload and without losing component state.
  */
-import { ref } from 'vue'
+import { ref } from 'vue';
 
-export const i18nVersion = ref(0)
+export const i18nVersion = ref(0);
 
 export function t(text) {
-  if (!text) return ''
+  if (!text) return '';
   // Track the catalog revision so templates re-render on language change.
-  void i18nVersion.value
+  void i18nVersion.value;
   if (typeof window !== 'undefined' && typeof window.gettext === 'function') {
-    return window.gettext(text)
+    return window.gettext(text);
   }
-  return text
+  return text;
 }
 
 export function interpolate(text, args) {
   // Track the catalog revision so templates re-render on language change.
-  void i18nVersion.value
-  if (typeof window !== 'undefined' && typeof window.interpolate === 'function') {
-    return window.interpolate(text, args)
+  void i18nVersion.value;
+  if (
+    typeof window !== 'undefined' &&
+    typeof window.interpolate === 'function'
+  ) {
+    return window.interpolate(text, args);
   }
-  return text
+  return text;
 }
 
 export function capfirst(text) {
-  if (!text) return ''
-  return text.charAt(0).toUpperCase() + text.slice(1)
+  if (!text) return '';
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 /**
@@ -76,23 +79,23 @@ export function capfirst(text) {
  * formatters, cached HTML) updates on next navigation.
  */
 export async function reloadCatalog() {
-  if (typeof window === 'undefined' || typeof document === 'undefined') return
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
   await new Promise((resolve, reject) => {
-    const script = document.createElement('script')
-    script.src = `/data/jsi18n/?_=${Date.now()}`
-    script.async = true
+    const script = document.createElement('script');
+    script.src = `/data/jsi18n/?_=${Date.now()}`;
+    script.async = true;
     script.onload = () => {
-      script.remove()
-      resolve()
-    }
+      script.remove();
+      resolve();
+    };
     script.onerror = () => {
-      script.remove()
-      reject(new Error('catalog reload failed'))
-    }
-    document.head.appendChild(script)
-  })
+      script.remove();
+      reject(new Error('catalog reload failed'));
+    };
+    document.head.appendChild(script);
+  });
   // Notify every t()/interpolate() call site to re-render in the new
   // language. Reactive render effects re-run; anything rendered outside
   // Vue (jqGrid formatters, cached HTML) updates on next navigation.
-  i18nVersion.value += 1
+  i18nVersion.value += 1;
 }

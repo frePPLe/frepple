@@ -347,7 +347,7 @@ class SpaRendererRegistryTest(TestCase):
             (ROOT / "freppledb/common/frontend/src/router/factories.js").exists(),
             "router/factories.js must be removed with the factory paradigm",
         )
-        for factory in (
+        for stale in (
             "freppledb/output/frontend/src/charts/pivot/resource.js",
             "freppledb/output/frontend/src/charts/pivot/buffer.js",
             "freppledb/output/frontend/src/charts/pivot/demand.js",
@@ -356,8 +356,9 @@ class SpaRendererRegistryTest(TestCase):
             "freppledb/output/frontend/src/charts/pivot/orderSummary.js",
             "freppledb/forecast/frontend/src/charts/pivot/forecast.js",
         ):
-            self.assertTrue(
-                (ROOT / factory).exists(), "missing pivot renderer %s" % factory
+            self.assertFalse(
+                (ROOT / stale).exists(),
+                "single-view pivot renderer must live in its view, not %s" % stale,
             )
 
     def test_output_views_own_their_pivot_renderers(self):
@@ -415,13 +416,19 @@ class SpaRendererRegistryTest(TestCase):
         self.assertIn("createForecastRenderer", sources["ForecastPivotView.vue"])
         self.assertIn("createPeggingRenderer", sources["ForecastPeggingView.vue"])
         for module in (
-            "freppledb/output/frontend/src/charts/grid/formatters.js",
             "freppledb/input/frontend/src/charts/grid/formatters.js",
             "freppledb/common/frontend/src/apps/common/formatters.js",
-            "freppledb/execute/frontend/src/charts/grid/formatters.js",
         ):
             self.assertTrue(
                 (ROOT / module).exists(), "missing grid formatters %s" % module
+            )
+        for stale in (
+            "freppledb/output/frontend/src/charts/grid/formatters.js",
+            "freppledb/execute/frontend/src/charts/grid/formatters.js",
+        ):
+            self.assertFalse(
+                (ROOT / stale).exists(),
+                "single-view grid formatters must live in the view, not %s" % stale,
             )
 
     def test_backend_registrations_match_contract(self):
@@ -503,13 +510,20 @@ class SpaRendererRegistryTest(TestCase):
             ).exists(),
             "tree renderers must be owned by app views, not a central registry",
         )
-        for module in (
-            "freppledb/input/frontend/src/charts/tree/path.js",
-            "freppledb/output/frontend/src/charts/tree/pegging.js",
-        ):
-            self.assertTrue(
-                (ROOT / module).exists(), "missing tree renderer %s" % module
-            )
+        self.assertTrue(
+            (ROOT / "freppledb/output/frontend/src/charts/tree/pegging.js").exists(),
+            "missing tree renderer freppledb/output/frontend/src/charts/tree/pegging.js",
+        )
+        self.assertFalse(
+            (ROOT / "freppledb/input/frontend/src/charts/tree/path.js").exists(),
+            "single-view tree renderer must live in PathReportView.vue, "
+            "not freppledb/input/frontend/src/charts/tree/path.js",
+        )
+        self.assertIn(
+            "createPathRenderer",
+            (ROOT / "freppledb/input/frontend/src/views/PathReportView.vue").read_text(),
+            "PathReportView.vue must define its tree renderer",
+        )
 
     def test_output_views_own_their_grid_renderers(self):
         # The output tree renderer is provided by the output-owned view;

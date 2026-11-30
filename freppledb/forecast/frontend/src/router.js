@@ -21,12 +21,12 @@
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
  */
 
-import PathReportView from '../../../input/frontend/src/views/PathReportView.vue'
-import ProblemReportView from '../../../output/frontend/src/views/ProblemReportView.vue'
-import ForecastEditorView from './views/ForecastEditorView.vue'
-import ForecastPivotView from './views/ForecastPivotView.vue'
-import ForecastPeggingView from './views/ForecastPeggingView.vue'
-import ForecastGridReportView from './views/ForecastGridReportView.vue'
+import PathReportView from '../../../input/frontend/src/views/PathReportView.vue';
+import ProblemReportView from '../../../output/frontend/src/views/ProblemReportView.vue';
+import ForecastEditorView from './views/ForecastEditorView.vue';
+import ForecastPivotView from './views/ForecastPivotView.vue';
+import ForecastPeggingView from './views/ForecastPeggingView.vue';
+import ForecastGridReportView from './views/ForecastGridReportView.vue';
 
 /*
  * Route table of the forecast app.
@@ -51,15 +51,19 @@ const report = (component) => (path, name, reportKey) => ({
   name,
   component,
   meta: { app: 'forecast', reportKey },
-})
+});
 
-const pivot = report(ForecastPivotView)
-const grid = report(ForecastGridReportView)
+const pivot = report(ForecastPivotView);
+const grid = report(ForecastGridReportView);
 
 export const routes = [
   // The forecast report. ForecastPivotView imports the D3 pivot renderer.
   pivot('/forecast/', 'forecast-overview', 'freppledb.forecast.views.OverviewReport'),
-  pivot('/forecast/:name(.+)/', 'forecast-overview-detail', 'freppledb.forecast.views.OverviewReport'),
+  pivot(
+    '/forecast/:name(.+)/',
+    'forecast-overview-detail',
+    'freppledb.forecast.views.OverviewReport'
+  ),
 
   // The forecast editor. These are static routes, so they win over the
   // forecast report route above (exactly like the url patterns of
@@ -107,7 +111,7 @@ export const routes = [
     component: PathReportView,
     meta: { app: 'forecast', reportKey: 'freppledb.forecast.views.UpstreamForecastPath' },
   },
-]
+];
 
-export const contextPath = '/spa/api/forecast/context/'
-export default { app: 'forecast', routes, contextPath }
+export const contextPath = '/spa/api/forecast/context/';
+export default { app: 'forecast', routes, contextPath };

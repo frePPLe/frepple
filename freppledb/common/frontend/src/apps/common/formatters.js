@@ -30,11 +30,11 @@
  * The generic <FreppleGrid> installs the globals before the colmodel is
  * evaluated (the colmodel references them by identifier).
  */
-import { adminEscape, escapeHtml } from '@common/utils.js'
+import { adminEscape, escapeHtml } from '@common/utils.js';
 
 export function createObjectGlobals({ prefix = '' } = {}) {
   function objectfmt(cellvalue, options, row) {
-    const role = row.app + '/' + row.model
+    const role = row.app + '/' + row.model;
     return (
       escapeHtml(cellvalue) +
       '<a href="' +
@@ -46,8 +46,8 @@ export function createObjectGlobals({ prefix = '' } = {}) {
       '/" onclick="event.stopPropagation()"><span class="ps-2 fa fa-caret-right" role="' +
       role +
       '"></span></a>'
-    )
+    );
   }
 
-  return { globals: { objectfmt } }
+  return { globals: { objectfmt } };
 }

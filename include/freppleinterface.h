@@ -35,12 +35,18 @@
 
 #pragma once
 
-#ifdef __cplusplus
 #include <string>
+
+#ifndef FREPPLE_API
+#if defined(__GNUC__) || defined(__clang__)
+#define FREPPLE_API __attribute__((visibility("default")))
+#else
+#define FREPPLE_API
+#endif
 #endif
 
 /* This method returns a version string. */
-const char* FreppleVersion();
+FREPPLE_API const char* FreppleVersion();
 
 /* This function should be called once when the client application starts,
  * and before calling any other function in the API.
@@ -49,7 +55,7 @@ const char* FreppleVersion();
  * processing is finished. The method can throw exceptions, and the client
  * is responsible for defining the correct handlers for these.
  */
-void FreppleInitialize();
+FREPPLE_API void FreppleInitialize();
 
 /* The character buffer pointed to by the first parameter contains data in
  * XML format that is passed on to frePPLe for processing.
@@ -64,7 +70,7 @@ void FreppleInitialize();
  * processing is finished. The method can throw exceptions, and the client
  * is responsible for defining the correct handlers for these.
  */
-void FreppleReadXMLData(const char*, bool, bool);
+FREPPLE_API void FreppleReadXMLData(const char*, bool, bool);
 
 /* The first parameter is the name of a file that contains data in XML
  * format for frePPLe processing. If a nullptr pointer is passed, frepple
@@ -78,9 +84,9 @@ void FreppleReadXMLData(const char*, bool, bool);
  * processing is finished. The method can throw exceptions, and the client
  * is responsible for defining the correct handlers for these.
  */
-void FreppleReadXMLFile(const char*, bool, bool, bool);
+FREPPLE_API void FreppleReadXMLFile(const char*, bool, bool, bool);
 
-void FreppleReadJSONFile(const char*);
+FREPPLE_API void FreppleReadJSONFile(const char*);
 
 /* Execute the Python code in a file.
  *
@@ -88,7 +94,7 @@ void FreppleReadJSONFile(const char*);
  * processing is finished. The method can throw exceptions, and the client
  * is responsible for defining the correct handlers for these.
  */
-void FreppleReadPythonFile(const char*);
+FREPPLE_API void FreppleReadPythonFile(const char*);
 
 /* Calling this function will save the frePPLe data in the file that
  * is passed as the argument.
@@ -97,7 +103,7 @@ void FreppleReadPythonFile(const char*);
  * processing is finished. The method can throw exceptions, and the client
  * is responsible for defining the correct handlers for these.
  */
-void FreppleSaveFile(const char*);
+FREPPLE_API void FreppleSaveFile(const char*);
 
 /* This function causes the frepple executable to shut down in an orderly
  * way.
@@ -106,15 +112,12 @@ void FreppleSaveFile(const char*);
  * processing is finished. The method can throw exceptions, and the client
  * is responsible for defining the correct handlers for these.
  */
-void FreppleExit();
+FREPPLE_API void FreppleExit();
 
-#ifdef __cplusplus
 /* Echo a message in the frePPLe log stream (which is either a file or
  * the standard output stream).
  *
  * This function is only available when using C++. The same functionality
  * is available to C with the function FreppleLog(const char*).
  */
-void FreppleLog(const std::string&);
-
-#endif
+FREPPLE_API void FreppleLog(const std::string&);

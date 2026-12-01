@@ -69,11 +69,15 @@ const urlPrefix = computed(() => window.url_prefix || '');
 
 // Draw the D3 inventory graph
 function drawGraph() {
-  if (!hasInventoryReport.value || !graphContainer.value) return;
-  const timebuckets = inventoryReport.value;
+  if (!graphContainer.value) return;
 
-  // Clear existing SVG
+  // Clear the existing SVG. This also runs when the current selection has no
+  // inventory report, so a graph of a previously selected operationplan is
+  // not left behind on the screen.
   d3.select(graphContainer.value).select('svg').remove();
+
+  if (!hasInventoryReport.value) return;
+  const timebuckets = inventoryReport.value;
 
   // Calculate dimensions
   const margin = { top: 10, right: 10, bottom: 30, left: 40 };
@@ -336,25 +340,36 @@ function drawGraph() {
 
 const debouncedDrawGraph = debounce(drawGraph, 150);
 
-// Watch for changes and redraw
+// Watch for changes and redraw.
+//
+// The operationplan id can't be used as the trigger: the operationplan detail
+// payload identifies the plan by "reference" and Operationplan defaults id to
+// -1, so watching the id never fires once the card is mounted and the graph
+// keeps showing the first selected plan. The reference and the number of
+// buckets are what actually change on every new selection.
 watch(
-  () => store.operationplan?.id,
-  async (id) => {
-    if (id) {
-      await nextTick();
-      drawGraph();
-    }
+  () => [store.operationplan?.reference, inventoryReport.value.length],
+  async () => {
+    await nextTick();
+    drawGraph();
   }
 );
 
 onMounted(async () => {
   // Draw initial graph
   if (graphContainer.value) {
-    resizeObserver = new ResizeObserver((entries) => {
-      const { width, height } = entries[0].contentRect;
-      if (width > 0 && height > 0) debouncedDrawGraph();
-    });
-    resizeObserver.observe(document.getElementById('widget_inventorygraph'));
+    // The widget body also changes size without the data changing (expanding
+    // the card, resizing the window, a scrollbar appearing), so a resize has
+    // to redraw as well. Guard the lookup: observing null would throw and skip
+    // the initial draw below.
+    const widgetElement = document.getElementById('widget_inventorygraph');
+    if (widgetElement) {
+      resizeObserver = new ResizeObserver((entries) => {
+        const { width, height } = entries[0].contentRect;
+        if (width > 0 && height > 0) debouncedDrawGraph();
+      });
+      resizeObserver.observe(widgetElement);
+    }
     await nextTick();
     drawGraph();
   }

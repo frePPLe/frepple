@@ -4124,11 +4124,11 @@ const ys = ["value"], bs = ["value"], vs = ["value"], ks = ["value"], _s = { key
 }, ld = { class: "row" }, dd = {
   id: "save_undo",
   class: "col-auto"
-}, ud = { class: "d-inline-block" }, cd = {
+}, ud = { class: "d-inline-block me-1" }, cd = {
   class: "btn btn-primary",
   disabled: "",
   id: "save"
-}, pd = { class: "d-inline-block" }, fd = {
+}, pd = { class: "d-inline-block me-1" }, fd = {
   class: "btn btn-primary",
   disabled: "",
   id: "undo"
@@ -4752,7 +4752,7 @@ const ys = ["value"], bs = ["value"], vs = ["value"], ks = ["value"], _s = { key
                     value: w.value[0].name
                   }, null, 8, md),
                   d("button", {
-                    class: "btn btn-primary",
+                    class: "btn btn-primary me-1",
                     disabled: "",
                     id: "actions1",
                     name: w.value[0].name

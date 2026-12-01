@@ -90,7 +90,10 @@
         <template
           v-if="!meta.is_popup && report.editable && permissions.haschangeperm"
         >
-          <span v-tooltip="capfirst(t('save changes'))" class="d-inline-block">
+          <span
+            v-tooltip="capfirst(t('save changes'))"
+            class="d-inline-block me-1"
+          >
             <button
               class="btn btn-primary"
               disabled
@@ -99,7 +102,10 @@
               v-html="capfirst(t('Save'))"
             ></button>
           </span>
-          <span v-tooltip="capfirst(t('undo changes'))" class="d-inline-block">
+          <span
+            v-tooltip="capfirst(t('undo changes'))"
+            class="d-inline-block me-1"
+          >
             <button
               class="btn btn-primary"
               disabled

@@ -7368,7 +7368,7 @@ const Rf = { class: "row mt-3" }, Lf = { class: "col" }, Pf = { style: { positio
 }, Zf = { class: "row" }, Qf = {
   id: "save_undo",
   class: "col-auto"
-}, Jf = { class: "d-inline-block" }, Kf = ["innerHTML"], th = { class: "d-inline-block" }, eh = ["innerHTML"], nh = ["value"], rh = ["name"], ih = { class: "dropdown d-inline" }, oh = {
+}, Jf = { class: "d-inline-block me-1" }, Kf = ["innerHTML"], th = { class: "d-inline-block me-1" }, eh = ["innerHTML"], nh = ["value"], rh = ["name"], ih = { class: "dropdown d-inline" }, oh = {
   disabled: "",
   class: "d-inline w-auto dropdown-toggle form-control",
   type: "button",
@@ -7849,7 +7849,7 @@ const Rf = { class: "row mt-3" }, Lf = { class: "col" }, Pf = { style: { positio
                       value: yt.value[0].name
                     }, null, 8, nh),
                     X("button", {
-                      class: "btn btn-primary",
+                      class: "btn btn-primary me-1",
                       disabled: "",
                       id: "actions1",
                       name: yt.value[0].name
@@ -8052,7 +8052,7 @@ const Rf = { class: "row mt-3" }, Lf = { class: "col" }, Pf = { style: { positio
 }, wh = { class: "row" }, bh = {
   id: "save_undo",
   class: "col-auto"
-}, Mh = { class: "d-inline-block" }, xh = ["innerHTML"], kh = { class: "d-inline-block" }, Sh = ["innerHTML"], Ch = {
+}, Mh = { class: "d-inline-block me-1" }, xh = ["innerHTML"], kh = { class: "d-inline-block me-1" }, Sh = ["innerHTML"], Ch = {
   id: "toolicons",
   class: "col-auto ver-align-middle ms-auto"
 }, Eh = {

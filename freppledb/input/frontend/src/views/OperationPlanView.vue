@@ -67,13 +67,13 @@
     <div class="row">
       <div id="save_undo" class="col-auto">
         <template v-if="!meta.is_popup && report.editable && permissions.haschangeperm">
-          <span v-tooltip="capfirst(t('save changes'))" class="d-inline-block">
+          <span v-tooltip="capfirst(t('save changes'))" class="d-inline-block me-1">
             <button class="btn btn-primary" disabled id="save">
               <i class="fa fa-spinner fa-spin d-none"></i>
               {{ capfirst(t('Save')) }}
             </button>
           </span>
-          <span v-tooltip="capfirst(t('undo changes'))" class="d-inline-block">
+          <span v-tooltip="capfirst(t('undo changes'))" class="d-inline-block me-1">
             <button class="btn btn-primary" disabled id="undo">
               {{ capfirst(t('Undo')) }}
             </button>
@@ -81,7 +81,7 @@
           <template v-if="actions.length">
             <template v-if="actions.length === 1">
               <input type="hidden" name="actions" id="actions" :value="actions[0].name" />
-              <button class="btn btn-primary" disabled id="actions1" :name="actions[0].name">
+              <button class="btn btn-primary me-1" disabled id="actions1" :name="actions[0].name">
                 {{ capfirst(actions[0].label) }}
               </button>
             </template>

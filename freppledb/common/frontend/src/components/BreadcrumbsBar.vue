@@ -56,6 +56,7 @@
             </li>
           </ol>
         </div>
+      </div>
 
         <ul v-if="scenarios.length > 1" class="nav navbar-nav ms-auto selectdb">
           <li class="navbar-item dropdown">
@@ -97,7 +98,6 @@
             </ul>
           </li>
         </ul>
-      </div>
     </div>
   </nav>
 </template>

@@ -98,7 +98,7 @@
           >
             <span
               v-tooltip="capfirst(t('save changes'))"
-              class="d-inline-block"
+              class="d-inline-block me-1"
             >
               <button
                 class="btn btn-primary"
@@ -110,7 +110,7 @@
             </span>
             <span
               v-tooltip="capfirst(t('undo changes'))"
-              class="d-inline-block"
+              class="d-inline-block me-1"
             >
               <button
                 class="btn btn-primary"
@@ -129,7 +129,7 @@
                   :value="actions[0].name"
                 />
                 <button
-                  class="btn btn-primary"
+                  class="btn btn-primary me-1"
                   disabled
                   id="actions1"
                   :name="actions[0].name"

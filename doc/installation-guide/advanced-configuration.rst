@@ -6,9 +6,20 @@ The :doc:`installation` page covers the key installation steps.
 On this page we cover some advanced configuration topics that only apply to
 specific deployments.
 
+* :ref:`2fa`
 * :ref:`external_auth`
 * :ref:`kubernetes`
 * :ref:`proxy`
+
+
+.. _2fa:
+
+Two-Factor Authentication
+-------------------------
+
+The Enterprise Edition offers an optional app that enables mandatory two-factor
+authentication (2FA) for all users. Company policies may require enabling this
+feature.
 
 
 .. _external_auth:
@@ -53,7 +64,7 @@ the configuration against the allauth version bundled with your image.
    middleware entries.
 
 #. Configure the authentication backends and account adapters. These
-   settings can be placed in ``localsettings.py``:
+   settings can be placed in ``djangosettings.py``:
 
    .. code-block:: python
 
@@ -107,7 +118,7 @@ Authentication establishes who the user is; authorization controls what
 that user can do. Provider-specific authorization rules may require a custom
 adapter in a derived image.
 
-Use the HTTPS configuration in :ref:`installation-https`. Don't relax
+Use the HTTPS configuration in :ref:`configure-https`. Don't relax
 frame policies or same-site cookies simply because OAuth is enabled. If
 embedding frePPLe in another application requires cross-site cookies,
 review those settings explicitly and require secure cookies over HTTPS.
@@ -135,7 +146,7 @@ Proxy configuration
 
 Some companies deploy frepple behind a proxy server. The proxy server can take
 care of the https encryption, can facilitate monitoring, and can improve security on
-your network. 
+your network.
 
 Some additional configuration may be needed to make the web application run in this configuration.
 See https://stackoverflow.com/questions/70501974/django-returning-csrf-verification-failed-request-aborted-behind-nginx-prox

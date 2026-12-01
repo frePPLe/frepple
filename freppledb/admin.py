@@ -113,7 +113,7 @@ class freppleAdminSite(AdminSite):
                 super().register(model_or_iterable, admin_class, **options)
 
 
-# Create two admin sites where all our apps will register their models
+# Create a single admin site where all our apps will register their models
 data_site = freppleAdminSite(name="data")
 
 # Adding the admin modules of each installed application.

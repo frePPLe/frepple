@@ -187,10 +187,6 @@ void PythonInterpreter::initialize() {
     // The arg 0 indicates that the interpreter doesn't
     // implement its own signal handler
     Py_InitializeEx(0);
-#if PY_MAJOR_VERSION <= 3 && PY_MINOR_VERSION <= 6
-    // Initializes threads in Python <= 3.6
-    PyEval_InitThreads();
-#endif
     mainThreadState = PyEval_SaveThread();
   }
 

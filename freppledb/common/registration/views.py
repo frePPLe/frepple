@@ -30,7 +30,6 @@ from django.core.exceptions import ValidationError
 from django.core.mail import EmailMultiAlternatives
 
 from django.conf import settings
-from django.http import JsonResponse
 from django.views.generic import FormView
 from freppledb.common.registration.forms import (
     PasswordResetRequestForm,
@@ -61,24 +60,13 @@ class ResetPasswordRequestView(FormView):
         except ValidationError:
             return False
 
-    def get(self, request, *args, **kwargs):
-        if request.headers.get("x-requested-with") == "XMLHttpRequest":
-            return JsonResponse({"ok": True})
-        from freppledb.common.spa_views import public_shell_view
-
-        return public_shell_view(request)
-
     def post(self, request, *args, **kwargs):
         """
         A normal post request which takes input from field "email_or_username" (in ResetPasswordRequestForm).
         """
-        is_xhr = request.headers.get("x-requested-with") == "XMLHttpRequest"
         form = self.form_class(request.POST)
-        if not form.is_valid():
-            if is_xhr:
-                return JsonResponse({"ok": False, "errors": form.errors}, status=400)
-            return self.form_invalid(form)
-        data = form.cleaned_data["email_or_username"]
+        if form.is_valid():
+            data = form.cleaned_data["email_or_username"]
         if self.validate_email_address(data):
             associated_users = User.objects.filter(
                 Q(email__iexact=data) | Q(username__iexact=data)
@@ -110,16 +98,15 @@ class ResetPasswordRequestView(FormView):
                     token=default_token_generator.make_token(user),
                 )
             result = self.form_valid(form)
-            msg = "An email has been sent to " + data + ". Please check your inbox to continue resetting your password."
-            messages.success(request, msg)
-            if is_xhr:
-                return JsonResponse({"ok": True, "message": msg, "redirect": self.success_url})
+            messages.success(
+                request,
+                "An email has been sent to "
+                + data
+                + ". Please check your inbox to continue resetting your password.",
+            )
             return result
         else:
-            msg = "No user is associated with this email address"
-            messages.error(request, msg)
-            if is_xhr:
-                return JsonResponse({"ok": False, "errors": [msg]}, status=400)
+            messages.error(request, "No user is associated with this email address")
             return self.form_invalid(form)
 
 
@@ -138,24 +125,12 @@ class PasswordResetConfirmView(FormView):
             kwargs["user"] = None
         return kwargs
 
-    def get(self, request, *args, **kwargs):
-        if request.headers.get("x-requested-with") == "XMLHttpRequest":
-            form = self.get_form()
-            user = form.user
-            token = kwargs.get("token") or self.kwargs.get("token")
-            valid = bool(user is not None and default_token_generator.check_token(user, token))
-            return JsonResponse({"ok": valid})
-        from freppledb.common.spa_views import public_shell_view
-
-        return public_shell_view(request)
-
     def post(self, request, uidb64=None, token=None, *arg, **kwargs):
         """
         View that checks the hash in a password reset link and presents a
         form for entering a new password.
         """
         assert uidb64 is not None and token is not None  # checked by URLconf
-        is_xhr = request.headers.get("x-requested-with") == "XMLHttpRequest"
         form = self.get_form()
         user = form.user
         if user is not None and default_token_generator.check_token(user, token):
@@ -163,20 +138,11 @@ class PasswordResetConfirmView(FormView):
                 new_password = form.cleaned_data["new_password2"]
                 user.set_password(new_password)
                 user.save()
-                msg = "Password has been reset."
-                messages.success(request, msg)
-                if is_xhr:
-                    return JsonResponse({"ok": True, "message": msg, "redirect": self.success_url})
+                messages.success(request, "Password has been reset.")
                 return self.form_valid(form)
             else:
-                msg = "Password reset has not been unsuccessful."
-                messages.error(request, msg)
-                if is_xhr:
-                    return JsonResponse({"ok": False, "errors": form.errors or [msg]}, status=400)
+                messages.error(request, "Password reset has not been successful.")
                 return self.form_invalid(form)
         else:
-            msg = "The reset password link is no longer valid."
-            messages.error(request, msg)
-            if is_xhr:
-                return JsonResponse({"ok": False, "errors": [msg]}, status=400)
+            messages.error(request, "The reset password link is no longer valid.")
             return self.form_invalid(form)

@@ -37,7 +37,7 @@ def loadParameters(apps, schema_editor):
     call_command(
         Command(),
         "parameters.json",
-        app_label="forecast",
+        app_label="input",
         verbosity=0,
         database=schema_editor.connection.alias,
     )

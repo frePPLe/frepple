@@ -805,9 +805,8 @@ class DeliveryOrderList(GridReport):
             "demand__customer__owner",
             title=format_lazy("{} - {}", _("customer"), _("owner")),
             initially_hidden=True,
-            field_name="supplier__owner__name",
             formatter="detail",
-            extra='"role":"input/supplier"',
+            extra='"role":"input/customer"',
             editable=False,
         ),
         GridFieldText(

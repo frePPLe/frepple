@@ -244,6 +244,8 @@ class MultiDBMiddleware:
                                 )
                             except jwt.exceptions.InvalidTokenError as e:
                                 pass
+                    # Maximum expiry time for the session
+                    expiry = datetime.now().timestamp() + settings.SESSION_COOKIE_AGE
                     if decoded:
                         # Authenticated with a valid JWT token
                         try:
@@ -278,7 +280,10 @@ class MultiDBMiddleware:
                     else:
                         # Not a JWT token. Might be an APIKey.
                         try:
-                            user = APIKey.findKey(webtoken or auth_header_split[1]).user
+                            apikey = APIKey.findKey(webtoken or auth_header_split[1])
+                            user = apikey.user
+                            if apikey.expiry_date:
+                                expiry = min(expiry, apikey.expiry_date.timestamp())
                         except Exception as e:
                             # Not a valid API token
                             logger.error(f"Invalid API key: {e}")
@@ -286,6 +291,7 @@ class MultiDBMiddleware:
                     user.backend = settings.AUTHENTICATION_BACKENDS[0]
                     login(request, user)
                     request.user = user
+                    request.session["expiry"] = expiry
                     if decoded:
                         if "navbar" in decoded:
                             request.session["navbar"] = decoded["navbar"] == True
@@ -305,37 +311,49 @@ class MultiDBMiddleware:
                 close_old_connections()
             request.user = auth.get_user(request)
 
-        # Log out automatically after inactivity
         if (
             not request.user.is_anonymous
-            and settings.SESSION_LOGOUT_IDLE_TIME
             and "freppledb.common.middleware.AutoLoginAsAdminUser"
             not in settings.MIDDLEWARE
         ):
-            now = datetime.now()
-            if "last_request" in request.session:
-                idle_time = now - datetime.strptime(
-                    request.session["last_request"], "%y-%m-%d %H:%M:%S"
-                )
-                if idle_time > timedelta(minutes=settings.SESSION_LOGOUT_IDLE_TIME):
-                    logout(request)
-                    info(
-                        request,
-                        _("Your session has expired. Please login again to continue."),
+            # Sessions started from an API key or JWT token end after
+            # SESSION_COOKIE_AGE, or earlier when the API key expires.
+            if (
+                "expiry" in request.session
+                and datetime.now().timestamp() > request.session["expiry"]
+            ):
+                logout(request)
+                request.user = AnonymousUser()
+            # Log out automatically after inactivity
+            elif settings.SESSION_LOGOUT_IDLE_TIME:
+                now = datetime.now()
+                if "last_request" in request.session:
+                    idle_time = now - datetime.strptime(
+                        request.session["last_request"], "%y-%m-%d %H:%M:%S"
                     )
-                    if request.headers.get("x-requested-with") == "XMLHttpRequest":
-                        return HttpResponse(
-                            status=401,
-                            content=_(
+                    if idle_time > timedelta(minutes=settings.SESSION_LOGOUT_IDLE_TIME):
+                        logout(request)
+                        info(
+                            request,
+                            _(
                                 "Your session has expired. Please login again to continue."
                             ),
                         )
+                        if request.headers.get("x-requested-with") == "XMLHttpRequest":
+                            return HttpResponse(
+                                status=401,
+                                content=_(
+                                    "Your session has expired. Please login again to continue."
+                                ),
+                            )
+                        else:
+                            return HttpResponseRedirect(request.path_info)
                     else:
-                        return HttpResponseRedirect(request.path_info)
+                        request.session["last_request"] = now.strftime(
+                            "%y-%m-%d %H:%M:%S"
+                        )
                 else:
                     request.session["last_request"] = now.strftime("%y-%m-%d %H:%M:%S")
-            else:
-                request.session["last_request"] = now.strftime("%y-%m-%d %H:%M:%S")
 
         # Set the database for queries only here.
         # All statements before this MUST be executed on the default database.

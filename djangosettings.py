@@ -203,10 +203,12 @@ LANGUAGES = (
 # Default language
 LANGUAGE_CODE = LANGUAGES[0][0] or "en"
 
-# The remember-me checkbox on the login page allows to keep a session cookie
-# active in your browser. The session will expire after the age configured
-# in the setting below (epxressed in seconds).
-# Set the value to 0 to force users to log in for every browser session.
+# Lifetime of the session cookie, in seconds sinde the login.
+# By default the session cookie is also removed when the browser is closed.
+# The remember-me checkbox on the login page keeps it in the browser for this
+# period after the last request.
+# Sessions started with an API key or JWT token end after this period,
+# regardless of activity.
 SESSION_COOKIE_AGE = 3600 * 24 * 3  # 3 days
 
 # Users are automatically logged out after this period of inactivity

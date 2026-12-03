@@ -9,9 +9,9 @@
 {% block extrahead %}{% endblock %}{% google_analytics %}
 </head>
 
-<body class="{% if is_popup %}popup {% endif %}{% block bodyclass %}{% endblock %}">
+<body class="{% if is_popup %}popup {% endif %}{% if is_embedded %}embedded {% endif %}{% block bodyclass %}{% endblock %}">
 
-{% if not is_popup %}
+{% if not is_popup and not is_embedded %}
 {% block nav-global %}{% endblock %}
 {% endif %}
 

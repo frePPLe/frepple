@@ -78,7 +78,10 @@ const W = { class: "row mb-3 form-group" }, X = { class: "col" }, Z = ["disabled
     }
     function T(e) {
       if (!m.value) return;
-      const u = Math.max(100, E + (e.clientY - q));
+      const u = Math.max(
+        100,
+        E + (e.clientY - q)
+      );
       a.value = u;
     }
     function P() {
@@ -154,7 +157,12 @@ const W = { class: "row mb-3 form-group" }, X = { class: "col" }, Z = ["disabled
     ]));
   }
 }, ce = [
-  { path: "/executesql/", name: "executesql", component: ue, meta: { app: "executesql" } }
+  {
+    path: "/executesql/",
+    name: "executesql",
+    component: ue,
+    meta: { app: "executesql" }
+  }
 ], de = "/spa/api/executesql/context/", he = { app: "executesql", routes: ce, contextPath: de };
 export {
   de as contextPath,

@@ -45,21 +45,3 @@
   </tr>
   </table>
 </form>
-<script>
-$(function() {
-	$(".chck_all").click( function() {
-	  if ($(this).prop("name") === "alldata") {
-	    $(".chck_entity[data-tables='data']").prop("checked", $(this).prop("checked"));
-	  } else if ($(this).prop("name") === "alladmin") {
-	    $(".chck_entity[data-tables='admin']").prop("checked", $(this).prop("checked"));
-	  }
-	});
-	$(".chck_entity").click( function() {
-	  if ($(this).attr("data-tables") === "data") {
-	    $(".chck_all[name='alldata']").prop("checked",$(".chck_entity[data-tables='data']:not(:checked)").length === 0);
-	  } else if ($(this).attr("data-tables") === "admin") {
-	    $(".chck_all[name='alladmin']").prop("checked",$(".chck_entity[data-tables='admin']:not(:checked)").length === 0);
-	  }
-	});
-});
-</script>

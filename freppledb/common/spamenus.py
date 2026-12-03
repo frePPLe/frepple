@@ -73,6 +73,60 @@ def get_menu_version(database):
     return ver
 
 
+def current_menu_version(request):
+    """Menu version the client should have, in milliseconds.
+
+    The maximum of the cached invalidation version and the latest
+    successfully completed background task. Tasks are stored in the database,
+    so engine runs and data imports bump the version in every process —
+    the cache alone is per-process (LocMemCache) and ORM signals never fire
+    for engine/import writes.
+    """
+    from django.db.models import Max
+
+    db = getattr(request, "database", DEFAULT_DB_ALIAS)
+    version = get_menu_version(db) or 0
+    try:
+        from freppledb.execute.models import Task
+
+        latest = (
+            Task.objects.using(db)
+            .filter(status="Done", finished__isnull=False)
+            .aggregate(latest=Max("finished"))["latest"]
+        )
+        if latest is not None:
+            version = max(version, int(latest.timestamp() * 1000))
+    except Exception:
+        pass
+    return version
+
+
+def menu_sync_payload(request):
+    """Menu data for the SPA shell to stay in sync without extra calls.
+
+    The client sends its version as X-Menu-Version (see apiFetch). A fresh
+    client only gets the version echo; a stale or unknown client gets the
+    rebuilt menu, which also refreshes the populated-tables cache — engine
+    runs and imports bypass the ORM signals that would invalidate it.
+    """
+    from freppledb.common.spa_views import get_spa_apps
+
+    db = getattr(request, "database", DEFAULT_DB_ALIAS)
+    try:
+        client_version = int(request.headers.get("X-Menu-Version") or 0)
+    except (TypeError, ValueError):
+        client_version = 0
+    current = current_menu_version(request)
+    if client_version and client_version >= current:
+        return {"menu_version": current}
+    cache.delete(populated_tables_key(db))
+    return {
+        "menu_version": current,
+        "menu": build_menu_data(request),
+        "spa_apps": get_spa_apps(request),
+    }
+
+
 def mark_menu_stale(database):
     """Flag the database as having a potentially stale menu and bump version."""
     cache.set(menu_changed_key(database), True, None)

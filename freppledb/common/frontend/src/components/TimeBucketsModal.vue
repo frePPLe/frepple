@@ -1,3 +1,26 @@
+<!--
+  Copyright (C) 2026 by frePPLe bv
+
+  Permission is hereby granted, free of charge, to any person obtaining
+  a copy of this software and associated documentation files (the
+  "Software"), to deal in the Software without restriction, including
+  without limitation the rights to use, copy, modify, merge, publish,
+  distribute, sublicense, and/or sell copies of the Software, and to
+  permit persons to whom the Software is furnished to do so, subject to
+  the following conditions:
+
+  The above copyright notice and this permission notice shall be
+  included in all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+  EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+  MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+  NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+  LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+  OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+  WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
+-->
+
 <template>
   <InfoDialog
     v-model="visible"
@@ -23,7 +46,12 @@
             </button>
             <ul class="dropdown-menu" id="horizonbucketsul">
               <li v-for="bucket in buckets" :key="bucket">
-                <a class="dropdown-item" href="#" @click.prevent="horizonbuckets = bucket">{{ t(bucket) }}</a>
+                <a
+                  class="dropdown-item"
+                  href="#"
+                  @click.prevent="horizonbuckets = bucket"
+                  >{{ t(bucket) }}</a
+                >
               </li>
             </ul>
           </div>
@@ -48,7 +76,12 @@
             v-model="horizonstart"
           />
           &nbsp;{{ t('till') }}&nbsp;
-          <input name="horizonend" type="date" class="form-control w-auto d-inline" v-model="horizonend" />
+          <input
+            name="horizonend"
+            type="date"
+            class="form-control w-auto d-inline"
+            v-model="horizonend"
+          />
         </div>
       </div>
 
@@ -94,9 +127,30 @@
               {{ unitLabel }}
             </button>
             <ul class="dropdown-menu" id="horizonunitul" style="top: auto">
-              <li><a class="dropdown-item" href="#" @click.prevent="horizonunit = 'day'">{{ t('days') }}</a></li>
-              <li><a class="dropdown-item" href="#" @click.prevent="horizonunit = 'week'">{{ t('weeks') }}</a></li>
-              <li><a class="dropdown-item" href="#" @click.prevent="horizonunit = 'month'">{{ t('months') }}</a></li>
+              <li>
+                <a
+                  class="dropdown-item"
+                  href="#"
+                  @click.prevent="horizonunit = 'day'"
+                  >{{ t('days') }}</a
+                >
+              </li>
+              <li>
+                <a
+                  class="dropdown-item"
+                  href="#"
+                  @click.prevent="horizonunit = 'week'"
+                  >{{ t('weeks') }}</a
+                >
+              </li>
+              <li>
+                <a
+                  class="dropdown-item"
+                  href="#"
+                  @click.prevent="horizonunit = 'month'"
+                  >{{ t('months') }}</a
+                >
+              </li>
             </ul>
           </div>
           &nbsp;{{ t('after current date') }}
@@ -107,67 +161,69 @@
       <button type="button" class="btn btn-secondary" @click="close">
         {{ capfirst(t('Cancel')) }}
       </button>
-      <button type="button" class="btn btn-primary" @click="ok">{{ t('OK') }}</button>
+      <button type="button" class="btn btn-primary" @click="ok">
+        {{ t('OK') }}
+      </button>
     </template>
   </InfoDialog>
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
-import { storeToRefs } from 'pinia'
-import { useSpaStore } from '../stores/spaStore'
-import { t, capfirst } from '../i18n'
-import InfoDialog from '@common/components/InfoDialog.vue'
+import { ref, computed, watch } from 'vue';
+import { storeToRefs } from 'pinia';
+import { useSpaStore } from '../stores/spaStore';
+import { t, capfirst } from '../i18n';
+import InfoDialog from '@common/components/InfoDialog.vue';
 
-const store = useSpaStore()
-const { horizon } = storeToRefs(store)
+const store = useSpaStore();
+const { horizon } = storeToRefs(store);
 
 const visible = computed({
   get: () => store.timeBucketsVisible,
   set: (value) => {
-    if (value) store.showTimeBuckets()
-    else store.hideTimeBuckets()
+    if (value) store.showTimeBuckets();
+    else store.hideTimeBuckets();
   },
-})
+});
 
-const buckets = computed(() => horizon.value.buckets || [])
-const horizonbuckets = ref(horizon.value.user.horizonbuckets || '')
-const horizonstart = ref(horizon.value.user.horizonstart || '')
-const horizonend = ref(horizon.value.user.horizonend || '')
-const horizontype = ref(!!horizon.value.user.horizontype)
-const horizonbefore = ref(horizon.value.user.horizonbefore || 0)
-const horizonlength = ref(horizon.value.user.horizonlength || 12)
-const horizonunit = ref(horizon.value.user.horizonunit || 'day')
+const buckets = computed(() => horizon.value.buckets || []);
+const horizonbuckets = ref(horizon.value.user.horizonbuckets || '');
+const horizonstart = ref(horizon.value.user.horizonstart || '');
+const horizonend = ref(horizon.value.user.horizonend || '');
+const horizontype = ref(!!horizon.value.user.horizontype);
+const horizonbefore = ref(horizon.value.user.horizonbefore || 0);
+const horizonlength = ref(horizon.value.user.horizonlength || 12);
+const horizonunit = ref(horizon.value.user.horizonunit || 'day');
 
 const unitLabel = computed(() => {
-  if (horizonunit.value === 'week') return t('weeks')
-  if (horizonunit.value === 'month') return t('months')
-  return t('days')
-})
+  if (horizonunit.value === 'week') return t('weeks');
+  if (horizonunit.value === 'month') return t('months');
+  return t('days');
+});
 
 // Reopening after a cancelled edit has to start from the persisted values,
 // not from whatever was typed last time.
 function syncFromStore() {
-  const u = store.horizon.user || {}
-  horizonbuckets.value = u.horizonbuckets || ''
-  horizonstart.value = u.horizonstart || ''
-  horizonend.value = u.horizonend || ''
-  horizontype.value = !!u.horizontype
-  horizonbefore.value = u.horizonbefore ?? 0
-  horizonlength.value = u.horizonlength ?? 12
-  horizonunit.value = u.horizonunit || 'day'
+  const u = store.horizon.user || {};
+  horizonbuckets.value = u.horizonbuckets || '';
+  horizonstart.value = u.horizonstart || '';
+  horizonend.value = u.horizonend || '';
+  horizontype.value = !!u.horizontype;
+  horizonbefore.value = u.horizonbefore ?? 0;
+  horizonlength.value = u.horizonlength ?? 12;
+  horizonunit.value = u.horizonunit || 'day';
 }
 
 watch(visible, (value) => {
-  if (value) syncFromStore()
-})
+  if (value) syncFromStore();
+});
 
 watch(
   () => horizon.value.user,
   () => {
-    if (visible.value) syncFromStore()
+    if (visible.value) syncFromStore();
   },
-)
+);
 
 function formValues() {
   return {
@@ -178,11 +234,11 @@ function formValues() {
     horizonbefore: String(horizonbefore.value ?? 0),
     horizonlength: String(horizonlength.value ?? 1),
     horizonunit: horizonunit.value || 'day',
-  }
+  };
 }
 
 function isUnchanged(values) {
-  const u = store.horizon.user || {}
+  const u = store.horizon.user || {};
   return (
     (values.horizonbuckets || '') === (u.horizonbuckets || '') &&
     (values.horizonstart || '') === (u.horizonstart || '') &&
@@ -191,26 +247,26 @@ function isUnchanged(values) {
     values.horizonbefore === String(u.horizonbefore ?? 0) &&
     values.horizonlength === String(u.horizonlength ?? 1) &&
     values.horizonunit === (u.horizonunit || 'day')
-  )
+  );
 }
 
 function close() {
-  store.hideTimeBuckets()
+  store.hideTimeBuckets();
 }
 
 async function ok() {
-  const values = formValues()
+  const values = formValues();
   if (isUnchanged(values)) {
-    close()
-    return
+    close();
+    return;
   }
   try {
-    await store.saveHorizon(values)
+    await store.saveHorizon(values);
   } catch (error) {
-    console.error('Failed to save the time horizon', error)
-    return
+    console.error('Failed to save the time horizon', error);
+    return;
   }
-  close()
-  window.location.reload()
+  close();
+  window.location.reload();
 }
 </script>

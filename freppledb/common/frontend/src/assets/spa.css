@@ -5,6 +5,10 @@
  *
  * Keep this file for SPA-shell-only layout tweaks; report and widget
  * styling must come from the shared theme classes first.
+ *
+ * Per-app report styles live in each app's own source tree (e.g.
+ * freppledb/output/frontend/src/assets/pivot.css); the shell injects
+ * each loaded app's style.css next to its router.js entry (see below).
  */
 
 #workarea {

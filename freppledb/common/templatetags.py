@@ -641,52 +641,60 @@ register.tag("getMenu", getMenu)
 #
 # Tag to get a JSON string with all models and their child models
 #
+def get_model_dependencies():
+    r"""
+    Dict mapping each model to the models depending on it.
+    Shared by the getModelDependencies template tag and JSON API payloads.
+    """
+    res = {}
+    for a in apps.app_configs:
+        for i in apps.get_app_config(a).get_models():
+            deps = []
+            i_name = "%s.%s" % (i._meta.app_label, i._meta.model_name)
+            for f in i._meta.get_fields():
+                if (
+                    (f.one_to_many or f.one_to_one)
+                    and f.auto_created
+                    and not f.concrete
+                ):
+                    if f.related_model == i:
+                        continue
+                    j_name = "%s.%s" % (
+                        f.related_model._meta.app_label,
+                        f.related_model._meta.model_name,
+                    )
+                    # Some ugly (but unavoidable...) hard-codes related to the proxy models
+                    if j_name == "input.operationplan":
+                        if i_name in (
+                            "input.supplier",
+                            "item.itemsupplier",
+                            "input.location",
+                            "input.item",
+                        ):
+                            deps.append("input.purchaseorder")
+                        if i_name in ("input.itemdistribution", "input.location"):
+                            deps.append("input.distributionorder")
+                        if i_name in ("input.operation", "input.location"):
+                            deps.append("input.manufacturingorder")
+                        if i_name in ("input.demand"):
+                            deps.append("input.deliveryorder")
+                    elif not j_name in (
+                        "input.purchaseorder",
+                        "input.manufacturingorder",
+                        "input.distributionorder",
+                    ):
+                        deps.append(j_name)
+            res[i_name] = deps
+    return res
+
+
 class ModelDependenciesNode(Node):
     r"""
     A tag to return JSON string with all models and their dependencies
     """
 
     def render(self, context):
-        res = {}
-        for a in apps.app_configs:
-            for i in apps.get_app_config(a).get_models():
-                deps = []
-                i_name = "%s.%s" % (i._meta.app_label, i._meta.model_name)
-                for f in i._meta.get_fields():
-                    if (
-                        (f.one_to_many or f.one_to_one)
-                        and f.auto_created
-                        and not f.concrete
-                    ):
-                        if f.related_model == i:
-                            continue
-                        j_name = "%s.%s" % (
-                            f.related_model._meta.app_label,
-                            f.related_model._meta.model_name,
-                        )
-                        # Some ugly (but unavoidable...) hard-codes related to the proxy models
-                        if j_name == "input.operationplan":
-                            if i_name in (
-                                "input.supplier",
-                                "item.itemsupplier",
-                                "input.location",
-                                "input.item",
-                            ):
-                                deps.append("input.purchaseorder")
-                            if i_name in ("input.itemdistribution", "input.location"):
-                                deps.append("input.distributionorder")
-                            if i_name in ("input.operation", "input.location"):
-                                deps.append("input.manufacturingorder")
-                            if i_name in ("input.demand"):
-                                deps.append("input.deliveryorder")
-                        elif not j_name in (
-                            "input.purchaseorder",
-                            "input.manufacturingorder",
-                            "input.distributionorder",
-                        ):
-                            deps.append(j_name)
-                res[i_name] = deps
-        return json.dumps(res)
+        return json.dumps(get_model_dependencies())
 
     def __repr__(self):
         return "<getModelDependencies Node>"

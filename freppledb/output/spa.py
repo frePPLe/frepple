@@ -30,3 +30,10 @@ def context(request):
         horizon = {"timebuckets": [], "current_date": None, "report_startdate": None, "report_enddate": None, "date_style_with_hours": False}
     payload = {"app": "output", "preferences": preferences, "reports": reports, "horizon": horizon}
     return JsonResponse(payload)
+
+
+# SPA frontend descriptor for the output app.
+# Aggregated by freppledb.common.spa_views.get_spa_apps(); the shell loads
+# the entry dynamically, so common never names individual apps.
+SPA_ENTRY = "/static/output/spa/router.js"
+SPA_ORDER = 200

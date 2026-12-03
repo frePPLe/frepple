@@ -22,11 +22,13 @@
 #
 
 from importlib import import_module
+from functools import update_wrapper
 
 from django.conf import settings
 from django.contrib.admin.sites import AdminSite, AlreadyRegistered
 from django.contrib.admin.forms import AuthenticationForm
 from django.forms import ValidationError
+from django.http import HttpResponse
 from django.utils.translation import gettext_lazy as _
 
 
@@ -45,6 +47,59 @@ class freppleAuthenticationForm(AuthenticationForm):
 
 class freppleAdminSite(AdminSite):
     login_form = freppleAuthenticationForm
+
+    @staticmethod
+    def _is_embedded_request(request):
+        if request.GET.get("_embedded") == "1":
+            return True
+        # Iframe navigations inside the SPA shell should render embedded content.
+        return request.headers.get("Sec-Fetch-Dest") == "iframe"
+
+    @staticmethod
+    def _wants_spa_shell(request):
+        if request.method not in ("GET", "HEAD"):
+            return False
+        if request.GET.get("_server") == "1" or request.GET.get("_embedded") == "1":
+            return False
+        if request.headers.get("x-requested-with") == "XMLHttpRequest":
+            return False
+        accept = request.headers.get("Accept", "")
+        if accept and "text/html" not in accept and "*/*" not in accept:
+            return False
+        # Let iframe navigations get embedded content, not a shell-in-shell.
+        if request.headers.get("Sec-Fetch-Dest") == "iframe":
+            return False
+        return True
+
+    def each_context(self, request):
+        context = super().each_context(request)
+        context["is_embedded"] = getattr(request, "is_embedded", False) or self._is_embedded_request(request)
+        return context
+
+    def admin_view(self, view, cacheable=False):
+        inner = super().admin_view(view, cacheable=cacheable)
+
+        def wrapped(request, *args, **kwargs):
+            request.is_embedded = self._is_embedded_request(request)
+            if self._wants_spa_shell(request):
+                if request.user.is_authenticated and request.user.is_staff:
+                    from freppledb.common.spa_views import shell_view
+
+                    return shell_view(request)
+                # Let Django admin enforce auth/permissions and redirect to login.
+            response = inner(request, *args, **kwargs)
+            if getattr(request, "is_embedded", False) and isinstance(response, HttpResponse):
+                # Allow same-origin embedding inside the SPA shell.
+                response["X-Frame-Options"] = "SAMEORIGIN"
+                csp = response.get("Content-Security-Policy")
+                if csp and "frame-ancestors" in csp and "frame-ancestors 'self'" not in csp:
+                    # Keep existing CSP; don't loosen broadly. SPA shell is same-origin.
+                    pass
+                response.xframe_options_exempt = False
+            return response
+
+        wrapped.admin_site = self
+        return update_wrapper(wrapped, view)
 
     def register(self, model_or_iterable, admin_class=None, force=False, **options):
         try:

@@ -101,3 +101,109 @@ class SpaPreferencesTest(TestCase):
         self.assertEqual(response.status_code, 200)
         stored = self.user.getPreference(REPORT_KEY, database=DEFAULT_DB_ALIAS)
         self.assertEqual(stored["sidx"], "description")
+
+
+class SpaMyPreferencesTest(TestCase):
+    """The contract of the SPA preferences screen endpoint."""
+
+    fixtures = ["manufacturing_demo"]
+
+    def setUp(self):
+        if not User.objects.using(DEFAULT_DB_ALIAS).filter(username="admin").exists():
+            User.objects.create_superuser("admin", "your@company.com", "admin")
+        self.assertTrue(self.client.login(username="admin", password="admin"))
+        self.user = User.objects.using(DEFAULT_DB_ALIAS).get(username="admin")
+        self._pagesize = self.user.pagesize
+        self._language = self.user.language
+        self._theme = self.user.theme
+
+    def tearDown(self):
+        self.user.pagesize = self._pagesize
+        self.user.language = self._language
+        self.user.theme = self._theme
+        self.user.save()
+
+    def test_preferences_page_serves_the_shell(self):
+        response = self.client.get("/preferences/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("window.__SPA__", response.content.decode())
+
+    def test_preferences_document(self):
+        response = self.client.get("/spa/api/preferences/")
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertIn("user", data)
+        self.assertIn("languages", data)
+        self.assertIn("themes", data)
+        self.assertEqual(data["user"]["username"], "admin")
+
+    def test_preferences_partial_update_applies_without_reload(self):
+        response = self.client.post(
+            "/spa/api/preferences/",
+            data=json.dumps({"pagesize": 200}),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["user"]["pagesize"], 200)
+        self.assertIn("pagesize", data["changed"])
+        self.user.refresh_from_db(using=DEFAULT_DB_ALIAS)
+        self.assertEqual(self.user.pagesize, 200)
+
+    def test_preferences_rejects_invalid_values(self):
+        response = self.client.post(
+            "/spa/api/preferences/",
+            data=json.dumps({"pagesize": 5}),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("pagesize", response.json()["errors"])
+        response = self.client.post(
+            "/spa/api/preferences/",
+            data=json.dumps({"theme": "no-such-theme"}),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("theme", response.json()["errors"])
+
+    def test_preferences_requires_a_login(self):
+        self.client.logout()
+        response = self.client.get("/spa/api/preferences/")
+        self.assertEqual(response.status_code, 302)
+
+
+class SpaCatalogTest(TestCase):
+    """The JavaScript catalog carries translations for SPA strings.
+
+    The Vue frontends translate through the global catalog at /data/jsi18n/
+    (the djangojs domain). Their t() calls are invisible to makemessages,
+    so this pins the extraction pipeline: if a label is missing here it
+    stays English in every language.
+    """
+
+    fixtures = ["manufacturing_demo"]
+
+    def setUp(self):
+        if not User.objects.using(DEFAULT_DB_ALIAS).filter(username="admin").exists():
+            User.objects.create_superuser("admin", "your@company.com", "admin")
+        self.assertTrue(self.client.login(username="admin", password="admin"))
+        self.user = User.objects.using(DEFAULT_DB_ALIAS).get(username="admin")
+        self._language = self.user.language
+
+    def tearDown(self):
+        self.user.language = self._language
+        self.user.save()
+
+    def test_catalog_translates_spa_preferences_labels(self):
+        self.user.language = "fr"
+        self.user.save()
+        response = self.client.get("/data/jsi18n/")
+        self.assertEqual(response.status_code, 200)
+        body = response.content.decode()
+        # msgid used by PreferencesView.vue ...
+        self.assertIn('"My preferences"', body)
+        # ... shipped with its French translation (raw or \u-escaped).
+        self.assertTrue(
+            "Mes préférences" in body or "Mes pr\\u00e9f\\u00e9rences" in body,
+            "the SPA label is missing its French translation",
+        )

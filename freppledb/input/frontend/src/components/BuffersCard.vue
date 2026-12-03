@@ -1,25 +1,25 @@
-/*
- * Copyright (C) 2025 by frePPLe bv
- *
- * Permission is hereby granted, free of charge, to any person obtaining
- * a copy of this software and associated documentation files (the
- * "Software"), to deal in the Software without restriction, including
- * without limitation the rights to use, copy, modify, merge, publish,
- * distribute, sublicense, and/or sell copies of the Software, and to
- * permit persons to whom the Software is furnished to do so, subject to
- * the following conditions:
- *
- * The above copyright notice and this permission notice shall be
- * included in all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
- * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
- * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
- * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
- */
+<!--
+  Copyright (C) 2025 by frePPLe bv
+
+  Permission is hereby granted, free of charge, to any person obtaining
+  a copy of this software and associated documentation files (the
+  "Software"), to deal in the Software without restriction, including
+  without limitation the rights to use, copy, modify, merge, publish,
+  distribute, sublicense, and/or sell copies of the Software, and to
+  permit persons to whom the Software is furnished to do so, subject to
+  the following conditions:
+
+  The above copyright notice and this permission notice shall be
+  included in all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+  EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+  MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+  NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+  LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+  OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+  WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
+-->
 
 <script setup lang="js">
 import { computed } from 'vue';
@@ -48,7 +48,9 @@ const isCollapsed = computed(() => props.widget[1]?.collapsed ?? false);
 const handleToggle = () => {
   if (props.widget?.[0]) {
     document.getElementById('app').dispatchEvent(
-      new CustomEvent('widget-toggle', { detail: { widget: props.widget[0], state: !isCollapsed.value } })
+      new CustomEvent('widget-toggle', {
+        detail: { widget: props.widget[0], state: !isCollapsed.value },
+      })
     );
   }
 };
@@ -154,109 +156,137 @@ function enableSaveUndoButtons() {
     <div
       id="widget_bufferspanel"
       class="card-body collapse"
-      :class="{ 'show': !isCollapsed }"
-      style="max-height: 50vh; overflow-y: auto; overflow-x: hidden;"
+      :class="{ show: !isCollapsed }"
+      style="max-height: 50vh; overflow-y: auto; overflow-x: hidden"
     >
-      <table class="table table-sm table-hover table-borderless" style="table-layout: auto; width: 100%;">
+      <table
+        class="table table-sm table-hover table-borderless"
+        style="table-layout: auto; width: 100%"
+      >
         <thead>
-        <tr v-if="store.operationplan.type === 'DO'">
-          <th style="width: 100%; max-width: 0; overflow: hidden; text-overflow: ellipsis"><b class="text-capitalize">{{ ttt('item') }}</b></th>
-          <th class="w-auto text-center px-3"><b class="text-capitalize text-center">{{ ttt('location') }}</b></th>
-          <th class="w-auto text-center px-3"><b class="text-capitalize text-center">{{ ttt('quantity') }}</b></th>
-          <th class="w-auto text-center px-3"><b class="text-capitalize text-center">{{ ttt('onhand') }}</b></th>
-          <th class="w-auto text-center px-3"><b class="text-capitalize text-center">{{ ttt('date') }}</b></th>
-        </tr>
-        <tr v-else>
-          <th style="width: 100%; max-width: 0; overflow: hidden; text-overflow: ellipsis"><b class="text-capitalize">{{ ttt('item') }}</b></th>
-          <th class="w-auto text-center px-3"><b class="text-capitalize">{{ ttt('quantity') }}</b></th>
-          <th class="w-auto text-center px-3"><b class="text-capitalize">{{ ttt('onhand') }}</b></th>
-          <th class="w-auto text-center px-3"><b class="text-capitalize">{{ ttt('date') }}</b></th>
-        </tr>
+          <tr v-if="store.operationplan.type === 'DO'">
+            <th style="width: 100%; max-width: 0; overflow: hidden; text-overflow: ellipsis">
+              <b class="text-capitalize">{{ ttt('item') }}</b>
+            </th>
+            <th class="w-auto text-center px-3">
+              <b class="text-capitalize text-center">{{ ttt('location') }}</b>
+            </th>
+            <th class="w-auto text-center px-3">
+              <b class="text-capitalize text-center">{{ ttt('quantity') }}</b>
+            </th>
+            <th class="w-auto text-center px-3">
+              <b class="text-capitalize text-center">{{ ttt('onhand') }}</b>
+            </th>
+            <th class="w-auto text-center px-3">
+              <b class="text-capitalize text-center">{{ ttt('date') }}</b>
+            </th>
+          </tr>
+          <tr v-else>
+            <th style="width: 100%; max-width: 0; overflow: hidden; text-overflow: ellipsis">
+              <b class="text-capitalize">{{ ttt('item') }}</b>
+            </th>
+            <th class="w-auto text-center px-3">
+              <b class="text-capitalize">{{ ttt('quantity') }}</b>
+            </th>
+            <th class="w-auto text-center px-3">
+              <b class="text-capitalize">{{ ttt('onhand') }}</b>
+            </th>
+            <th class="w-auto text-center px-3">
+              <b class="text-capitalize">{{ ttt('date') }}</b>
+            </th>
+          </tr>
         </thead>
         <tbody>
-        <tr v-if="!hasFlowplans">
-          <td colspan="5">{{ ttt('no movements') }}</td>
-        </tr>
+          <tr v-if="!hasFlowplans">
+            <td colspan="5">{{ ttt('no movements') }}</td>
+          </tr>
 
-        <tr
-          v-for="(flowplan, index) in flowplans"
-          :key="index"
-          :class="(index===0 && flowplan.quantity > 0) ? 'border-top' : ''"
-        >
-          <!-- Item column - with or without alternates -->
-          <td style="width: 100%; max-width: 0; overflow: hidden; text-overflow: ellipsis" v-if="!flowplan.alternates">
-            <div class="d-flex align-items-center">
-              <span
-                v-if="flowplan.buffer?.description"
-                v-tooltip="flowplan.buffer.description"
-                class="text-truncate"
-                style="min-width: 0; padding-right: 3px"
-              >
-                {{ flowplan.buffer?.item }}
-              </span>
-              <span
-                v-else
-                class="text-truncate"
-                style="min-width: 0; padding-right: 3px"
-                v-tooltip="flowplan.buffer?.item"
-              >
-                {{ flowplan.buffer?.item }}
-              </span>
-              <a
-                :href="`${urlPrefix}/detail/input/item/${adminEscape(flowplan.buffer?.item)}/`"
-                @click.stop
-                class="flex-shrink-0"
-              >
-                <span class="fa fa-caret-right"></span>
-              </a>
-            </div>
-          </td>
+          <tr
+            v-for="(flowplan, index) in flowplans"
+            :key="index"
+            :class="index === 0 && flowplan.quantity > 0 ? 'border-top' : ''"
+          >
+            <!-- Item column - with or without alternates -->
+            <td
+              style="width: 100%; max-width: 0; overflow: hidden; text-overflow: ellipsis"
+              v-if="!flowplan.alternates"
+            >
+              <div class="d-flex align-items-center">
+                <span
+                  v-if="flowplan.buffer?.description"
+                  v-tooltip="flowplan.buffer.description"
+                  class="text-truncate"
+                  style="min-width: 0; padding-right: 3px"
+                >
+                  {{ flowplan.buffer?.item }}
+                </span>
+                <span
+                  v-else
+                  class="text-truncate"
+                  style="min-width: 0; padding-right: 3px"
+                  v-tooltip="flowplan.buffer?.item"
+                >
+                  {{ flowplan.buffer?.item }}
+                </span>
+                <a
+                  :href="`${urlPrefix}/detail/input/item/${adminEscape(flowplan.buffer?.item)}/`"
+                  @click.stop
+                  class="flex-shrink-0"
+                >
+                  <span class="fa fa-caret-right"></span>
+                </a>
+              </div>
+            </td>
 
-          <td style="width: 100%; max-width: 0; overflow: hidden; text-overflow: ellipsis" v-else>
-            <div class="dropdown d-flex w-100">
-              <button
+            <td style="width: 100%; max-width: 0; overflow: hidden; text-overflow: ellipsis" v-else>
+              <div class="dropdown d-flex w-100">
+                <button
                   class="btn btn-primary text-capitalize"
                   data-bs-toggle="dropdown"
                   type="button"
                   style="min-width: 150px"
-              >
-                {{ flowplan.buffer?.item }}
-              </button>
-              <ul class="dropdown-menu">
-                <li>
-                  <a
+                >
+                  {{ flowplan.buffer?.item }}
+                </button>
+                <ul class="dropdown-menu">
+                  <li>
+                    <a
                       role="menuitem"
                       class="dropdown-item text-capitalize"
                       @click.prevent="selectAlternateItem(flowplan, flowplan.buffer?.item)"
-                  >
-                    {{ flowplan.buffer?.item }}
-                  </a>
-                </li>
-                <li v-for="(alternate, altIndex) in flowplan.alternates" :key="altIndex">
-                  <a
+                    >
+                      {{ flowplan.buffer?.item }}
+                    </a>
+                  </li>
+                  <li v-for="(alternate, altIndex) in flowplan.alternates" :key="altIndex">
+                    <a
                       role="menuitem"
                       class="dropdown-item text-capitalize"
                       @click.prevent="selectAlternateItem(flowplan, alternate)"
-                  >
-                    {{ alternate }}
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </td>
+                    >
+                      {{ alternate }}
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </td>
 
-          <!-- Location column -->
-          <td class="w-auto text-center px-3" v-if="store.operationplan.type === 'DO'">{{ flowplan.buffer?.location }}</td>
+            <!-- Location column -->
+            <td class="w-auto text-center px-3" v-if="store.operationplan.type === 'DO'">
+              {{ flowplan.buffer?.location }}
+            </td>
 
-          <!-- Quantity column -->
-          <td class="w-auto text-center px-3">{{ numberFormat(flowplan.quantity) }}</td>
+            <!-- Quantity column -->
+            <td class="w-auto text-center px-3">{{ numberFormat(flowplan.quantity) }}</td>
 
-          <!-- Onhand column -->
-          <td class="w-auto text-center px-3">{{ numberFormat(flowplan.onhand) }}</td>
+            <!-- Onhand column -->
+            <td class="w-auto text-center px-3">{{ numberFormat(flowplan.onhand) }}</td>
 
-          <!-- Date column -->
-          <td class="w-auto text-center px-3" style="white-space: nowrap">{{ dateTimeFormat(flowplan.date) }}</td>
-        </tr>
+            <!-- Date column -->
+            <td class="w-auto text-center px-3" style="white-space: nowrap">
+              {{ dateTimeFormat(flowplan.date) }}
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>

@@ -1,227 +1,291 @@
+<!--
+  Copyright (C) 2026 by frePPLe bv
+
+  Permission is hereby granted, free of charge, to any person obtaining
+  a copy of this software and associated documentation files (the
+  "Software"), to deal in the Software without restriction, including
+  without limitation the rights to use, copy, modify, merge, publish,
+  distribute, sublicense, and/or sell copies of the Software, and to
+  permit persons to whom the Software is furnished to do so, subject to
+  the following conditions:
+
+  The above copyright notice and this permission notice shall be
+  included in all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+  EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+  MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+  NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+  LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+  OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+  WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
+-->
+
+<!--
+  Slots available for override (each renders default content unless replaced):
+  - `save_undo_buttons`: Save/undo button group in the toolbar (shown when the report is editable and the user has change permission).
+  - `toolicons`: Report-specific toolbar buttons (e.g. export, custom actions).
+  - `toolicons-extra`: Additional toolbar buttons rendered after the standard set.
+  - `before-table`: Extra content rendered above the grid (e.g. calendar-detail graphs, add forms). Note the kebab-case name (after_table below uses snake_case).
+  - `after_table`: Extra content rendered below the grid.
+  Slot props: none are bound today; views forward `scope` empty for future use.
+-->
 <template>
   <div ref="rootEl">
-    <!-- Report title + filter bar -->
-    <div class="row mt-3">
-      <div class="col">
-        <h1 style="position: relative">
-          {{ title }}<small>
-            &nbsp;<span id="filterform" v-if="report.filterable">
-              <span id="curfilter"></span>
-              &nbsp;
-              <div class="input-group d-inline-flex w-auto">
-                <input
-                  id="addsearch"
-                  class="form-control ps-2 pe-2"
-                  :placeholder="t('Filter')"
-                  role="searchbox"
-                  type="text"
-                  size="15"
-                  @input="onFieldList"
-                  @keydown="onKeyDownSearch"
-                />
-                <button
-                  class="input-group-text"
-                  type="button"
-                  data-bs-placement="top"
-                  v-tooltip="t('Filter editor')"
-                  data-bs-offset="0,5"
-                  @click="showFilter"
-                >
-                  <i class="fa fa-filter"></i>
-                </button>
-                <span
-                  v-tooltip="capfirst(t('Bookmark your favorite report configurations'))"
-                  data-bs-placement="top"
-                  data-bs-offset="0,12"
-                  class="d-inline-flex"
-                ><span v-html="favoritesSnippet"></span></span>
-              </div>
-              <div
-                class="align-middle d-inline-flex"
-                data-bs-placement="top"
-                data-bs-offset="0,5"
-                v-tooltip="capfirst(t('clear filters'))"
-              >
-                <div><i id="resetfilter" @click="resetFilter" class="fa fa-times fs-6"></i></div>
-              </div>
-            </span>
-            &nbsp;&nbsp;<span id="curerror"></span>
-          </small>
-        </h1>
-      </div>
-      <div class="col-auto d-flex ms-auto">
-        <h1 v-if="help_url">
-          <a
-            class="ms-1"
-            :href="'/static/doc/' + help_url"
-            target="_blank"
+    <!-- Report title + tools + object tabs (shared detail header) -->
+    <DetailHeader :meta="meta">
+      <template #filter
+        >&nbsp;<span id="filterform" v-if="report.filterable">
+          <span id="curfilter"></span>
+          &nbsp;
+          <div class="input-group d-inline-flex w-auto">
+            <input
+              id="addsearch"
+              class="form-control ps-2 pe-2"
+              :placeholder="t('Filter')"
+              role="searchbox"
+              type="text"
+              size="15"
+              @input="onFieldList"
+              @keydown="onKeyDownSearch"
+            />
+            <button
+              class="input-group-text"
+              type="button"
+              data-bs-placement="top"
+              v-tooltip="t('Filter editor')"
+              data-bs-offset="0,5"
+              @click="showFilter"
+            >
+              <i class="fa fa-filter"></i>
+            </button>
+            <span
+              v-tooltip="
+                capfirst(t('Bookmark your favorite report configurations'))
+              "
+              data-bs-placement="top"
+              data-bs-offset="0,12"
+              class="d-inline-flex"
+              ><span v-html="favoritesSnippet"></span
+            ></span>
+          </div>
+          <div
+            class="align-middle d-inline-flex"
             data-bs-placement="top"
-            data-bs-offset="0,7"
-            v-tooltip="capfirst(t('help'))"
+            data-bs-offset="0,5"
+            v-tooltip="capfirst(t('clear filters'))"
           >
-            <span class="fa fa-question"></span>
-          </a>
-        </h1>
-      </div>
-    </div>
+            <div>
+              <i
+                id="resetfilter"
+                @click="resetFilter"
+                class="fa fa-times fs-6"
+              ></i>
+            </div>
+          </div>
+        </span>
+      </template>
+    </DetailHeader>
 
-    <!-- Save / Undo / Actions -->
+    <!-- Save / Undo / Actions (Django block save_undo_buttons) -->
     <div class="row">
       <div id="save_undo" class="col-auto">
-        <template v-if="!report.is_popup && report.editable && permissions.haschangeperm">
-      <span v-tooltip="capfirst(t('save changes'))" class="d-inline-block">
-        <button
-          class="btn btn-primary"
-          disabled
-          id="save"
-          @click="save"
-          v-html="capfirst(t('Save'))"
-        ></button>
-      </span>
-      <span v-tooltip="capfirst(t('undo changes'))" class="d-inline-block">
-        <button
-          class="btn btn-primary"
-          disabled
-          id="undo"
-          @click="undo"
-          v-html="capfirst(t('Undo'))"
-        ></button>
-      </span>
-      <template v-if="actions.length">
-            <template v-if="actions.length === 1">
-              <input type="hidden" name="actions" id="actions" :value="actions[0].name" />
-              <button class="btn btn-primary" disabled id="actions1" :name="actions[0].name">
-                {{ capfirst(actions[0].label) }}
-              </button>
-            </template>
-            <template v-else>
-              <input type="hidden" name="actions" id="actions" value="" />
-              <div class="dropdown d-inline">
+        <slot name="save_undo_buttons">
+          <template
+            v-if="
+              !report.is_popup && report.editable && permissions.haschangeperm
+            "
+          >
+            <span
+              v-tooltip="capfirst(t('save changes'))"
+              class="d-inline-block me-1"
+            >
+              <button
+                class="btn btn-primary"
+                disabled
+                id="save"
+                @click="save"
+                v-html="capfirst(t('Save'))"
+              ></button>
+            </span>
+            <span
+              v-tooltip="capfirst(t('undo changes'))"
+              class="d-inline-block me-1"
+            >
+              <button
+                class="btn btn-primary"
+                disabled
+                id="undo"
+                @click="undo"
+                v-html="capfirst(t('Undo'))"
+              ></button>
+            </span>
+            <template v-if="actions.length">
+              <template v-if="actions.length === 1">
+                <input
+                  type="hidden"
+                  name="actions"
+                  id="actions"
+                  :value="actions[0].name"
+                />
                 <button
+                  class="btn btn-primary me-1"
                   disabled
-                  class="d-inline w-auto dropdown-toggle form-control"
-                  type="button"
-                  name="actions1"
                   id="actions1"
-                  data-bs-toggle="dropdown"
-                  aria-expanded="false"
+                  :name="actions[0].name"
                 >
-                  <span>{{ capfirst(t('select action')) }}</span>
+                  {{ capfirst(actions[0].label) }}
                 </button>
-                <ul class="dropdown-menu" id="actionsul">
-                  <li v-for="a in actions" :key="a.name">
-                    <a class="dropdown-item" :name="a.name" @click.prevent="runAction(a.name)">{{ capfirst(a.label) }}</a>
-                  </li>
-                </ul>
-              </div>
+              </template>
+              <template v-else>
+                <input type="hidden" name="actions" id="actions" value="" />
+                <div class="dropdown d-inline">
+                  <button
+                    disabled
+                    class="d-inline w-auto dropdown-toggle form-control"
+                    type="button"
+                    name="actions1"
+                    id="actions1"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                  >
+                    <span>{{ capfirst(t('select action')) }}</span>
+                  </button>
+                  <ul class="dropdown-menu" id="actionsul">
+                    <li v-for="a in actions" :key="a.name">
+                      <a
+                        class="dropdown-item"
+                        :name="a.name"
+                        @click.prevent="runAction(a.name)"
+                        >{{ capfirst(a.label) }}</a
+                      >
+                    </li>
+                  </ul>
+                </div>
+              </template>
             </template>
           </template>
-        </template>
+        </slot>
       </div>
 
+      <!-- Tool icons (Django block actions). The defaults stay as fallback;
+           toolicons-extra appends report-specific buttons. -->
       <div id="toolicons" class="col-auto ms-auto ver-align-middle">
-        <button
-          v-if="permissions.hasaddperm"
-          class="btn btn-sm btn-primary"
-          @click="goAdd"
-          data-bs-placement="top"
-          v-tooltip="t('Create new object')"
-        >
-          <span class="fa fa-plus"></span>
-        </button>
-        <span v-tooltip="capfirst(t('Copy selected objects'))" class="d-inline-block">
+        <slot name="toolicons">
           <button
-            v-if="permissions.hasaddperm && !report.is_popup && report.canDuplicate"
-            class="btn btn-sm btn-primary"
-            disabled
-            id="copy_selected"
-            @click="showCopy"
+            v-if="permissions.hasaddperm"
+            class="btn btn-sm btn-primary me-1"
+            @click="goAdd"
             data-bs-placement="top"
+            v-tooltip="t('Create new object')"
           >
-            <span class="fa fa-copy"></span>
+            <span class="fa fa-plus"></span>
           </button>
-        </span>
-        <span v-tooltip="t('Update objects')" class="d-inline-block">
-          <button
-            v-if="permissions.haschangeperm && !report.is_popup"
-            class="btn btn-sm btn-primary"
-            id="edit_selected"
-            disabled
-            @click="showUpdate"
-            data-bs-placement="top"
+          <span
+            v-tooltip="capfirst(t('Copy selected objects'))"
+            class="d-inline-block"
           >
-            <span class="fa fa-edit"></span>
-          </button>
-        </span>
-        <span v-tooltip="capfirst(t('Delete selected objects'))" class="d-inline-block">
-          <button
-            v-if="permissions.hasdeleteperm && !report.is_popup"
-            class="btn btn-sm btn-primary"
-            id="delete_selected"
-            disabled
-            data-bs-placement="top"
-            @click="showDelete"
+            <button
+              v-if="
+                permissions.hasaddperm &&
+                !report.is_popup &&
+                report.canDuplicate
+              "
+              class="btn btn-sm btn-primary me-1"
+              disabled
+              id="copy_selected"
+              @click="showCopy"
+              data-bs-placement="top"
+            >
+              <span class="fa fa-copy"></span>
+            </button>
+          </span>
+          <span v-tooltip="t('Update objects')" class="d-inline-block">
+            <button
+              v-if="permissions.haschangeperm && !report.is_popup"
+              class="btn btn-sm btn-primary me-1"
+              id="edit_selected"
+              disabled
+              @click="showUpdate"
+              data-bs-placement="top"
+            >
+              <span class="fa fa-edit"></span>
+            </button>
+          </span>
+          <span
+            v-tooltip="capfirst(t('Delete selected objects'))"
+            class="d-inline-block"
           >
-            <span class="fa fa-minus"></span>
-          </button>
-        </span>
-        <button
-          v-if="report.hasTimeBuckets"
-          class="btn btn-sm btn-primary"
-          @click="showBucket"
-          data-bs-placement="top"
-          v-tooltip="capfirst(t('set time horizon'))"
-          id="bucketconfig"
-        >
-          <span class="fa fa-clock-o"></span>
-        </button>
-        <button
-          v-if="permissions.hasaddperm"
-          class="btn btn-sm d-none d-md-inline-block btn-primary"
-          id="csvimport"
-          data-bs-placement="top"
-          v-tooltip="capfirst(t('Import CSV or Excel file'))"
-          @click="importCsv"
-        >
-          <span class="fa fa-arrow-up"></span>
-        </button>
-        <button
-          class="btn btn-sm btn-primary"
-          @click="showExport"
-          data-bs-placement="top"
-          v-tooltip="capfirst(t('export as CSV or Excel file'))"
-        >
-          <span class="fa fa-arrow-down"></span>
-        </button>
-        <button
-          id="customize"
-          class="btn btn-sm btn-primary"
-          @click="showCustomize"
-          data-bs-placement="top"
-          v-tooltip="capfirst(t('customize'))"
-        >
-          <span class="fa fa-wrench"></span>
-        </button>
-        <template v-if="showTreeZoom">
+            <button
+              v-if="permissions.hasdeleteperm && !report.is_popup"
+              class="btn btn-sm btn-primary me-1"
+              id="delete_selected"
+              disabled
+              data-bs-placement="top"
+              @click="showDelete"
+            >
+              <span class="fa fa-minus"></span>
+            </button>
+          </span>
           <button
-            id="zoomin"
-            class="btn btn-sm btn-primary"
-            @click="zoomIn"
+            v-if="report.hasTimeBuckets"
+            class="btn btn-sm btn-primary me-1"
+            @click="showBucket"
             data-bs-placement="top"
-            v-tooltip="capfirst(t('zoom in'))"
+            v-tooltip="capfirst(t('set time horizon'))"
+            id="bucketconfig"
           >
-            <span class="fa fa-search-plus"></span>
+            <span class="fa fa-clock-o"></span>
           </button>
           <button
-            id="zoomout"
-            class="btn btn-sm btn-primary"
-            @click="zoomOut"
+            v-if="permissions.hasaddperm"
+            class="btn btn-sm d-none d-md-inline-block btn-primary me-1"
+            id="csvimport"
             data-bs-placement="top"
-            v-tooltip="capfirst(t('zoom out'))"
+            v-tooltip="capfirst(t('Import CSV or Excel file'))"
+            @click="importCsv"
           >
-            <span class="fa fa-search-minus"></span>
+            <span class="fa fa-arrow-up"></span>
           </button>
-        </template>
+          <button
+            class="btn btn-sm btn-primary me-1"
+            @click="showExport"
+            data-bs-placement="top"
+            v-tooltip="capfirst(t('export as CSV or Excel file'))"
+          >
+            <span class="fa fa-arrow-down"></span>
+          </button>
+          <button
+            id="customize"
+            class="btn btn-sm btn-primary me-1"
+            @click="showCustomize"
+            data-bs-placement="top"
+            v-tooltip="capfirst(t('customize'))"
+          >
+            <span class="fa fa-wrench"></span>
+          </button>
+          <template v-if="showTreeZoom">
+            <button
+              id="zoomin"
+              class="btn btn-sm btn-primary me-1"
+              @click="zoomIn"
+              data-bs-placement="top"
+              v-tooltip="capfirst(t('zoom in'))"
+            >
+              <span class="fa fa-search-plus"></span>
+            </button>
+            <button
+              id="zoomout"
+              class="btn btn-sm btn-primary me-1"
+              @click="zoomOut"
+              data-bs-placement="top"
+              v-tooltip="capfirst(t('zoom out'))"
+            >
+              <span class="fa fa-search-minus"></span>
+            </button>
+          </template>
+        </slot>
+        <slot name="toolicons-extra"></slot>
       </div>
     </div>
 
@@ -230,16 +294,30 @@
 
     <!-- Grid -->
     <div class="row" id="main-row" style="text-align: center">
-      <div id="content-main" class="col" style="min-height: 150px; margin-top: 0.7em; overflow: hidden">
-        <table id="grid" class="table table-striped" style="background-color: white"></table>
+      <div
+        id="content-main"
+        class="col"
+        style="min-height: 150px; margin-top: 0.7em; overflow: hidden"
+      >
+        <table
+          id="grid"
+          class="table table-striped"
+          style="background-color: white"
+        ></table>
         <div id="gridpager"></div>
       </div>
     </div>
+    <!-- Content below the table (Django block after_table) -->
+    <slot name="after_table"></slot>
     <div style="text-align: center">
       <span
         id="resize-handle"
         class="fa fa-bars handle"
-        :style="{ display: canResize ? 'inline-block' : 'none', touchAction: 'none', cursor: 'ns-resize' }"
+        :style="{
+          display: canResize ? 'inline-block' : 'none',
+          touchAction: 'none',
+          cursor: 'ns-resize',
+        }"
         @pointerdown="startResize"
       ></span>
     </div>
@@ -247,15 +325,29 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onBeforeUnmount, nextTick, ref } from 'vue'
-import { useSpaStore } from '../../stores/spaStore'
-import { hasTreeRenderer, createTreeRenderer } from '../../charts/tree/registry'
-import { hasGridRenderer, createGridRenderer } from '../../charts/grid/registry'
-import { publishPreferences } from '../../common/preferences'
-import d3 from '../../d3/client.js'
-import graph, { configureGraph } from '../../d3/graph.js'
-import { destroyRenderer, mountRenderer, updateRenderer } from '../../d3/lifecycle.js'
-import { t, capfirst } from '../../i18n'
+import {
+  computed,
+  inject,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+} from 'vue';
+import { useSpaStore } from '../../stores/spaStore';
+import {
+  FormatterCreatorKey,
+  TreeCreatorKey,
+} from '../../composables/reportProviders';
+import { publishPreferences } from '../../common/preferences';
+import d3 from '../../d3/client.js';
+import graph, { configureGraph } from '../../d3/graph.js';
+import {
+  destroyRenderer,
+  mountRenderer,
+  updateRenderer,
+} from '../../d3/lifecycle.js';
+import DetailHeader from './DetailHeader.vue';
+import { capfirst, t } from '../../i18n';
 
 const props = defineProps({
   meta: { type: Object, required: true },
@@ -264,40 +356,42 @@ const props = defineProps({
   // Optional callback invoked after a successful grid save (frepple.js
   // upload.save accepts an ok_callback).
   saveCallback: { type: Function, default: null },
-})
+});
 
-const emit = defineEmits(['row-selected', 'grid-ready'])
+const emit = defineEmits(['row-selected', 'grid-ready', 'grid-data']);
 
-const store = useSpaStore()
+const store = useSpaStore();
+// inject() only works during setup: resolve the creators here. They
+// are provided by the app-owned view (see reportProviders.js).
+const treeCreator = inject(TreeCreatorKey, null);
+const formatterCreator = inject(FormatterCreatorKey, null);
 // Component root owns chart DOM; tree renderers draw scoped to it instead
 // of document.getElementById('svggraph').
-const rootEl = ref(null)
+const rootEl = ref(null);
 
-const report = computed(() => props.meta.report || {})
-const preferences = computed(() => props.meta.preferences || {})
-const variableHeight = computed(() => report.value.variableheight !== false)
+const report = computed(() => props.meta.report || {});
+const preferences = computed(() => props.meta.preferences || {});
+const variableHeight = computed(() => report.value.variableheight !== false);
 const canResize = computed(
   () =>
     !!report.value.height &&
     (!variableHeight.value ||
       !preferences.value.details ||
       preferences.value.details === 'bottom'),
-)
-const permissions = computed(() => props.meta.permissions || {})
-const actions = computed(() => props.meta.actions || [])
-const title = computed(() => capfirst(props.meta.title || ''))
-const help_url = computed(() => props.meta.help_url)
+);
+const permissions = computed(() => props.meta.permissions || {});
+const actions = computed(() => props.meta.actions || []);
 
 const favoritesSnippet = computed(() => {
-  const favs = props.meta.favorites || {}
+  const favs = props.meta.favorites || {};
   const items = Object.keys(favs)
     .sort()
     .map(
       (fav) =>
         `<li><a class="dropdown-item" onclick="event.stopPropagation(); favorite.open(event)">${fav}` +
-        `<div style="float:right"><span class="fa fa-trash-o" onclick="favorite.remove(event)"></span></div></a></li>`
+        `<div style="float:right"><span class="fa fa-trash-o" onclick="favorite.remove(event)"></span></div></a></li>`,
     )
-    .join('')
+    .join('');
   return (
     `<ul class="dropdown-menu dropdown-menu-end" id="favoritelist">${items}` +
     `<li><a class="dropdown-item d-flex">` +
@@ -307,96 +401,116 @@ const favoritesSnippet = computed(() => {
     `<button class="input-group-text" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">` +
     `<div>` +
     `<i class="fa fa-star"></i></div></button>`
-  )
-})
+  );
+});
 
-let resizing = null
-let resizeObserver = null
-let onWindowResize = null
-const isResizing = ref(false)
-let resizeStartY = 0
-let resizeStartHeight = 0
-let resizeContentMain = null
-const treeRenderer = ref(null)
-const showTreeZoom = computed(() => !!(treeRenderer.value && treeRenderer.value.zoom))
+let resizeObserver = null;
+let onWindowResize = null;
+const isResizing = ref(false);
+let resizeStartY = 0;
+let resizeStartHeight = 0;
+let resizeContentMain = null;
+const treeRenderer = ref(null);
+const showTreeZoom = computed(
+  () => !!(treeRenderer.value && treeRenderer.value.zoom),
+);
 
 function dataUrl() {
-  const hasQuery = props.search && props.search.length > 0
-  return props.origin + (hasQuery ? props.search + '&format=json' : '?format=json')
+  const hasQuery = props.search && props.search.length > 0;
+  return (
+    props.origin + (hasQuery ? props.search + '&format=json' : '?format=json')
+  );
 }
 
 function buildColModel() {
-  const raw = props.meta.colmodel || ''
-  if (!raw.trim()) return []
+  const raw = props.meta.colmodel || '';
+  if (!raw.trim()) return [];
   // Trusted server-generated literal, exactly like base_site_grid.html.
-  // eslint-disable-next-line no-new-func
-  return new Function('return [' + raw + '];')()
+
+  return new Function('return [' + raw + '];')();
 }
 
 function installGlobals() {
-  window.reportkey = props.meta.reportkey
+  window.reportkey = props.meta.reportkey;
   configureGraph({
     timebuckets: props.meta.timebuckets || [],
     formatNumber: window.grid?.formatNumber,
-  })
-  publishPreferences(props.meta)
-  window.initialfilter = props.meta.filters || undefined
-  window.default_sort = props.meta.default_sort || ''
-  window.currency = ''
-  window.actions = {}
+  });
+  publishPreferences(props.meta);
+  window.initialfilter = props.meta.filters || undefined;
+  window.default_sort = props.meta.default_sort || '';
+  window.currency = '';
+  window.actions = {};
   for (const a of actions.value) {
     try {
-      window.actions[a.name] = new Function(a.function)
+      window.actions[a.name] = new Function(a.function);
     } catch (e) {
-      console.error('Invalid action function for', a.name, e)
+      console.error('Invalid action function for', a.name, e);
     }
   }
   // Time-axis globals used by gantt.header/gantt.zoom (frepple.js) and by the
   // pegging/path renderers. The legacy templates defined these inline.
   if (props.meta.report_startdate && props.meta.report_enddate) {
-    const parse = (v) => new Date(String(v).replace(' ', 'T'))
-    window.horizonstart = parse(props.meta.report_startdate)
-    window.horizonend = parse(props.meta.report_enddate)
-    window.viewstart = new Date(window.horizonstart.getTime())
-    window.viewend = new Date(window.horizonend.getTime())
+    const parse = (v) => new Date(String(v).replace(' ', 'T'));
+    window.horizonstart = parse(props.meta.report_startdate);
+    window.horizonend = parse(props.meta.report_enddate);
+    window.viewstart = new Date(window.horizonstart.getTime());
+    window.viewend = new Date(window.horizonend.getTime());
   }
-  // TreeGrid renderers (pegging, ...) install their cell formatters as globals
-  // BEFORE the colmodel is evaluated, since the colmodel references them by
-  // identifier (e.g. "formatter:ganttcell").
-  if (report.value.isTreeView && hasTreeRenderer(props.meta.report_type)) {
-    treeRenderer.value = createTreeRenderer(props.meta.report_type, {
+  // TreeGrid renderers (pegging, supply path) are provided by the
+  // app-owned view. They install their
+  // cell formatters as globals BEFORE the colmodel is evaluated, since
+  // the colmodel references them by identifier (e.g. "formatter:ganttcell").
+  if (report.value.isTreeView && typeof treeCreator === 'function') {
+    treeRenderer.value = treeCreator({
       prefix: store.prefix,
       t,
       d3,
       graph,
-    })
+    });
     if (treeRenderer.value && treeRenderer.value.globals) {
-      Object.assign(window, treeRenderer.value.globals)
+      Object.assign(window, treeRenderer.value.globals);
     }
   }
-  // Grid formatter renderers (problem/constraint) install their cell formatters
-  // as globals BEFORE the colmodel is evaluated, since the colmodel references
-  // them by identifier (e.g. "formatter:probfmt").
-  if (hasGridRenderer(props.meta.spa_renderer)) {
-    const gridRenderer = createGridRenderer(props.meta.spa_renderer, {
+  // Grid cell formatters are provided by the app-owned view. They
+  // install their globals BEFORE the
+  // colmodel is evaluated, since the colmodel references them by
+  // identifier (e.g. "formatter:probfmt").
+  if (typeof formatterCreator === 'function') {
+    const gridRenderer = formatterCreator({
       prefix: store.prefix,
       t,
-    })
+    });
     if (gridRenderer && gridRenderer.globals) {
-      Object.assign(window, gridRenderer.globals)
+      Object.assign(window, gridRenderer.globals);
     }
   }
 }
 
 function displayGrid() {
-  const $ = window.jQuery
-  const editable = report.value.editable && permissions.value.haschangeperm
-  const multiselect = report.value.editable && report.value.multiselect && !props.meta.is_popup && permissions.value.hasaddperm
+  const $ = window.jQuery;
+  const editable = report.value.editable && permissions.value.haschangeperm;
+  const multiselect =
+    report.value.editable &&
+    report.value.multiselect &&
+    !props.meta.is_popup &&
+    permissions.value.hasaddperm;
 
   const opts = {
     url: dataUrl(),
     datatype: 'json',
     jsonReader: { repeatitems: false },
+    loadBeforeSend: function (xhr) {
+      // Tell the backend which menu version we have, so it can push a
+      // fresh menu together with the data when we are stale.
+      try {
+        if (xhr && store.menuVersion != null) {
+          xhr.setRequestHeader('X-Menu-Version', String(store.menuVersion));
+        }
+      } catch {
+        /* ignore */
+      }
+    },
     colModel: buildColModel(),
     rowNum: props.meta.pagesize,
     rowList: [
@@ -422,8 +536,9 @@ function displayGrid() {
     page: props.meta.page,
     hidegrid: false,
     resizeStop: () => {
-      if (report.value.isTreeView && window.gantt && window.gantt.redraw) window.gantt.redraw()
-      window.grid.saveColumnConfiguration()
+      if (report.value.isTreeView && window.gantt && window.gantt.redraw)
+        window.gantt.redraw();
+      window.grid.saveColumnConfiguration();
     },
     scrollRows: true,
     onSortCol: () => window.grid.saveColumnConfiguration(),
@@ -444,134 +559,180 @@ function displayGrid() {
     gridComplete: function () {
       if (window.gridTooltipList && window.gridTooltipList.length) {
         for (const instance of window.gridTooltipList) {
-          if (instance && typeof instance.dispose === 'function') instance.dispose()
+          if (instance && typeof instance.dispose === 'function')
+            instance.dispose();
         }
       }
-      window.gridTooltipList = []
+      window.gridTooltipList = [];
       for (const elem of document.querySelectorAll('#grid td')) {
-        if (!elem.hasAttribute('data-bs-toggle') && elem.scrollWidth > elem.clientWidth) {
-          elem.setAttribute('data-bs-toggle', 'tooltip')
-          elem.setAttribute('data-bs-title', elem.textContent)
-          elem.setAttribute('data-bs-placement', 'left')
+        if (
+          !elem.hasAttribute('data-bs-toggle') &&
+          elem.scrollWidth > elem.clientWidth
+        ) {
+          elem.setAttribute('data-bs-toggle', 'tooltip');
+          elem.setAttribute('data-bs-title', elem.textContent);
+          elem.setAttribute('data-bs-placement', 'left');
         }
       }
-      const triggers = document.querySelectorAll('#grid [data-bs-toggle="tooltip"]')
+      const triggers = document.querySelectorAll(
+        '#grid [data-bs-toggle="tooltip"]',
+      );
       window.gridTooltipList = [...triggers].map(
         (el) =>
           new window.bootstrap.Tooltip(el, {
             container: 'body',
             trigger: 'hover',
-            delay: el.hasAttribute('data-bs-delay') ? JSON.parse(el.getAttribute('data-bs-delay')) : { show: 500, hide: 1000 },
-          })
-      )
+            delay: el.hasAttribute('data-bs-delay')
+              ? JSON.parse(el.getAttribute('data-bs-delay'))
+              : {
+                  show: 500,
+                  hide: 1000,
+                },
+          }),
+      );
     },
     loadError: function (xhr) {
       if (xhr.status === 401) {
-        window.location.reload()
-        return
+        window.location.reload();
+        return;
       }
       if (xhr.status === 200) {
-        $('#curerror').html(t('Warning: no data found'))
-        $('#grid').clearGridData()
+        $('#curerror').html(t('Warning: no data found'));
+        $('#grid').clearGridData();
       } else {
-        $('#curerror').html(t('Error') + ':&nbsp;' + xhr.status + '&nbsp;' + xhr.statusText)
+        $('#curerror').html(
+          t('Error') + ':&nbsp;' + xhr.status + '&nbsp;' + xhr.statusText,
+        );
       }
     },
     loadComplete: function (data) {
       // Refresh cached meta/preferences from the data response so the store
       // stays in sync with the backend without separate API calls.
       try {
-        if (data && data.meta) store.setReportMeta(props.origin, data.meta)
-      } catch (e) { /* ignore */ }
+        if (data && data.meta)
+          store.setReportMeta(props.origin + props.search, data.meta);
+      } catch {
+        /* ignore */
+      }
       try {
         if (data && data.preferences) {
-          store.preferences = { ...(store.preferences || {}), [props.meta.reportkey]: data.preferences }
-          publishPreferences({ preferences: data.preferences, favorites: (data.preferences.favorites || {}) })
+          store.preferences = {
+            ...(store.preferences || {}),
+            [props.meta.reportkey]: data.preferences,
+          };
+          publishPreferences({
+            preferences: data.preferences,
+            favorites: data.preferences.favorites || {},
+          });
         }
-      } catch (e) { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
+      // Same mechanism as preferences: a data response can carry a fresher
+      // navigation menu (e.g. after a planning run created new data).
+      try {
+        if (store.syncMenu) store.syncMenu(data);
+      } catch {
+        /* ignore */
+      }
       if (props.meta.message_when_empty) {
-        $('#grid_empty_message').remove()
-        if (data.records === 0 && $(this).getGridParam('postData').filters === undefined) {
+        $('#grid_empty_message').remove();
+        if (
+          data.records === 0 &&
+          $(this).getGridParam('postData').filters === undefined
+        ) {
           $(this)
             .parent()
             .append(
-              `<div id="grid_empty_message" style="text-align:center; margin-top:5em">${props.meta.message_when_empty}</div>`
-            )
+              `<div id="grid_empty_message" style="text-align:center; margin-top:5em">${props.meta.message_when_empty}</div>`,
+            );
         }
       }
-      $('#curerror').html('')
+      $('#curerror').html('');
       // The tree renderer scopes to the template ref mounted in onMounted().
-      if (treeRenderer.value) updateRenderer(treeRenderer.value, data)
-      window.upload.restoreSelection()
+      if (treeRenderer.value) updateRenderer(treeRenderer.value, data);
+      window.upload.restoreSelection();
+      // Notify embedders of each grid load (e.g. to track background tasks).
+      emit('grid-data', data || null);
     },
     customSortOperations: {
       win: {
         operand: 'within',
         text: 'within days',
         filter: (options) => {
-          const v = options.item[options.cmName]
-          return v === undefined || v === null || v === ''
+          const v = options.item[options.cmName];
+          return v === undefined || v === null || v === '';
         },
       },
       ico: {
         operand: 'is child of',
         text: 'is child of',
         filter: (options) => {
-          const v = options.item[options.cmName]
-          return v === undefined || v === null || v === ''
+          const v = options.item[options.cmName];
+          return v === undefined || v === null || v === '';
         },
       },
       isnull: {
         operand: 'is null',
         text: 'is null',
         filter: (options) => {
-          const v = options.item[options.cmName]
-          return v === undefined || v === null || v === ''
+          const v = options.item[options.cmName];
+          return v === undefined || v === null || v === '';
         },
       },
     },
     height:
-      report.value.height && (!variableHeight.value || !preferences.value.details || preferences.value.details === 'bottom')
-        ? (preferences.value.height ? Math.max(150, preferences.value.height) : report.value.height)
-        : Math.max(150, $(window).height() - $('#grid').offset().top - (report.value.heightmargin || 85)),
-  }
+      report.value.height &&
+      (!variableHeight.value ||
+        !preferences.value.details ||
+        preferences.value.details === 'bottom')
+        ? preferences.value.height
+          ? Math.max(150, preferences.value.height)
+          : report.value.height
+        : Math.max(
+            150,
+            $(window).height() -
+              $('#grid').offset().top -
+              (report.value.heightmargin || 85),
+          ),
+  };
 
   if (props.meta.is_popup) {
-    opts.onSelectRow = window.grid.setSelectedRow
+    opts.onSelectRow = window.grid.setSelectedRow;
   } else if (editable) {
-    opts.cellEdit = true
-    opts.cellsubmit = 'clientArray'
-    opts.editurl = props.origin
-    opts.afterEditCell = window.grid.afterEditCell
-    opts.beforeSaveCell = window.upload.select
+    opts.cellEdit = true;
+    opts.cellsubmit = 'clientArray';
+    opts.editurl = props.origin;
+    opts.afterEditCell = window.grid.afterEditCell;
+    opts.beforeSaveCell = window.upload.select;
   } else {
-    opts.onSelectRow = null
-    opts.singleSelectClickMode = 'toggle'
-    opts.multiselect = false
+    opts.onSelectRow = null;
+    opts.singleSelectClickMode = 'toggle';
+    opts.multiselect = false;
   }
 
   if (multiselect) {
-    opts.multiselect = true
-    opts.multiboxonly = false
-    opts.noCellSelection = true
+    opts.multiselect = true;
+    opts.multiboxonly = false;
+    opts.noCellSelection = true;
     opts.onSelectRow = function () {
-      const selection = $(this).jqGrid('getGridParam', 'selarrrow').slice()
-      window.grid.markSelectedRow(selection.length)
-      emit('row-selected', selection)
-    }
+      const selection = $(this).jqGrid('getGridParam', 'selarrrow').slice();
+      window.grid.markSelectedRow(selection.length);
+      emit('row-selected', selection);
+    };
     opts.onSelectAll = function (rowids, status) {
-      emit('row-selected', status ? rowids || [] : [])
-    }
+      emit('row-selected', status ? rowids || [] : []);
+    };
     opts.formatCell = function (rowid, cellname, value, iRow, iCol) {
-      window.editrow = iRow
-      window.editcol = iCol
-      return value
-    }
-    opts.beforeSelectRow = selectionBefore
+      window.editrow = iRow;
+      window.editcol = iCol;
+      return value;
+    };
+    opts.beforeSelectRow = selectionBefore;
   }
 
   if (props.meta.filters) {
-    opts.postData = { filters: JSON.stringify(props.meta.filters) }
+    opts.postData = { filters: JSON.stringify(props.meta.filters) };
   }
 
   if (report.value.isTreeView) {
@@ -594,233 +755,267 @@ function displayGrid() {
       },
       ExpandColClick: true,
       shrinkToFit: true,
-    })
+    });
   }
 
-  $('#grid').jqGrid(opts)
+  $('#grid').jqGrid(opts);
 
-  if (report.value.frozenColumns > 0) $('#grid').jqGrid('setFrozenColumns')
+  if (report.value.frozenColumns > 0) $('#grid').jqGrid('setFrozenColumns');
   if (report.value.multiselect && !props.meta.is_popup) {
-    $('#cb_grid.cbox').click(window.grid.markAllRows)
+    $('#cb_grid.cbox').click(window.grid.markAllRows);
   }
-  if (editable) $('th').bindFirst('click', window.upload.validateSort)
+  if (editable) $('th').bindFirst('click', window.upload.validateSort);
 
-  const curfilter = $('#curfilter')
-  window.grid.getFilterGroup($('#grid'), window.initialfilter, true, curfilter)
+  const curfilter = $('#curfilter');
+  window.grid.getFilterGroup($('#grid'), window.initialfilter, true, curfilter);
 
   /* resizing is handled by the native #resize-handle below */
 }
 
 function selectionBefore(rowid, e) {
-  const $this = window.jQuery(this)
-  const rows = this.rows
-  const startId = $this.jqGrid('getGridParam', 'selrow')
+  const $this = window.jQuery(this);
+  const rows = this.rows;
+  const startId = $this.jqGrid('getGridParam', 'selrow');
   if (!e.shiftKey && !e.ctrlKey && !e.target.matches('[type="checkbox"]')) {
-    $this.jqGrid('resetSelection')
+    $this.jqGrid('resetSelection');
   }
-  if (!e.shiftKey || !startId) return true
-  const startRow = rows.namedItem(startId)
-  const endRow = rows.namedItem(rowid)
-  const selRowIds = $this.jqGrid('getGridParam', 'selarrrow')
-  const iStart = startRow.rowIndex
-  const iEnd = endRow.rowIndex
+  if (!e.shiftKey || !startId) return true;
+  const startRow = rows.namedItem(startId);
+  const endRow = rows.namedItem(rowid);
+  const selRowIds = $this.jqGrid('getGridParam', 'selarrrow');
+  const iStart = startRow.rowIndex;
+  const iEnd = endRow.rowIndex;
   for (let i = Math.min(iStart, iEnd); i <= Math.max(iStart, iEnd); i++) {
     if (i !== endRow.rowIndex) {
-      if (window.jQuery.inArray(rows[i].id, selRowIds) < 0) $this.jqGrid('setSelection', rows[i].id, false)
+      if (window.jQuery.inArray(rows[i].id, selRowIds) < 0)
+        $this.jqGrid('setSelection', rows[i].id, false);
     } else if (window.jQuery.inArray(rows[i].id, selRowIds) >= 0) {
-      $this.jqGrid('setSelection', rows[i].id, false)
+      $this.jqGrid('setSelection', rows[i].id, false);
     }
   }
-  return true
+  return true;
 }
 
 /* Toolbar handlers delegating to the shared frepple.js library. */
 function save() {
-  window.upload.save(props.saveCallback || undefined)
+  window.upload.save(props.saveCallback || undefined);
 }
+
 function undo() {
-  window.upload.undo()
+  window.upload.undo();
 }
+
 function runAction(name) {
-  window.jQuery('#actions').val(name)
-  window.jQuery('#actions1 span').text(name)
-  window.grid.runAction(name)
+  window.jQuery('#actions').val(name);
+  window.jQuery('#actions1 span').text(name);
+  window.grid.runAction(name);
 }
+
 function showCopy() {
-  window.grid.showCopy()
+  window.grid.showCopy();
 }
+
 function showUpdate() {
-  window.grid.showUpdate(props.origin)
+  window.grid.showUpdate(props.origin);
 }
+
 function showDelete() {
-  window.grid.showDelete(props.origin)
+  window.grid.showDelete(props.origin);
 }
+
 function showBucket() {
-  store.showTimeBuckets()
+  store.showTimeBuckets();
 }
+
 function showExport() {
-  window.grid.showExport(true, props.meta.scenario_permissions)
+  window.grid.showExport(true, props.meta.scenario_permissions);
 }
+
 function showCustomize() {
-  window.grid.showCustomize(false)
+  window.grid.showCustomize(false);
 }
+
 function zoomIn() {
-  if (window.gantt && window.gantt.zoom) window.gantt.zoom(0.5)
+  if (window.gantt && window.gantt.zoom) window.gantt.zoom(0.5);
 }
+
 function zoomOut() {
-  if (window.gantt && window.gantt.zoom) window.gantt.zoom(2.0)
+  if (window.gantt && window.gantt.zoom) window.gantt.zoom(2.0);
 }
+
 function importCsv() {
-  window.import_show('', undefined, true)
+  window.import_show('', undefined, true);
 }
+
 function resetFilter() {
-  window.grid.resetFilter()
+  window.grid.resetFilter();
 }
+
 function showFilter() {
-  window.grid.showFilter()
+  window.grid.showFilter();
 }
+
 function onFieldList(ev) {
-  window.grid.showFieldList(ev.target)
+  window.grid.showFieldList(ev.target);
 }
+
 function onKeyDownSearch(ev) {
-  window.grid.keyDownSearch(ev)
+  window.grid.keyDownSearch(ev);
 }
+
 function goAdd() {
-  const m = props.meta.model
-  if (!m) return
-  window.location.href = `${store.prefix}/data/${m.app_label}/${m.model_name}/add/`
+  const m = props.meta.model;
+  if (!m) return;
+  window.location.href = `${store.prefix}/data/${m.app_label}/${m.model_name}/add/`;
 }
 
 function setupResize() {
-  const $ = window.jQuery
-  const contentMain = document.getElementById('content-main')
-  if (!contentMain) return
+  const $ = window.jQuery;
+  const contentMain = document.getElementById('content-main');
+  if (!contentMain) return;
   resizeObserver = new ResizeObserver(() => {
-    $('#grid').setGridWidth($('#content-main').width())
-  })
-  resizeObserver.observe(contentMain)
+    $('#grid').setGridWidth($('#content-main').width());
+  });
+  resizeObserver.observe(contentMain);
   onWindowResize = () => {
-    let h = $(window).height() - $('#grid').offset().top - 63
-    if (h < 150) h = 150
-    $('#grid').setGridWidth($('#content-main').width())
-    if (!report.value.height) $('#grid').setGridHeight(h)
-  }
-  $(window).bind('resize', onWindowResize)
+    let h = $(window).height() - $('#grid').offset().top - 63;
+    if (h < 150) h = 150;
+    $('#grid').setGridWidth($('#content-main').width());
+    if (!report.value.height) $('#grid').setGridHeight(h);
+  };
+  $(window).bind('resize', onWindowResize);
 }
 
 function startResize(e) {
-  if (!canResize.value) return
-  isResizing.value = true
-  resizeStartY = e.clientY
-  resizeContentMain = document.getElementById('content-main')
-  resizeStartHeight = resizeContentMain ? resizeContentMain.getBoundingClientRect().height : 0
+  if (!canResize.value) return;
+  isResizing.value = true;
+  resizeStartY = e.clientY;
+  resizeContentMain = document.getElementById('content-main');
+  resizeStartHeight = resizeContentMain
+    ? resizeContentMain.getBoundingClientRect().height
+    : 0;
   try {
-    e.target.setPointerCapture(e.pointerId)
+    e.target.setPointerCapture(e.pointerId);
   } catch {
     /* ignore */
   }
 }
 
 function handleResizeMove(e) {
-  if (!isResizing.value || !resizeContentMain) return
-  const newHeight = Math.max(150, resizeStartHeight + (e.clientY - resizeStartY))
-  resizeContentMain.style.height = newHeight + 'px'
-  const $grid = window.jQuery?.('#grid')
-  if ($grid && typeof $grid.setGridHeight === 'function') $grid.setGridHeight(newHeight - 52)
+  if (!isResizing.value || !resizeContentMain) return;
+  const newHeight = Math.max(
+    150,
+    resizeStartHeight + (e.clientY - resizeStartY),
+  );
+  resizeContentMain.style.height = newHeight + 'px';
+  const $grid = window.jQuery?.('#grid');
+  if ($grid && typeof $grid.setGridHeight === 'function')
+    $grid.setGridHeight(newHeight - 52);
 }
 
 function handleResizeEnd() {
-  if (!isResizing.value) return
-  isResizing.value = false
-  resizeContentMain = null
+  if (!isResizing.value) return;
+  isResizing.value = false;
+  resizeContentMain = null;
   try {
-    window.grid?.saveColumnConfiguration?.()
+    window.grid?.saveColumnConfiguration?.();
   } catch {
     /* ignore */
   }
 }
 
 function setupDragUpload() {
-  if (!(permissions.value.hasaddperm)) return
-  if (typeof window.isDragnDropUploadCapable === 'function' && !window.isDragnDropUploadCapable()) return
-  const $ = window.jQuery
+  if (!permissions.value.hasaddperm) return;
+  if (
+    typeof window.isDragnDropUploadCapable === 'function' &&
+    !window.isDragnDropUploadCapable()
+  )
+    return;
+  const $ = window.jQuery;
   $('#content-main')
     .on('dragover', function (e) {
       if (e.originalEvent.dataTransfer.types) {
         for (const t of e.originalEvent.dataTransfer.types) {
           if (t === 'Files') {
-            $('#content-main').addClass('dropfile')
-            e.stopPropagation()
-            e.preventDefault()
+            $('#content-main').addClass('dropfile');
+            e.stopPropagation();
+            e.preventDefault();
           }
         }
       }
     })
     .on('dragleave', function (e) {
-      $('#content-main').removeClass('dropfile')
-      e.stopPropagation()
-      e.preventDefault()
+      $('#content-main').removeClass('dropfile');
+      e.stopPropagation();
+      e.preventDefault();
     })
     .on('drop', function (e) {
       if (e.originalEvent.dataTransfer.files.length > 0) {
-        window.import_show('', undefined, true, undefined, e.originalEvent.dataTransfer.files)
-        e.preventDefault()
+        window.import_show(
+          '',
+          undefined,
+          true,
+          undefined,
+          e.originalEvent.dataTransfer.files,
+        );
+        e.preventDefault();
       }
-    })
+    });
 }
 
 onMounted(async () => {
-  await nextTick()
-  installGlobals()
-  displayGrid()
+  await nextTick();
+  installGlobals();
+  displayGrid();
   if (treeRenderer.value && treeRenderer.value.init) {
-    treeRenderer.value.init()
+    treeRenderer.value.init();
   }
   // Bind the tree renderer to the component root; its data arrives through
   // loadComplete -> update().
   if (treeRenderer.value && rootEl.value) {
     try {
-      mountRenderer(treeRenderer.value, rootEl.value)
-    } catch (e) {
+      mountRenderer(treeRenderer.value, rootEl.value);
+    } catch {
       /* data arrives via loadComplete */
     }
   }
-  setupResize()
-  setupDragUpload()
-  window.addEventListener('pointermove', handleResizeMove)
-  window.addEventListener('pointerup', handleResizeEnd)
-  emit('grid-ready')
-})
+  setupResize();
+  setupDragUpload();
+  window.addEventListener('pointermove', handleResizeMove);
+  window.addEventListener('pointerup', handleResizeEnd);
+  emit('grid-ready');
+});
 
 onBeforeUnmount(() => {
-  const $ = window.jQuery
+  const $ = window.jQuery;
   if (window.gridTooltipList && window.gridTooltipList.length) {
     for (const instance of window.gridTooltipList) {
-      if (instance && typeof instance.dispose === 'function') instance.dispose()
+      if (instance && typeof instance.dispose === 'function')
+        instance.dispose();
     }
-    window.gridTooltipList = []
+    window.gridTooltipList = [];
   }
   try {
-    destroyRenderer(treeRenderer.value, rootEl.value)
-  } catch (e) {
+    destroyRenderer(treeRenderer.value, rootEl.value);
+  } catch {
     /* ignore */
   }
-  treeRenderer.value = null
+  treeRenderer.value = null;
   if (resizeObserver) {
-    resizeObserver.disconnect()
-    resizeObserver = null
+    resizeObserver.disconnect();
+    resizeObserver = null;
   }
-  window.removeEventListener('pointermove', handleResizeMove)
-  window.removeEventListener('pointerup', handleResizeEnd)
+  window.removeEventListener('pointermove', handleResizeMove);
+  window.removeEventListener('pointerup', handleResizeEnd);
   if (onWindowResize) {
-    $(window).unbind('resize', onWindowResize)
-    onWindowResize = null
+    $(window).unbind('resize', onWindowResize);
+    onWindowResize = null;
   }
   try {
-    if ($('#grid').data('jqGrid')) $('#grid').jqGrid('GridDestroy')
-  } catch (e) {
+    if ($('#grid').data('jqGrid')) $('#grid').jqGrid('GridDestroy');
+  } catch {
     /* ignore */
   }
-  window.reportkey = undefined
-})
+  window.reportkey = undefined;
+});
 </script>

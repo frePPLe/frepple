@@ -155,9 +155,138 @@ class VueSpaShellTest(VueSpaBaseTest):
         self.assertNotIn("/spa/", api.get_attribute("href"))
         self.assertTrue(api.get_attribute("href").endswith("/api/"))
 
+    def test_menu_syncs_after_completed_task(self):
+        """A completed data task bumps the menu version; the next navigation
+        syncs the shell menu with the data, no extra request, no reload."""
+        from datetime import datetime
+
+        from django.db import DEFAULT_DB_ALIAS
+
+        from freppledb.execute.models import Task
+
+        self.spa.boot("/")
+        before = self.page.evaluate(
+            """() => {
+                const el = document.getElementById('spa-app');
+                const pinia = el && el.__vue_app__
+                    && el.__vue_app__.config.globalProperties.$pinia;
+                const spa = pinia && pinia.state.value.spa;
+                return (spa && spa.menuVersion) || 0;
+            }"""
+        )
+        # A finished runplan is exactly what the engine leaves behind; it is
+        # committed to the shared test database, so the live server sees it
+        # through the version endpoint with no stubbing involved.
+        now = datetime.now()
+        Task.objects.using(DEFAULT_DB_ALIAS).create(
+            name="runplan", status="Done", submitted=now, finished=now
+        )
+        # Navigate to a grid: its data fetch carries the menu along.
+        self.spa.boot("/data/input/item/")
+        self.page.wait_for_function(
+            """(before) => {
+                const el = document.getElementById('spa-app');
+                const pinia = el && el.__vue_app__
+                    && el.__vue_app__.config.globalProperties.$pinia;
+                const spa = pinia && pinia.state.value.spa;
+                return !!spa && spa.menuVersion > before;
+            }""",
+            arg=before,
+            timeout=60000,
+        )
+        self.assertIn("/data/input/item/", self.page.url)
+
 
 class VueSpaExecuteTest(VueSpaBaseTest):
     """Phase 7c - execute screen: task grid plus launch-task commands."""
+
+    def test_empty_select_all_cascades_and_erase_state(self):
+        self.spa.boot("/execute/")
+        self.spa.wait_for_grid_init()
+        empty = self.page.locator("#commandlist [data-widget='empty']")
+        expect(empty).to_have_count(1)
+        empty.locator(".card-header").click()
+        erase = empty.locator("#erase")
+        expect(erase).to_be_visible(timeout=20000)
+        data_entities = empty.locator(".empty_entity[data-tables='data']")
+        expect(data_entities.first).to_be_checked()
+        expect(erase).to_be_enabled()
+        # Unchecking one entity unchecks its select-all, erase stays on.
+        data_entities.first.click()
+        expect(empty.locator(".empty_all[name='alldata']")).not_to_be_checked()
+        expect(erase).to_be_enabled()
+        # Select-all re-checks every entity in its group.
+        empty.locator(".empty_all[name='alldata']").click()
+        expect(data_entities.first).to_be_checked()
+        # Clearing every group disables the erase button.
+        for name in ("alldata", "alladmin", "allhistory"):
+            box = empty.locator(f".empty_all[name='{name}']")
+            if box.count() and box.is_checked():
+                box.click()
+        expect(erase).to_be_disabled()
+        # Re-checking one group re-enables it.
+        empty.locator(".empty_all[name='alldata']").click()
+        expect(erase).to_be_enabled()
+
+    def test_loaddata_dropdown_selects_dataset_and_launches(self):
+        from urllib.parse import parse_qs
+
+        self.spa.boot("/execute/")
+        self.spa.wait_for_grid_init()
+        loaddata = self.page.locator("#commandlist [data-widget='loaddata']")
+        expect(loaddata).to_have_count(1)
+        # The card starts collapsed; expand it like a user would.
+        loaddata.locator(".card-header").click()
+        entity = self.page.locator("#entity")
+        expect(entity).to_be_visible(timeout=20000)
+        entity.click()
+        option = self.page.locator(
+            "#entityul .dropdown-item", has_text="manufacturing_demo"
+        )
+        expect(option.first).to_be_visible()
+        option.first.click()
+        # Vue delegation (ReportManagerView pattern) updates the button label
+        # and the hidden input, replacing the legacy jQuery handler.
+        expect(entity).to_contain_text("manufacturing_demo")
+        self.assertEqual(
+            self.page.locator("#loaddatafile").input_value(), "manufacturing_demo"
+        )
+        # Clicking launch submits the same form POST as the Django page, but
+        # stays in the SPA: no navigation, the grid and cards refresh in
+        # place. Fulfill locally: the parity under test is the request
+        # contract, without running the real load (which would wipe the
+        # test database).
+        captured = {}
+
+        def fulfill(route):
+            request = route.request
+            captured["url"] = request.url
+            captured["method"] = request.method
+            try:
+                captured["data"] = request.post_data_buffer.decode("utf-8", "ignore")
+            except Exception:
+                captured["data"] = request.post_data or ""
+            route.fulfill(status=200, content_type="text/plain", body="OK")
+
+        self.page.route("**/execute/launch/loaddata/", fulfill)
+        try:
+            url_before = self.page.url
+            with self.page.expect_request("**/execute/launch/loaddata/"):
+                self.page.locator("#load").click()
+        finally:
+            self.page.unroute("**/execute/launch/loaddata/")
+        self.assertEqual(
+            self.page.url, url_before, "launch must not navigate away (SPA)"
+        )
+        self.assertTrue(
+            captured.get("url", "").endswith("/execute/launch/loaddata/"),
+            "launch must POST to the same URL as the Django page",
+        )
+        self.assertEqual(captured.get("method"), "POST")
+        data = captured.get("data", "")
+        self.assertIn('name="fixture"', data)
+        self.assertIn("manufacturing_demo", data)
+        self.assertIn("csrfmiddlewaretoken", data)
 
     def test_execute_renders_grid_and_commands(self):
         meta = self.meta("/execute/")
@@ -167,6 +296,10 @@ class VueSpaExecuteTest(VueSpaBaseTest):
         self.spa.wait_for_grid_init()
         self.assertIn("/execute/", self.page.url)
         # Launch-task cards come from /spa/api/execute/ and embed the forms.
+        # They load asynchronously after the grid, so wait for them.
+        expect(self.page.locator("#commandlist .card.widget").first).to_be_visible(
+            timeout=20000
+        )
         cards = self.page.locator("#commandlist .card.widget")
         self.assertGreater(cards.count(), 0)
         self.assertGreater(self.page.locator("#commandlist form").count(), 0)

@@ -44,6 +44,8 @@ import logging
 import math
 import operator
 import json
+
+from django.core.serializers.json import DjangoJSONEncoder
 import random
 import re
 from time import timezone, localtime, sleep
@@ -597,43 +599,26 @@ class EncodedCSVReader:
         return self
 
 
-# Pivot renderers implemented natively by the SPA.
-# KEEP IN SYNC with freppledb/common/frontend/src/charts/pivot/registry.js
-# (a test asserts the two lists match).
-SPA_PIVOT_RENDERERS = frozenset(
-    {
-        "buffer",
-        "resource",
-        "demand",
-        "demand_forecast",
-        "operation",
-        "purchase_order_summary",
-        "distribution_order_summary",
-        "forecast",
-    }
-)
-
-# Non-grid report types the SPA renders natively without a renderer registry
-# (e.g. "pegging", "path", "calendardetail"). Extended as screens are ported.
-SPA_NATIVE_REPORT_TYPES = frozenset({"pegging", "calendardetail", "path"})
+# Native SPA renderers, populated by per-app registration calls (each app
+# registers the renderer ids of the reports it owns; common itself starts
+# empty). The renderers themselves live in the owning app's frontend tree
+# and are wired via each app router's factory props (the routes are the
+# registry); these sets are the backend's declaration of which ids render
+# natively (used by GridReport.spa_report_type/is_spa_native).
+SPA_PIVOT_RENDERERS = set()
+SPA_GRID_RENDERERS = set()
+SPA_NATIVE_REPORT_TYPES = set()
 
 
-# Grid formatter renderers implemented natively by the SPA. Reports that
-# override the base grid template only to inject extra cell formatters can
-# set ``spa_renderer`` to one of these ids to become native grids.
-# KEEP IN SYNC with freppledb/common/frontend/src/charts/grid/registry.js
-SPA_GRID_RENDERERS = frozenset(
-    {
-        "problem",
-        "demand",
-        "deliveryorder",
-        "userlist",
-        "commentlist",
-        "follower",
-        "execute",
-        "reportlist",
-    }
-)
+def _register_spa_renderer(kind, *ids):
+    if kind == "pivot":
+        SPA_PIVOT_RENDERERS.update(ids)
+    elif kind == "grid":
+        SPA_GRID_RENDERERS.update(ids)
+    elif kind == "native":
+        SPA_NATIVE_REPORT_TYPES.update(ids)
+    else:
+        raise ValueError("unknown spa renderer kind: %s" % kind)
 
 
 class GridReport(View):
@@ -642,6 +627,17 @@ class GridReport(View):
     The parameter values defined here are used as defaults for all reports, but
     can be overwritten.
     """
+
+    @classmethod
+    def register_spa_renderer(cls, kind, *ids):
+        """Register native SPA renderer ids owned by the calling app.
+
+        Each app calls this once per kind from its own views package, e.g.
+        ``GridReport.register_spa_renderer("pivot", "buffer", "resource")``
+        in ``freppledb/output/views/__init__.py``. Common itself registers
+        nothing; the registry starts empty here.
+        """
+        _register_spa_renderer(kind, *ids)
 
     _spa_report_classes = set()
 
@@ -780,19 +776,11 @@ class GridReport(View):
         if report_type == "pivot":
             return getattr(cls, "renderer", None) in SPA_PIVOT_RENDERERS
         if report_type == "operationplan":
-            # Table and kanban render natively in the SPA, so plain browser
-            # visits serve the shell. Calendar modes stay
-            # server-rendered with the legacy AngularJS template on plain
-            # (non-SPA) paths; the SPA shell consumes ?format=meta and
-            # renders its native Vue calendar. Explicit ?mode=gantt requests
-            # are rejected with Http404("Invalid mode") before reaching this
-            # classification.
-            return mode not in (
-                "calendarday",
-                "calendarweek",
-                "calendarmonth",
-                "gantt",
-            )
+            # Table, kanban and calendar modes render natively in the SPA.
+            # Explicit ?mode=gantt requests are rejected with
+            # Http404("Invalid mode") before reaching this classification;
+            # the guard is kept here as defense in depth.
+            return mode != "gantt"
         return report_type in SPA_NATIVE_REPORT_TYPES
 
     @classmethod
@@ -923,6 +911,144 @@ class GridReport(View):
             )
         return out
 
+    @staticmethod
+    def _tabs_payload(request, context):
+        """Object tabs for the SPA detail header (mirrors {% tabs %} tag).
+
+        Returns [] on list pages (no object_id/model) or when the model
+        has no admin tabs. Each entry is {name, label, url, active}.
+        """
+        try:
+            from django.contrib.contenttypes.models import ContentType
+            from django.db.models.options import Options
+            from django.db import models as django_models
+            from django.urls import reverse
+            from django.utils.encoding import force_str
+
+            from freppledb.admin import data_site
+
+            model = context.get("model")
+            obj = context.get("object_id")
+            if not model or not obj:
+                return []
+            if isinstance(model, Options):
+                ct = ContentType.objects.get(
+                    app_label=model.app_label, model=model.object_name.lower()
+                )
+            elif isinstance(model, django_models.Model):
+                ct = ContentType.objects.get_for_model(model)
+            else:
+                # A model class: resolve content type from its _meta.
+                try:
+                    ct = ContentType.objects.get(
+                        app_label=model._meta.app_label,
+                        model=model._meta.object_name.lower(),
+                    )
+                except Exception:
+                    # A "app_label/model" string (extra_context convention).
+                    parts = str(model).split("/")
+                    if len(parts) != 2:
+                        parts = str(model).split(".")
+                    if len(parts) != 2:
+                        return []
+                    ct = ContentType.objects.get(
+                        app_label=parts[0], model=parts[1]
+                    )
+            admn = data_site._registry.get(ct.model_class())
+            if admn is None:
+                return []
+            if hasattr(admn, "get_tabs") and callable(getattr(admn, "get_tabs")):
+                try:
+                    tabs_list = admn.get_tabs(request, obj)
+                except Exception:
+                    tabs_list = getattr(admn, "tabs", []) or []
+            else:
+                tabs_list = getattr(admn, "tabs", []) or []
+            active_tab = context.get("active_tab", "edit")
+            prefix = getattr(request, "prefix", "") or ""
+            out = []
+            for tab in tabs_list:
+                perms = tab.get("permissions")
+                if perms:
+                    if isinstance(perms, str):
+                        if not request.user.has_perm(perms):
+                            continue
+                    else:
+                        ok = True
+                        for p in perms:
+                            if not request.user.has_perm(p):
+                                ok = False
+                                break
+                        if not ok:
+                            continue
+                try:
+                    url = "%s%s?noautofilter" % (
+                        prefix,
+                        reverse(tab["view"], args=(obj,)),
+                    )
+                except Exception:
+                    continue
+                out.append(
+                    {
+                        "name": tab.get("name"),
+                        "label": force_str(tab.get("label", "")),
+                        "url": url,
+                        "active": active_tab == tab.get("name"),
+                    }
+                )
+            return out
+        except Exception:
+            return []
+
+    @staticmethod
+    def _following_payload(request, context):
+        """Whether the current user follows the detail object.
+
+        Mirrors the {% following %} tag used by snippet_follow.html.
+        Returns None on list pages; True/False on detail pages.
+        """
+        try:
+            from django.contrib.contenttypes.models import ContentType
+            from django.db.models.options import Options
+            from django.db import models as django_models
+
+            from freppledb.common.models import NotificationFactory
+
+            model = context.get("model")
+            pk = context.get("object_id")
+            if not model or not pk:
+                return None
+            if isinstance(model, Options):
+                ct = ContentType.objects.get(
+                    app_label=model.app_label, model=model.object_name.lower()
+                )
+            elif isinstance(model, django_models.Model):
+                ct = ContentType.objects.get_for_model(model)
+            else:
+                try:
+                    ct = ContentType.objects.get(
+                        app_label=model._meta.app_label,
+                        model=model._meta.object_name.lower(),
+                    )
+                except Exception:
+                    parts = str(model).split("/")
+                    if len(parts) != 2:
+                        parts = str(model).split(".")
+                    if len(parts) != 2:
+                        return None
+                    ct = ContentType.objects.get(
+                        app_label=parts[0], model=parts[1]
+                    )
+            follower = NotificationFactory.getFollower(
+                object_pk=pk,
+                content_type=ct,
+                user=request.user,
+                database=getattr(request, "database", None),
+            )
+            return bool(follower)
+        except Exception:
+            return None
+
     @classmethod
     def _meta_payload(cls, request, context, args, kwargs):
         """JSON metadata driving the SPA <FreppleGrid> wrapper.
@@ -1002,6 +1128,8 @@ class GridReport(View):
             "mode": context.get("mode"),
             "active_tab": context.get("active_tab"),
             "object_id": context.get("object_id"),
+            "tabs": cls._tabs_payload(request, context),
+            "following": cls._following_payload(request, context),
             "args": [force_str(a) for a in (context.get("args", args) or ())],
             "filters": cls._json_safe(context.get("filters")),
             "bucketnames": list(context.get("bucketnames") or []),
@@ -2025,6 +2153,20 @@ class GridReport(View):
                 yield '"preferences":%s,\n' % json.dumps(_prefs)
             except Exception:
                 pass
+        # Embed the menu so the SPA navbar stays in sync without separate
+        # API calls. The menu is only attached when the client is stale.
+        try:
+            from freppledb.common.spamenus import menu_sync_payload
+
+            _menu = menu_sync_payload(request)
+            yield '"menu_version":%d,\n' % _menu["menu_version"]
+            if "menu" in _menu:
+                yield '"menu":%s,\n' % json.dumps(_menu["menu"], cls=DjangoJSONEncoder)
+                yield '"spa_apps":%s,\n' % json.dumps(
+                    _menu.get("spa_apps", []), cls=DjangoJSONEncoder
+                )
+        except Exception:
+            pass
         if hasattr(cls, "extraJSON"):
             # Hook to insert extra fields to the json
             tmp = cls.extraJSON(request)
@@ -2379,7 +2521,9 @@ class GridReport(View):
                             "meta": cls._meta_payload(request, context, args, kwargs),
                             "preferences": prefs or {},
                         }
-                        report_bootstrap_json = json.dumps(bootstrap)
+                        report_bootstrap_json = json.dumps(bootstrap).replace(
+                            "<", "\\u003c"
+                        )
                     except Exception:
                         report_bootstrap_json = None
                     return render(
@@ -4041,6 +4185,20 @@ class GridPivot(GridReport):
                 yield '"preferences":%s,\n' % json.dumps(_prefs)
             except Exception:
                 pass
+        # Embed the menu so the SPA navbar stays in sync without separate
+        # API calls. The menu is only attached when the client is stale.
+        try:
+            from freppledb.common.spamenus import menu_sync_payload
+
+            _menu = menu_sync_payload(request)
+            yield '"menu_version":%d,\n' % _menu["menu_version"]
+            if "menu" in _menu:
+                yield '"menu":%s,\n' % json.dumps(_menu["menu"], cls=DjangoJSONEncoder)
+                yield '"spa_apps":%s,\n' % json.dumps(
+                    _menu.get("spa_apps", []), cls=DjangoJSONEncoder
+                )
+        except Exception:
+            pass
 
         yield '"rows":[\n'
 

@@ -22,7 +22,7 @@
  */
 
 const REQUIRED_PROPERTIES = {
-  id: -1
+  id: -1,
 };
 
 export class Operationplan {
@@ -50,8 +50,8 @@ export class Operationplan {
 
   // Check if all required properties are present and valid
   isValid() {
-    return Object.keys(REQUIRED_PROPERTIES).every(key =>
-      this[key] !== undefined && this[key] !== null
+    return Object.keys(REQUIRED_PROPERTIES).every(
+      (key) => this[key] !== undefined && this[key] !== null
     );
   }
 

@@ -30,8 +30,13 @@ autodiscover = True
 
 if mode == "webserver":
     from . import views
+    from . import spa as spa_views
+    views.spa_context = spa_views.context
 
     urlpatterns = [
+        path("spa/api/wizard/context/", views.spa_context, name="wizard_spa_context"),
+        path("spa/api/wizard/load/", views.wizard_load_api, name="wizard_load_api"),
+        path("spa/api/wizard/load/<str:mode>/", views.wizard_load_api, name="wizard_load_mode_api"),
         path(r"wizard/quickstart/forecast/", views.QuickStartForecast.as_view()),
         path(r"wizard/quickstart/production/", views.QuickStartProduction.as_view()),
         path(r"wizard/supplypath/", views.CheckSupplyPath),

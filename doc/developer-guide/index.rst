@@ -13,6 +13,7 @@ extending, customizing or maintaining frePPLe.
    creating-an-extension-app
    creating-a-custom-theme
    adding-or-customizing-a-report
+   pivot-parity-checklist
    translating-the-user-interface
    planning-algorithm
    security

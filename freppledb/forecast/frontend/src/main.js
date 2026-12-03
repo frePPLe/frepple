@@ -1,9 +1,32 @@
-import { createApp } from 'vue'
-import App from './App.vue'
-import { createPinia } from "pinia";
-import { i18n } from '@/i18n/i18n.js'
-import { tooltip } from '@common/directives/tooltip.js'
-import './assets/editor.css'
+/*
+ * Copyright (C) 2026 by frePPLe bv
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * "Software"), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+ * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+ * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
+ */
+
+import { createApp } from 'vue';
+import App from './App.vue';
+import { createPinia } from 'pinia';
+import { i18n } from '@/i18n/i18n.js';
+import { tooltip } from '@common/directives/tooltip.js';
+import './assets/editor.css';
 
 /*
  * The forecast editor is mounted in two places: by the classic server
@@ -20,8 +43,7 @@ let app = null;
 let mountedEl = null;
 
 function mountWidget(target) {
-  const el =
-    target instanceof HTMLElement ? target : document.getElementById('app');
+  const el = target instanceof HTMLElement ? target : document.getElementById('app');
   if (!el) throw new Error('forecast editor host "#app" not found');
 
   // Re-mounting the exact same (still live) element is a no-op.
@@ -46,7 +68,7 @@ function unmountWidget() {
   if (app) {
     try {
       app.unmount();
-    } catch (e) {
+    } catch {
       /* best effort: keep app stale-free below */
     }
     app = null;
@@ -65,9 +87,7 @@ function onMountRequest(e) {
     ok = false;
     error = (err && err.message) || String(err);
   }
-  document.dispatchEvent(
-    new CustomEvent('forecast:mounted', { detail: { requestId, ok, error } }),
-  );
+  document.dispatchEvent(new CustomEvent('forecast:mounted', { detail: { requestId, ok, error } }));
 }
 
 function onUnmountRequest(e) {
@@ -76,12 +96,10 @@ function onUnmountRequest(e) {
   let ok = true;
   try {
     unmountWidget();
-  } catch (err) {
+  } catch {
     ok = false;
   }
-  document.dispatchEvent(
-    new CustomEvent('forecast:unmounted', { detail: { requestId, ok } }),
-  );
+  document.dispatchEvent(new CustomEvent('forecast:unmounted', { detail: { requestId, ok } }));
 }
 
 document.addEventListener('forecast:mount-request', onMountRequest);
@@ -90,7 +108,7 @@ document.addEventListener('forecast:unmount-request', onUnmountRequest);
 const mountOnReady = () => {
   try {
     mountWidget();
-  } catch (e) {
+  } catch {
     /* The classic page renders no editor if the host is missing. */
   }
 };

@@ -168,6 +168,15 @@ class AppsView(View):
     @classmethod
     def build_app_list(cls):
         """Metadata of installable/installed extension apps, sorted by summary."""
+
+        def _has_spa(appname):
+            try:
+                return bool(
+                    getattr(import_module("%s.spa" % appname), "SPA_ENTRY", None)
+                )
+            except ImportError:
+                return False
+
         apps = {}
         for a in getattr(settings, "INSTALLABLE_APPS", []):
             try:
@@ -187,6 +196,7 @@ class AppsView(View):
                                         "documentation_url": m.get(
                                             "documentation_url", None
                                         ),
+                                        "has_spa": _has_spa(appname),
                                     }
                             except Exception:
                                 pass
@@ -200,6 +210,7 @@ class AppsView(View):
                             "version": m.get("version", None),
                             "description": m.get("description", None),
                             "documentation_url": m.get("documentation_url", None),
+                            "has_spa": _has_spa(a),
                         }
             except Exception:
                 pass
@@ -452,6 +463,9 @@ class PreferencesForm(forms.Form):
 @login_required
 @csrf_protect
 def preferences(request):
+    if request.method == "GET" and request.headers.get("X-Requested-With") != "XMLHttpRequest":
+        # The SPA renders this screen natively at the same URL.
+        return shell_view(request)
     if request.method == "POST":
         # Check if this is an AJAX auto-save request
         is_ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
@@ -664,6 +678,26 @@ def userSettings(request):
 
 
 def login(request, extra_context=None):
+    is_xhr = request.headers.get("x-requested-with") == "XMLHttpRequest"
+    if request.method == "GET" and not is_xhr:
+        from freppledb.common.spa_views import public_shell_view
+
+        return public_shell_view(request)
+    if request.method == "GET" and is_xhr:
+        recommend_reset = False
+        try:
+            from freppledb.common.templatetags import checkPassword
+
+            recommend_reset = bool(checkPassword("admin", "admin"))
+        except Exception:
+            pass
+        return JsonResponse(
+            {
+                "next": request.GET.get("next", "/"),
+                "session_cookie_age": bool(settings.SESSION_COOKIE_AGE),
+                "recommend_reset": recommend_reset,
+            }
+        )
     response = data_site.login(request, extra_context)
     if "remember_me" in request.POST and settings.SESSION_COOKIE_AGE:
         request.session.set_expiry(settings.SESSION_COOKIE_AGE)
@@ -685,7 +719,12 @@ def login(request, extra_context=None):
             )
         if sc:
             # Automatically switch to a non-default scenario
-            return HttpResponseRedirect(f"/{sc}/" if sc != DEFAULT_DB_ALIAS else "/")
+            response = HttpResponseRedirect(f"/{sc}/" if sc != DEFAULT_DB_ALIAS else "/")
+    if is_xhr:
+        if isinstance(response, HttpResponseRedirect):
+            return JsonResponse({"ok": True, "redirect": response.url})
+        # Try to extract form errors from rendered login page? Best-effort.
+        return JsonResponse({"ok": False, "errors": ["Invalid username or password"]}, status=400)
     return response
 
 
@@ -1046,6 +1085,24 @@ class AttributeList(GridReport):
 
 @staff_member_required
 def detail(request, app, model, object_id):
+    # Plain browser navigations boot the SPA shell at the /detail/ URL itself.
+    # The SPA DetailView then resolves the active tab client-side: native
+    # report tabs redirect to their canonical SPA route (which owns the
+    # renderer factories), admin tabs embed in the page. Data requests
+    # (?format=...), XHR and embedded (?_server=1 / ?_embedded=1) requests
+    # keep the legacy dispatch below.
+    # Iframe navigations that lost their embed flags through a form
+    # redirect (Sec-Fetch-Dest: iframe) also keep the classic page, so the
+    # shell is never nested inside its own iframe.
+    if (
+        request.method == "GET"
+        and not request.GET.get("format")
+        and request.headers.get("x-requested-with") != "XMLHttpRequest"
+        and request.GET.get("_server") != "1"
+        and request.GET.get("_embedded") != "1"
+        and request.headers.get("Sec-Fetch-Dest") != "iframe"
+    ):
+        return shell_view(request)
     # Find the object type
     ct = ContentType.objects.get(app_label=app, model=model)
     admn = data_site._registry[ct.model_class()]
@@ -1083,11 +1140,17 @@ def detail(request, app, model, object_id):
     if not viewfunc:
         url = reverse(newtab["view"], args=("dummy",))
         newtab["viewfunc"] = resolve(url).func
+        viewfunc = newtab["viewfunc"]
+
+    # No canonical redirect: the SPA DetailView resolves the active tab
+    # client-side (native report tabs navigate to their canonical SPA route
+    # in the router, admin tabs embed in the page). Meta (?format=meta) and
+    # data (?format=json) requests are served directly by the tab view here.
 
     # Open the tab, enforcing the noautofilter behavior
     request.GET = request.GET.copy()
     request.GET["noautofilter"] = True
-    return newtab["viewfunc"](request, object_id)
+    return viewfunc(request, object_id)
 
 
 def csrf_failure(request, reason):
@@ -1348,3 +1411,7 @@ class APIKeyList(GridReport):
 # SPA views
 from freppledb.common.spa_views import *  # noqa
 
+
+# Native SPA renderers owned by the common app (the routes are the registry;
+# see freppledb/common/frontend/src/apps/common/formatters.js).
+GridReport.register_spa_renderer("grid", "userlist", "commentlist", "follower")

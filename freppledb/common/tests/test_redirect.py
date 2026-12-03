@@ -87,13 +87,12 @@ class SpaNativePredicateTest(TestCase):
 
         self.assertTrue(PurchaseOrderList.is_spa_native("table"))
         self.assertTrue(PurchaseOrderList.is_spa_native("kanban"))
-        # Calendar modes stay server-rendered (AngularJS template) on plain
-        # paths; the SPA shell consumes ?format=meta instead.
-        self.assertFalse(PurchaseOrderList.is_spa_native("calendarmonth"))
-        self.assertFalse(PurchaseOrderList.is_spa_native("calendarweek"))
-        self.assertFalse(PurchaseOrderList.is_spa_native("calendarday"))
+        self.assertTrue(PurchaseOrderList.is_spa_native("calendarmonth"))
+        self.assertTrue(PurchaseOrderList.is_spa_native("calendarweek"))
+        self.assertTrue(PurchaseOrderList.is_spa_native("calendarday"))
         # Gantt mode was removed: explicit ?mode=gantt requests are rejected
         # with Http404("Invalid mode") before reaching this classification.
+        self.assertFalse(PurchaseOrderList.is_spa_native("gantt"))
 
     def test_path_is_native(self):
         self.assertTrue(UpstreamItemPath.is_spa_native())
@@ -131,20 +130,12 @@ class SpaRedirectTest(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertIn("window.__SPA__", resp.content.decode())
 
-    def test_operationplan_calendar_not_redirected(self):
-        # Calendar modes render server-side with the AngularJS template.
-        resp = self.client.get("/data/input/purchaseorder/?mode=calendarmonth")
-        self.assertEqual(resp.status_code, 200)
-        content = resp.content.decode()
-        self.assertIn("operationplandetailapp", content)
-        self.assertIn('id="calendarmode"', content)
-        self.assertNotIn("ganttmode", content)
-        self.assertNotIn("mode=gantt", content)
-        # Week and day modes elect the same AngularJS template.
-        for mode in ("calendarweek", "calendarday"):
-            week_resp = self.client.get(f"/data/input/purchaseorder/?mode={mode}")
-            self.assertEqual(week_resp.status_code, 200)
-            self.assertIn("operationplandetailapp", week_resp.content.decode())
+    def test_operationplan_calendar_serves_shell(self):
+        # Calendar modes render natively in the SPA.
+        for mode in ("calendarmonth", "calendarweek", "calendarday"):
+            resp = self.client.get(f"/data/input/purchaseorder/?mode={mode}")
+            self.assertEqual(resp.status_code, 200)
+            self.assertIn("window.__SPA__", resp.content.decode())
 
     def test_operationplan_table_serves_shell(self):
         # Table mode still renders natively in the SPA.
@@ -216,11 +207,10 @@ class SpaRedirectTest(TestCase):
         self.assertIn("<form", body)
         self.assertIn("csrfmiddlewaretoken", body)
 
-    def test_password_reset_stays_server_rendered(self):
+    def test_password_reset_serves_shell(self):
         resp = self.client.get("/reset_password/")
         self.assertEqual(resp.status_code, 200)
-        self.assertIn("text/html", resp["Content-Type"])
-        self.assertIn("<form", resp.content.decode())
+        self.assertIn("window.__SPA__", resp.content.decode())
 
     def test_reportmanager_serves_shell(self):
         # The SQL report editor is now served by the SPA.

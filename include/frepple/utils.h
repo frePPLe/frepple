@@ -61,6 +61,14 @@ using namespace std;
 
 #include <config.h>
 
+#ifndef FREPPLE_API
+#if defined(__GNUC__) || defined(__clang__)
+#define FREPPLE_API __attribute__((visibility("default")))
+#else
+#define FREPPLE_API
+#endif
+#endif
+
 constexpr double ROUNDING_ERROR = 0.000001;
 
 namespace frepple {
@@ -618,7 +626,7 @@ class Date {
    * infiniteFuture constants. */
   Date(const char* s, bool) { parse(s); }
 
-  static bool is_utc;
+  FREPPLE_API static bool is_utc;
 
  public:
   static bool isUTC() { return is_utc; }
@@ -735,18 +743,18 @@ class Date {
   time_t getTicks() const { return lval; }
 
   /* Function that parses a string according to the format string. */
-  void parse(const char*);
+  FREPPLE_API void parse(const char*);
 
   /* A constant representing the infinite past, i.e. the earliest time which
    * we can represent.
    * This value is normally 1971-01-01T00:00:00.
    */
-  static const Date infinitePast;
+  FREPPLE_API static const Date infinitePast;
 
   /* A constant representing the infinite future, i.e. the latest time which
    * we can represent.
    */
-  static const Date infiniteFuture;
+  FREPPLE_API static const Date infiniteFuture;
 
   string toString(const char* fmt) const;
 };

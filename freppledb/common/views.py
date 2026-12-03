@@ -678,7 +678,11 @@ def login(request, extra_context=None):
         ):
             sc = None
         if not sc and request.user.databases:
-            sc = sorted(request.user.databases)[0]
+            sc = (
+                "default"
+                if "default" in request.user.databases
+                else sorted(request.user.databases)[0]
+            )
         if sc:
             # Automatically switch to a non-default scenario
             return HttpResponseRedirect(f"/{sc}/" if sc != DEFAULT_DB_ALIAS else "/")
@@ -743,6 +747,7 @@ class UserList(GridReport):
         GridFieldDateTime("date_joined", title=_("date joined"), editable=False),
         GridFieldDateTime("last_login", title=_("last login"), editable=False),
     )
+
 
 
 class GroupList(GridReport):

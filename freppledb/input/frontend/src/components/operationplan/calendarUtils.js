@@ -166,7 +166,7 @@ export function getDates(startDate, n) {
   return dates;
 }
 
-/* Legacy ISO week helpers (two distinct implementations, kept verbatim). */
+/* Legacy ISO week helper (monthview `s()`, also AngularJS dateFilter `w`). */
 export function isoWeekNumberMonth(date) {
   const dayOfWeekOnFirst = new Date(date.getFullYear(), 0, 1).getDay();
   const firstThurs = new Date(
@@ -183,15 +183,6 @@ export function isoWeekNumberMonth(date) {
   return 1 + Math.round(diff / 6.048e8);
 }
 
-export function isoWeekNumber(date) {
-  const checkDate = new Date(date);
-  checkDate.setDate(checkDate.getDate() + 4 - (checkDate.getDay() || 7));
-  const time = checkDate.getTime();
-  checkDate.setMonth(0);
-  checkDate.setDate(1);
-  return Math.floor(Math.round((time - checkDate) / ONE_DAY) / 7) + 1;
-}
-
 /** Legacy monthview header title (`formatMonthTitle` = 'MMMM yyyy'). */
 export function monthTitle(range) {
   const startDate = range.start;
@@ -203,21 +194,14 @@ export function monthTitle(range) {
   return m ? m.format('MMMM YYYY') : headerDate.toDateString();
 }
 
-/** AngularJS dateFilter `w` token (ISO week with a Thursday rollover). */
-export function angularWeekNumber(date) {
-  const d = new Date(date);
-  const yearStart = new Date(d.getFullYear(), 0, 1);
-  const thursday = new Date(d.getFullYear(), d.getMonth(), d.getDate() + (4 - d.getDay()));
-  return 1 + Math.round((thursday - yearStart) / 604800000);
-}
-
 /** Legacy weekview title (`formatWeekTitle` = 'MMMM yyyy, Week w'). */
 export function weekTitle(range) {
   const m = enMoment(range.start);
   const monthYear = m ? m.format('MMMM YYYY') : range.start.toDateString();
-  // AngularJS renders the 'w' token itself (week of year); the legacy
-  // `.replace('w', ...)` then finds no literal 'w' and is a no-op.
-  return `${monthYear}, Week ${angularWeekNumber(range.start)}`;
+  // AngularJS renders the 'w' token itself via weekGetter (first-Thursday
+  // method, same as isoWeekNumberMonth); the legacy `.replace('w', ...)`
+  // then finds no literal 'w' and is a no-op.
+  return `${monthYear}, Week ${isoWeekNumberMonth(range.start)}`;
 }
 
 /** Legacy dayview title (`formatDayTitle` = 'MMMM dd, yyyy'). */

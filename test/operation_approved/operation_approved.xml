@@ -989,6 +989,55 @@
             <operation name="14. make subassembly" />
         </operationplan>
     </operationplans>
+
+
+    <!-- case 15: Offset case. -->
+    <demands>
+        <demand name="15. sales order">
+            <quantity>20</quantity>
+            <minshipment>20</minshipment>
+            <due>2026-01-01T00:00:00</due>
+            <priority>1</priority>
+            <item name="15. item" />
+            <location name="factory" />
+            <status>open</status>
+        </demand>
+    </demands>
+    <operations>
+        <operation name="15. assemble product" xsi:type="operation_time_per" duration="P1D"
+            duration_per="PT1H">
+            <item name="15. item" />
+            <location name="factory" />
+            <flows>
+                <flow xsi:type="flow_start">
+                    <item name="15. subassembly" />
+                    <quantity>-1</quantity>
+                </flow>
+            </flows>
+        </operation>
+        <operation name="15. make subassembly" xsi:type="operation_time_per" duration="P1D"
+            duration_per="PT1H">
+            <item name="15. subassembly" />
+            <location name="factory" />
+            <flows>
+                <flow xsi:type="flow_end">
+                    <item name="15. subassembly" />
+                    <quantity>1</quantity>
+                    <offset>P20D</offset>
+                </flow>
+            </flows>
+        </operation>
+    </operations>
+    <operationplans>
+        <operationplan start="2026-04-02T00:00:00" reference="MO #15 item" quantity="20"
+            status="approved">
+            <operation name="15. make subassembly" />
+        </operationplan>
+        <operationplan start="2026-04-02T00:00:00" reference="MO #15 subassembly" quantity="20"
+            status="approved">
+            <operation name="15. assemble product" />
+        </operationplan>
+    </operationplans>
     <?python
 
 remember = []

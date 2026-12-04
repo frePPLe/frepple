@@ -37,6 +37,14 @@ BUFFER	14. subassembly @ factory	2026-03-02T20:00:00	20	20
 BUFFER	14. subassembly @ factory	2026-03-02T20:00:00	-20	0
 BUFFER	14. subassembly @ factory	2026-04-02T00:00:00	30	30
 BUFFER	14. subassembly @ factory	2026-04-02T00:00:00	-20	10
+BUFFER	15. item @ factory	2026-01-24T16:00:00	20	20
+BUFFER	15. item @ factory	2026-01-24T16:00:00	-20	0
+BUFFER	15. item @ factory	2026-04-03T20:00:00	20	20
+BUFFER	15. subassembly @ factory	2026-01-22T20:00:00	20	20
+BUFFER	15. subassembly @ factory	2026-01-22T20:00:00	-20	0
+BUFFER	15. subassembly @ factory	2026-04-02T00:00:00	20	20
+BUFFER	15. subassembly @ factory	2026-04-02T00:00:00	-20	0
+BUFFER	15. subassembly @ factory	2026-04-23T20:00:00	20	20
 BUFFER	2. item @ factory	2026-01-08T00:00:00	20	20
 BUFFER	2. item @ factory	2026-01-08T00:00:00	-20	0
 BUFFER	2. item @ factory	2026-08-01T00:00:00	100	100
@@ -91,6 +99,7 @@ DEMAND	11. sales order	2026-02-11T00:00:00	15	later than 2026-01-01T00:00:00
 DEMAND	12. sales order	2026-02-11T00:00:00	15	later than 2026-01-01T00:00:00
 DEMAND	13. sales order	2026-02-17T00:00:00	15	later than 2026-01-01T00:00:00
 DEMAND	14. sales order	2026-03-04T16:00:00	20	later than 2026-01-01T00:00:00
+DEMAND	15. sales order	2026-01-24T16:00:00	20	later than 2026-01-01T00:00:00
 DEMAND	2. sales order	2026-01-08T00:00:00	20	later than 2026-01-01T00:00:00
 DEMAND	3. sales order	2026-02-01T00:00:00	20
 DEMAND	4. sales order	2026-03-07T00:00:00	20	later than 2026-01-01T00:00:00
@@ -139,6 +148,11 @@ OPERATION	14. assemble product	2026-03-02T20:00:00	2026-03-04T16:00:00	20
 OPERATION	14. assemble product	2026-04-02T00:00:00	2026-04-03T20:00:00	20	approved
 OPERATION	14. make subassembly	2026-03-01T00:00:00	2026-03-02T20:00:00	20
 OPERATION	14. make subassembly	2026-03-30T18:00:00	2026-04-02T00:00:00	30	approved
+OPERATION	15. assemble product	2026-01-22T20:00:00	2026-01-24T16:00:00	20
+OPERATION	15. assemble product	2026-04-02T00:00:00	2026-04-03T20:00:00	20	approved
+OPERATION	15. make subassembly	2026-01-01T00:00:00	2026-01-02T20:00:00	20
+OPERATION	15. make subassembly	2026-03-11T04:00:00	2026-03-13T00:00:00	20
+OPERATION	15. make subassembly	2026-04-02T00:00:00	2026-04-03T20:00:00	20	approved
 OPERATION	3. Make item	2026-01-29T00:00:00	2026-02-01T00:00:00	20
 OPERATION	3. Make item	2026-07-31T00:00:00	2026-08-03T00:00:00	100	approved
 OPERATION	3. Make item subassembly	2026-01-26T00:00:00	2026-01-29T00:00:00	20
@@ -201,6 +215,8 @@ DEMAND CONSTRAINT	12. sales order	Manufacturing lead time on '12. assemble produ
 DEMAND CONSTRAINT	13. sales order	Manufacturing lead time on '13. assemble product'	2025-12-31T00:00:00 / 2026-01-01T00:00:00
 DEMAND CONSTRAINT	14. sales order	Manufacturing lead time on '14. assemble product'	2025-12-30T04:00:00 / 2026-01-01T00:00:00
 DEMAND CONSTRAINT	14. sales order	Manufacturing lead time on '14. make subassembly'	2025-12-30T04:00:00 / 2026-01-01T00:00:00
+DEMAND CONSTRAINT	15. sales order	Manufacturing lead time on '15. assemble product'	2025-12-30T04:00:00 / 2026-01-01T00:00:00
+DEMAND CONSTRAINT	15. sales order	Manufacturing lead time on '15. make subassembly'	2025-12-10T04:00:00 / 2026-01-01T00:00:00
 DEMAND CONSTRAINT	2. sales order	Purchasing lead time on 'Purchase 2. item @ factory from 2. Supplier'	2025-12-25T00:00:00 / 2026-01-01T00:00:00
 DEMAND CONSTRAINT	4. sales order	Manufacturing lead time on '4. Make item'	2025-12-29T00:00:00 / 2026-01-01T00:00:00
 DEMAND CONSTRAINT	4. sales order	Manufacturing lead time on '4. Make item subassembly'	2025-12-29T00:00:00 / 2026-01-01T00:00:00

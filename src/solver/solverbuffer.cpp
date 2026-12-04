@@ -260,6 +260,11 @@ void SolverCreate::solve(const Buffer* b, void* v) {
                     while (auto* sub2 = x.next()) {
                       sub2->setStart(data->state->a_date);
                       data->state->a_date = sub2->getEnd();
+                      for (auto g = sub2->beginFlowPlans();
+                           g != sub2->endFlowPlans(); ++g)
+                        if (g->getFlow()->isProducer() && g->getBuffer() == b)
+                          data->state->a_date = g->computeOperationToFlowDate(
+                              data->state->a_date);
                     }
                     break;
                   } else
@@ -284,6 +289,14 @@ void SolverCreate::solve(const Buffer* b, void* v) {
                 checkOperation(opplan_to_move, *data);
                 data->pop(true);
                 data->state->requireFull = requireFull;
+                if (data->state->a_qty <= ROUNDING_ERROR) {
+                  for (auto g = opplan_to_move->beginFlowPlans();
+                       g != opplan_to_move->endFlowPlans(); ++g)
+                    if (g->getFlow()->isProducer() &&
+                        g->getFlow()->getBuffer() == b)
+                      data->state->a_date =
+                          g->computeOperationToFlowDate(data->state->a_date);
+                }
               }
               if (data->state->a_qty <= ROUNDING_ERROR) {
                 // Move wasn't feasible. Need to disallow new replenishments.

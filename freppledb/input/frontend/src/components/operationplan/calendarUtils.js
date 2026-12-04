@@ -22,12 +22,11 @@
  */
 
 /*
- * Ports of the legacy AngularJS operationplan calendar helpers.
+ * Ports of the legacy operationplan calendar helpers.
  *
- * The reference implementation lives in the AngularJS source
- * freppledb/input/static/operationplandetail/src/calendar.js and the
- * operationplandetailCtrl.js filters. These functions reproduce its behaviour
- * verbatim (including quirks such as the month grid layout and ISO week
+ * The reference implementation was the removed AngularJS operationplan
+ * detail bundle. These functions reproduce its behaviour verbatim
+ * (including quirks such as the month grid layout and ISO week
  * indexing) so the Vue calendar renders and behaves identically.
  */
 
@@ -41,8 +40,8 @@ function enMoment(d) {
   const m = momentLib();
   if (!m) return null;
   const mm = m(d);
-  // Legacy AngularJS dateFilter runs with the default en-US locale (no
-  // angular-locale file is loaded by the legacy pages).
+  // Legacy dateFilter ran with the default en-US locale (no
+  // angular-locale file was ever loaded).
   return typeof mm.locale === 'function' ? mm.locale('en') : mm;
 }
 
@@ -53,7 +52,7 @@ export function pad2(n) {
 /**
  * Legacy calendar request date parameter.
  *
- * The AngularJS controller formats the range bounds with
+ * The removed AngularJS controller formatted the range bounds with
  * `moment(date).format("YYYY-MM-DD HH:MM:SS")` — note `MM` is the month token
  * and `SS` the fractional-second token, so the result is
  * `hour:month:fraction` rather than `hour:minute:second`. This quirk shifts
@@ -166,7 +165,7 @@ export function getDates(startDate, n) {
   return dates;
 }
 
-/* Legacy ISO week helper (monthview `s()`, also AngularJS dateFilter `w`). */
+/* Legacy ISO week helper (monthview `s()`, also dateFilter `w`). */
 export function isoWeekNumberMonth(date) {
   const dayOfWeekOnFirst = new Date(date.getFullYear(), 0, 1).getDay();
   const firstThurs = new Date(
@@ -198,7 +197,7 @@ export function monthTitle(range) {
 export function weekTitle(range) {
   const m = enMoment(range.start);
   const monthYear = m ? m.format('MMMM YYYY') : range.start.toDateString();
-  // AngularJS renders the 'w' token itself via weekGetter (first-Thursday
+  // The legacy template rendered the 'w' token itself via weekGetter (first-Thursday
   // method, same as isoWeekNumberMonth); the legacy `.replace('w', ...)`
   // then finds no literal 'w' and is a no-op.
   return `${monthYear}, Week ${isoWeekNumberMonth(range.start)}`;

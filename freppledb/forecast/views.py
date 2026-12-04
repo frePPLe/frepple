@@ -2597,12 +2597,10 @@ class ForecastEditor:
                     "proxied": ctx.get("proxied"),
                 }
             )
-        # A plain browser navigation serves the in-shell editor. The classic
-        # page is still available with ?_server=1, and any other format or
-        # ajax request keeps the report machinery.
+        # A plain browser navigation serves the in-shell editor; any other
+        # format or ajax request keeps the report machinery.
         if (
-            request.GET.get("_server") != "1"
-            and not request.GET.get("format")
+            not request.GET.get("format")
             and request.headers.get("x-requested-with") != "XMLHttpRequest"
         ):
             from freppledb.common.spa_views import shell_view

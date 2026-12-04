@@ -1,7 +1,7 @@
 /* Pivot-report cell styles owned by the output app.
  *
- * Parity with freppledb/output/templates/output/resource.html extrahead
- * block: utilization > 95% renders as <span class="highutil"> in
+ * Parity with the legacy output/resource.html extrahead
+ * block (template removed; SPA-native): utilization > 95% renders as <span class="highutil"> in
  * crosses(). The Django page defines this class in a per-template <style>
  * block, which never reaches the SPA meta payload, so it must be defined
  * for the SPA here (global, not scoped: jqGrid injects the spans

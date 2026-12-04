@@ -294,33 +294,12 @@ class OperationPlanMixin(GridReport):
         prefs = getattr(request, "prefs", None)
         if prefs:
             widgets = prefs.get("widgets", None)
-            mode = prefs.get("mode", None)
         else:
             request.prefs = {}
             widgets = None
-            mode = None
-        # Template election for full-page (non-SPA) requests: calendar modes
-        # use the legacy AngularJS template, everything else uses the Vue
-        # template. SPA shell requests (?format=meta) never render a template
-        # and always stay on the native Vue calendar.
-        # Effective mode mirrors GridReport.get: URL, then session, then prefs.
-        # Explicit ?mode=gantt is rejected with Http404("Invalid mode") before
-        # reaching this point.
-        if args and not reportclass.new_arg_logic:
-            effective_mode = "table"
-        else:
-            effective_mode = request.GET.get("mode", None)
-            if not effective_mode:
-                try:
-                    effective_mode = request.session.get("mode", None)
-                except Exception:
-                    effective_mode = None
-            if not effective_mode and prefs:
-                effective_mode = prefs.get("mode", None)
-        if effective_mode in ("calendarday", "calendarweek", "calendarmonth"):
-            reportclass.template = "input/operationplanreport_angularjs.html"
-        else:
-            reportclass.template = "admin/base_site_grid.html"
+        # All modes render natively in the SPA; the template below is only
+        # the popup server fallback, identical for every mode.
+        reportclass.template = "admin/base_site_grid.html"
         # Boot the page in an explicitly requested mode: the templates read
         # the mode from the preferences, so a ?mode= URL would otherwise be
         # ignored on first load (only persisted on the next save).

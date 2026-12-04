@@ -378,7 +378,7 @@ Technology
 +-----------------------------------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+
 | Feature                                 | Description                                                                | Read more                                                                     |
 +=========================================+============================================================================+===============================================================================+
-| **Built on open-source stack**          | The front-end web application is based on HTML, jquery and AngularJS.      |                                                                               |
+| **Built on open-source stack**          | The front-end web application is based on HTML, jquery and Vue 3.          |                                                                               |
 |                                         | The back-end infrastructure is written in Python, Django, and PostgreSQL.  |                                                                               |
 |                                         | The planning algorithms are implemented in C++ and can be scripted with    |                                                                               |
 |                                         | Python.                                                                    |                                                                               |

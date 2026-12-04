@@ -41,7 +41,7 @@
         ></span>
       </div>
       <!-- Instant node tooltip, positioned by the path renderer (classic
-           parity: the markup lived in input/path.html). -->
+           parity: the markup lived in the legacy input/path.html template). -->
       <div id="buffer-tooltip" class="card p-2"></div>
     </template>
   </frepple-grid>

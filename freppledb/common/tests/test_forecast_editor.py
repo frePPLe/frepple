@@ -22,10 +22,8 @@
 #
 """The forecast editor context for the SPA.
 
-The classic page (freppledb/forecast/templates/forecast.html) publishes the
-context of the editor inline. The SPA fetches the same context with
-?format=json and mounts the same Vue app (freppledb/forecast/frontend) in
-its shell.
+The SPA fetches the editor context with ?format=json and mounts the same
+Vue app (freppledb/forecast/frontend) in its shell.
 """
 
 
@@ -80,12 +78,10 @@ class ForecastEditorContextTest(TestCase):
         self.assertIn("text/html", response["Content-Type"])
         self.assertIn('id="spa-app"', response.content.decode())
 
-    def test_classic_page_still_renders(self):
-        # The classic page remains available as a fallback.
+    def test_server_flag_still_serves_the_shell(self):
+        # Native screens have no legacy fallback: ?_server=1 serves the
+        # same SPA shell as a plain navigation.
         response = self.client.get("/forecast/editor/?_server=1")
         self.assertEqual(response.status_code, 200)
         self.assertIn("text/html", response["Content-Type"])
-        body = response.content.decode()
-        self.assertIn('id="app"', body)
-        self.assertIn("forecast/main.js", body)
-        self.assertIn("forecast/main.css", body)
+        self.assertIn('id="spa-app"', response.content.decode())

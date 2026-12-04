@@ -2496,15 +2496,14 @@ class GridReport(View):
                 response["Cache-Control"] = "no-cache, no-store"
                 return response
             if fmt != "json":
-                # Native reports are served by the SPA by default: a plain browser
+                # Native reports are served by the SPA: a plain browser
                 # (HTML) navigation serves the SPA shell at the same URL. The
-                # predicate mirrors the SPA dispatch. Non-native screens keep the
-                # server-rendered page.
+                # predicate mirrors the SPA dispatch. Non-native screens and
+                # popups keep the server-rendered page.
                 if (
                     request.method == "GET"
                     and not is_popup
                     and cls.is_spa_native(mode)
-                    and request.GET.get("_server") != "1"
                 ):
                     from freppledb.common.spamenus import get_menu_version
 

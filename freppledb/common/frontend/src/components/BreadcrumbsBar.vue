@@ -58,46 +58,46 @@
         </div>
       </div>
 
-        <ul v-if="scenarios.length > 1" class="nav navbar-nav ms-auto selectdb">
-          <li class="navbar-item dropdown">
-            <a
-              href="#"
-              class="dropdown-toggle form-control pe-3"
-              data-bs-toggle="dropdown"
-              role="button"
-              aria-haspopup="true"
-              aria-expanded="false"
-              id="database"
-              :name="currentScenario.name"
+      <ul v-if="scenarios.length > 1" class="nav navbar-nav ms-auto selectdb">
+        <li class="navbar-item dropdown">
+          <a
+            href="#"
+            class="dropdown-toggle form-control pe-3"
+            data-bs-toggle="dropdown"
+            role="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+            id="database"
+            :name="currentScenario.name"
+          >
+            <span
+              data-bs-delay='{"show":2000, "hide":4000}'
+              data-bs-placement="left"
+              v-tooltip="scenarioTooltip"
+              data-bs-html="true"
+              >{{ currentScenario.tag }}</span
             >
-              <span
-                data-bs-delay='{"show":2000, "hide":4000}'
-                data-bs-placement="left"
-                v-tooltip="scenarioTooltip"
-                data-bs-html="true"
-                >{{ currentScenario.tag }}</span
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li v-for="sc in scenarios" :key="sc.name">
+              <a
+                class="dropdown-item"
+                href="#"
+                :data-database="sc.name"
+                @click.prevent="selectDatabase(sc.name)"
               >
-            </a>
-            <ul class="dropdown-menu dropdown-menu-end">
-              <li v-for="sc in scenarios" :key="sc.name">
-                <a
-                  class="dropdown-item"
-                  href="#"
-                  :data-database="sc.name"
-                  @click.prevent="selectDatabase(sc.name)"
-                >
-                  {{ sc.tag }}
-                  <span
-                    v-if="sc.help_url"
-                    @click.stop.prevent="openHelp(sc.help_url)"
-                    style="float: right"
-                    class="fa fa-question-circle"
-                  ></span>
-                </a>
-              </li>
-            </ul>
-          </li>
-        </ul>
+                {{ sc.tag }}
+                <span
+                  v-if="sc.help_url"
+                  @click.stop.prevent="openHelp(sc.help_url)"
+                  style="float: right"
+                  class="fa fa-question-circle"
+                ></span>
+              </a>
+            </li>
+          </ul>
+        </li>
+      </ul>
     </div>
   </nav>
 </template>

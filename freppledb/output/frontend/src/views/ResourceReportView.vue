@@ -377,7 +377,7 @@ function createResourceRenderer({
           .call(xAxis);
 
         const legend = svg.append('g');
-        // Mirrors resource.html: free (-1) is never shown, overload (-2)
+        // Mirrors legacy resource.html: free (-1) is never shown, overload (-2)
         // is always shown, the rest only when the cross is displayed.
         const codes = [
           [
@@ -444,7 +444,7 @@ function createResourceRenderer({
     pivotSetMode(pivot, m);
   }
 
-  // Mirrors resource.html resize (shared preset).
+  // Mirrors legacy resource.html resize (shared preset).
   const singleSize = standardSingleSize();
 
   return { init, setMode, crosses, mount, update, destroy, singleSize };

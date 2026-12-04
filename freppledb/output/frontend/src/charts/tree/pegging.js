@@ -24,8 +24,8 @@
 /*
  * Demand pegging renderer.
  *
- * Port of the formatters and grid hooks from
- * freppledb/output/templates/output/pegging.html: a jqGrid treeGrid whose
+ * Port of the formatters and grid hooks from the legacy
+ * output/pegging.html template (removed; SPA-native): a jqGrid treeGrid whose
  * 'operationplans' column is rendered as an inline SVG Gantt chart.
  */
 

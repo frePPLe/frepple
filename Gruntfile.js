@@ -105,15 +105,15 @@ module.exports = function (grunt) {
     },
 
     // Extract translations
-    // (AngularJS gettext pipeline retired with the AngularJS frontend.)
+    // (Gettext pipeline for the removed AngularJS frontend is retired.)
 
     // Concatenate javascript files
     concat: {
       favoriteDetails: {
         // Favorite wrapper (grid.getGridConfig + favorite.open) for the
         // operationplan report. Plain script with no dependencies: it
-        // self-installs on load and works on both the Vue page and the
-        // AngularJS page (state owners listen for its custom events).
+        // self-installs on load and works on the Vue page (the state
+        // owner listens for its custom events).
         src: [
           'freppledb/input/static/operationplandetail/src/favoriteDetails.js',
         ],

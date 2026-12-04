@@ -372,15 +372,11 @@ if mode == "webserver":
             views.OperationPlanDetail.as_view(),
             name="operationplandetail",
         ),
-        # Legacy AngularJS operationplan calendar/kanban card templates.
-        # Kept for _server=1 legacy fallback; SPA uses bundled kanbanCardTemplate.
+        # Vue kanban card template, served for runtime customization.
+        # (The SPA also bundles a copy; see KanbanCard.vue.)
         path(
             "input/kanbancard.html/",
             TemplateView.as_view(template_name="input/kanbancard.html"),
-        ),
-        path(
-            "input/card.html/",
-            TemplateView.as_view(template_name="input/card.html"),
         ),
     ]
 

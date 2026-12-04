@@ -195,3 +195,9 @@ class GridReportMetaTest(TestCase):
         ):
             self.assertNotIn(token, html)
         self.assertIn("spa/main.js", html)
+        # The AngularJS card template and its route are gone; the Vue
+        # kanban card template (runtime-customizable) is kept as is.
+        self.assertEqual(self.client.get("/input/card.html/").status_code, 404)
+        kanban = self.client.get("/input/kanbancard.html/")
+        self.assertEqual(kanban.status_code, 200)
+        self.assertIn("v-tooltip", kanban.content.decode())

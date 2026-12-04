@@ -223,7 +223,7 @@ const handleShowDescriptionsChange = (event) => {
 };
 
 const handleReset = () => {
-  // Reset to default measures like in AngularJS version
+  // Reset to default measures like the legacy version
   const defaultMeasures = [];
   Object.keys(store.measures).forEach((key) => {
     const measure = store.measures[key];

@@ -41,8 +41,10 @@ Each app build emits `router.js` + `style.css` under
 `freppledb/<app>/static/<app>/spa/` (see the app's
 `frontend/vite.config.js` `assetFileNames`). The shell injects each loaded
 app's `style.css` next to its router entry (`router/apps.js`), so
-app-specific styles (e.g. output's pivot cell colors in
-`output/frontend/src/assets/pivot.css`) ship with the app. Do not put
+app-specific styles (e.g. output's pivot cell colors in the
+`ResourceReportView.vue` `<style>` block) ship with the app. A style used
+by only one Vue component lives in that component's file; only genuinely
+shared tweaks belong in `common/frontend/src/assets/`. Do not put
 app-specific styles in `common/frontend/src/assets/`.
 
 ## App loading

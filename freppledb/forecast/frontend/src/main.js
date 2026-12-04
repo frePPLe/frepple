@@ -26,7 +26,6 @@ import App from './App.vue';
 import { createPinia } from 'pinia';
 import { i18n } from '@/i18n/i18n.js';
 import { tooltip } from '@common/directives/tooltip.js';
-import './assets/editor.css';
 
 /*
  * The forecast editor is mounted in two places: by the classic server

@@ -28,7 +28,6 @@ import OrderSummaryReportView from './views/OrderSummaryReportView.vue';
 import ResourceReportView from './views/ResourceReportView.vue';
 import ProblemReportView from './views/ProblemReportView.vue';
 import PeggingReportView from './views/PeggingReportView.vue';
-import './assets/pivot.css';
 
 /*
  * Route table of the output app.

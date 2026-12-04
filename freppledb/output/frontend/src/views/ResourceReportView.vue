@@ -452,3 +452,10 @@ function createResourceRenderer({
 
 provide(PivotRendererKey, createResourceRenderer);
 </script>
+
+<style>
+.highutil {
+  color: red;
+  font-weight: bold;
+}
+</style>

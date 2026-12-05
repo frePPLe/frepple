@@ -4666,11 +4666,17 @@ class CommandManager : public Object {
    */
   Bookmark* currentBookmark;
 
+  static PyObject* commit(PyObject*, PyObject*);
+
+  static PyObject* rollback(PyObject*, PyObject*);
+
  public:
   static const MetaCategory* metacategory;
   static const MetaClass* metadata;
 
   static int initialize();
+
+  const MetaClass& getType() const override { return *metadata; }
 
   /* Constructor. */
   CommandManager() {

@@ -35,6 +35,7 @@ int OperatorDelete::initialize() {
   // Initialize the metadata
   metadata = MetaClass::registerClass<OperatorDelete>(
       "solver", "solver_delete", Object::create<OperatorDelete>);
+  registerFields<OperatorDelete>(const_cast<MetaClass*>(metadata));
 
   // Initialize the Python class
   auto& x = FreppleClass<OperatorDelete, Solver>::getPythonType();

@@ -135,7 +135,7 @@ SolverCreate::SolverData::SolverData(SolverCreate* s, int c, deque<Demand*>* d)
   shortagesonly = sol->getShortagesOnly();
   propagate = sol->getPropagate();
   batchgrouping = sol->getBatchGrouping();
-  operator_delete = new OperatorDelete();
+  operator_delete = new OperatorDelete();   // TODO No mgr to pass here?
   operator_forward = new OperatorForward(this, c, mgr);
   operator_backward = new OperatorBackward(this, c, mgr);
   operator_delete->setLogLevel(s->getLogLevel());
@@ -473,13 +473,13 @@ void SolverCreate::SolverData::commit() {
       } while (true);
 
       // Completely recreate all purchasing operation plans
+      auto tmp_buffer_solve_shortages_only = buffer_solve_shortages_only;
       for (auto o : purchase_buffers) {
-        // Erase existing proposed purchases
-        const_cast<Buffer*>(o)->getProducingOperation()->deleteOperationPlans(
-            false);
-        // Create new proposed purchases
-        auto tmp_buffer_solve_shortages_only = buffer_solve_shortages_only;
         try {
+          // Erase existing proposed purchases
+          const_cast<Buffer*>(o)->getProducingOperation()->deleteOperationPlans(
+              false, true, getCommandManager());
+          // Create new proposed purchases
           safety_stock_planning = true;
           buffer_solve_shortages_only = false;
           state->curBuffer = nullptr;
@@ -498,8 +498,8 @@ void SolverCreate::SolverData::commit() {
         } catch (...) {
           getCommandManager()->rollback();
         }
-        buffer_solve_shortages_only = tmp_buffer_solve_shortages_only;
       }
+      buffer_solve_shortages_only = tmp_buffer_solve_shortages_only;
       purchase_buffers.clear();
 
       // Second run to solve for safety stock in buffers.

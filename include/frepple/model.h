@@ -2108,11 +2108,10 @@ class OperationPlan final : public Object,
    */
   bool getConsumeCapacity() const { return !(flags & CONSUME_CAPACITY); }
 
-  /* Deletes all operationplans of a certain operation. A boolean flag
-   * allows to specify whether locked operationplans are to be deleted too.
-   */
+  /* Deletes all operationplans of a certain operation. */
   static void deleteOperationPlans(Operation* o, bool deleteLocked = false,
-                                   bool deleteDeliveries = true);
+                                   bool deleteDeliveries = true,
+                                   CommandManager* cmd = nullptr);
 
   /* Update the status to CONFIRMED, or back to PROPOSED. */
   void setConfirmed(bool b);
@@ -2762,7 +2761,6 @@ class OperationPlan final : public Object,
    */
   void scanSetupTimes();
 
- private:
   /* Default constructor.
    * This way of creating operationplan objects is not intended for use by
    * any client applications. Client applications should use the factory
@@ -3259,11 +3257,10 @@ class Operation : public HasName<Operation>,
     return loaddata.find(r, d);
   }
 
-  /* Deletes all operationplans of this operation. The boolean parameter
-   * controls whether we delete also locked operationplans or not.
-   */
+  /* Deletes all operationplans of this operation. */
   void deleteOperationPlans(bool deleteLockedOpplans = false,
-                            bool deleteDeliveries = true);
+                            bool deleteDeliveries = true,
+                            CommandManager* cmd = nullptr);
 
   /* Sets the minimum size of operationplans.
    * The default value is 1.0
@@ -5371,9 +5368,7 @@ class Buffer : public HasHierarchy<Buffer>, public HasLevel, public Plannable {
   }
 
   /* Deletes all operationplans consuming from or producing from this
-   * buffer. The boolean parameter controls whether we delete also locked
-   * operationplans or not.
-   */
+   * buffer. */
   void deleteOperationPlans(bool deleteLockedOpplans = false);
 
   void updateProblems() override;
@@ -8601,6 +8596,8 @@ class Plan : public Plannable, public Object {
 
   bool allowMergingOperationPlans = true;
 
+  CommandManager cmds;
+
   /* The only constructor of this class is made private. An object of this
    * class is created by the instance() member function.
    */
@@ -8627,6 +8624,10 @@ class Plan : public Plannable, public Object {
 
   bool getAllowMergingOperationPlans() const {
     return allowMergingOperationPlans;
+  }
+
+  CommandManager* getCommandManager() const {
+    return const_cast<CommandManager*>(&cmds);
   }
 
   /* Returns the plan name. */
@@ -8801,6 +8802,8 @@ class Plan : public Plannable, public Object {
     m->addUnsignedLongField(Tags::id, &Plan::getOperationPlanCounterMin,
                             &Plan::setOperationPlanCounterMin, 0UL,
                             DONT_SERIALIZE);
+    m->addPointerField<Cls, CommandManager>(
+        Tags::commands, &Plan::getCommandManager, nullptr, DONT_SERIALIZE);
     m->addBoolField<Plan>(
         Tags::completed_allow_future, &Plan::getCompletedAllowFuture,
         &Plan::setCompletedAllowFuture, BOOL_FALSE, DONT_SERIALIZE);

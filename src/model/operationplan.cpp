@@ -1574,7 +1574,8 @@ void OperationPlan::update() {
 }
 
 void OperationPlan::deleteOperationPlans(Operation* o, bool deleteLockedOpplans,
-                                         bool deleteDeliveries) {
+                                         bool deleteDeliveries,
+                                         CommandManager* cmd) {
   if (!o) return;
   for (auto opplan = o->first_opplan; opplan;) {
     OperationPlan* tmp = opplan;
@@ -1596,7 +1597,14 @@ void OperationPlan::deleteOperationPlans(Operation* o, bool deleteLockedOpplans,
     if (del && !deleteDeliveries &&
         (tmp->getOwner() ? tmp->getOwner()->getDemand() : tmp->getDemand()))
       del = false;
-    if (del) delete tmp;
+    if (del) {
+      if (cmd)
+        cmd->add(new CommandDeleteOperationPlan(tmp));
+      else {
+        logger << "DIRECT DELETE OPERATION PLAN J" << endl;
+        delete tmp;
+      }
+    }
   }
 }
 

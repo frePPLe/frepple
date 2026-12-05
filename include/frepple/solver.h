@@ -86,6 +86,12 @@ class OperatorDelete : public Solver {
   const MetaClass& getType() const override { return *metadata; }
   static const MetaClass* metadata;
 
+  template <class Cls>
+  static inline void registerFields(MetaClass* m) {
+    m->addPointerField<Cls, CommandManager>(
+        Tags::commands, &Cls::getCommandManager, &Cls::setCommandManager);
+  }
+
   /* Auxilary function to push consuming or producing buffers of an
    * operationplan to the stack.
    */
@@ -109,7 +115,7 @@ class OperatorDelete : public Solver {
   /* A pointer to a command manager that takes care of the commit and
    * rollback of all actions.
    */
-  CommandManager* cmds;
+  CommandManager* cmds = nullptr;
 
   bool constrained = true;
 
@@ -659,7 +665,7 @@ class SolverCreate : public Solver {
     m->addStringRefField<Cls>(Tags::algorithm, &Cls::getAlgorithm,
                               &Cls::setAlgorithm);
     m->addPointerField<Cls, CommandManager>(
-        Tags::manager, &Cls::getCommandManager, &Cls::setCommandManager);
+        Tags::commands, &Cls::getCommandManager, &Cls::setCommandManager);
     m->addIteratorField<Cls, OperationPlanIterator, OperationPlan>(
         Tags::operationplans, Tags::operationplan, &Cls::changedOperationPlans,
         DONT_SERIALIZE);

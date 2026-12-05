@@ -57,6 +57,7 @@ class Tags {
   static const Keyword category;
   static const Keyword closed;
   static const Keyword cluster;
+  static const Keyword commands;
   static const Keyword completed;
   static const Keyword completed_allow_future;
   static const Keyword confirmed;
@@ -148,7 +149,6 @@ class Tags {
   static const Keyword logfile;
   static const Keyword loglimit;
   static const Keyword loglevel;
-  static const Keyword manager;
   static const Keyword maxearly;
   static const Keyword maximum;
   static const Keyword maximum_calendar;

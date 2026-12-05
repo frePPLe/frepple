@@ -950,8 +950,10 @@ Flow* Operation::findFlow(const Buffer* b, Date d) const {
 }
 
 void Operation::deleteOperationPlans(bool deleteLockedOpplans,
-                                     bool deleteDeliveries) {
-  OperationPlan::deleteOperationPlans(this, deleteLockedOpplans, deleteDeliveries );
+                                     bool deleteDeliveries,
+                                     CommandManager* cmd) {
+  OperationPlan::deleteOperationPlans(this, deleteLockedOpplans,
+                                      deleteDeliveries, cmd);
 }
 
 OperationPlanState OperationFixedTime::setOperationPlanParameters(

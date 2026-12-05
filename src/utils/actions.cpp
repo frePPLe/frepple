@@ -107,8 +107,41 @@ int CommandManager::initialize() {
   auto& x = FreppleCategory<CommandManager>::getPythonType();
   x.setName(metadata->type);
   x.setDoc("frePPLe " + metadata->type);
+  x.supportgetattro();
+  x.addMethod("commit", commit, METH_NOARGS, "commit the plan changes");
+  x.addMethod("rollback", rollback, METH_NOARGS, "rollback the plan changes");
   metadata->setPythonClass(x);
   return x.typeReady();
+}
+
+PyObject* CommandManager::commit(PyObject* self, PyObject*) {
+  // Free Python interpreter for other threads
+  Py_BEGIN_ALLOW_THREADS;
+  try {
+    static_cast<CommandManager*>(self)->commit();
+  } catch (...) {
+    Py_BLOCK_THREADS;
+    PythonType::evalException();
+    return nullptr;
+  }
+  // Reclaim Python interpreter
+  Py_END_ALLOW_THREADS;
+  return Py_BuildValue("");
+}
+
+PyObject* CommandManager::rollback(PyObject* self, PyObject*) {
+  // Free Python interpreter for other threads
+  Py_BEGIN_ALLOW_THREADS;
+  try {
+    static_cast<CommandManager*>(self)->rollback();
+  } catch (...) {
+    Py_BLOCK_THREADS;
+    PythonType::evalException();
+    return nullptr;
+  }
+  // Reclaim Python interpreter
+  Py_END_ALLOW_THREADS;
+  return Py_BuildValue("");
 }
 
 CommandManager::Bookmark* CommandManager::setBookmark() {

@@ -131,7 +131,9 @@ def createSolvers(loglevel=2, database=DEFAULT_DB_ALIAS):
         constraint = parseConstraints(os.environ["FREPPLE_CONSTRAINT"])
     except Exception:
         constraint = 4 + 16 + 32  # Default is with all constraints enabled
-    clean_solver = frepple.solver_delete(loglevel=loglevel)
+    clean_solver = frepple.solver_delete(
+        loglevel=loglevel, commands=frepple.settings.commands
+    )
     mrp_solver = frepple.solver_mrp(
         loglevel=loglevel,
         constraints=constraint,
@@ -144,6 +146,7 @@ def createSolvers(loglevel=2, database=DEFAULT_DB_ALIAS):
             == "true"
         ),
         iterationmax=int(Parameter.getValue("plan.iterationmax", database, "0")),
+        commands = frepple.settings.commands
     )
     supplyplanningtask = PlanTaskRegistry.getTask(sequence=200)
     if supplyplanningtask:
@@ -160,3 +163,4 @@ def createSolvers(loglevel=2, database=DEFAULT_DB_ALIAS):
         fcst_solver = createForecastSolver(database)
         if fcst_solver:
             fcst_solver.loglevel = loglevel
+            fcst_solver.commands = frepple.settings.commands

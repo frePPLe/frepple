@@ -2965,10 +2965,9 @@ class ForecastSolver : public Solver {
     m->addDoubleField<Cls>(ForecastSolver::tag_Croston_decayRate,
                            &Cls::getCrostonDecayRate,
                            &Cls::setCrostonDecayRate);
-
     // Command manager
     m->addPointerField<Cls, CommandManager>(
-        Tags::manager, &Cls::getCommandManager, &Cls::setCommandManager);
+        Tags::commands, &Cls::getCommandManager, &Cls::setCommandManager);
   }
 
  private:

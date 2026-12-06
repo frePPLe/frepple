@@ -4,7 +4,6 @@
 from datetime import datetime
 from dateutil.parser import parse
 
-
 from rest_framework import serializers
 from django_bulk_drf import BulkModelSerializer
 

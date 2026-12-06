@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2019 frePPLe bv
 # SPDX-License-Identifier: MIT
 
-
 from django.conf import settings
 from django.db import migrations, models
 import django.db.models.deletion

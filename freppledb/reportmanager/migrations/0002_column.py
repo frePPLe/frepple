@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2020 frePPLe bv
 # SPDX-License-Identifier: MIT
 
-
 from django.db import migrations, models, connections
 import django.db.models.deletion
 import django.utils.timezone

@@ -675,9 +675,13 @@ class MultiDBModelAdmin(admin.ModelAdmin):
             pass
 
         # frePPLe specific: Redirect to previous url
-        return HttpResponseRedirect(
-            "%s%s" % (request.prefix, request.session["crumbs"][request.prefix][-1][2])
-        )
+        try:
+            return HttpResponseRedirect(
+                "%s%s"
+                % (request.prefix, request.session["crumbs"][request.prefix][-1][2])
+            )
+        except Exception:
+            return HttpResponseRedirect(request.prefix)
 
     @csrf_protect_m
     def delete_view(self, request, object_id, extra_context=None):

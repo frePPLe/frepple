@@ -157,7 +157,7 @@ else:
     except Exception:
         TIME_ZONE = "Europe/Brussels"
 
-# Tests have to be done in UTC time zone to guarantuee portable results!
+# Tests have to be done in UTC time zone to guarantee portable results!
 if TESTING:
     TIME_ZONE = "UTC"
 

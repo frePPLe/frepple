@@ -57,6 +57,10 @@ int SolverCreate::initialize() {
       METH_VARARGS, "run the solver");
   x.addMethod("commit", commit, METH_NOARGS, "commit the plan changes");
   x.addMethod("rollback", rollback, METH_NOARGS, "rollback the plan changes");
+  x.addMethod("registerCallback", registerCallback, METH_NOARGS,
+              "register a callback for operation plan deletion");
+  x.addMethod("unregisterCallback", unregisterCallback, METH_NOARGS,
+              "unregister a callback for operation plan deletion");
   x.addMethod("createsBatches", createsBatches, METH_NOARGS,
               "group operationplans");
   x.addMethod("markAutofence", markAutofence, METH_NOARGS,
@@ -115,7 +119,7 @@ SolverCreate::SolverData::SolverData(SolverCreate* s, int c, deque<Demand*>* d)
   shortagesonly = sol->getShortagesOnly();
   propagate = sol->getPropagate();
   batchgrouping = sol->getBatchGrouping();
-  operator_delete = new OperatorDelete();   // TODO No mgr to pass here?
+  operator_delete = new OperatorDelete();  // TODO No mgr to pass here?
   operator_forward = new OperatorForward(this, c, mgr);
   operator_backward = new OperatorBackward(this, c, mgr);
   operator_delete->setLogLevel(s->getLogLevel());
@@ -977,6 +981,28 @@ PyObject* SolverCreate::markAutofence(PyObject* self, PyObject*) {
   }
   // Reclaim Python interpreter
   Py_END_ALLOW_THREADS;
+  return Py_BuildValue("");
+}
+
+void SolverCreate::OperationPlanDeletionCallback(OperationPlan* opplan,
+                                                 void* arg) noexcept {
+  // logger << " Notification OperationPlan deleted " << arg << "   " << opplan
+  //        << "\n";
+}
+
+PyObject* SolverCreate::registerCallback(PyObject* self, PyObject*) {
+  logger << "Registering callback" << endl;
+  OperationPlan::registerDeleteCallback(
+      OperationPlanDeletionCallback,
+      static_cast<SolverCreate*>(self)->getCommandManager());
+  return Py_BuildValue("");
+}
+
+PyObject* SolverCreate::unregisterCallback(PyObject* self, PyObject*) {
+  logger << "Unregistering callback" << endl;
+  OperationPlan::unregisterDeleteCallback(
+      OperationPlanDeletionCallback,
+      static_cast<SolverCreate*>(self)->getCommandManager());
   return Py_BuildValue("");
 }
 

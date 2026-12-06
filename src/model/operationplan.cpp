@@ -10,6 +10,8 @@
 namespace frepple {
 
 Tree OperationPlan::st;
+vector<pair<OperationPlan::DeleteCallback, void*> >
+    OperationPlan::deleteCallbacks;
 
 const MetaClass* OperationPlan::metadata;
 const MetaCategory* OperationPlan::metacategory;
@@ -1149,6 +1151,9 @@ OperationPlan::~OperationPlan() {
 
   // Delete dependencies
   while (!dependencies.empty()) delete dependencies.front();
+
+  // Call all registered delete callbacks
+  for (const auto& c : deleteCallbacks) c.first(this, c.second);
 }
 
 void OperationPlan::setOwner(OperationPlan* o, bool fast) {

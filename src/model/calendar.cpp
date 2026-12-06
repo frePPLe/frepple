@@ -124,7 +124,7 @@ Calendar::~Calendar() {
   }
 
   // Call all registered delete callbacks
-  for (auto callback : deleteCallbacks) callback(this);
+  for (const auto& callback : deleteCallbacks) callback(this);
 }
 
 void Calendar::removeBucket(CalendarBucket* bkt, bool del) {

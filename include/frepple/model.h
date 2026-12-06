@@ -1734,9 +1734,9 @@ class OperationPlanDependency : public Object {
 
   ~OperationPlanDependency() override;
 
-  OperationPlan* getFirst() const { return first; }
+  OperationPlan* getFirst() const;
 
-  OperationPlan* getSecond() const { return second; }
+  OperationPlan* getSecond() const;
 
   OperationDependency* getOperationDependency() const { return dpdcy; }
 
@@ -1811,6 +1811,22 @@ class OperationPlan final : public Object,
   // Type definitions
   typedef TimeLine<FlowPlan> flowplanlist;
   typedef TimeLine<LoadPlan> loadplanlist;
+
+  using DeleteCallback = void (*)(OperationPlan*, void*) noexcept;
+
+  static void registerDeleteCallback(DeleteCallback callback,
+                                     void* userData = nullptr) {
+    OperationPlan::deleteCallbacks.push_back({callback, userData});
+  }
+
+  static void unregisterDeleteCallback(DeleteCallback callback,
+                                       void* userData = nullptr) {
+    OperationPlan::deleteCallbacks.erase(
+        remove(OperationPlan::deleteCallbacks.begin(),
+               OperationPlan::deleteCallbacks.end(),
+               make_pair(callback, userData)),
+        OperationPlan::deleteCallbacks.end());
+  }
 
   /* Flowplan iteration. */
   inline FlowPlanIterator getFlowPlans() const;
@@ -2052,6 +2068,10 @@ class OperationPlan final : public Object,
 
   /* Return the list of problems of this operationplan. */
   inline OperationPlan::ProblemIterator getProblems() const;
+
+  /* Returns true if this operationplan is still present in the list of
+   * operationplans for its operation. */
+  inline bool isAlive() const;
 
   bool getForcedUpdate() const { return (flags & FORCED_UPDATE) != 0; }
 
@@ -2707,6 +2727,8 @@ class OperationPlan final : public Object,
  private:
   /* A tree structure with all operationplans to allow a fast lookup by id. */
   static Tree st;
+
+  static vector<pair<DeleteCallback, void*>> deleteCallbacks;
 
   /* Updates the operationplan based on the latest information of quantity,
    * date and locked flag.
@@ -9794,6 +9816,18 @@ inline int OperationPlan::sizeFlowPlans() const {
   int c = 0;
   for (auto i = beginFlowPlans(); i != endFlowPlans(); ++i) ++c;
   return c;
+}
+
+bool OperationPlan::isAlive() const {
+  return prev || next || (oper && oper->first_opplan == this);
+}
+
+inline OperationPlan* OperationPlanDependency::getFirst() const {
+  return first && first->isAlive() ? first : nullptr;
+}
+
+inline OperationPlan* OperationPlanDependency::getSecond() const {
+  return second && second->isAlive() ? second : nullptr;
 }
 
 /* An iterator class to go through all loadplans of an operationplan. */

@@ -580,6 +580,10 @@ class SolverCreate : public Solver {
   /* Python method for undoing the plan changes. */
   static PyObject* rollback(PyObject*, PyObject*);
 
+  static void OperationPlanDeletionCallback(OperationPlan*, void*) noexcept;
+  static PyObject* registerCallback(PyObject*, PyObject*);
+  static PyObject* unregisterCallback(PyObject*, PyObject*);
+
   /* Python method for grouping operationplans. */
   static PyObject* markAutofence(PyObject*, PyObject*);
 

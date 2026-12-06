@@ -378,8 +378,10 @@ AUTH_PASSWORD_VALIDATORS = [
 # Maximum allowed life time (in days) before an API key expires
 APIKEY_MAX_LIFE = 10000
 
-# Configuration of SMTP mail server
+# Configuration of SMTP mail server.
+# Set either EMAIL_USE_TLS or EMAIL_USE_SSL to true for encrypted mail traffic, but not both.
 EMAIL_USE_TLS = os.environ.get("FREPPLE_EMAIL_USE_TLS", "true").lower() == "true"
+EMAIL_USE_SSL = os.environ.get("FREPPLE_EMAIL_USE_SSL", "false").lower() == "true"
 DEFAULT_FROM_EMAIL = os.environ.get(
     "FREPPLE_DEFAULT_FROM_EMAIL", "your_email@domain.com"
 )

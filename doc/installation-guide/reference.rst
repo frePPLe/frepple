@@ -291,7 +291,12 @@ Email
      - SMTP server port.
    * - ``FREPPLE_EMAIL_USE_TLS``
      - ``true``
-     - Use STARTTLS for the SMTP connection.
+     - | Use explicit TLS for the SMTP connection.
+       | This option should not be enabled together with ``FREPPLE_EMAIL_USE_SSL``.
+   * - ``FREPPLE_EMAIL_USE_SSL``
+     - ``false``
+     - | Use implicit TLS for the SMTP connection.
+       | This option should not be enabled together with ``FREPPLE_EMAIL_USE_TLS``.
    * - ``FREPPLE_EMAIL_HOST_USER``
      - ``your_email@domain.com``
      - SMTP username; replace the placeholder.

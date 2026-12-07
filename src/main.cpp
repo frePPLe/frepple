@@ -23,7 +23,6 @@
  *                                                                         *
  ***************************************************************************/
 
-#include <cxxabi.h>
 #include <execinfo.h>
 #include <signal.h>
 
@@ -134,49 +133,18 @@ void handler(int sig) {
     if (addrlen > 0) {
       o << "\nStack trace:\n";
       char** symbollist = backtrace_symbols(addrlist, addrlen);
-
-      for (int i = 0; i < addrlen; ++i) {
-        char* begin_name = nullptr;
-        char* begin_offset = nullptr;
-        char* end_offset = nullptr;
-
-        // Find function name and offset in backtrace symbol string
-        for (char* p = symbollist[i]; *p; ++p) {
-          if (*p == '(') {
-            begin_name = p;
-          } else if (*p == '+') {
-            begin_offset = p;
-          } else if (*p == ')' && begin_offset) {
-            end_offset = p;
-            break;
-          }
+      if (symbollist) {
+        for (int i = 0; i < addrlen; ++i) {
+          const char* name = symbollist[i];
+          for (const char* p = name; *p && *p != '('; ++p)
+            if (*p == '/') name = p + 1;
+          o << "  [" << i << "] " << name << '\n';
         }
-
-        if (begin_name && begin_offset && end_offset &&
-            begin_name < begin_offset) {
-          *begin_name++ = '\0';
-          *begin_offset++ = '\0';
-          *end_offset = '\0';
-
-          int status;
-          char* demangled =
-              abi::__cxa_demangle(begin_name, nullptr, nullptr, &status);
-
-          o << "  [" << i << "] ";
-          if (status == 0) {
-            o << demangled << " + " << begin_offset << '\n';
-            free(demangled);
-          } else {
-            o << begin_name << " + " << begin_offset << '\n';
-          }
-        } else {
-          o << "  [" << i << "] " << symbollist[i] << '\n';
-        }
-      }
-      free(symbollist);
+        free(symbollist);
+      } else
+        o << "  Unable to resolve stack trace symbols\n";
     }
   }
-
   FreppleLog(o.str().c_str());
   exit(sig);
 }

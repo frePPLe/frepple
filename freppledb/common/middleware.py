@@ -276,9 +276,7 @@ class MultiDBMiddleware:
                                 next = f"{request.prefix}{request.path}"
                                 if params:
                                     next += f"?{params.urlencode()}"
-                                return HttpResponseRedirect(
-                                    get_login_url(next)
-                                )
+                                return HttpResponseRedirect(get_login_url(next))
                             except jwt.exceptions.InvalidTokenError as e:
                                 pass
                     # Maximum expiry time for the session
@@ -385,41 +383,42 @@ class MultiDBMiddleware:
                             )
                         else:
                             return HttpResponseRedirect(request.path_info)
-                    if request.headers.get("x-requested-with") == "XMLHttpRequest":
-                        resp = HttpResponse(
-                            status=401,
-                            content=_(
-                                "Your session has expired. Please login again to continue."
-                            ),
-                        )
-                        # Backend owns the login URL: point XHR callers at it.
-                        # Prefer the page (Referer) for ?next=, else the API url.
-                        try:
-                            ref = request.headers.get("referer")
-                            if ref:
-                                rp = urlparse(ref)
-                                host = request.get_host().split(":")[0]
-                                if rp.netloc.split(":")[0] in ("", host):
-                                    nxt = rp.path
-                                    if rp.query:
-                                        nxt += f"?{rp.query}"
-                                else:
-                                    nxt = None
-                            else:
-                                nxt = None
-                        except Exception:
-                            nxt = None
-                        if not nxt:
-                            nxt = f"{request.prefix}{request.path}"
-                            qs = request.META.get("QUERY_STRING", "")
-                            if qs:
-                                nxt += f"?{qs}"
-                        resp["X-Login-URL"] = get_login_url(nxt)
-                        return resp
-                    else:
-                        request.session["last_request"] = now.strftime(
-                            "%y-%m-%d %H:%M:%S"
-                        )
+                    # if request.headers.get("x-requested-with") == "XMLHttpRequest":
+                    #     resp = HttpResponse(
+                    #         status=401,
+                    #         content=_(
+                    #             "Your session has expired. Please login again to continue."
+                    #         ),
+                    #     )
+                    #     # Backend owns the login URL: point XHR callers at it.
+                    #     # Prefer the page (Referer) for ?next=, else the API url.
+                    #     try:
+                    #         ref = request.headers.get("referer")
+                    #         if ref:
+                    #             rp = urlparse(ref)
+                    #             host = request.get_host().split(":")[0]
+                    #             if rp.netloc.split(":")[0] in ("", host):
+                    #                 nxt = rp.path
+                    #                 if rp.query:
+                    #                     nxt += f"?{rp.query}"
+                    #             else:
+                    #                 nxt = None
+                    #         else:
+                    #             nxt = None
+                    #     except Exception:
+                    #         nxt = None
+                    #     if not nxt:
+                    #         nxt = f"{request.prefix}{request.path}"
+                    #         qs = request.META.get("QUERY_STRING", "")
+                    #         if qs:
+                    #             nxt += f"?{qs}"
+                    #     resp["X-Login-URL"] = get_login_url(nxt)
+                    #     return resp
+                    # else:
+                    #     request.session["last_request"] = now.strftime(
+                    #         "%y-%m-%d %H:%M:%S"
+                    #     )
+                    request.session["last_request"] = now.strftime("%y-%m-%d %H:%M:%S")
                 else:
                     request.session["last_request"] = now.strftime("%y-%m-%d %H:%M:%S")
 
@@ -498,10 +497,9 @@ class MultiDBMiddleware:
 
         # Request processing
         response = self.get_response(request)
-        if (
-            request.headers.get("x-requested-with") == "XMLHttpRequest"
-            and response.status_code in (302, 303)
-        ):
+        if request.headers.get(
+            "x-requested-with"
+        ) == "XMLHttpRequest" and response.status_code in (302, 303):
             # Auth redirects must not be silently followed by fetch:
             # surface them as 401 with the backend-owned login URL.
             try:

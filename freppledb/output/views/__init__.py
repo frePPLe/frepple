@@ -1,6 +1,6 @@
 
 # Native SPA renderers owned by the output app (the routes are the registry;
-# see freppledb/output/frontend/src/router.js factory props).
+# see freppledb/output/frontend/src/main.js factory props).
 from freppledb.common.report import GridReport as _GridReport
 
 _GridReport.register_spa_renderer(

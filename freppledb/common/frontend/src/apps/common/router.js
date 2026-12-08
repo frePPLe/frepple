@@ -205,5 +205,4 @@ export const fallbackRoutes = [
   },
 ];
 
-export const contextPath = '/spa/api/common/context/';
-export default { app: 'common', routes, fallbackRoutes, contextPath };
+export default { app: 'common', routes, fallbackRoutes };

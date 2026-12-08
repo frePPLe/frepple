@@ -129,7 +129,7 @@ const installedApps = computed(() => apps.value.filter((a) => a.installed));
 const installableApps = computed(() => apps.value.filter((a) => !a.installed));
 
 // Whether an installable app ships an SPA frontend (a dynamically imported
-// router.js). Other extension apps only affect the navbar menu, never the
+// main.js entry). Other extension apps only affect the navbar menu, never the
 // route table. The server reports this per app (has_spa in build_app_list),
 // so common never names individual apps.
 function appHasSpaFrontend(app) {

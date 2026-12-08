@@ -109,7 +109,7 @@ def menu_sync_payload(request):
     rebuilt menu, which also refreshes the populated-tables cache — engine
     runs and imports bypass the ORM signals that would invalidate it.
     """
-    from freppledb.common.spa_views import get_spa_apps
+    from freppledb.common.spa_apps import get_spa_apps
 
     db = getattr(request, "database", DEFAULT_DB_ALIAS)
     try:

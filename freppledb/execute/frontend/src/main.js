@@ -21,5 +21,15 @@
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
  */
 
-export { default } from './src/router.js'
-export * from './src/router.js'
+import ExecuteView from './views/ExecuteView.vue';
+export const routes = [
+  {
+    path: '/execute/',
+    name: 'execute',
+    component: ExecuteView,
+    meta: { app: 'execute', reportKey: 'freppledb.execute.views.TaskReport' },
+  },
+];
+export const app = 'execute';
+export const order = 400;
+export default { app, order, routes };

@@ -1920,9 +1920,10 @@ rect.ok, rect.nok {
     component: Hn,
     meta: { app: "wizard" }
   }
-], An = "/spa/api/wizard/context/", Wn = { app: "wizard", routes: jn, contextPath: An };
+], An = "wizard", Bn = 450, Qn = { app: An, order: Bn, routes: jn };
 export {
-  An as contextPath,
-  Wn as default,
+  An as app,
+  Qn as default,
+  Bn as order,
   jn as routes
 };

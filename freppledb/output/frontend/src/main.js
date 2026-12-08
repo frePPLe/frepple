@@ -164,5 +164,6 @@ export const routes = [
   ),
 ];
 
-export const contextPath = '/spa/api/output/context/';
-export default { app: 'output', routes, contextPath };
+export const app = 'output';
+export const order = 200;
+export default { app, order, routes };

@@ -31,8 +31,6 @@ autodiscover = True
 
 if mode == "webserver":
     from . import views, serializers, dashboard
-    from . import spa as spa_views
-    views.spa_context = spa_views.context
     from freppledb.common.api.router import rest_api_router
 
     from freppledb.common.api.views import APIIndexView
@@ -49,7 +47,6 @@ if mode == "webserver":
         path("preferences/", views.preferences, name="preferences"),
         path("horizon/", views.horizon, name="horizon"),
         path("settings/", views.userSettings),
-        path("spa/api/common/context/", views.spa_context, name="common_spa_context"),
         re_path(
             r"^widget/(.+)/",
             dashboard.Dashboard.dispatch,
@@ -124,7 +121,8 @@ if mode == "webserver":
             ResetPasswordRequestView.as_view(),
             name="reset_password",
         ),
-        # SPA API endpoints
+        # SPA API endpoints (shell-generic only; app payloads live in
+        # the owning app's urls.py)
         path("spa/api/bootstrap/", views.bootstrap_view, name="spa_bootstrap"),
         path("spa/api/cockpit/", views.cockpit_view, name="spa_cockpit"),
         path(
@@ -132,11 +130,8 @@ if mode == "webserver":
             views.cockpit_widget_view,
             name="spa_cockpit_widget",
         ),
-        path("spa/api/execute/", views.execute_view, name="spa_execute"),
-        path("spa/api/executesql/", views.executesql_view, name="spa_executesql"),
         path("spa/api/apps/", views.apps_view, name="spa_apps"),
         path("spa/api/preferences/", views.preferences_view, name="spa_preferences"),
-        path("spa/api/reportmanager/", views.reportmanager_view, name="spa_reportmanager"),
         path("spa/api/inbox/", views.inbox_view, name="spa_inbox"),
     ]
 

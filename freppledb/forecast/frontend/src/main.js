@@ -38,7 +38,7 @@ import { tooltip } from '@common/directives/tooltip.js';
  * window. The classic page simply mounts on DOM ready, as before.
  */
 
-let app = null;
+let vueApp = null;
 let mountedEl = null;
 
 function mountWidget(target) {
@@ -46,7 +46,7 @@ function mountWidget(target) {
   if (!el) throw new Error('forecast editor host "#app" not found');
 
   // Re-mounting the exact same (still live) element is a no-op.
-  if (app && mountedEl === el) return app;
+  if (vueApp && mountedEl === el) return vueApp;
 
   unmountWidget();
   const instance = createApp(App);
@@ -58,19 +58,19 @@ function mountWidget(target) {
     instance.config.performance = true;
   }
   instance.mount(el);
-  app = instance;
+  vueApp = instance;
   mountedEl = el;
   return instance;
 }
 
 function unmountWidget() {
-  if (app) {
+  if (vueApp) {
     try {
-      app.unmount();
+      vueApp.unmount();
     } catch {
       /* best effort: keep app stale-free below */
     }
-    app = null;
+    vueApp = null;
     mountedEl = null;
   }
 }
@@ -116,5 +116,102 @@ if (document.readyState === 'loading') {
 } else {
   mountOnReady();
 }
+
+/* Routes of the forecast app (single main.js entry). */
+import PathReportView from '../../../input/frontend/src/views/PathReportView.vue';
+import ProblemReportView from '../../../output/frontend/src/views/ProblemReportView.vue';
+import ForecastEditorView from './views/ForecastEditorView.vue';
+import ForecastPivotView from './views/ForecastPivotView.vue';
+import ForecastPeggingView from './views/ForecastPeggingView.vue';
+import ForecastGridReportView from './views/ForecastGridReportView.vue';
+
+/*
+ * Route table of the forecast app.
+ *
+ * Every Django report of this app that the SPA renders natively has an
+ * explicit route here. A URL that is not listed does not exist in the SPA:
+ * the shell answers with a 404 page.
+ *
+ * The path patterns mirror the Django url patterns of freppledb/forecast/urls.py
+ * (a test asserts that both stay in sync).
+ *
+ * Routes are purely declarative: each names the view for its report
+ * (path, name, view, report key). Family views import their own renderers.
+ * Cross-app reuse (input's supply path view, output's problem view and
+ * pegging renderer) follows the sanctioned explicit-import pattern: the
+ * report key on the route keeps preferences and titles correct.
+ */
+
+// (path, name, reportKey) => route.
+const report = (component) => (path, name, reportKey) => ({
+  path,
+  name,
+  component,
+  meta: { app: 'forecast', reportKey },
+});
+
+const pivot = report(ForecastPivotView);
+const grid = report(ForecastGridReportView);
+
+export const routes = [
+  // The forecast report. ForecastPivotView imports the D3 pivot renderer.
+  pivot('/forecast/', 'forecast-overview', 'freppledb.forecast.views.OverviewReport'),
+  pivot(
+    '/forecast/:name(.+)/',
+    'forecast-overview-detail',
+    'freppledb.forecast.views.OverviewReport'
+  ),
+
+  // The forecast editor. These are static routes, so they win over the
+  // forecast report route above (exactly like the url patterns of
+  // freppledb/forecast/urls.py, where forecast/editor/ comes first).
+  {
+    path: '/forecast/editor/',
+    name: 'forecast-editor',
+    component: ForecastEditorView,
+    meta: { app: 'forecast' },
+  },
+  {
+    path: '/forecast/editor/:item(.+)/',
+    name: 'forecast-editor-item',
+    component: ForecastEditorView,
+    meta: { app: 'forecast' },
+  },
+
+  // Forecast master data and the demand forecast.
+  grid('/data/forecast/forecast/', 'forecast-list', 'freppledb.forecast.views.ForecastList'),
+  grid('/data/forecast/measure/', 'forecast-measure-list', 'freppledb.forecast.views.MeasureList'),
+  grid('/forecast/demand/', 'forecast-demand-list', 'freppledb.forecast.views.OrderReport'),
+
+  // The forecast constraint report inherits output's constraint rows.
+  // Output's ProblemReportView installs the probfmt globals it needs.
+  {
+    path: '/constraintforecast/:name(.+)/',
+    name: 'forecast-constraint',
+    component: ProblemReportView,
+    meta: { app: 'forecast', reportKey: 'freppledb.forecast.views.ConstraintReport' },
+  },
+
+  // The pegging tree of a forecast.
+  {
+    path: '/demandpegging/forecast/:name(.+)/',
+    name: 'forecast-demandpegging',
+    component: ForecastPeggingView,
+    meta: { app: 'forecast', reportKey: 'freppledb.forecast.views.PeggingReport' },
+  },
+
+  // The supply path of a forecast. Owned by the input app, which owns the
+  // tree renderer; the forecast app reuses the view for its supply path.
+  {
+    path: '/supplypath/forecast/:name(.+)/',
+    name: 'forecast-supplypath',
+    component: PathReportView,
+    meta: { app: 'forecast', reportKey: 'freppledb.forecast.views.UpstreamForecastPath' },
+  },
+];
+
+export const app = 'forecast';
+export const order = 300;
+export default { app, order, routes };
 
 export { mountWidget, unmountWidget };

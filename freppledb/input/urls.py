@@ -31,14 +31,10 @@ autodiscover = True
 
 if mode == "webserver":
     from . import views
-    from . import spa as spa_views
-    views.spa_context = spa_views.context
     from . import serializers
     from freppledb.common.api.router import rest_api_router
 
     urlpatterns = [
-        path("spa/api/input/context/", views.spa_context, name="input_spa_context"),
-
         # Model list reports, which override standard admin screens
         path(
             "data/input/buffer/",

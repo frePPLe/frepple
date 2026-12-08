@@ -34,6 +34,9 @@ const __dirname = dirname(__filename);
 
 // https://vite.dev/config/
 export default defineConfig({
+  // The i18n runtime references process.env.NODE_ENV, which does not exist
+  // in browsers. Define it away so a widget rebuild never throws at import.
+  define: { 'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'production') },
   server: {
     // Allow any host to enable proper integration with Django
     host: '0.0.0.0',

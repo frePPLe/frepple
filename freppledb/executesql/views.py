@@ -134,3 +134,42 @@ class ExecuteSQL(View):
             content_type="application/json; charset=%s" % settings.DEFAULT_CHARSET,
             streaming_content=runQuery(),
         )
+
+
+def executesql_payload(request):
+    """SQL console payload, owned by the executesql app.
+
+    Raises PermissionDenied for non-superusers; the dispatcher maps it to
+    the 403 response.
+    """
+    from django.core.exceptions import PermissionDenied
+
+    if not request.user.is_superuser:
+        raise PermissionDenied
+    prefs = (
+        request.user.getPreference("executesql.executesql", database=request.database)
+        or {}
+    )
+    return {
+        "sql": prefs.get("sql", "") or "",
+        "height": prefs.get("height") or None,
+    }
+
+
+def executesql_api(request):
+    from django.contrib.auth.decorators import login_required
+    from django.core.exceptions import PermissionDenied
+    from django.http import JsonResponse
+
+    from freppledb.common.spamenus import menu_sync_payload
+
+    @login_required
+    def _inner(request):
+        try:
+            payload = executesql_payload(request)
+        except PermissionDenied:
+            return JsonResponse({"error": "forbidden"}, status=403)
+        payload.update(menu_sync_payload(request))
+        return JsonResponse(payload)
+
+    return _inner(request)

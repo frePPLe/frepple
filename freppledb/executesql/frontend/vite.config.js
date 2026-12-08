@@ -31,10 +31,10 @@ export default defineConfig({
   build: {
     outDir: '../static/executesql/spa',
     emptyOutDir: true,
-    lib: { entry: resolve(__dirname, 'src/router.js'), formats: ['es'], fileName: () => 'router.js' },
-    rollupOptions: { external: ['vue', 'vue-router', 'pinia', '@spa'], output: { entryFileNames: 'router.js', chunkFileNames: '[name].js',
+    lib: { entry: resolve(__dirname, 'src/main.js'), formats: ['es'], fileName: () => 'main.js' },
+    rollupOptions: { external: ['vue', 'vue-router', 'pinia', '@spa'], output: { entryFileNames: 'main.js', chunkFileNames: '[name].js',
       // Stable per-app stylesheet name: the shell injects
-      // <static>/<app>/spa/style.css next to each loaded router.js.
+      // <static>/<app>/spa/style.css next to each loaded main.js.
       assetFileNames: 'style.css' } },
   },
   plugins: [vue()],

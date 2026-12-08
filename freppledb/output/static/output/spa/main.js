@@ -1579,9 +1579,10 @@ const Zt = {
     "output-demandpegging",
     "freppledb.output.views.pegging.ReportByDemand"
   )
-], ne = "/spa/api/output/context/", ie = { app: "output", routes: oe, contextPath: ne };
+], ne = "output", re = 200, se = { app: ne, order: re, routes: oe };
 export {
-  ne as contextPath,
-  ie as default,
+  ne as app,
+  se as default,
+  re as order,
   oe as routes
 };

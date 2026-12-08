@@ -171,10 +171,11 @@ class AppsView(View):
 
         def _has_spa(appname):
             try:
-                return bool(
-                    getattr(import_module("%s.spa" % appname), "SPA_ENTRY", None)
-                )
-            except ImportError:
+                label = appname.rsplit(".", 1)[-1]
+                from django.contrib.staticfiles import finders as _finders
+
+                return bool(_finders.find("%s/spa/main.js" % label))
+            except Exception:
                 return False
 
         apps = {}

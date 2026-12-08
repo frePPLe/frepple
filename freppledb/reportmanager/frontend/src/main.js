@@ -59,5 +59,6 @@ export const routes = [
     },
   },
 ];
-export const contextPath = '/spa/api/reportmanager/context/';
-export default { app: 'reportmanager', routes, contextPath };
+export const app = 'reportmanager';
+export const order = 600;
+export default { app, order, routes };

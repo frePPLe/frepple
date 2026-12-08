@@ -1,5 +1,5 @@
-import { reactive as He, computed as Je, openBlock as E, createElementBlock as A, createVNode as ce, Transition as $e, withCtx as qe, createElementVNode as v, normalizeClass as je, toDisplayString as _, createCommentVNode as $, normalizeStyle as Ze, renderSlot as Ie, provide as et, ref as xe, onMounted as tt, onBeforeUnmount as nt, resolveDirective as ot, unref as g, createBlock as at, createTextVNode as rt, withModifiers as Re, Fragment as Se, withDirectives as Fe, renderList as ze, vShow as st } from "vue";
-import { useSpaStore as Ne, getCsrfToken as P, t as k, apiFetch as ie, apiGet as it, apiPost as ve, FormatterCreatorKey as lt, useReportScreen as ct, NotFound as dt, capfirst as O, FreppleGrid as ut } from "@spa";
+import { reactive as Pe, computed as Je, openBlock as E, createElementBlock as A, createVNode as ce, Transition as $e, withCtx as qe, createElementVNode as v, normalizeClass as je, toDisplayString as _, createCommentVNode as $, normalizeStyle as Ze, renderSlot as Ie, provide as et, ref as xe, onMounted as tt, onBeforeUnmount as nt, resolveDirective as ot, unref as g, createBlock as at, createTextVNode as rt, withModifiers as Re, Fragment as Se, withDirectives as Fe, renderList as ze, vShow as st } from "vue";
+import { useSpaStore as Ne, getCsrfToken as H, t as k, apiFetch as ie, apiGet as it, apiPost as ve, FormatterCreatorKey as lt, useReportScreen as ct, NotFound as dt, capfirst as O, FreppleGrid as ut } from "@spa";
 let Xe = {};
 function L(a) {
   return a && a.closest ? a.closest("#commandlist .card") : null;
@@ -128,7 +128,7 @@ function bt(a, o) {
   const b = o.querySelector("#uploadreport");
   return b && (b.disabled = s.length === 0), !0;
 }
-function H(a) {
+function P(a) {
   const o = document.getElementById("scenariotoast");
   if (!o) return;
   o.style.position = "absolute", o.style.left = "50%", o.style.zIndex = "1";
@@ -153,7 +153,7 @@ function Ge(a, o) {
     credentials: "same-origin",
     headers: {
       "X-Requested-With": "XMLHttpRequest",
-      "X-CSRFToken": P()
+      "X-CSRFToken": H()
     },
     body: c
   });
@@ -167,7 +167,7 @@ async function Oe(a, o, c) {
     window.location.reload();
     return;
   }
-  f && f.ok ? (H(`Launched ${a} scenario task`), c && c(), We(o)) : H(`An error occurred while ${a}ing scenario`);
+  f && f.ok ? (P(`Launched ${a} scenario task`), c && c(), We(o)) : P(`An error occurred while ${a}ing scenario`);
 }
 const wt = 1800 * 1e3, T = /* @__PURE__ */ new Map(), se = /* @__PURE__ */ new Set();
 let Ae = 0;
@@ -193,7 +193,7 @@ async function kt(a, o) {
         credentials: "same-origin",
         headers: {
           "X-Requested-With": "XMLHttpRequest",
-          "X-CSRFToken": P()
+          "X-CSRFToken": H()
         }
       }
     );
@@ -221,12 +221,12 @@ async function Ee(a, o) {
   }
   return {};
 }
-function Pe(a, o, c) {
+function He(a, o, c) {
   const s = a && a.prefix || "", f = c === void 0 ? `${s}/execute/downloadfromfolder/${o}/` : `${s}/execute/downloadfromfolder/${o}/${encodeURIComponent(c)}/`;
   window.open(f, "_blank");
 }
 function xt(a = {}) {
-  const o = Ne(), { onDataChanged: c, onCommandsChanged: s } = a, f = He({
+  const o = Ne(), { onDataChanged: c, onCommandsChanged: s } = a, f = Pe({
     visible: !1,
     title: "",
     message: "",
@@ -255,7 +255,7 @@ function xt(a = {}) {
     }
     await le(o);
     for (const e of n)
-      e.status === "Done" ? H(
+      e.status === "Done" ? P(
         e.destination ? `${e.verb} finished: ${e.destination}` : `${e.verb} finished`
       ) : b(k("Error"), e.message || `${e.verb} failed`, "error");
   }
@@ -374,7 +374,7 @@ function xt(a = {}) {
       const h = o && o.prefix || "", m = await fetch(`${h}/execute/uploadtofolder/0/`, {
         method: "POST",
         credentials: "same-origin",
-        headers: { "X-CSRFToken": P() },
+        headers: { "X-CSRFToken": H() },
         body: d
       });
       if (!m.ok) {
@@ -469,7 +469,7 @@ function xt(a = {}) {
             credentials: "same-origin",
             headers: {
               "X-Requested-With": "XMLHttpRequest",
-              "X-CSRFToken": P()
+              "X-CSRFToken": H()
             }
           }
         );
@@ -635,7 +635,7 @@ function xt(a = {}) {
     }
     const V = e.closest('[data-action="download-export"]');
     if (V) {
-      Pe(
+      He(
         o,
         V.getAttribute("data-folder") || "1",
         V.getAttribute("data-file") || void 0
@@ -655,7 +655,7 @@ function xt(a = {}) {
     }
     const he = e.closest('[data-action="download-import"]');
     if (he) {
-      Pe(
+      He(
         o,
         he.getAttribute("data-folder") || "0",
         he.getAttribute("data-file") || void 0
@@ -675,7 +675,7 @@ function xt(a = {}) {
             credentials: "same-origin",
             headers: {
               "X-Requested-With": "XMLHttpRequest",
-              "X-CSRFToken": P()
+              "X-CSRFToken": H()
             }
           }
         ).then(
@@ -783,7 +783,7 @@ function xt(a = {}) {
         destination: w,
         dumpfile: re.getAttribute("dumpfile")
       }).then((q) => {
-        H("Launched copy task"), q && q.taskid ? I(q.taskid, { verb: "Copy", destination: w, base: y }) : s && s();
+        P("Launched copy task"), q && q.taskid ? I(q.taskid, { verb: "Copy", destination: w, base: y }) : s && s();
       });
       return;
     }
@@ -799,7 +799,7 @@ function xt(a = {}) {
           b(k("Error"), y.error, "error");
           return;
         }
-        H("Launched releasing task"), w === (o.prefix || "") ? window.location.href = "/" : (s && s(), We(o, 12));
+        P("Launched releasing task"), w === (o.prefix || "") ? window.location.href = "/" : (s && s(), We(o, 12));
       });
       return;
     }
@@ -812,7 +812,7 @@ function xt(a = {}) {
         source: l,
         destination: w
       }).then((q) => {
-        H("Launched promotion task"), q && q.taskid ? I(q.taskid, {
+        P("Launched promotion task"), q && q.taskid ? I(q.taskid, {
           verb: "Promote",
           destination: w,
           base: y
@@ -905,7 +905,7 @@ function xt(a = {}) {
       credentials: "same-origin",
       headers: {
         "X-Requested-With": "XMLHttpRequest",
-        "X-CSRFToken": P()
+        "X-CSRFToken": H()
       },
       body: new FormData(e, n.submitter || void 0)
     }).then(async (t) => {
@@ -1107,7 +1107,7 @@ const St = (a, o) => {
   key: 0,
   class: "row mb-2",
   id: "commandlist"
-}, Ot = { class: "col-12" }, Pt = ["data-widget"], Ht = ["onClick"], jt = { class: "fs-5 me-auto card-title" }, Nt = ["onClick"], Xt = ["data-task", "innerHTML"], Vt = { class: "d-flex gap-2 w-100" }, Ut = {
+}, Ot = { class: "col-12" }, Ht = ["data-widget"], Pt = ["onClick"], jt = { class: "fs-5 me-auto card-title" }, Nt = ["onClick"], Xt = ["data-task", "innerHTML"], Vt = { class: "d-flex gap-2 w-100" }, Ut = {
   __name: "ExecuteView",
   setup(a) {
     function o(r) {
@@ -1161,7 +1161,7 @@ const St = (a, o) => {
     } = xt({
       onDataChanged: t,
       onCommandsChanged: te
-    }), { meta: J, loading: ue, error: fe, isNotFound: me, reload: Z, origin: pe, search: ge } = ct(["grid"]), R = xe({ column1: [], column2: [] }), F = He({}), z = xe(!0), ee = xe(!1);
+    }), { meta: J, loading: ue, error: fe, isNotFound: me, reload: Z, origin: pe, search: ge } = ct(["grid"]), R = xe({ column1: [], column2: [] }), F = Pe({}), z = xe(!0), ee = xe(!1);
     let M = null;
     async function te() {
       try {
@@ -1273,7 +1273,7 @@ const St = (a, o) => {
                     class: "fa fa-question align-middle w-auto me-2",
                     onClick: Re((V) => e(C.help_url), ["stop"])
                   }, null, 8, Nt)) : $("", !0)
-                ], 8, Ht),
+                ], 8, Pt),
                 Fe(v("div", {
                   class: "card-body collapse show",
                   "data-task": "#" + C.name,
@@ -1281,7 +1281,7 @@ const St = (a, o) => {
                 }, null, 8, Xt), [
                   [st, !F[C.name]]
                 ])
-              ], 8, Pt))), 128))
+              ], 8, Ht))), 128))
             ])), 64))
           ], 32))
         ], 64)) : $("", !0),
@@ -1328,9 +1328,10 @@ const St = (a, o) => {
     component: Ut,
     meta: { app: "execute", reportKey: "freppledb.execute.views.TaskReport" }
   }
-], Wt = "/spa/api/execute/context/", Kt = { app: "execute", routes: Gt, contextPath: Wt };
+], Wt = "execute", Yt = 400, Jt = { app: Wt, order: Yt, routes: Gt };
 export {
-  Wt as contextPath,
-  Kt as default,
+  Wt as app,
+  Jt as default,
+  Yt as order,
   Gt as routes
 };

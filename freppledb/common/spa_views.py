@@ -45,6 +45,7 @@ from freppledb.common.spamenus import (
     get_menu_version,
     menu_sync_payload,
 )
+from freppledb.common.spa_apps import get_spa_apps
 from freppledb.webservice.utils import getWebServiceContext
 
 
@@ -183,87 +184,10 @@ def _preferences_payload(request):
     return prefs
 
 
-# SPA frontends are contributed by each Django app through a ``spa.py``
-# descriptor (``SPA_ENTRY`` + ``SPA_ORDER`` next to the app's
-# ``frontend/vite.config.js`` ``base`` + ``outDir``). The shell dynamically
-# imports the ``entry`` module to register the app's routes. Common never
-# names individual apps: get_spa_apps() below aggregates every installed
-# app that ships such a descriptor.
-def _spa_descriptor(django_app):
-    try:
-        from importlib import import_module as _import_module
-
-        return _import_module("%s.spa" % django_app)
-    except ImportError:
-        return None
-
-
-def _spa_style_exists(entry):
-    """Whether the app ships a stylesheet next to its router entry.
-
-    The shell injects ``style.css`` next to each app router; advertising
-    the answer avoids a guaranteed-404 probe for apps without styles.
-    Fail open (assume present) so unusual static file storages keep
-    today's probe-everything behavior.
-    """
-    try:
-        from django.conf import settings as _settings
-        from django.contrib.staticfiles import finders as _finders
-
-        base = str(entry or "")
-        static_url = str(getattr(_settings, "STATIC_URL", "/static/") or "/static/")
-        rel = base[len(static_url) :] if base.startswith(static_url) else base.lstrip("/")
-        if not rel.endswith("router.js"):
-            return True
-        return bool(_finders.find(rel[: -len("router.js")] + "style.css"))
-    except Exception:
-        return True
-
-
-def get_spa_apps(request=None):
-    """SPA apps the shell should load, filtered by installed Django apps.
-
-    Uninstalled (optional and not enabled) apps have no static files, so
-    requesting their ``router.js`` 404s as HTML and dynamic ``import()``
-    fails with a MIME-type error. Filtering here prevents the request.
-    Per-app visibility (e.g. executesql is superuser-only) is decided by
-    the app's own ``spa_visible_to_user`` hook, not here.
-    """
-    installed = set(getattr(settings, "INSTALLED_APPS", []))
-    apps = []
-    for django_app in sorted(installed):
-        if not django_app.startswith("freppledb."):
-            continue
-        mod = _spa_descriptor(django_app)
-        if mod is None:
-            continue
-        entry = getattr(mod, "SPA_ENTRY", None)
-        if not entry:
-            continue
-        label = entry.strip("/").split("/")[1] if "/" in entry.strip("/") else django_app.rsplit(".", 1)[-1]
-        apps.append(
-            {
-                "label": label,
-                "django_app": getattr(mod, "SPA_DJANGO_APP", django_app),
-                "entry": entry,
-                "order": getattr(mod, "SPA_ORDER", 0),
-                "has_style": _spa_style_exists(entry),
-            }
-        )
-    if request is not None:
-        try:
-            user = getattr(request, "user", None)
-            filtered = []
-            for a in apps:
-                mod = _spa_descriptor(a["django_app"])
-                visible = getattr(mod, "spa_visible_to_user", None) if mod else None
-                if visible is None or visible(user):
-                    filtered.append(a)
-            apps = filtered
-        except Exception:
-            pass
-    apps.sort(key=lambda a: (a["order"], a["label"]))
-    return apps
+# SPA frontends are contributed by each Django app by convention: the app
+# ships a built entry at ``static/<label>/spa/main.js`` (see
+# ``freppledb/common/spa_apps.py``). The shell dynamically imports the
+# entry to register the app's routes. Common never names individual apps.
 
 
 def bootstrap_view(request):
@@ -490,31 +414,6 @@ def cockpit_widget_view(request):
 
 
 @login_required
-def execute_view(request):
-    # Thin dispatcher: the payload is owned by the execute app.
-    from freppledb.execute import spa as execute_spa
-
-    payload = execute_spa.execute_payload(request)
-    payload.update(menu_sync_payload(request))
-    return JsonResponse(payload)
-
-
-@login_required
-def executesql_view(request):
-    # Thin dispatcher: the payload is owned by the executesql app.
-    from django.core.exceptions import PermissionDenied
-
-    from freppledb.executesql import spa as executesql_spa
-
-    try:
-        payload = executesql_spa.executesql_payload(request)
-    except PermissionDenied:
-        return JsonResponse({"error": "forbidden"}, status=403)
-    payload.update(menu_sync_payload(request))
-    return JsonResponse(payload)
-
-
-@login_required
 def apps_view(request):
     from freppledb.common.views import AppsView
 
@@ -524,35 +423,6 @@ def apps_view(request):
         "superuser": bool(request.user.is_superuser),
         "apps": AppsView.build_app_list(),
     }
-    payload.update(menu_sync_payload(request))
-    return JsonResponse(payload)
-
-
-@login_required
-def reportmanager_view(request):
-    from freppledb.reportmanager.models import SQLReport
-
-    rid = request.GET.get("id")
-    report = None
-    if rid:
-        try:
-            m = SQLReport.objects.using(request.database).get(pk=rid)
-        except (SQLReport.DoesNotExist, ValueError):
-            return JsonResponse({"error": "not found"}, status=404)
-        report = {
-            "id": m.id,
-            "name": m.name,
-            "description": m.description or "",
-            "public": bool(m.public),
-            "sql": m.sql or "",
-            "user": (
-                {"id": m.user.id, "username": m.user.username} if m.user else None
-            ),
-        }
-    can_edit = request.user.has_perm(
-        "reportmanager.add_sqlreport"
-    ) or request.user.has_perm("reportmanager.change_sqlreport")
-    payload = {"report": report, "can_edit": bool(can_edit)}
     payload.update(menu_sync_payload(request))
     return JsonResponse(payload)
 

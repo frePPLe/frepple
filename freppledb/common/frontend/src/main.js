@@ -55,6 +55,23 @@ onJsonResponse((payload, store) => {
 // menu are known. A failure still mounts the app: the login redirect (401)
 // or an error banner is handled by the client wrapper.
 async function start() {
+  // The shell is never legitimately embedded: embedded responses are always
+  // classic HTML (see the backend _embedded handling). Refuse to boot inside
+  // an iframe so a missing or failed app entry degrades to a single error
+  // box instead of nesting shells without bound, each level adding a navbar.
+  try {
+    if (window.self !== window.top) {
+      const host = document.getElementById('spa-app');
+      if (host)
+        host.innerHTML =
+          '<div class="alert alert-danger m-3">' +
+          t('This report failed to load.') +
+          '</div>';
+      return;
+    }
+  } catch {
+    /* incomparable windows: fall through and boot normally */
+  }
   try {
     await spa.load();
   } catch (error) {

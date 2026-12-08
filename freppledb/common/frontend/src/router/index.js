@@ -36,7 +36,8 @@ export { NotFound };
 export async function createSpaRouter(store) {
   const configured = (store && (store.spaApps || store.spa_apps)) || [];
   const debug = !!(store && store.ui && (store.ui.debug || store.ui.debug_js));
-  const appRoutes = await loadAppRoutes(configured, { debug });
+  const user = (store && store.user) || null;
+  const appRoutes = await loadAppRoutes(configured, { debug, user });
   const commonRoutes =
     (commonApp &&
       (commonApp.routes || (commonApp.default && commonApp.default.routes))) ||

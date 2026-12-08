@@ -21,5 +21,16 @@
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
  */
 
-export { default } from './src/router.js'
-export * from './src/router.js'
+import ExecuteSqlView from './views/ExecuteSqlView.vue';
+export const routes = [
+  {
+    path: '/executesql/',
+    name: 'executesql',
+    component: ExecuteSqlView,
+    meta: { app: 'executesql' },
+  },
+];
+export const app = 'executesql';
+export const order = 500;
+export const requiresSuperuser = true;
+export default { app, order, routes, requiresSuperuser };

@@ -66,7 +66,7 @@ from .manufacturing import (
 )
 
 # Native SPA renderers owned by the input app (the routes are the registry;
-# see freppledb/input/frontend/src/router.js factory props).
+# see freppledb/input/frontend/src/main.js factory props).
 from freppledb.common.report import GridReport as _GridReport
 
 _GridReport.register_spa_renderer("grid", "demand", "deliveryorder")

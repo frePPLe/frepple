@@ -215,6 +215,8 @@ Here is the recommended procedure to upgrade to frepple 10:
 
    - POSTGRES_PASSWORD is the password for the PostgreSQL server. Copy from the old configuration.
 
+   - POSTGRES_REPORTING_USER is the username for the SQL_ROLE in PostgreSQL. Copy from the old configuration.
+
    - MIN_NUMBER_OF_SCENARIOS and MAX_NUMBER_OF_SCENARIOS define the minimum and maximum number of scenarios.
      Copy from old configuration or leave as default.
 

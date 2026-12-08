@@ -46,7 +46,6 @@ logger = logging.getLogger(__name__)
 
 class ExecuteSQL(View):
     reportkey = "executesql.executesql"
-    help_url = "user-interface/executesql.html"
 
     @classmethod
     def has_permission(cls, user):

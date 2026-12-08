@@ -46,7 +46,7 @@ if mode == "webserver":
         path("", views.cockpit, name="cockpit"),
         path("preferences/", views.preferences, name="preferences"),
         path("horizon/", views.horizon, name="horizon"),
-        path("settings/", views.saveSettings),
+        path("settings/", views.userSettings),
         re_path(
             r"^widget/(.+)/",
             dashboard.Dashboard.dispatch,
@@ -121,6 +121,18 @@ if mode == "webserver":
             ResetPasswordRequestView.as_view(),
             name="reset_password",
         ),
+        # SPA API endpoints (shell-generic only; app payloads live in
+        # the owning app's urls.py)
+        path("spa/api/bootstrap/", views.bootstrap_view, name="spa_bootstrap"),
+        path("spa/api/cockpit/", views.cockpit_view, name="spa_cockpit"),
+        path(
+            "spa/api/cockpit/widget/",
+            views.cockpit_widget_view,
+            name="spa_cockpit_widget",
+        ),
+        path("spa/api/apps/", views.apps_view, name="spa_apps"),
+        path("spa/api/preferences/", views.preferences_view, name="spa_preferences"),
+        path("spa/api/inbox/", views.inbox_view, name="spa_inbox"),
     ]
 
     rest_api_router.register(

@@ -108,7 +108,7 @@ def getSchema(request):
 
 
 class ReportList(GridReport):
-    template = "reportmanager/reportlist.html"
+    spa_renderer = "reportlist"
     title = _("my reports")
     model = SQLReport
     help_url = "user-interface/report-manager.html"
@@ -217,7 +217,6 @@ class ReportList(GridReport):
 
 
 class ReportManager(GridReport):
-    template = "reportmanager/reportmanager.html"
     reportkey = "reportmanager.reportmanager"
     help_url = "user-interface/report-manager.html"
     default_sort = None
@@ -698,6 +697,15 @@ class ReportManager(GridReport):
             if not request.user.has_perm("reportmanager.add_sqlreport"):
                 return HttpResponseForbidden("<h1>%s</h1>" % _("Permission denied"))
 
+        # A plain browser navigation serves the in-shell editor; data
+        # requests (?format=...) and ajax keep going to the report machinery.
+        if not request.GET.get("format") and request.headers.get(
+            "x-requested-with"
+        ) != "XMLHttpRequest":
+            from freppledb.common.spa_views import shell_view
+
+            return shell_view(request)
+
         # restrict the download size
         fmt = request.GET.get("format", None)
         if fmt in (
@@ -847,3 +855,43 @@ class ReportManager(GridReport):
 
         else:
             return HttpResponseNotAllowed("Unknown post request")
+
+# Native SPA renderer owned by the reportmanager app (the routes are the
+# registry; see freppledb/reportmanager/frontend/src/main.js factory props).
+GridReport.register_spa_renderer("grid", "reportlist")
+
+
+def reportmanager_api(request):
+    from django.contrib.auth.decorators import login_required
+    from django.http import JsonResponse
+
+    from freppledb.common.spamenus import menu_sync_payload
+    from freppledb.reportmanager.models import SQLReport
+
+    @login_required
+    def _inner(request):
+        rid = request.GET.get("id")
+        report = None
+        if rid:
+            try:
+                m = SQLReport.objects.using(request.database).get(pk=rid)
+            except (SQLReport.DoesNotExist, ValueError):
+                return JsonResponse({"error": "not found"}, status=404)
+            report = {
+                "id": m.id,
+                "name": m.name,
+                "description": m.description or "",
+                "public": bool(m.public),
+                "sql": m.sql or "",
+                "user": (
+                    {"id": m.user.id, "username": m.user.username} if m.user else None
+                ),
+            }
+        can_edit = request.user.has_perm(
+            "reportmanager.add_sqlreport"
+        ) or request.user.has_perm("reportmanager.change_sqlreport")
+        payload = {"report": report, "can_edit": bool(can_edit)}
+        payload.update(menu_sync_payload(request))
+        return JsonResponse(payload)
+
+    return _inner(request)

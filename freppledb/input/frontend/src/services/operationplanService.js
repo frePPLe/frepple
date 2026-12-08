@@ -30,13 +30,13 @@ export const operationplanService = {
   },
 
   async getOperationplanDetailsBatch(references) {
-    const params = references.map(r => 'reference=' + encodeURIComponent(r)).join('&');
+    const params = references.map((r) => 'reference=' + encodeURIComponent(r)).join('&');
     return api.get('operationplan/?' + params, {});
   },
 
   async postToEngine(postData) {
     const defaultHeaders = {
-      'Authorization': 'Bearer ' + window.service_token
+      Authorization: 'Bearer ' + window.service_token,
     };
     const { backendError } = await usePostBackendData(
       (window.svc_url || window.service_url) + 'operationplan/',

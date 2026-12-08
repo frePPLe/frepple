@@ -54,4 +54,9 @@ if mode == "webserver":
             "data/reportmanager/sqlreport/",
             views.ReportList.as_view(),
         ),
+        path(
+            "spa/api/reportmanager/",
+            views.reportmanager_api,
+            name="spa_reportmanager",
+        ),
     ]

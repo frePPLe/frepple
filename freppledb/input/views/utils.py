@@ -196,6 +196,9 @@ def search(request):
 
 
 class OperationPlanMixin(GridReport):
+    # Renderer hint consumed by the SPA (?format=meta).
+    report_type = "operationplan"
+
     # Hack to allow variable height depending on the detail position
     variableheight = True
 
@@ -291,16 +294,24 @@ class OperationPlanMixin(GridReport):
         prefs = getattr(request, "prefs", None)
         if prefs:
             widgets = prefs.get("widgets", None)
-            mode = prefs.get("mode", None)
         else:
             request.prefs = {}
             widgets = None
-            mode = None
-        reportclass.template = (
-            "input/operationplanreport_angularjs.html"
-            if mode in ["gantt", "calendarday", "calendarweek", "calendarmonth"]
-            else "input/operationplanreport.html"
-        )
+        # All modes render natively in the SPA; the template below is only
+        # the popup server fallback, identical for every mode.
+        reportclass.template = "admin/base_site_grid.html"
+        # Boot the page in an explicitly requested mode: the templates read
+        # the mode from the preferences, so a ?mode= URL would otherwise be
+        # ignored on first load (only persisted on the next save).
+        url_mode = request.GET.get("mode", None)
+        if url_mode in (
+            "table",
+            "kanban",
+            "calendarday",
+            "calendarweek",
+            "calendarmonth",
+        ):
+            request.prefs["mode"] = url_mode
         if not widgets:
             # Inject the default layout of the widgets
             request.prefs["widgets"] = [
@@ -356,11 +367,11 @@ class PathReport(GridReport):
     where-used path.
     The supply path report shows all the materials, operations and resources
     used to make a certain item.
-    The where-used report shows all the materials and operations that use
+    The     where-used report shows all the materials and operations that use
     a specific item.
     """
 
-    template = "input/path.html"
+    report_type = "path"
     title = _("supply path")
     filterable = False
     frozenColumns = 0

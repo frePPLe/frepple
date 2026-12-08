@@ -34,9 +34,6 @@ translations_extract() {
   # Extract Vue strings
   translations_extract_vue
 
-  # Extract angular strings
-  npx grunt nggettext_extract
-
   ## Preparation for each language
   for language in $( ls freppledb/locale )
   do
@@ -56,7 +53,7 @@ translations_extract() {
       $django/contrib/sites/locale/$language/LC_MESSAGES/django.po \
       | msgattrib --translated --no-fuzzy -o freppledb/locale/$language/djangocompendium.po
 
-    ## Combine all strings (Django, JavaScript, Vue, Angular)
+    ## Combine all strings (Django, JavaScript, Vue)
     mv freppledb/locale/$language/$language.po freppledb/locale/$language/$language_old.po
 
     # First collect all Vue POT files
@@ -69,8 +66,6 @@ translations_extract() {
     # Combine with other translations
     msgcat --use-first freppledb/locale/$language/LC_MESSAGES/djangojs.po \
       freppledb/locale/$language/LC_MESSAGES/django.po \
-      freppledb/common/static/common/po/$( echo $language | tr _ - | tr '[:upper:]' '[:lower:]').po \
-      freppledb/common/static/common/po/template.pot \
       $VUE_POT_FILES \
       -o freppledb/locale/$language/$language.po
 
@@ -197,24 +192,11 @@ translations_compile() {
       | msgattrib --no-obsolete --no-fuzzy -o freppledb/locale/$language/LC_MESSAGES/django.po
     rm freppledb/locale/$language/LC_MESSAGES/django.old.po
 
-    ## Update angular file from our compendium
-    mv freppledb/common/static/common/po/$( echo $language | tr _ - | tr '[:upper:]' '[:lower:]').po \
-       freppledb/common/static/common/po/$( echo $language | tr _ - | tr '[:upper:]' '[:lower:]').old.po
-    msgmerge --silent --compendium \
-      freppledb/locale/$language/frepplecompendium.po \
-      freppledb/locale/$language/$language.po \
-      freppledb/common/static/common/po/$( echo $language | tr _ - | tr '[:upper:]' '[:lower:]').old.po \
-      | msgattrib --no-obsolete --no-fuzzy -o freppledb/common/static/common/po/$( echo $language | tr _ - | tr '[:upper:]' '[:lower:]').po
-    rm freppledb/common/static/common/po/$( echo $language | tr _ - | tr '[:upper:]' '[:lower:]').old.po
-
     rm freppledb/locale/$language/frepplecompendium.po
   done
 
   # Compile Vue translations
   translations_compile_vue
-
-  # Compile angular
-  npx grunt nggettext_compile
 
   # Compile django
   ./frepplectl.py compilemessages

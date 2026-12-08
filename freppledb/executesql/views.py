@@ -33,7 +33,6 @@ from django.http import (
     Http404,
     HttpResponseForbidden,
 )
-from django.shortcuts import render
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
@@ -46,7 +45,6 @@ logger = logging.getLogger(__name__)
 
 
 class ExecuteSQL(View):
-    template = "executesql/executesql.html"
     reportkey = "executesql.executesql"
     help_url = "user-interface/executesql.html"
 
@@ -56,18 +54,10 @@ class ExecuteSQL(View):
 
     @classmethod
     def get(reportclass, request, *args, **kwargs):
-        request.prefs = request.user.getPreference(
-            reportclass.reportkey, database=request.database
-        )
-        return render(
-            request,
-            reportclass.template,
-            {
-                "title": _("Execute SQL"),
-                "reportkey": reportclass.reportkey,
-                "reportclass": ExecuteSQL,
-            },
-        )
+        # The SPA renders this screen natively at the same URL.
+        from freppledb.common.spa_views import shell_view
+
+        return shell_view(request)
 
     @method_decorator(staff_member_required)
     @method_decorator(csrf_protect)
@@ -144,3 +134,42 @@ class ExecuteSQL(View):
             content_type="application/json; charset=%s" % settings.DEFAULT_CHARSET,
             streaming_content=runQuery(),
         )
+
+
+def executesql_payload(request):
+    """SQL console payload, owned by the executesql app.
+
+    Raises PermissionDenied for non-superusers; the dispatcher maps it to
+    the 403 response.
+    """
+    from django.core.exceptions import PermissionDenied
+
+    if not request.user.is_superuser:
+        raise PermissionDenied
+    prefs = (
+        request.user.getPreference("executesql.executesql", database=request.database)
+        or {}
+    )
+    return {
+        "sql": prefs.get("sql", "") or "",
+        "height": prefs.get("height") or None,
+    }
+
+
+def executesql_api(request):
+    from django.contrib.auth.decorators import login_required
+    from django.core.exceptions import PermissionDenied
+    from django.http import JsonResponse
+
+    from freppledb.common.spamenus import menu_sync_payload
+
+    @login_required
+    def _inner(request):
+        try:
+            payload = executesql_payload(request)
+        except PermissionDenied:
+            return JsonResponse({"error": "forbidden"}, status=403)
+        payload.update(menu_sync_payload(request))
+        return JsonResponse(payload)
+
+    return _inner(request)

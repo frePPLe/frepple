@@ -41,7 +41,6 @@ ADMINS = (
     # ('Your Name', 'your_email@domain.com'),
 )
 
-# ================= START UPDATED BLOCK =================
 # Make this unique, and keep it secret.
 # This key is used internally for cryptographic signing.
 SECRET_KEY = "%@mzit!i8b*$zc&6oev96=RANDOMSTRING"

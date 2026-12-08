@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@spa/*": ["../../common/frontend/src/*"],
+      "@common/*": ["../../common/frontend/src/common/*"]
+    }
+  }
+}

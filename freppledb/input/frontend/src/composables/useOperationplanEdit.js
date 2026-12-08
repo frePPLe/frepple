@@ -63,23 +63,30 @@ export function useOperationplanEdit(store) {
         if (typeof window.displayongrid === 'function') {
           let rowIds = [];
           if (window.jQuery) {
-            rowIds = (window.jQuery('#grid').jqGrid('getGridParam', 'selarrrow') || []).filter(Boolean);
+            rowIds = (window.jQuery('#grid').jqGrid('getGridParam', 'selarrrow') || []).filter(
+              Boolean
+            );
           }
           if (rowIds.length === 0) {
-            rowIds = store.selectedOperationplans.map(op =>
-              typeof op === 'string' ? op : (op.id || op.reference || op.operationplan__reference)
-            ).filter(Boolean);
+            rowIds = store.selectedOperationplans
+              .map((op) =>
+                typeof op === 'string' ? op : op.id || op.reference || op.operationplan__reference
+              )
+              .filter(Boolean);
           }
           if (rowIds.length === 0) {
             const fb = store.operationplan.reference || store.operationplan.id;
             if (fb && fb !== -1) rowIds.push(fb);
           }
-          rowIds.forEach(id => window.displayongrid(id, field, value));
+          rowIds.forEach((id) => window.displayongrid(id, field, value));
         }
         break;
       case 'kanban':
         store.setKanbanCardValue(
-          store.operationplan.reference, field, store.operationplan.status, value
+          store.operationplan.reference,
+          field,
+          store.operationplan.status,
+          value
         );
         break;
     }
@@ -96,8 +103,9 @@ export function useOperationplanEdit(store) {
       store.moveKanbanCard(store.operationplan.reference, oldStatus, value);
     }
 
-    store.selectedOperationplans.forEach(op => {
-      const ref = typeof op === 'string' ? op : (op.id || op.reference || op.operationplan__reference);
+    store.selectedOperationplans.forEach((op) => {
+      const ref =
+        typeof op === 'string' ? op : op.id || op.reference || op.operationplan__reference;
       if (ref) store.trackOperationplanChanges(ref, field, value);
     });
     if (store.selectedOperationplans.length === 0) {
@@ -114,9 +122,12 @@ export function useOperationplanEdit(store) {
     if (value === 'no_action' || value === 'erp_incr_export') return false;
 
     store.selectedOperationplans.forEach((op) => {
-      const ref = typeof op === 'string' ? op : (op.id || op.reference || op.operationplan__reference);
-      const statusField = (typeof op === 'object' && Object.prototype.hasOwnProperty.call(op, 'operationplan__status'))
-        ? 'operationplan__status' : 'status';
+      const ref =
+        typeof op === 'string' ? op : op.id || op.reference || op.operationplan__reference;
+      const statusField =
+        typeof op === 'object' && Object.prototype.hasOwnProperty.call(op, 'operationplan__status')
+          ? 'operationplan__status'
+          : 'status';
       store.trackOperationplanChanges(ref, statusField, value);
       if (typeof window.displayongrid === 'function') {
         window.displayongrid(ref, statusField, value);
@@ -126,11 +137,14 @@ export function useOperationplanEdit(store) {
 
     store.selectedStatusCounts = {};
     store.selectedOperationplans.forEach((op) => {
-      const ref = typeof op === 'string' ? op : (op.reference || op.operationplan__reference);
-      const statusField = (typeof op === 'object' && Object.prototype.hasOwnProperty.call(op, 'operationplan__status'))
-        ? 'operationplan__status' : 'status';
+      const ref = typeof op === 'string' ? op : op.reference || op.operationplan__reference;
+      const statusField =
+        typeof op === 'object' && Object.prototype.hasOwnProperty.call(op, 'operationplan__status')
+          ? 'operationplan__status'
+          : 'status';
       const originalStatus = typeof op === 'string' ? undefined : op[statusField];
-      const effectiveStatus = store.operationplanChanges[ref]?.[statusField] || originalStatus || 'proposed';
+      const effectiveStatus =
+        store.operationplanChanges[ref]?.[statusField] || originalStatus || 'proposed';
       if (effectiveStatus) {
         store.selectedStatusCounts[effectiveStatus] =
           (store.selectedStatusCounts[effectiveStatus] || 0) + 1;
@@ -173,7 +187,7 @@ export function useOperationplanEdit(store) {
     const delta = newM.diff(currentAgg);
 
     store.selectedOperationplans.forEach((op) => {
-      const ref = typeof op === 'string' ? op : (op.reference || op.operationplan__reference);
+      const ref = typeof op === 'string' ? op : op.reference || op.operationplan__reference;
       const originalDate = dateField(op);
       if (!originalDate) return;
       const origM = new moment(originalDate);

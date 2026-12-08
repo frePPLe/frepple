@@ -146,7 +146,7 @@ class ManufacturingOrderWidget(Widget):
 
     // get position of the first tick in the graph
     var tickposition = 0;
-    if (typeof $("#xAxisMO").children()[0].attributes !== 'undefined') {
+    if (typeof $("#xAxisMO").children()[0] !== 'undefined' && $("#xAxisMO").children()[0].attributes.transform) {
     tickposition = parseInt($("#xAxisMO").children()[0].attributes.transform.value.slice(10));
     }
 
@@ -469,7 +469,7 @@ class DistributionOrderWidget(Widget):
 
     // get position of the first tick in the graph
     var tickposition = 0;
-    if (typeof $("#xAxisDO").children()[0].attributes !== 'undefined') {
+    if (typeof $("#xAxisDO").children()[0] !== 'undefined' && $("#xAxisDO").children()[0].attributes.transform) {
       tickposition = parseInt($("#xAxisDO").children()[0].attributes.transform.value.slice(10));
     }
 
@@ -798,7 +798,7 @@ class PurchaseOrderWidget(Widget):
 
     // get position of the first tick in the graph
     var tickposition = 0;
-    if (typeof $("#xAxisPO").children()[0].attributes !== 'undefined') {
+    if (typeof $("#xAxisPO").children()[0] !== 'undefined' && $("#xAxisPO").children()[0].attributes.transform) {
       tickposition = parseInt($("#xAxisPO").children()[0].attributes.transform.value.slice(10));
     }
 

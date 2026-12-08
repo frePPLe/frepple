@@ -1,25 +1,25 @@
-/*
-* Copyright (C) 2025 by frePPLe bv
-*
-* Permission is hereby granted, free of charge, to any person obtaining
-* a copy of this software and associated documentation files (the
-* "Software"), to deal in the Software without restriction, including
-* without limitation the rights to use, copy, modify, merge, publish,
-* distribute, sublicense, and/or sell copies of the Software, and to
-* permit persons to whom the Software is furnished to do so, subject to
-* the following conditions:
-*
-* The above copyright notice and this permission notice shall be
-* included in all copies or substantial portions of the Software.
-*
-* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-* EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-* MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-* NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
-* LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-* OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
-* WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
-*/
+<!--
+  Copyright (C) 2025 by frePPLe bv
+
+  Permission is hereby granted, free of charge, to any person obtaining
+  a copy of this software and associated documentation files (the
+  "Software"), to deal in the Software without restriction, including
+  without limitation the rights to use, copy, modify, merge, publish,
+  distribute, sublicense, and/or sell copies of the Software, and to
+  permit persons to whom the Software is furnished to do so, subject to
+  the following conditions:
+
+  The above copyright notice and this permission notice shall be
+  included in all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+  EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+  MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+  NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+  LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+  OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+  WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
+-->
 
 <script setup lang="js">
 import { computed } from 'vue';
@@ -27,8 +27,6 @@ import { useI18n } from 'vue-i18n';
 import { useOperationplansStore } from '@input/stores/operationplansStore.js';
 import { numberFormat, debouncedInputHandler, dateTimeFormat } from '@common/utils.js';
 import { useOperationplanEdit } from '@input/composables/useOperationplanEdit.js';
-import { appConfig } from '@input/config.js';
-import { api } from '@input/services/api.js';
 
 const { t: ttt } = useI18n({
   useScope: 'global', // This is crucial for reactivity
@@ -53,7 +51,9 @@ const isCollapsed = computed(() => props.widget[1]?.collapsed ?? false);
 const handleToggle = () => {
   if (props.widget?.[0]) {
     document.getElementById('app').dispatchEvent(
-      new CustomEvent('widget-toggle', { detail: { widget: props.widget[0], state: !isCollapsed.value } })
+      new CustomEvent('widget-toggle', {
+        detail: { widget: props.widget[0], state: !isCollapsed.value },
+      })
     );
   }
 };
@@ -107,60 +107,6 @@ function dispatchERPExport() {
   const app = document.getElementById('app');
   if (app) {
     app.dispatchEvent(new CustomEvent('triggerERPExport'));
-  }
-}
-
-async function addOperationPlan() {
-  try {
-    const ref = store.operationplan.reference || store.operationplan.operationplan__reference;
-    if (!ref) return;
-    await api.wspost('operationplan/', {
-      "propagateFwd":true,
-      "resolveConstraints": 1,
-      "operationplans": [{ copy: [ref] }]
-    });
-    emit('opplan-form-changed', [ref]);
-  } catch (err) {
-    console.error('Duplicate failed:', err);
-  }
-}
-
-async function removeOperationPlan() {
-  try {
-    const ref = store.operationplan.reference || store.operationplan.operationplan__reference;
-    if (!ref) return;
-    await api.wspost('operationplan/', [{ delete: [ref] }]);
-    store.undo();
-    emit('opplan-form-changed', [ref]);
-  } catch (err) {
-    console.error('Remove failed:', err);
-  }
-}
-
-async function splitOperationPlan() {
-  try {
-    const ref = store.operationplan.reference || store.operationplan.operationplan__reference;
-    if (!ref) return;
-    // Post to the engine
-    await api.wspost('operationplan/',  {
-      "propagateFwd":true,
-      "resolveConstraints": 1,
-      "operationplans": [{ split: [ref] }]}
-    );
-    // Trigger refresh of the gantt chart (or any other component that listens to this event)
-    emit('opplan-form-changed', [ref]);
-    // Reload the bottom panels
-    document.getElementById('app').dispatchEvent(
-      new CustomEvent('singleSelect', {
-        detail: {
-          execute: 'displayInfo',
-          reference: ref,
-          selectedRows: [ref]
-        },
-      })
-    );
-  } catch (err) {
-    console.error('Split failed:', err);
   }
 }
 
@@ -278,7 +224,12 @@ function buildPrefixedUrl(url, reference = null) {
               <b class="text-capitalize" v-if="opPlanHasOwnProperty('operation')">
                 {{ store.operationplan.operation.name }}
                 <a
-                  :href="buildPrefixedUrl('/detail/input/operation/', store.operationplan.operation?.name)"
+                  :href="
+                    buildPrefixedUrl(
+                      '/detail/input/operation/',
+                      store.operationplan.operation?.name
+                    )
+                  "
                   data-entity="input/operation"
                   @click.stop
                 >
@@ -303,7 +254,12 @@ function buildPrefixedUrl(url, reference = null) {
             <td id="ownerrow">
               {{ store.operationplan.owner }}
               <a
-                :href="buildPrefixedUrl('/detail/input/manufacturingorder/', store.operationplan.reference)"
+                :href="
+                  buildPrefixedUrl(
+                    '/detail/input/manufacturingorder/',
+                    store.operationplan.reference
+                  )
+                "
                 data-entity="input/manufacturingorder"
                 @click.stop
               >
@@ -329,7 +285,7 @@ function buildPrefixedUrl(url, reference = null) {
           <tr v-if="store.operationplan.item__description !== null && !isMultipleOrNone">
             <td></td>
             <td>
-                <div
+              <div
                 style="max-width: 100%; white-space: nowrap; overflow: hidden"
                 v-tooltip="store.operationplan.item__description"
               >
@@ -355,7 +311,7 @@ function buildPrefixedUrl(url, reference = null) {
           <tr v-if="store.operationplan.supplier__description !== null && !isMultipleOrNone">
             <td></td>
             <td style="max-width: calc(100% - 120px); white-space: nowrap; overflow: hidden">
-                <div
+              <div
                 style="max-width: 100%; white-space: nowrap; overflow: hidden"
                 v-tooltip="store.operationplan.supplier__description"
               >
@@ -423,23 +379,35 @@ function buildPrefixedUrl(url, reference = null) {
             <td>
               <b
                 class="text-capitalize"
-                v-if="(store.operationplan.type === 'MO' || store.operationplan.type === 'WO') && !store.operationplan.colmodel"
+                v-if="
+                  (store.operationplan.type === 'MO' || store.operationplan.type === 'WO') &&
+                  !store.operationplan.colmodel
+                "
                 >{{ ttt('start date') }}</b
               >
-              <b class="text-capitalize" v-if="store.operationplan.type === 'PO' && !store.operationplan.colmodel">{{
-                ttt('ordering date')
-              }}</b>
-              <b class="text-capitalize" v-if="store.operationplan.type === 'DO' && !store.operationplan.colmodel">{{
-                ttt('shipping date')
-              }}</b>
+              <b
+                class="text-capitalize"
+                v-if="store.operationplan.type === 'PO' && !store.operationplan.colmodel"
+                >{{ ttt('ordering date') }}</b
+              >
+              <b
+                class="text-capitalize"
+                v-if="store.operationplan.type === 'DO' && !store.operationplan.colmodel"
+                >{{ ttt('shipping date') }}</b
+              >
               <b
                 class="text-capitalize"
                 v-if="store.operationplan.colmodel?.operationplan__startdate"
                 >{{ ttt(store.operationplan.colmodel.operationplan__startdate.label) }}</b
               >
-              <b class="text-capitalize" v-if="store.operationplan.colmodel?.startdate && !store.operationplan.colmodel?.operationplan__startdate">{{
-                ttt(store.operationplan.colmodel.startdate.label)
-              }}</b>
+              <b
+                class="text-capitalize"
+                v-if="
+                  store.operationplan.colmodel?.startdate &&
+                  !store.operationplan.colmodel?.operationplan__startdate
+                "
+                >{{ ttt(store.operationplan.colmodel.startdate.label) }}</b
+              >
               <small
                 v-if="
                   store.operationplan.colmodel?.startdate &&
@@ -485,23 +453,38 @@ function buildPrefixedUrl(url, reference = null) {
               <b class="text-capitalize">{{ ttt('setup end date') }}</b>
             </td>
             <td>
-              {{ dateTimeFormat(store.operationplan.setupend || store.operationplan.operationplan__setupend) }}
+              {{
+                dateTimeFormat(
+                  store.operationplan.setupend || store.operationplan.operationplan__setupend
+                )
+              }}
             </td>
           </tr>
           <tr v-if="store.operationplan.type !== 'STCK'">
             <td>
-              <b class="text-capitalize" v-if="store.operationplan.type === 'MO' && !store.operationplan.colmodel">{{
-                ttt('end date')
-              }}</b>
-              <b class="text-capitalize" v-if="store.operationplan.type === 'PO' && !store.operationplan.colmodel">{{
-                ttt('receipt date')
-              }}</b>
-              <b class="text-capitalize" v-if="store.operationplan.type === 'DO' && !store.operationplan.colmodel">{{
-                ttt('receipt date')
-              }}</b>
-              <b class="text-capitalize" v-if="store.operationplan.colmodel?.enddate && !store.operationplan.colmodel?.operationplan__enddate">{{
-                ttt(store.operationplan.colmodel.enddate.label)
-              }}</b>
+              <b
+                class="text-capitalize"
+                v-if="store.operationplan.type === 'MO' && !store.operationplan.colmodel"
+                >{{ ttt('end date') }}</b
+              >
+              <b
+                class="text-capitalize"
+                v-if="store.operationplan.type === 'PO' && !store.operationplan.colmodel"
+                >{{ ttt('receipt date') }}</b
+              >
+              <b
+                class="text-capitalize"
+                v-if="store.operationplan.type === 'DO' && !store.operationplan.colmodel"
+                >{{ ttt('receipt date') }}</b
+              >
+              <b
+                class="text-capitalize"
+                v-if="
+                  store.operationplan.colmodel?.enddate &&
+                  !store.operationplan.colmodel?.operationplan__enddate
+                "
+                >{{ ttt(store.operationplan.colmodel.enddate.label) }}</b
+              >
               <b
                 class="text-capitalize"
                 v-if="store.operationplan.colmodel?.operationplan__enddate"
@@ -575,7 +558,11 @@ function buildPrefixedUrl(url, reference = null) {
                 )
               }}</span>
               <input
-                v-if="!isMultipleOrNone && !opPlanHasOwnProperty('operationplan__quantity') && store.operationplan.type !== 'STCK'"
+                v-if="
+                  !isMultipleOrNone &&
+                  !opPlanHasOwnProperty('operationplan__quantity') &&
+                  store.operationplan.type !== 'STCK'
+                "
                 class="form-control"
                 type="number"
                 v-model="store.operationplan.quantity"
@@ -583,7 +570,11 @@ function buildPrefixedUrl(url, reference = null) {
                 :readonly="!editable"
               />
               <input
-                v-if="!isMultipleOrNone && opPlanHasOwnProperty('operationplan__quantity') && store.operationplan.type !== 'STCK'"
+                v-if="
+                  !isMultipleOrNone &&
+                  opPlanHasOwnProperty('operationplan__quantity') &&
+                  store.operationplan.type !== 'STCK'
+                "
                 class="form-control"
                 type="number"
                 v-model="store.operationplan.operationplan__quantity"
@@ -637,7 +628,9 @@ function buildPrefixedUrl(url, reference = null) {
                     type="button"
                     class="btn btn-sm text-capitalize"
                     :class="statusCounts[s] === selectedCount ? 'btn-secondary' : 'btn-primary'"
-                    :disabled="actions.hasOwnProperty('erp_incr_export') || statusCounts[s] === selectedCount"
+                    :disabled="
+                      actions.hasOwnProperty('erp_incr_export') || statusCounts[s] === selectedCount
+                    "
                     @click="handleSetStatus(s)"
                     v-tooltip="ttt(s)"
                   >
@@ -757,7 +750,8 @@ function buildPrefixedUrl(url, reference = null) {
                   v-if="
                     editable &&
                     actions.hasOwnProperty('erp_incr_export') &&
-                    (store.operationplan.status === 'proposed' || store.operationplan.operationplan__status === 'proposed')
+                    (store.operationplan.status === 'proposed' ||
+                      store.operationplan.operationplan__status === 'proposed')
                   "
                   type="button"
                   class="btn btn-primary text-capitalize"

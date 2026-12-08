@@ -282,7 +282,10 @@ var upload = {
 
     // Pick up all changed cells. If a function "getData" is defined on the
     // page we use that, otherwise we use the standard functionality of jqgrid.
-    $("#grid").saveCell(editrow, editcol);
+    // The SPA shell doesn't declare editrow/editcol at page scope (only the
+    // legacy grid template does), so guard against the undeclared case.
+    if (typeof editrow !== "undefined" && typeof editcol !== "undefined")
+      $("#grid").saveCell(editrow, editcol);
     if (typeof getDirtyData == 'function')
       var rows = getDirtyData();
     else

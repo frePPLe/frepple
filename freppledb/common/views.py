@@ -163,17 +163,21 @@ def AboutView(request):
 
 
 class AppsView(View):
-    template = "common/apps.html"
     reportkey = "common.apps"
 
     @classmethod
-    @method_decorator(staff_member_required)
-    def get(cls, request, *args, **kwargs):
-        if not request.user.is_superuser:
-            return HttpResponseForbidden("<h1>%s</h1>" % _("Permission denied"))
-        request.prefs = request.user.getPreference(
-            cls.reportkey, database=request.database
-        )
+    def build_app_list(cls):
+        """Metadata of installable/installed extension apps, sorted by summary."""
+
+        def _has_spa(appname):
+            try:
+                label = appname.rsplit(".", 1)[-1]
+                from django.contrib.staticfiles import finders as _finders
+
+                return bool(_finders.find("%s/spa/main.js" % label))
+            except Exception:
+                return False
+
         apps = {}
         for a in getattr(settings, "INSTALLABLE_APPS", []):
             try:
@@ -193,6 +197,7 @@ class AppsView(View):
                                         "documentation_url": m.get(
                                             "documentation_url", None
                                         ),
+                                        "has_spa": _has_spa(appname),
                                     }
                             except Exception:
                                 pass
@@ -206,22 +211,19 @@ class AppsView(View):
                             "version": m.get("version", None),
                             "description": m.get("description", None),
                             "documentation_url": m.get("documentation_url", None),
+                            "has_spa": _has_spa(a),
                         }
             except Exception:
                 pass
-        return render(
-            request,
-            cls.template,
-            {
-                "title": _("apps"),
-                "edition": "%s %s" % (edition, __version__),
-                "reportkey": cls.reportkey,
-                "apps": sorted(
-                    apps.values(), key=lambda x: x.get("summary", "").lower()
-                ),
-                "superuser": request.user.is_superuser,
-            },
-        )
+        return sorted(apps.values(), key=lambda x: x.get("summary", "").lower())
+
+    @classmethod
+    @method_decorator(staff_member_required)
+    def get(cls, request, *args, **kwargs):
+        if not request.user.is_superuser:
+            return HttpResponseForbidden("<h1>%s</h1>" % _("Permission denied"))
+        # The SPA renders this screen natively at the same URL.
+        return shell_view(request)
 
     @classmethod
     @method_decorator(staff_member_required)
@@ -462,6 +464,9 @@ class PreferencesForm(forms.Form):
 @login_required
 @csrf_protect
 def preferences(request):
+    if request.method == "GET" and request.headers.get("X-Requested-With") != "XMLHttpRequest":
+        # The SPA renders this screen natively at the same URL.
+        return shell_view(request)
     if request.method == "POST":
         # Check if this is an AJAX auto-save request
         is_ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
@@ -644,7 +649,18 @@ def horizon(request):
 
 @login_required
 @csrf_protect
-def saveSettings(request):
+def userSettings(request):
+    if request.method == "GET":
+        # Read the preference document of a report. The server-rendered pages
+        # publish it as window.preferences (admin/base_site_grid.html); the
+        # SPA fetches it with its own request, so that the report metadata
+        # and the preferences of the user stay separate.
+        key = request.GET.get("reportkey")
+        if not key:
+            raise Http404("No reportkey given")
+        return JsonResponse(
+            request.user.getPreference(key, database=request.database) or {}
+        )
     if (
         request.method != "POST"
         or request.headers.get("x-requested-with") != "XMLHttpRequest"
@@ -663,6 +679,26 @@ def saveSettings(request):
 
 
 def login(request, extra_context=None):
+    is_xhr = request.headers.get("x-requested-with") == "XMLHttpRequest"
+    if request.method == "GET" and not is_xhr:
+        from freppledb.common.spa_views import public_shell_view
+
+        return public_shell_view(request)
+    if request.method == "GET" and is_xhr:
+        recommend_reset = False
+        try:
+            from freppledb.common.templatetags import checkPassword
+
+            recommend_reset = bool(checkPassword("admin", "admin"))
+        except Exception:
+            pass
+        return JsonResponse(
+            {
+                "next": request.GET.get("next", "/"),
+                "session_cookie_age": bool(settings.SESSION_COOKIE_AGE),
+                "recommend_reset": recommend_reset,
+            }
+        )
     response = data_site.login(request, extra_context)
     if "remember_me" in request.POST and settings.SESSION_COOKIE_AGE:
         request.session.set_expiry(settings.SESSION_COOKIE_AGE)
@@ -684,13 +720,18 @@ def login(request, extra_context=None):
             )
         if sc:
             # Automatically switch to a non-default scenario
-            return HttpResponseRedirect(f"/{sc}/" if sc != DEFAULT_DB_ALIAS else "/")
+            response = HttpResponseRedirect(f"/{sc}/" if sc != DEFAULT_DB_ALIAS else "/")
+    if is_xhr:
+        if isinstance(response, HttpResponseRedirect):
+            return JsonResponse({"ok": True, "redirect": response.url})
+        # Try to extract form errors from rendered login page? Best-effort.
+        return JsonResponse({"ok": False, "errors": ["Invalid username or password"]}, status=400)
     return response
 
 
 class UserList(GridReport):
     title = _("users")
-    template = "common/userlist.html"
+    spa_renderer = "userlist"
     basequeryset = User.objects.all().annotate(
         group_dict=RawSQL(
             "select json_agg(json_build_array(auth_group.id::text, auth_group.name)) "
@@ -796,7 +837,7 @@ class ParameterList(GridReport):
 
 
 class CommentList(GridReport):
-    template = "common/commentlist.html"
+    spa_renderer = "commentlist"
     title = _("messages")
     basequeryset = Comment.objects.all()
     model = Comment
@@ -852,7 +893,7 @@ class FollowerList(GridReport):
     title = _("following")
     model = Follower
     frozenColumns = 0
-    template = "common/follower.html"
+    spa_renderer = "follower"
     message_when_empty = Template("""
         <h3>You are not following any objects yet</h3>
         <br>
@@ -1045,6 +1086,24 @@ class AttributeList(GridReport):
 
 @staff_member_required
 def detail(request, app, model, object_id):
+    # Plain browser navigations boot the SPA shell at the /detail/ URL itself.
+    # The SPA DetailView then resolves the active tab client-side: native
+    # report tabs redirect to their canonical SPA route (which owns the
+    # renderer factories), admin tabs embed in the page. Data requests
+    # (?format=...), XHR and embedded (?_server=1 / ?_embedded=1) requests
+    # keep the legacy dispatch below.
+    # Iframe navigations that lost their embed flags through a form
+    # redirect (Sec-Fetch-Dest: iframe) also keep the classic page, so the
+    # shell is never nested inside its own iframe.
+    if (
+        request.method == "GET"
+        and not request.GET.get("format")
+        and request.headers.get("x-requested-with") != "XMLHttpRequest"
+        and request.GET.get("_server") != "1"
+        and request.GET.get("_embedded") != "1"
+        and request.headers.get("Sec-Fetch-Dest") != "iframe"
+    ):
+        return shell_view(request)
     # Find the object type
     ct = ContentType.objects.get(app_label=app, model=model)
     admn = data_site._registry[ct.model_class()]
@@ -1082,11 +1141,17 @@ def detail(request, app, model, object_id):
     if not viewfunc:
         url = reverse(newtab["view"], args=("dummy",))
         newtab["viewfunc"] = resolve(url).func
+        viewfunc = newtab["viewfunc"]
+
+    # No canonical redirect: the SPA DetailView resolves the active tab
+    # client-side (native report tabs navigate to their canonical SPA route
+    # in the router, admin tabs embed in the page). Meta (?format=meta) and
+    # data (?format=json) requests are served directly by the tab view here.
 
     # Open the tab, enforcing the noautofilter behavior
     request.GET = request.GET.copy()
     request.GET["noautofilter"] = True
-    return newtab["viewfunc"](request, object_id)
+    return viewfunc(request, object_id)
 
 
 def csrf_failure(request, reason):
@@ -1172,35 +1237,8 @@ def inbox(request):
                 response["errors"] += 1
             return JsonResponse(response)
     else:
-        # Return inbox page for normal requests
-        msgs = (
-            Notification.objects.using(request.database)
-            .filter(user=request.user)
-            .order_by("-id")
-            .select_related("comment", "user")
-        )
-        empty = not msgs.exists()
-        if empty:
-            if (
-                Follower.objects.using(request.database)
-                .filter(user=request.user)
-                .exists()
-            ):
-                empty = False
-        unread = request.GET.get("unread", "false")
-        if unread != "false":
-            msgs = msgs.filter(status="U")
-        inbox = Paginator(msgs, request.user.pagesize)
-        return render(
-            request,
-            "common/inbox.html",
-            context={
-                "title": _("inbox"),
-                "inbox": inbox.get_page(request.GET.get("page", 1)),
-                "unread": unread != "false",
-                "empty": empty,
-            },
-        )
+        # The SPA renders this screen natively at the same URL.
+        return shell_view(request)
 
 
 @login_required
@@ -1370,3 +1408,11 @@ class APIKeyList(GridReport):
             editable=False,
         ),
     )
+
+# SPA views
+from freppledb.common.spa_views import *  # noqa
+
+
+# Native SPA renderers owned by the common app (the routes are the registry;
+# see freppledb/common/frontend/src/apps/common/formatters.js).
+GridReport.register_spa_renderer("grid", "userlist", "commentlist", "follower")

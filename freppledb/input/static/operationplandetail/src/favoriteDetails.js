@@ -30,11 +30,11 @@
  * automatically. Wrapping `favorite.open` gates the restore on unsaved edits
  * (through the shared `attemptModeChange` flow) and notifies the state
  * owners through custom events carrying the favorite object by reference:
- * - `favorite-apply` (before the stock grid restore): the Vue bridge
- *   (useLegacyBridge.js) or this report's AngularJS template applies
- *   widgets + columns + grouping + filter to the store/globals.
- * - `favorite-opened` (after the stock grid restore): the AngularJS
- *   template re-fetches calendar/kanban/gantt data; a deferred
+ * - `favorite-apply` (before the stock grid restore): the Vue report
+ *   (OperationplanDetails.vue) applies widgets + columns + grouping +
+ *   filter to the store/globals.
+ * - `favorite-opened` (after the stock grid restore): the Vue report
+ *   re-fetches calendar/kanban data; a deferred
  *   saveColumnConfiguration persists the restored widget layout.
  * The stock grid restore itself always runs and owns the whole jqGrid side
  * (columns, widths, frozen columns, filter, pills, sorting, reload).
@@ -46,9 +46,8 @@
 
   /*
    * Read a favorite through the favorites service, falling back to the published
-   * map. The service is only loaded by the Vue report while this wrapper also
-   * runs on the legacy AngularJS report, where nothing answers the event - so
-   * both paths have to work.
+   * map. The service is loaded by the Vue report; the fallback keeps the
+   * wrapper working wherever the event goes unanswered.
    */
   function readFavorite(w, name) {
     if (!name) return undefined;
@@ -189,7 +188,7 @@
       var hasWidgets = !!fav.widgets;
 
       var doOpen = function () {
-        // Let the state owner (Vue bridge or AngularJS template) apply
+        // Let the state owner (Vue report) apply
         // widgets + columns + grouping + filter BEFORE the stock restore,
         // so the saveColumnConfiguration() inside the stock open (via
         // extraPreference -> collect-preferences) already sees the restored
@@ -240,7 +239,7 @@
           }
         }
 
-        // Post-open notification: AngularJS re-fetches calendar/kanban/gantt
+        // Post-open notification: the Vue report re-fetches calendar/kanban
         // data with the restored filter.
         try {
           var openedTarget = dispatchTarget();

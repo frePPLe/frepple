@@ -28,11 +28,11 @@ import { Operationplan } from '@input/models/operationplan.js';
 import { useOperationplanSave } from '@input/composables/useOperationplanSave.js';
 import { useOperationplanEdit } from '@input/composables/useOperationplanEdit.js';
 import { appConfig } from '@input/config.js';
-import { getPreference, setPreferences } from '@input/services/preferences.js';
+import { getPreference, setPreferences, refreshFromDataResponse } from '@input/services/preferences.js';
 
 /**
  * @typedef {Object} OperationplansState
- * @property {string} mode - Display mode: 'table', 'kanban', 'gantt', or 'calendar*'
+ * @property {string} mode - Display mode: 'table', 'kanban', or 'calendar*'
  * @property {string} calendarmode - Calendar mode: 'day', 'week', or 'month'
  * @property {string} grouping - Grouping configuration
  * @property {string} groupingdir - Grouping direction: 'asc' or 'desc'
@@ -69,7 +69,11 @@ export const useOperationplansStore = defineStore('operationplans', {
 
     editForm: { quantity: null, startdate: '', enddate: '', remark: '' },
 
-    mode: getPreference('mode') ?? window.mode ?? 'table',
+    mode: (() => {
+      const saved = getPreference('mode') ?? window.mode ?? 'table';
+      // The Gantt operationplan mode was removed; never initialize it.
+      return saved === 'gantt' ? 'table' : saved;
+    })(),
     calendarmode: 'month',
     grouping: null,
     groupingdir: 'asc',
@@ -123,7 +127,6 @@ export const useOperationplansStore = defineStore('operationplans', {
   getters: {
     isTableMode: (state) => state.mode === 'table',
     isKanbanMode: (state) => state.mode === 'kanban',
-    isGanttMode: (state) => state.mode === 'gantt',
     isCalendarMode: (state) => state.mode.startsWith('calendar'),
     hasSelected: (state) => state.selectedOperationplans?.length > 0,
     hasChanges(state) {
@@ -133,10 +136,11 @@ export const useOperationplansStore = defineStore('operationplans', {
 
   actions: {
     setMode(newMode) {
+      // Clear unsaved edits and the selection without triggering kanban reloads
+      this.undo(false, false);
       this.mode = newMode;
       window.mode = newMode;
       setPreferences({ mode: newMode });
-      this.undo();
     },
 
     setCalendarMode(newCalendarMode) {
@@ -163,13 +167,7 @@ export const useOperationplansStore = defineStore('operationplans', {
         );
     },
 
-    async loadOperationplans(
-      references = [],
-      selectedFlag,
-      selectedRows,
-      isDataSaved = false,
-      forceRefresh = false
-    ) {
+    async loadOperationplans(references = [], selectedFlag, selectedRows) {
       this.selectedOperationplans.length = 0;
       this.selectedOperationplans.push(...toRaw(selectedRows));
       if (references.length === 0) {
@@ -281,6 +279,9 @@ export const useOperationplansStore = defineStore('operationplans', {
             filters: JSON.stringify(colfilter),
           });
           this.kanbanoperationplans[key] = responseData.value;
+          // Same envelope as table mode: refresh the cached preferences
+          // (and menu sync) so changes from other screens show up here.
+          refreshFromDataResponse(responseData.value, appConfig.reportKey);
         } catch (err) {
           if (err.response && err.response.status === 401) location.reload();
           throw err;
@@ -492,7 +493,7 @@ export const useOperationplansStore = defineStore('operationplans', {
       this.exporting = status;
     },
 
-    undo(skipSavedEvent = false) {
+    undo(skipSavedEvent = false, reloadKanban = true) {
       // Preserve reference before clearing for refresh after save
       const savedRef =
         this.operationplan?.reference || this.operationplan?.operationplan__reference;
@@ -509,7 +510,7 @@ export const useOperationplansStore = defineStore('operationplans', {
       if (!skipSavedEvent && rootEl && savedRef) {
         rootEl.dispatchEvent(new CustomEvent('saved', { detail: { reference: savedRef } }));
       }
-      if (this.mode === 'kanban') {
+      if (this.mode === 'kanban' && reloadKanban) {
         this.loadKanbanData();
       }
     },
@@ -776,7 +777,7 @@ export const useOperationplansStore = defineStore('operationplans', {
       });
       aggregatedopplan.loadplans = Array.from(resourceMap.entries())
         .sort((a, b) => a[0].localeCompare(b[0]))
-        .map(([_, entry]) => ({
+        .map(([, entry]) => ({
           resource: entry.resource,
           alternates: Array.from(entry.alternates).map((n) => ({ name: n })),
         }));
@@ -786,16 +787,16 @@ export const useOperationplansStore = defineStore('operationplans', {
 
     async fetchMultiSelectLoadplans(operationplans) {
       const refs = operationplans
-        .map(op => typeof op === 'string' ? op : (op.reference || op.operationplan__reference))
+        .map((op) => (typeof op === 'string' ? op : op.reference || op.operationplan__reference))
         .filter(Boolean);
 
-      const missing = refs.filter(r => !this.multiSelectLoadplans[r]);
+      const missing = refs.filter((r) => !this.multiSelectLoadplans[r]);
       if (missing.length === 0) return;
 
       try {
         const response = await operationplanService.getOperationplanDetailsBatch(missing);
         const data = response.responseData?.value || response.data || [];
-        data.forEach(op => {
+        data.forEach((op) => {
           if (op.loadplans) {
             this.multiSelectLoadplans[op.reference] = op.loadplans;
           }

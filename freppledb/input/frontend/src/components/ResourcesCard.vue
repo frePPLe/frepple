@@ -1,33 +1,31 @@
-/*
- * Copyright (C) 2025 by frePPLe bv
- *
- * Permission is hereby granted, free of charge, to any person obtaining
- * a copy of this software and associated documentation files (the
- * "Software"), to deal in the Software without restriction, including
- * without limitation the rights to use, copy, modify, merge, publish,
- * distribute, sublicense, and/or sell copies of the Software, and to
- * permit persons to whom the Software is furnished to do so, subject to
- * the following conditions:
- *
- * The above copyright notice and this permission notice shall be
- * included in all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
- * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
- * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
- * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
- */
+<!--
+  Copyright (C) 2025 by frePPLe bv
+
+  Permission is hereby granted, free of charge, to any person obtaining
+  a copy of this software and associated documentation files (the
+  "Software"), to deal in the Software without restriction, including
+  without limitation the rights to use, copy, modify, merge, publish,
+  distribute, sublicense, and/or sell copies of the Software, and to
+  permit persons to whom the Software is furnished to do so, subject to
+  the following conditions:
+
+  The above copyright notice and this permission notice shall be
+  included in all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+  EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+  MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+  NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+  LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+  OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+  WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
+-->
 
 <script setup lang="js">
 import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useOperationplansStore } from '@input/stores/operationplansStore.js';
 import { adminEscape, numberFormat } from '@common/utils.js';
-
-const emit = defineEmits(['resource-changed']);
 
 const { t: ttt } = useI18n({
   useScope: 'global',
@@ -48,7 +46,9 @@ const isCollapsed = computed(() => props.widget[1]?.collapsed ?? false);
 const handleToggle = () => {
   if (props.widget?.[0]) {
     document.getElementById('app').dispatchEvent(
-      new CustomEvent('widget-toggle', { detail: { widget: props.widget[0], state: !isCollapsed.value } })
+      new CustomEvent('widget-toggle', {
+        detail: { widget: props.widget[0], state: !isCollapsed.value },
+      })
     );
   }
 };
@@ -61,7 +61,7 @@ const loadplans = computed(() => {
   if (multipleOpplans.value && store.selectedOperationplans.length > 0) {
     const resourceMap = new Map();
     store.selectedOperationplans.forEach((op) => {
-      const ref = typeof op === 'string' ? op : (op.reference || op.operationplan__reference);
+      const ref = typeof op === 'string' ? op : op.reference || op.operationplan__reference;
       const lp = multiSelectLoadplans.value?.[ref] || op.loadplans;
       if (lp) {
         lp.forEach((l) => {
@@ -136,8 +136,7 @@ function selectAlternateResource(loadplan, newResource) {
 
   // Handle different modes
   if (props.mode && (props.mode.startsWith('calendar') || props.mode === 'kanban')) {
-    const ref =
-      store.operationplan?.reference || store.operationplan?.operationplan__reference;
+    const ref = store.operationplan?.reference || store.operationplan?.operationplan__reference;
     if (ref) {
       const resources = loadplans.value.map((lp) => [lp.resource?.name, lp.quantity, ref]);
       store.trackOperationplanChanges(ref, 'resource', resources);
@@ -180,7 +179,11 @@ function updateGrid(currentResource, newResource) {
     } else if (targetCol.formatter === 'listdetail') {
       // Multiple resources update
       const ref = grid.jqGrid('getCell', rowId, refCol.name);
-      const resources = cell.map((lp) => [lp[0] === currentResource ? newResource : lp[0], lp[1], ref]);
+      const resources = cell.map((lp) => [
+        lp[0] === currentResource ? newResource : lp[0],
+        lp[1],
+        ref,
+      ]);
       grid.jqGrid('setCell', rowId, targetCol.name, resources, 'dirty-cell');
       grid.jqGrid('setRowData', rowId, false, 'edited');
       markDirty();
@@ -200,7 +203,6 @@ function markDirty() {
     window.jQuery(window).on('beforeunload', handler);
   }
 }
-
 </script>
 
 <template>

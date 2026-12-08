@@ -29,7 +29,7 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.core import management
 from django.db import connections
 from django.http import HttpResponse, HttpResponseServerError
-from django.http import HttpResponseNotAllowed, HttpResponseRedirect
+from django.http import HttpResponseNotAllowed, HttpResponseRedirect, JsonResponse
 from django.shortcuts import render
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext_lazy as _
@@ -1560,7 +1560,7 @@ Choose a smiley and share your comments to help us improve frePPLe!"></textarea>
 
 
 @staff_member_required
-def WizardLoad(request, mode=None):
+def _wizard_load_payload(request, mode=None):
     db = request.database
     steps = getWizardSteps(request, mode)
     with_fcst_module = "freppledb.forecast" in settings.INSTALLED_APPS
@@ -1574,20 +1574,19 @@ def WizardLoad(request, mode=None):
     elif not mode:
         title = _("Get started - Data loading wizard")
     else:
-        return HttpResponseServerError("Invalid wizard mode")
-    context = {
-        "prefix": "/" + request.prefix,
+        return None, HttpResponseServerError("Invalid wizard mode")
+    payload = {
         "mode": mode,
         "wizard": steps,
         "with_fcst_module": with_fcst_module,
         "with_inventory_module": with_ip_module,
         "currentstep": int(request.GET.get("currentstep", 0)),
-        "title": title,
-        "bucketnames": Bucket.objects.order_by("-level").values_list("name", flat=True),
+        "title": str(title),
+        "bucketnames": list(Bucket.objects.order_by("-level").values_list("name", flat=True)),
         "currency": settings.CURRENCY,
     }
     if steps:
-        context.update(
+        payload.update(
             {
                 "noItem": not Item.objects.using(db).exists(),
                 "noLocation": not Location.objects.using(db).exists(),
@@ -1610,10 +1609,28 @@ def WizardLoad(request, mode=None):
             }
         )
         if with_fcst_module:
-            context.update(
-                {"noForecastPlan": not ForecastPlan.objects.using(db).exists()}
-            )
-    return render(request, "wizard/load.html", context=context)
+            payload.update({"noForecastPlan": not ForecastPlan.objects.using(db).exists()})
+    return payload, None
+
+
+@staff_member_required
+def wizard_load_api(request, mode=None):
+    payload, error = _wizard_load_payload(request, mode)
+    if error:
+        return error
+    return JsonResponse(payload, safe=False)
+
+
+@staff_member_required
+def WizardLoad(request, mode=None):
+    if request.headers.get("x-requested-with") == "XMLHttpRequest":
+        payload, error = _wizard_load_payload(request, mode)
+        if error:
+            return error
+        return JsonResponse(payload, safe=False)
+    from freppledb.common.spa_views import shell_view
+
+    return shell_view(request)
 
 
 class SendSurveyMail:
@@ -1687,11 +1704,12 @@ class QuickStartProduction(View):
         post = request.session.get("post", False)
         if post:
             del request.session["post"]
-        return render(
-            request,
-            "wizard/quickstart_production.html",
-            context={"title": _("Quickstart production planning"), "post": post},
-        )
+        payload = {"title": str(_("Quickstart production planning")), "post": post}
+        if request.headers.get("x-requested-with") == "XMLHttpRequest":
+            return JsonResponse(payload)
+        from freppledb.common.spa_views import shell_view
+
+        return shell_view(request)
 
     @method_decorator(staff_member_required())
     def post(self, request, *args, **kwargs):
@@ -1923,13 +1941,14 @@ class QuickStartProduction(View):
             return HttpResponseServerError("Error creating supply path")
 
 
-class FeatureDashboard(TemplateView):
-    template_name = "wizard/features.html"
+class FeatureDashboard(View):
+    @method_decorator(staff_member_required())
+    def get(self, request, *args, **kwargs):
+        if request.headers.get("x-requested-with") == "XMLHttpRequest":
+            return JsonResponse({"title": "Explore features"})
+        from freppledb.common.spa_views import shell_view
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["title"] = "Explore features"
-        return context
+        return shell_view(request)
 
 
 class QuickStartForecast(View):
@@ -1938,23 +1957,24 @@ class QuickStartForecast(View):
         post = request.session.get("post", False)
         if post:
             del request.session["post"]
-        return render(
-            request,
-            "wizard/quickstart_forecast.html",
-            context={
-                "title": _("Quickstart forecasting"),
-                "post": post,
-                "buckets": {
-                    "day": _("days"),
-                    "week": _("weeks"),
-                    "month": _("months"),
-                    "quarter": _("quarters"),
-                }.get(
-                    Parameter.getValue("forecast.calendar", request.database, None),
-                    _("months"),
-                ),
-            },
-        )
+        payload = {
+            "title": str(_("Quickstart forecasting")),
+            "post": post,
+            "buckets": {
+                "day": str(_("days")),
+                "week": str(_("weeks")),
+                "month": str(_("months")),
+                "quarter": str(_("quarters")),
+            }.get(
+                Parameter.getValue("forecast.calendar", request.database, None),
+                str(_("months")),
+            ),
+        }
+        if request.headers.get("x-requested-with") == "XMLHttpRequest":
+            return JsonResponse(payload)
+        from freppledb.common.spa_views import shell_view
+
+        return shell_view(request)
 
     @method_decorator(staff_member_required())
     def post(self, request, *args, **kwargs):

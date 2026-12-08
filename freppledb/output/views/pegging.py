@@ -42,7 +42,8 @@ class ReportByDemand(GridReport):
     This report shows a simple Gantt chart with the delivery of a sales order.
     """
 
-    template = "output/pegging.html"
+    report_type = "pegging"
+    isTreeView = True
     title = _("Demand plan")
     filterable = False
     frozenColumns = 0

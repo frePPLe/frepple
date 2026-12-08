@@ -23,7 +23,7 @@
     <tr data-file="{{j.0}}">
       <td></td>
       <td style="padding-left:15px">
-          <input type="checkbox" id="upload_{{j.0}}" checked>
+          <input type="checkbox" id="upload_{{j.0}}" data-upload-file="{{j.0}}" checked>
           {{j.0}}
       </td>
       <td>{{j.2}}</td>
@@ -33,47 +33,3 @@
   </table>
   <input type="hidden" name="report" id="upload_report" value="{{all_reports}}">
 </form>
-<script>
-function validateUploadButton() {
-    var reports = "";
-    var first = true;
-    {% for j in filesexported %}
-      if ($('#upload_{{j.3}}').is(':checked')) {
-          if (first) {
-            reports = reports + "{{j.0}}";
-            first = false
-          }
-          else {
-            reports = reports + ",{{j.0}}";
-          }
-      }
-    {% endfor %}
-    $("#upload_report").val(reports);
-    var oneChecked = false;
-    {% for j in filesexported %}
-      oneChecked = oneChecked || $('#upload_{{j.3}}').is(':checked');
-    {% endfor %}
-    $('#uploadreport').prop('disabled', !(oneChecked));
-
-}
-
-$(function() {
-$("#upload_allcheckboxes").on("click", function(event) {
-    var isChecked = $('#upload_allcheckboxes').is(':checked');
-    {% for j in filesexported %}
-    $("#upload_{{j.3}}").prop("checked", isChecked);
-    {% endfor %}
-    validateUploadButton();
-});
-{% for j in filesexported %}
-$("#upload_{{j.3}}").on("click", function(event) {
-    var allChecked = true;
-    {% for j in filesexported %}
-      allChecked = allChecked && $('#upload_{{j.3}}').is(':checked');
-    {% endfor %}
-    $("#upload_allcheckboxes").prop("checked", allChecked);
-    validateUploadButton();
-});
-{% endfor %}
-});
-</script>

@@ -105,82 +105,15 @@ module.exports = function (grunt) {
     },
 
     // Extract translations
-    nggettext_extract: {
-      pot: {
-        options: {
-          msgmerge: true
-        },
-        files: {
-          'freppledb/common/static/common/po/template.pot': [
-            'freppledb/input/static/operationplandetail/*.html',
-            'freppledb/input/static/operationplandetail/src/*.js'
-          ]
-        }
-      },
-    },
-
-    // Compile translations
-    nggettext_compile: {
-      all: {
-        files: {
-          'freppledb/common/static/js/i18n/angular-freppletranslations.js': [
-            'freppledb/common/static/common/po/*.po'
-          ]
-        }
-      },
-    },
+    // (Gettext pipeline for the removed AngularJS frontend is retired.)
 
     // Concatenate javascript files
     concat: {
-      common: {
-        src: [
-          'freppledb/common/static/common/src/module.js',
-          'freppledb/common/static/common/src/webfactory.js',
-          'freppledb/common/static/common/src/preferences.js'
-        ],
-        dest: 'freppledb/common/static/js/frepple-common.js'
-      },
-      input: {
-        src: [
-          'freppledb/input/static/input/src/module.js',
-          'freppledb/input/static/input/src/buffer.js',
-          'freppledb/input/static/input/src/demand.js',
-          'freppledb/input/static/input/src/customer.js',
-          'freppledb/input/static/input/src/item.js',
-          'freppledb/input/static/input/src/location.js',
-          'freppledb/input/static/input/src/operation.js',
-          'freppledb/input/static/input/src/operationplan.js',
-          'freppledb/input/static/input/src/resource.js',
-          'freppledb/input/static/input/src/model.js',
-        ],
-        dest: 'freppledb/input/static/js/frepple-input.js'
-      },
-      operationplandetail: {
-        src: [
-          'freppledb/input/static/operationplandetail/src/calendar.js',
-          'freppledb/input/static/operationplandetail/src/module.js',
-          'freppledb/input/static/operationplandetail/src/operationplandetailCtrl.js',
-          'freppledb/input/static/operationplandetail/src/problemspanelDrv.js',
-          'freppledb/input/static/operationplandetail/src/resourcespanelDrv.js',
-          'freppledb/input/static/operationplandetail/src/bufferspanelDrv.js',
-          'freppledb/input/static/operationplandetail/src/demandpeggingpanelDrv.js',
-          'freppledb/input/static/operationplandetail/src/operationplanpanelDrv.js',
-          'freppledb/input/static/operationplandetail/src/supplyinformationDrv.js',
-          'freppledb/input/static/operationplandetail/src/downstreamoperationplansDrv.js',
-          'freppledb/input/static/operationplandetail/src/upstreamoperationplansDrv.js',
-          'freppledb/input/static/operationplandetail/src/kanbanDrv.js',
-          'freppledb/input/static/operationplandetail/src/ganttDrv.js',
-          'freppledb/input/static/operationplandetail/src/d3service.js',
-          'freppledb/input/static/operationplandetail/src/inventorydataDrv.js',
-          'freppledb/input/static/operationplandetail/src/inventorygraphDrv.js',
-        ],
-        dest: 'freppledb/input/static/js/frepple-operationplandetail.js'
-      },
       favoriteDetails: {
         // Favorite wrapper (grid.getGridConfig + favorite.open) for the
         // operationplan report. Plain script with no dependencies: it
-        // self-installs on load and works on both the Vue page and the
-        // AngularJS page (state owners listen for its custom events).
+        // self-installs on load and works on the Vue page (the state
+        // owner listens for its custom events).
         src: [
           'freppledb/input/static/operationplandetail/src/favoriteDetails.js',
         ],
@@ -218,29 +151,22 @@ module.exports = function (grunt) {
         src: ['freppledb/common/static/js/frepple.js'],
         dest: 'freppledb/common/static/js/frepple.min.js'
       },
-      common: {
-        src: ['freppledb/common/static/js/frepple-common.js'],
-        dest: 'freppledb/common/static/js/frepple-common.min.js'
-      },
-      input: {
-        src: ['freppledb/input/static/js/frepple-input.js'],
-        dest: 'freppledb/input/static/js/frepple-input.min.js'
-      },
-      operationplandetail: {
-        src: ['freppledb/input/static/js/frepple-operationplandetail.js'],
-        dest: 'freppledb/input/static/js/frepple-operationplandetail.min.js'
-      },
       favoriteDetails: {
         src: ['freppledb/input/static/js/frepple-favoritedetails.js'],
         dest: 'freppledb/input/static/js/frepple-favoritedetails.min.js'
+      },
+      preferenceService: {
+        src: ['freppledb/common/static/common/src/preferencesService.js'],
+        dest: 'freppledb/common/static/common/src/preferencesService.min.js'
+      },
+      favoritesService: {
+        src: ['freppledb/common/static/common/src/favoritesService.js'],
+        dest: 'freppledb/common/static/common/src/favoritesService.min.js'
       }
     },
 
     // Clean intermediate files
     clean: [
-      'freppledb/common/static/js/frepple-common.js',
-      'freppledb/input/static/js/frepple-input.js',
-      'freppledb/input/static/js/frepple-operationplandetail.js',
       'freppledb/input/static/js/frepple-favoritedetails.js',
       'freppledb/input/static/main.css',
       'freppledb/input/static/main.debug.css',
@@ -264,7 +190,6 @@ module.exports = function (grunt) {
   // Load tasks
   grunt.loadNpmTasks('grunt-sass');
   grunt.loadNpmTasks('grunt-contrib-watch');
-  grunt.loadNpmTasks('grunt-angular-gettext');
   grunt.loadNpmTasks('grunt-contrib-concat');
   // the following 3 are deprecated even in latest versions
   grunt.loadNpmTasks('grunt-contrib-uglify-es');

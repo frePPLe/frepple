@@ -102,7 +102,7 @@ class TaskReport(GridReport):
     A list report to review the history of actions.
     """
 
-    template = "execute/execute.html"
+    spa_renderer = "execute"
     title = _("Task status")
     basequeryset = (
         Task.objects.all()
@@ -1814,3 +1814,56 @@ def exports(request):
     except Exception as e:
         logger.error("Error updating export: %s" % e)
         return HttpResponseServerError("Error updating export")
+
+# Native SPA renderer owned by the execute app (the routes are the registry;
+# the execute screen passes its formatter factory directly).
+GridReport.register_spa_renderer("grid", "execute")
+
+
+def execute_payload(request):
+    """Task launcher payload, owned by the execute app."""
+
+    def serialize(commands):
+        out = []
+        for item in commands:
+            cmd = item["command"]
+            title = getattr(cmd, "title", None) or cmd.name
+            out.append(
+                {
+                    "name": cmd.name,
+                    "title": str(title),
+                    "help_url": getattr(cmd, "help_url", "") or "",
+                    "collapsed": bool(item.get("options", {}).get("collapsed", True)),
+                    "html": str(item.get("html") or ""),
+                }
+            )
+        return out
+
+    ctx = TaskReport.extra_context(request)
+    payload = {
+        "column1": serialize(ctx.get("commandlist1", [])),
+        "column2": serialize(ctx.get("commandlist2", [])),
+    }
+    try:
+        from freppledb.common.templatetags import get_model_dependencies
+
+        payload["models"] = get_model_dependencies()
+    except Exception:
+        payload["models"] = {}
+    return payload
+
+
+def execute_api(request):
+    from django.contrib.auth.decorators import login_required
+
+    from freppledb.common.spamenus import menu_sync_payload
+
+    @login_required
+    def _inner(request):
+        from django.http import JsonResponse
+
+        payload = execute_payload(request)
+        payload.update(menu_sync_payload(request))
+        return JsonResponse(payload)
+
+    return _inner(request)

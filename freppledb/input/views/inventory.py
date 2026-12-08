@@ -626,7 +626,6 @@ class ItemDistributionList(GridReport):
 
 
 class DistributionOrderList(OperationPlanMixin):
-    template = "input/operationplanreport.html"
     title = _("distribution orders")
     default_sort = (1, "desc")
     model = DistributionOrder
@@ -1390,7 +1389,6 @@ class InventoryDetail(OperationPlanMixin):
     A list report to show OperationPlanMaterial.
     """
 
-    template = "input/operationplanreport.html"
     title = _("Inventory detail")
     model = OperationPlanMaterial
     permissions = (("view_inventory_report", "Can view inventory report"),)

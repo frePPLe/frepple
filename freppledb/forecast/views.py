@@ -39,6 +39,7 @@ from django.http import (
     HttpResponseNotFound,
     HttpResponseNotAllowed,
     HttpResponseServerError,
+    JsonResponse,
 )
 from django.shortcuts import render
 from django.utils.encoding import force_str
@@ -394,7 +395,8 @@ class OverviewReport(GridPivot):
     A report allowing easy editing of forecast numbers.
     """
 
-    template = "forecast/forecast.html"
+    report_type = "pivot"
+    renderer = "forecast"
     title = _("forecast report")
     model = ForecastPlan
     permissions = (("view_forecast_report", "Can view forecast report"),)
@@ -1196,8 +1198,6 @@ class OrderReport(DemandList):
 
 
 class ConstraintReport(constraint.BaseReport):
-    template = "forecast/constraint_forecast.html"
-
     detailmodel = Forecast
 
     detail_post_title = _("why short or late?")
@@ -1212,7 +1212,6 @@ class ConstraintReport(constraint.BaseReport):
 
 
 class PeggingReport(pegging.ReportByDemand):
-    template = "forecast/pegging.html"
     detailmodel = Forecast
     detail_post_title = _("plan detail")
     help_url = "user-interface/plan-analysis/demand-gantt-report.html"
@@ -2580,8 +2579,39 @@ class ForecastEditor:
                 "reportclass": ForecastEditor,
             }
         )
+        if request.GET.get("format") == "json":
+            # Context of the editor for the SPA, which mounts the same Vue
+            # app (freppledb/forecast/frontend) inside its shell. The
+            # preferences are not included: the SPA reads them from the
+            # settings endpoint, like it does for every other screen.
+            return JsonResponse(
+                {
+                    "title": ctx["title"],
+                    "bucketnames": list(bucketlevels),
+                    "bucketsperyear": json.loads(ctx["bucketsperyear"]),
+                    "currentbucket": currentbucket,
+                    "currentdate": ctx["currentdate"],
+                    "measures": json.loads(ctx["measures"]),
+                    "token": ctx.get("token"),
+                    "port": ctx.get("port"),
+                    "proxied": ctx.get("proxied"),
+                }
+            )
+        # A plain browser navigation serves the in-shell editor; any other
+        # format or ajax request keeps the report machinery.
+        if (
+            not request.GET.get("format")
+            and request.headers.get("x-requested-with") != "XMLHttpRequest"
+        ):
+            from freppledb.common.spa_views import shell_view
+
+            return shell_view(request)
         return render(
             request,
             "forecast.html",
             context=ctx,
         )
+
+# Native SPA renderer owned by the forecast app (the routes are the registry;
+# see freppledb/forecast/frontend/src/main.js factory props).
+GridReport.register_spa_renderer("pivot", "forecast")

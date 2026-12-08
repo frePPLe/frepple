@@ -44,6 +44,8 @@ import logging
 import math
 import operator
 import json
+
+from django.core.serializers.json import DjangoJSONEncoder
 import random
 import re
 from time import timezone, localtime, sleep
@@ -83,6 +85,7 @@ from django.db.models.fields.related import RelatedField
 from django.forms.models import modelform_factory
 from django.http import HttpResponse, StreamingHttpResponse, HttpResponseNotFound
 from django.http import Http404, HttpResponseNotAllowed, HttpResponseForbidden
+from django.http import JsonResponse
 from django.shortcuts import render
 from django.utils import translation
 from django.utils.dateparse import parse_duration, parse_time
@@ -596,6 +599,28 @@ class EncodedCSVReader:
         return self
 
 
+# Native SPA renderers, populated by per-app registration calls (each app
+# registers the renderer ids of the reports it owns; common itself starts
+# empty). The renderers themselves live in the owning app's frontend tree
+# and are wired via each app router's factory props (the routes are the
+# registry); these sets are the backend's declaration of which ids render
+# natively (used by GridReport.spa_report_type/is_spa_native).
+SPA_PIVOT_RENDERERS = set()
+SPA_GRID_RENDERERS = set()
+SPA_NATIVE_REPORT_TYPES = set()
+
+
+def _register_spa_renderer(kind, *ids):
+    if kind == "pivot":
+        SPA_PIVOT_RENDERERS.update(ids)
+    elif kind == "grid":
+        SPA_GRID_RENDERERS.update(ids)
+    elif kind == "native":
+        SPA_NATIVE_REPORT_TYPES.update(ids)
+    else:
+        raise ValueError("unknown spa renderer kind: %s" % kind)
+
+
 class GridReport(View):
     """
     The base class for all jqgrid views.
@@ -603,8 +628,42 @@ class GridReport(View):
     can be overwritten.
     """
 
+    @classmethod
+    def register_spa_renderer(cls, kind, *ids):
+        """Register native SPA renderer ids owned by the calling app.
+
+        Each app calls this once per kind from its own views package, e.g.
+        ``GridReport.register_spa_renderer("pivot", "buffer", "resource")``
+        in ``freppledb/output/views/__init__.py``. Common itself registers
+        nothing; the registry starts empty here.
+        """
+        _register_spa_renderer(kind, *ids)
+
+    _spa_report_classes = set()
+
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        try:
+            GridReport._spa_report_classes.add(cls)
+        except Exception:
+            pass
+
     # Points to template to be used
     template = "admin/base_site_grid.html"
+
+    # Renderer hint consumed by the SPA (?format=meta): "grid", "pivot",
+    # "operationplan", "path", "pegging", "calendardetail", "execute".
+    report_type = "grid"
+
+    # Optional SPA pivot/grid renderer id. Reports that set a renderer for
+    # which the SPA has a native implementation are rendered client-side;
+    # others fall back to the server-rendered page.
+    renderer = None
+
+    # Optional SPA grid-formatter renderer id (see SPA_GRID_RENDERERS). Reports
+    # that override the base grid template solely to add cell formatters set
+    # this to run natively in the SPA.
+    spa_renderer = None
 
     # The title of the report. Used for the window title
     title = ""
@@ -690,6 +749,41 @@ class GridReport(View):
         return "%s.%s" % (cls.__module__, cls.__name__)
 
     @classmethod
+    def spa_report_type(cls):
+        """The report type as exposed to the SPA (?format=meta).
+
+        A report using the plain base grid template is a native "grid";
+        reports that override the template add custom JS behaviour and fall
+        back to the server page ("html") until ported.
+        """
+        report_type = getattr(cls, "report_type", "grid")
+        if report_type == "grid" and cls.template != "admin/base_site_grid.html":
+            if getattr(cls, "spa_renderer", None) in SPA_GRID_RENDERERS:
+                return "grid"
+            return "html"
+        return report_type
+
+    @classmethod
+    def is_spa_native(cls, mode=None):
+        """True when the SPA renders this report natively.
+
+        Mirrors the dispatch predicate in the SPA ReportView (and the meta
+        report_type). Used to serve the SPA shell for HTML visits.
+        """
+        report_type = cls.spa_report_type()
+        if report_type == "grid":
+            return True
+        if report_type == "pivot":
+            return getattr(cls, "renderer", None) in SPA_PIVOT_RENDERERS
+        if report_type == "operationplan":
+            # Table, kanban and calendar modes render natively in the SPA.
+            # Explicit ?mode=gantt requests are rejected with
+            # Http404("Invalid mode") before reaching this classification;
+            # the guard is kept here as defense in depth.
+            return mode != "gantt"
+        return report_type in SPA_NATIVE_REPORT_TYPES
+
+    @classmethod
     def _localize(cls, value, decimal_separator, excel_duration_in_days=False):
         if callable(value):
             value = value()
@@ -747,6 +841,346 @@ class GridReport(View):
     @classmethod
     def extra_context(cls, request, *args, **kwargs):
         return {}
+
+    @staticmethod
+    def _model_info(model):
+        if not model:
+            return None
+        return {
+            "app_label": model._meta.app_label,
+            "model_name": model._meta.model_name,
+            "verbose_name": force_str(model._meta.verbose_name),
+            "verbose_name_plural": force_str(model._meta.verbose_name_plural),
+        }
+
+    @classmethod
+    def _json_safe(cls, value, depth=0):
+        """Best-effort conversion of report context values to JSON data.
+
+        Unknown objects (classes, querysets, managers, ...) are dropped
+        rather than raising, so the meta endpoint never fails on an
+        app-specific extra_context value.
+        """
+        from django.utils.functional import Promise
+
+        if depth > 12:
+            return None
+        if value is None or isinstance(value, (bool, int, float, str)):
+            return value
+        if isinstance(value, Promise):
+            return force_str(value)
+        if isinstance(value, (datetime, date, time)):
+            return value.isoformat()
+        if isinstance(value, timedelta):
+            return value.total_seconds()
+        if isinstance(value, Decimal):
+            return float(value)
+        if isinstance(value, dict):
+            return {
+                force_str(k): cls._json_safe(v, depth + 1) for k, v in value.items()
+            }
+        if isinstance(value, (list, tuple)):
+            return [cls._json_safe(v, depth + 1) for v in value]
+        return None
+
+    @staticmethod
+    def _pivot_timebuckets(request):
+        """Time-bucket list for the SPA pivot grid (mirrors base_site_gridpivot.html)."""
+        from django.utils.formats import date_format as dj_date_format
+
+        out = []
+        for b in getattr(request, "report_bucketlist", None) or ():
+            out.append(
+                {
+                    "name": b["name"],
+                    "startdate": dj_date_format(
+                        b["startdate"], "DATETIME_FORMAT", use_l10n=False
+                    ),
+                    "enddate": dj_date_format(
+                        b["enddate"], "DATETIME_FORMAT", use_l10n=False
+                    ),
+                    "history": 1 if b.get("history") else 0,
+                    "header": "%s - %s"
+                    % (
+                        dj_date_format(
+                            b["startdate"], "DATE_FORMAT", use_l10n=False
+                        ),
+                        dj_date_format(b["enddate"], "DATE_FORMAT", use_l10n=False),
+                    ),
+                }
+            )
+        return out
+
+    @staticmethod
+    def _tabs_payload(request, context):
+        """Object tabs for the SPA detail header (mirrors {% tabs %} tag).
+
+        Returns [] on list pages (no object_id/model) or when the model
+        has no admin tabs. Each entry is {name, label, url, active}.
+        """
+        try:
+            from django.contrib.contenttypes.models import ContentType
+            from django.db.models.options import Options
+            from django.db import models as django_models
+            from django.urls import reverse
+            from django.utils.encoding import force_str
+
+            from freppledb.admin import data_site
+
+            model = context.get("model")
+            obj = context.get("object_id")
+            if not model or not obj:
+                return []
+            if isinstance(model, Options):
+                ct = ContentType.objects.get(
+                    app_label=model.app_label, model=model.object_name.lower()
+                )
+            elif isinstance(model, django_models.Model):
+                ct = ContentType.objects.get_for_model(model)
+            else:
+                # A model class: resolve content type from its _meta.
+                try:
+                    ct = ContentType.objects.get(
+                        app_label=model._meta.app_label,
+                        model=model._meta.object_name.lower(),
+                    )
+                except Exception:
+                    # A "app_label/model" string (extra_context convention).
+                    parts = str(model).split("/")
+                    if len(parts) != 2:
+                        parts = str(model).split(".")
+                    if len(parts) != 2:
+                        return []
+                    ct = ContentType.objects.get(
+                        app_label=parts[0], model=parts[1]
+                    )
+            admn = data_site._registry.get(ct.model_class())
+            if admn is None:
+                return []
+            if hasattr(admn, "get_tabs") and callable(getattr(admn, "get_tabs")):
+                try:
+                    tabs_list = admn.get_tabs(request, obj)
+                except Exception:
+                    tabs_list = getattr(admn, "tabs", []) or []
+            else:
+                tabs_list = getattr(admn, "tabs", []) or []
+            active_tab = context.get("active_tab", "edit")
+            prefix = getattr(request, "prefix", "") or ""
+            out = []
+            for tab in tabs_list:
+                perms = tab.get("permissions")
+                if perms:
+                    if isinstance(perms, str):
+                        if not request.user.has_perm(perms):
+                            continue
+                    else:
+                        ok = True
+                        for p in perms:
+                            if not request.user.has_perm(p):
+                                ok = False
+                                break
+                        if not ok:
+                            continue
+                try:
+                    url = "%s%s?noautofilter" % (
+                        prefix,
+                        reverse(tab["view"], args=(obj,)),
+                    )
+                except Exception:
+                    continue
+                out.append(
+                    {
+                        "name": tab.get("name"),
+                        "label": force_str(tab.get("label", "")),
+                        "url": url,
+                        "active": active_tab == tab.get("name"),
+                    }
+                )
+            return out
+        except Exception:
+            return []
+
+    @staticmethod
+    def _following_payload(request, context):
+        """Whether the current user follows the detail object.
+
+        Mirrors the {% following %} tag used by snippet_follow.html.
+        Returns None on list pages; True/False on detail pages.
+        """
+        try:
+            from django.contrib.contenttypes.models import ContentType
+            from django.db.models.options import Options
+            from django.db import models as django_models
+
+            from freppledb.common.models import NotificationFactory
+
+            model = context.get("model")
+            pk = context.get("object_id")
+            if not model or not pk:
+                return None
+            if isinstance(model, Options):
+                ct = ContentType.objects.get(
+                    app_label=model.app_label, model=model.object_name.lower()
+                )
+            elif isinstance(model, django_models.Model):
+                ct = ContentType.objects.get_for_model(model)
+            else:
+                try:
+                    ct = ContentType.objects.get(
+                        app_label=model._meta.app_label,
+                        model=model._meta.object_name.lower(),
+                    )
+                except Exception:
+                    parts = str(model).split("/")
+                    if len(parts) != 2:
+                        parts = str(model).split(".")
+                    if len(parts) != 2:
+                        return None
+                    ct = ContentType.objects.get(
+                        app_label=parts[0], model=parts[1]
+                    )
+            follower = NotificationFactory.getFollower(
+                object_pk=pk,
+                content_type=ct,
+                user=request.user,
+                database=getattr(request, "database", None),
+            )
+            return bool(follower)
+        except Exception:
+            return None
+
+    @classmethod
+    def _meta_payload(cls, request, context, args, kwargs):
+        """JSON metadata driving the SPA <FreppleGrid> wrapper.
+
+        Faithfully mirrors the values base_site_grid.html injects into
+        window.* so frepple.js (grid.*, upload.*, favorite.*) keeps working
+        unchanged. Column/cross definitions stay as trusted server-side JS
+        literals exactly like the legacy template.
+        """
+        known = {
+            "reportclass",
+            "title",
+            "post_title",
+            "preferences",
+            "reportkey",
+            "colmodel",
+            "cross_idx",
+            "cross_list",
+            "object_id",
+            "page",
+            "sord",
+            "sidx",
+            "default_sort",
+            "is_popup",
+            "filters",
+            "args",
+            "bucketnames",
+            "model",
+            "scenario_permissions",
+            "hasaddperm",
+            "hasdeleteperm",
+            "haschangeperm",
+            "active_tab",
+            "mode",
+            "actions",
+        }
+        extra = {
+            k: cls._json_safe(v) for k, v in context.items() if k not in known
+        }
+
+        message_html = None
+        if cls.message_when_empty:
+            try:
+                from django.template.loader import render_to_string
+
+                message_html = render_to_string(
+                    cls.message_when_empty, context, request=request
+                )
+            except Exception:
+                message_html = None
+
+        # A report is rendered natively only when its template is the plain
+        # base grid. Reports that override the template add custom JS
+        # behaviour that must be ported before they can run in the SPA, so
+        # they fall back to the server-rendered page for now.
+        report_type = cls.spa_report_type()
+
+        return {
+            "reportkey": context["reportkey"],
+            "report_type": report_type,
+            "renderer": getattr(cls, "renderer", None),
+            "spa_renderer": getattr(cls, "spa_renderer", None),
+            "title": force_str(context.get("title") or ""),
+            "post_title": force_str(context.get("post_title") or ""),
+            "help_url": cls.help_url,
+            "message_when_empty": message_html,
+            "model": cls._model_info(cls.model),
+            "colmodel": context.get("colmodel"),
+            "cross_idx": context.get("cross_idx"),
+            "cross_list": context.get("cross_list"),
+            "default_sort": context.get("default_sort"),
+            "sidx": context.get("sidx"),
+            "sord": context.get("sord"),
+            "page": context.get("page"),
+            "pagesize": getattr(request, "pagesize", settings.DEFAULT_PAGESIZE),
+            "is_popup": bool(context.get("is_popup")),
+            "mode": context.get("mode"),
+            "active_tab": context.get("active_tab"),
+            "object_id": context.get("object_id"),
+            "tabs": cls._tabs_payload(request, context),
+            "following": cls._following_payload(request, context),
+            "args": [force_str(a) for a in (context.get("args", args) or ())],
+            "filters": cls._json_safe(context.get("filters")),
+            "bucketnames": list(context.get("bucketnames") or []),
+            "scenario_permissions": cls._json_safe(
+                context.get("scenario_permissions") or []
+            ),
+            "timebuckets": cls._pivot_timebuckets(request),
+            "current_date": getattr(request, "current_date", None),
+            "date_style_with_hours": bool(
+                getattr(request, "DATE_STYLE_WITH_HOURS", False)
+            ),
+            "report_startdate": (
+                request.report_startdate.isoformat()
+                if getattr(request, "report_startdate", None)
+                else None
+            ),
+            "report_enddate": (
+                request.report_enddate.isoformat()
+                if getattr(request, "report_enddate", None)
+                else None
+            ),
+            "report": {
+                "hasTimeBuckets": bool(cls.hasTimeBuckets),
+                "editable": bool(cls.editable),
+                "multiselect": bool(cls.multiselect),
+                "filterable": bool(cls.filterable),
+                "autofilter": bool(cls.autofilter),
+                "isTreeView": bool(getattr(cls, "isTreeView", False)),
+                "variableheight": bool(cls.variableheight),
+                "height": cls.height,
+                "heightmargin": cls.heightmargin,
+                "frozenColumns": cls.frozenColumns,
+                "canDuplicate": bool(getattr(cls, "canDuplicate", True)),
+                "calendarmode": getattr(cls, "calendarmode", None),
+            },
+            "permissions": {
+                "hasaddperm": bool(context.get("hasaddperm")),
+                "haschangeperm": bool(context.get("haschangeperm")),
+                "hasdeleteperm": bool(context.get("hasdeleteperm")),
+            },
+            "actions": [
+                {
+                    "name": a.get("name"),
+                    "label": force_str(a.get("label")),
+                    "function": a.get("function"),
+                }
+                for a in (cls.actions or [])
+                if isinstance(a, dict)
+            ],
+            "extra": extra,
+        }
 
     @staticmethod
     def _getJSONValue(data, field=None, request=None):
@@ -903,6 +1337,48 @@ class GridReport(View):
                 "%s.view_%s" % (cls.model._meta.app_label, cls.model._meta.model_name)
             )
         return True
+
+    @classmethod
+    def spa_permissions(cls, request):
+        return {
+            "hasaddperm": bool(
+                cls.editable
+                and cls.model
+                and (
+                    request.user.has_perm(
+                        "%s.%s"
+                        % (cls.model._meta.app_label, get_permission_codename("add", cls.model._meta))
+                    )
+                    or "add" not in cls.model._meta.default_permissions
+                )
+            ),
+            "haschangeperm": bool(
+                cls.editable
+                and cls.model
+                and (
+                    request.user.has_perm(
+                        "%s.%s"
+                        % (cls.model._meta.app_label, get_permission_codename("change", cls.model._meta))
+                    )
+                    or "change" not in cls.model._meta.default_permissions
+                )
+            ),
+            "hasdeleteperm": bool(
+                cls.editable
+                and cls.model
+                and (
+                    request.user.has_perm(
+                        "%s.%s"
+                        % (cls.model._meta.app_label, get_permission_codename("delete", cls.model._meta))
+                    )
+                    or "delete" not in cls.model._meta.default_permissions
+                )
+            ),
+        }
+
+    @classmethod
+    def spa_context(cls, request, *args, **kwargs):
+        return {}
 
     @method_decorator(staff_member_required)
     @method_decorator(csrf_protect)
@@ -1662,6 +2138,35 @@ class GridReport(View):
         if page:
             yield '"page":%d,\n' % page
         yield '"records":%d,\n' % recs
+        # Embed meta and preferences so the SPA can refresh its cache without
+        # separate API calls.
+        _ctx = getattr(request, "_report_context", None)
+        if _ctx is not None:
+            try:
+                _meta = cls._meta_payload(request, _ctx, args, kwargs)
+                yield '"meta":%s,\n' % json.dumps(_meta)
+            except Exception:
+                pass
+        _prefs = getattr(request, "prefs", None)
+        if _prefs is not None:
+            try:
+                yield '"preferences":%s,\n' % json.dumps(_prefs)
+            except Exception:
+                pass
+        # Embed the menu so the SPA navbar stays in sync without separate
+        # API calls. The menu is only attached when the client is stale.
+        try:
+            from freppledb.common.spamenus import menu_sync_payload
+
+            _menu = menu_sync_payload(request)
+            yield '"menu_version":%d,\n' % _menu["menu_version"]
+            if "menu" in _menu:
+                yield '"menu":%s,\n' % json.dumps(_menu["menu"], cls=DjangoJSONEncoder)
+                yield '"spa_apps":%s,\n' % json.dumps(
+                    _menu.get("spa_apps", []), cls=DjangoJSONEncoder
+                )
+        except Exception:
+            pass
         if hasattr(cls, "extraJSON"):
             # Hook to insert extra fields to the json
             tmp = cls.extraJSON(request)
@@ -1825,6 +2330,32 @@ class GridReport(View):
         if request.prefs:
             kwargs["preferences"] = request.prefs
 
+        if getattr(cls, "report_type", None) == "operationplan":
+            # The Gantt operationplan mode was removed. Explicit requests for
+            # it are invalid; stale saved/session values are purged instead of
+            # rendered. Note: the project-wide handler404 redirects all 404s
+            # to the main page with a "Page not found" message.
+            if request.GET.get("mode") == "gantt":
+                raise Http404("Invalid mode")
+            if isinstance(request.prefs, dict) and request.prefs.get("mode") == "gantt":
+                request.prefs = {
+                    key: value for key, value in request.prefs.items() if key != "mode"
+                }
+                kwargs["preferences"] = request.prefs
+                try:
+                    request.user.setPreference(
+                        reportkey,
+                        request.prefs or None,
+                        database=request.database,
+                    )
+                except Exception:
+                    logger.warning("Could not purge stale Gantt mode preference")
+            if request.session.get("mode") == "gantt":
+                try:
+                    del request.session["mode"]
+                except KeyError:
+                    pass
+
         # check if duplicate icon should be hidden
         if hasattr(cls, "model") and cls.model:
             if (
@@ -1833,8 +2364,9 @@ class GridReport(View):
             ):
                 cls.canDuplicate = False
 
-        if not fmt:
-            # Return HTML page
+        if not fmt or fmt in ("meta", "json"):
+            # Build report context (for meta payload and HTML rendering)
+            # Return HTML page, or JSON metadata for the SPA grid wrapper
             if not hasattr(request, "crosses"):
                 cross_idx = None
                 cross_list = None
@@ -1958,8 +2490,66 @@ class GridReport(View):
             }
             for k, v in cls.extra_context(request, *args, **kwargs).items():
                 context[k] = v
-            return render(request, cls.template, context)
-        elif fmt == "json":
+            if fmt == "meta":
+                # JSON metadata consumed by the SPA <FreppleGrid> wrapper.
+                response = JsonResponse(cls._meta_payload(request, context, args, kwargs))
+                response["Cache-Control"] = "no-cache, no-store"
+                return response
+            if fmt != "json":
+                # Native reports are served by the SPA: a plain browser
+                # (HTML) navigation serves the SPA shell at the same URL. The
+                # predicate mirrors the SPA dispatch. Non-native screens and
+                # popups keep the server-rendered page.
+                if (
+                    request.method == "GET"
+                    and not is_popup
+                    and cls.is_spa_native(mode)
+                ):
+                    from freppledb.common.spamenus import get_menu_version
+
+                    db = getattr(request, "database", DEFAULT_DB_ALIAS)
+                    report_bootstrap_json = None
+                    try:
+                        prefs = getattr(request, "prefs", None)
+                        if prefs is None:
+                            prefs = context.get("preferences")
+                        if prefs is None:
+                            reportkey_cur = context.get("reportkey") or reportkey
+                            prefs = request.user.getPreference(reportkey_cur, database=request.database)
+                        bootstrap = {
+                            "meta": cls._meta_payload(request, context, args, kwargs),
+                            "preferences": prefs or {},
+                        }
+                        report_bootstrap_json = json.dumps(bootstrap).replace(
+                            "<", "\\u003c"
+                        )
+                    except Exception:
+                        report_bootstrap_json = None
+                    return render(
+                        request,
+                        "spa/shell.html",
+                        {
+                            "theme": getattr(request, "theme", settings.DEFAULT_THEME),
+                            "shell_base": f"{getattr(request, 'prefix', '') or ''}",
+                            "debug": bool(settings.DEBUG),
+                            "version": __version__,
+                            "menu_version": get_menu_version(db),
+                            "report_bootstrap_json": report_bootstrap_json,
+                        },
+                    )
+            if fmt != "json":
+                return render(request, cls.template, context)
+        if fmt == "json":
+            # Return JSON data to fill the grid.
+            # Stash the context so _generate_json_data can embed meta/preferences.
+            request._report_context = context
+            response = StreamingHttpResponse(
+                content_type="application/json; charset=%s" % settings.DEFAULT_CHARSET,
+                streaming_content=cls._generate_json_data(request, *args, **kwargs),
+            )
+            response["Cache-Control"] = "no-cache, no-store"
+            return response
+        elif fmt in ("spreadsheetlist", "spreadsheettable", "spreadsheet"):
             # Return JSON data to fill the grid.
             response = StreamingHttpResponse(
                 content_type="application/json; charset=%s" % settings.DEFAULT_CHARSET,
@@ -3418,6 +4008,8 @@ class GridPivot(GridReport):
 
     template = "admin/base_site_gridpivot.html"
 
+    report_type = "pivot"
+
     hasTimeBuckets = True
 
     editable = False
@@ -3577,6 +4169,36 @@ class GridPivot(GridReport):
         yield '{"total":%d,\n' % total_pages
         yield '"page":%d,\n' % page
         yield '"records":%d,\n' % recs
+        # Embed meta and preferences so the SPA can refresh its cache without
+        # separate API calls.
+        _ctx = getattr(request, "_report_context", None)
+        if _ctx is not None:
+            try:
+                _meta = cls._meta_payload(request, _ctx, args, kwargs)
+                yield '"meta":%s,\n' % json.dumps(_meta)
+            except Exception:
+                pass
+        _prefs = getattr(request, "prefs", None)
+        if _prefs is not None:
+            try:
+                yield '"preferences":%s,\n' % json.dumps(_prefs)
+            except Exception:
+                pass
+        # Embed the menu so the SPA navbar stays in sync without separate
+        # API calls. The menu is only attached when the client is stale.
+        try:
+            from freppledb.common.spamenus import menu_sync_payload
+
+            _menu = menu_sync_payload(request)
+            yield '"menu_version":%d,\n' % _menu["menu_version"]
+            if "menu" in _menu:
+                yield '"menu":%s,\n' % json.dumps(_menu["menu"], cls=DjangoJSONEncoder)
+                yield '"spa_apps":%s,\n' % json.dumps(
+                    _menu.get("spa_apps", []), cls=DjangoJSONEncoder
+                )
+        except Exception:
+            pass
+
         yield '"rows":[\n'
 
         # Generate output
@@ -4442,3 +5064,14 @@ def sizeof_fmt(num):
             return "%3.0f %sB" % (num, unit)
         num /= 1024.0
     return "%.0f %sB" % (num, "Yi")
+
+
+def report_classes_for_app(app_label):
+    out = []
+    for cls in list(GridReport._spa_report_classes):
+        try:
+            if getattr(cls, "getAppLabel", None) and cls.getAppLabel() == app_label:
+                out.append(cls)
+        except Exception:
+            continue
+    return sorted(out, key=lambda c: c.__qualname__)

@@ -30,4 +30,7 @@ autodiscover = True
 if mode == "webserver":
     from . import views
 
-    urlpatterns = [path("executesql/", views.ExecuteSQL.as_view(), name="executesql")]
+    urlpatterns = [
+        path("executesql/", views.ExecuteSQL.as_view(), name="executesql"),
+        path("spa/api/executesql/", views.executesql_api, name="spa_executesql"),
+    ]

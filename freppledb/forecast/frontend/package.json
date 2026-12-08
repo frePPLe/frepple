@@ -16,7 +16,8 @@
     "dev": "^0.1.5",
     "pinia": "^3.0.4",
     "vue": "^3.5.43",
-    "vue-i18n": "^11.4.14"
+    "vue-i18n": "^11.4.14",
+    "d3": "3.5.17"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
@@ -29,7 +30,7 @@
     "grunt-shell": "^4.0.0",
     "po2json": "^0.4.5",
     "prettier": "^3.9.9",
-    "vite": "^6.4.4",
+    "vite": "^6.4.5",
     "vite-plugin-vue-devtools": "^7.7.10",
     "vue-i18n-extract": "^2.0.7"
   }

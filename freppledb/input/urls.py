@@ -35,12 +35,6 @@ if mode == "webserver":
     from freppledb.common.api.router import rest_api_router
 
     urlpatterns = [
-        # Overridable card for kanban and calendar views
-        path(
-            "input/kanbancard.html/",
-            TemplateView.as_view(template_name="input/kanbancard.html"),
-        ),
-        path("input/card.html/", TemplateView.as_view(template_name="input/card.html")),
         # Model list reports, which override standard admin screens
         path(
             "data/input/buffer/",
@@ -373,6 +367,12 @@ if mode == "webserver":
             "operationplan/",
             views.OperationPlanDetail.as_view(),
             name="operationplandetail",
+        ),
+        # Vue kanban card template, served for runtime customization.
+        # (The SPA also bundles a copy; see KanbanCard.vue.)
+        path(
+            "input/kanbancard.html/",
+            TemplateView.as_view(template_name="input/kanbancard.html"),
         ),
     ]
 

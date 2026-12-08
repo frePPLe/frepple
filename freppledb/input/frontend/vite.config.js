@@ -18,76 +18,51 @@
  * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
  * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
  * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
- * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE* or in the form of compiled binaries.
+ * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
  */
 
-import { fileURLToPath, URL } from 'node:url';
-import { defineConfig } from 'vite';
-import vue from '@vitejs/plugin-vue';
-import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite';
-import { resolve, dirname } from 'path';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-// https://vite.dev/config/
-// The "debug" mode builds an unminified bundle, used when the DEBUG_JS
-// setting is enabled. The minified bundle is used in all other cases.
-export default defineConfig(({ mode }) => {
-  const debug = mode === 'debug';
-  const suffix = debug ? '.debug' : '';
-  return {
-    build: {
-      outDir: '../static',
-      assetsDir: '../static',
-      // Don't delete the other variant of the bundle
-      emptyOutDir: false,
-      minify: !debug,
-      sourcemap: debug,
-      rollupOptions: {
-        input: {
-          main: resolve(__dirname, 'index.html'),
-        },
-        output: {
-          entryFileNames: `input/[name]${suffix}.js`,
-          chunkFileNames: `input/[name]${suffix}.js`,
-          assetFileNames: `[name]${suffix}.[ext]`,
-          // Wrap the debug bundle in a function, so its top level declarations
-          // don't overwrite the globals of the page (window.addEventListener)
-          // and don't collide with the variables of the inline scripts.
-          // The bundle stays a classic script: d3 reads "this.document" and
-          // needs the sloppy mode of a script, not the strict mode of a module.
-          intro: debug ? '(function () {' : '',
-          outro: debug ? '})();' : '',
-          // Keep the debug bundle a single file, so the wrapper above encloses
-          // all of the code.
-          inlineDynamicImports: debug,
-        },
-      },
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite'
+import { d3Interop } from '../../common/frontend/d3Interop.js'
+import { resolve, dirname } from 'path'
+import { fileURLToPath } from 'node:url'
+const __dirname = dirname(fileURLToPath(import.meta.url))
+export default defineConfig({
+  base: '/static/input/spa/',
+  // The i18n runtime references process.env.NODE_ENV, which does not exist
+  // in browsers and would throw at import time, unloadable the whole entry.
+  define: { 'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'production') },
+  build: {
+    outDir: '../static/input/spa',
+    emptyOutDir: true,
+    lib: {
+      entry: resolve(__dirname, 'src/main.js'),
+      formats: ['es'],
+      fileName: () => 'main.js',
     },
-    plugins: [
-      vue(),
-      VueI18nPlugin({
-        include: resolve(__dirname, './src/i18n/translations/*.json'),
-        runtimeOnly: false,
-        fullInstall: true,
-        forceStringify: false,
-      }),
-    ],
-    resolve: {
-      alias: {
-        '@': fileURLToPath(new URL('./src', import.meta.url)),
-        '@input': fileURLToPath(new URL('./src', import.meta.url)),
-        vue: 'vue/dist/vue.esm-bundler.js',
-        '@common': fileURLToPath(new URL('../../common/frontend/src', import.meta.url)),
-        '@translations': fileURLToPath(new URL('src/translations', import.meta.url)),
-      },
+    rollupOptions: {
+      external: ['vue', 'vue-router', 'pinia', '@spa'],
+      output: { entryFileNames: 'main.js', chunkFileNames: '[name].js',
+        // Stable per-app stylesheet name: the shell injects
+        // <static>/<app>/spa/style.css next to each loaded main.js.
+        assetFileNames: 'style.css' },
     },
-    base: '/static/', // This ensures assets are loaded from the correct path
-    css: {
-      modules: {
-        scopeBehaviour: 'local',
-      },
+  },
+  plugins: [d3Interop(), vue(),
+    VueI18nPlugin({
+      include: resolve(__dirname, './src/i18n/translations/*.json'),
+      runtimeOnly: false,
+      fullInstall: true,
+      forceStringify: false,
+    }),
+  ],
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '@spa': fileURLToPath(new URL('../../common/frontend/src', import.meta.url)),
+      '@common': fileURLToPath(new URL('../../common/frontend/src/common', import.meta.url)),
+      '@input': fileURLToPath(new URL('./src', import.meta.url)),
     },
-  };
-});
+  },
+})

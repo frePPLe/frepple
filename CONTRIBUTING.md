@@ -45,7 +45,21 @@
 
   C++ code is formatted using the [Google code style](https://google.github.io/styleguide/cppguide.html)
 
-  When you use the cool [Visual Studio Code](https://code.visualstudio.com/) as development environment
-  this formatting should happen automatically.
+  When you use the cool [Visual Studio Code](https://code.visualstudio.com/) as development environment this formatting should happen automatically.
+
+### **Running the tests**
+
+* Web application tests (frontend and backend):
+
+  ```
+  ./frepplectl.py test freppledb
+  ```
+
+* Planning engine tests
+
+  ```
+  cd test
+  ./runtest.py
+  ```
 
 Thanks! :heart: :heart: :heart:

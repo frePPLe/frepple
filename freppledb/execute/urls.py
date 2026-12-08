@@ -99,4 +99,5 @@ if mode == "webserver":
             views.scenario_delete,
             name="scenario_delete",
         ),
+        path("spa/api/execute/", views.execute_api, name="spa_execute"),
     ]

@@ -1,0 +1,326 @@
+<!--
+  Copyright (C) 2026 by frePPLe bv
+
+  Permission is hereby granted, free of charge, to any person obtaining
+  a copy of this software and associated documentation files (the
+  "Software"), to deal in the Software without restriction, including
+  without limitation the rights to use, copy, modify, merge, publish,
+  distribute, sublicense, and/or sell copies of the Software, and to
+  permit persons to whom the Software is furnished to do so, subject to
+  the following conditions:
+
+  The above copyright notice and this permission notice shall be
+  included in all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+  EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+  MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+  NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+  LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+  OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+  WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
+-->
+
+<template>
+  <div>
+    <div class="row form-group mb-0">
+      <div class="col-md-5">
+        <button
+          class="btn"
+          :class="dirty ? 'btn-danger' : 'btn-primary'"
+          @click="save"
+        >
+          {{ capfirst(t('save')) }}
+        </button>
+        <button class="btn btn-primary" @click="formatSql">
+          {{ capfirst(t('format SQL query')) }}
+        </button>
+        <button
+          v-if="report && report.id"
+          class="btn btn-primary"
+          @click="remove"
+        >
+          {{ capfirst(t('Delete')) }}
+        </button>
+      </div>
+    </div>
+
+    <div v-if="message" class="row">
+      <div class="col mt-2">
+        <div class="alert alert-danger">{{ message }}</div>
+      </div>
+    </div>
+
+    <div id="editreport">
+      <div class="row pt-2 pb-2">
+        <div class="col-form-label col-md-2 text-end">
+          <label class="fw-bold" for="id_name"
+            >{{ capfirst(t('name')) }}:</label
+          >
+        </div>
+        <div class="controls col-md-10">
+          <input
+            id="id_name"
+            v-model="name"
+            type="text"
+            class="form-control vTextField"
+            maxlength="300"
+            :placeholder="capfirst(t('name'))"
+          />
+        </div>
+      </div>
+
+      <div class="row pt-2 pb-2">
+        <div class="col-form-label col-md-2 text-end">
+          <label for="id_description">{{ capfirst(t('description')) }}:</label>
+        </div>
+        <div class="controls col-md-10">
+          <input
+            id="id_description"
+            v-model="description"
+            type="text"
+            class="form-control vTextField"
+            maxlength="500"
+            :placeholder="capfirst(t('description'))"
+          />
+        </div>
+      </div>
+
+      <div class="row pt-2 pb-2">
+        <div class="form-check-label col-md-2 text-end">
+          <label for="id_public">{{ capfirst(t('public')) }}:</label>
+        </div>
+        <div class="controls col-md-10">
+          <input
+            id="id_public"
+            v-model="isPublic"
+            class="form-check-input"
+            type="checkbox"
+            style="transform: scale(1.5)"
+          />
+          <span v-if="isPublic && report && report.user">
+            &nbsp;&nbsp;&nbsp;{{ t('owned by') }} {{ report.user.username }}
+          </span>
+        </div>
+      </div>
+
+      <div class="row text-center">
+        <div class="col-md-12">
+          <table style="table-layout: fixed; width: 100%">
+            <tr>
+              <td style="padding-right: 5px">
+                <h5 class="text-start">{{ capfirst(t('SQL query')) }}</h5>
+                <textarea
+                  ref="statements"
+                  v-model="sql"
+                  rows="10"
+                  class="form-control w-100 font-monospace"
+                  style="
+                    height: 200px;
+                    resize: none;
+                    font-size: 1.25em;
+                    font-family: courier;
+                  "
+                ></textarea>
+              </td>
+              <td style="width: 28em; padding-left: 5px; padding-right: 10px">
+                <h5>{{ capfirst(t('schema')) }}</h5>
+                <div
+                  ref="schema"
+                  style="overflow-y: scroll; height: 200px"
+                  v-html="schemaHtml"
+                  @click="insertField"
+                ></div>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="previewMeta" class="mt-3">
+      <frepple-grid :meta="previewMeta" :origin="previewOrigin" />
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { computed, onMounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { useSpaStore } from '@spa';
+import { apiFetch, apiGet, fetchReportPreferences } from '@spa';
+import { FreppleGrid } from '@spa';
+import { t, capfirst } from '@spa';
+
+const route = useRoute();
+const router = useRouter();
+const store = useSpaStore();
+
+const report = ref(null);
+const name = ref('');
+const description = ref('');
+const isPublic = ref(false);
+const sql = ref('');
+const schemaHtml = ref('');
+const message = ref('');
+const dirty = ref(false);
+const previewMeta = ref(null);
+const statements = ref(null);
+const schema = ref(null);
+let applying = false;
+
+const reportId = computed(() => route.params.id || '');
+const previewOrigin = computed(
+  () => store.prefix + '/reportmanager/' + reportId.value + '/',
+);
+
+function formBody(fields) {
+  return new URLSearchParams(fields).toString();
+}
+
+async function loadReport() {
+  message.value = '';
+  dirty.value = false;
+  applying = true;
+  try {
+    const url = reportId.value
+      ? `/spa/api/reportmanager/?id=${encodeURIComponent(reportId.value)}`
+      : '/spa/api/reportmanager/';
+    const data = await apiGet(url, store);
+    report.value = data.report;
+    name.value = (data.report && data.report.name) || '';
+    description.value = (data.report && data.report.description) || '';
+    isPublic.value = !!(data.report && data.report.public);
+    sql.value = (data.report && data.report.sql) || '';
+  } catch {
+    report.value = null;
+  }
+  applying = false;
+  dirty.value = false;
+  await loadSchema();
+  await loadPreview();
+}
+
+async function loadSchema() {
+  try {
+    schemaHtml.value = await apiGet('/reportmanager/schema/', store);
+  } catch {
+    schemaHtml.value = '';
+  }
+}
+
+async function loadPreview() {
+  previewMeta.value = null;
+  if (!reportId.value) return;
+  try {
+    const meta = await apiGet(
+      `/reportmanager/${reportId.value}/?format=meta`,
+      store,
+    );
+    if (meta && typeof meta === 'object') {
+      // The preferences of the report are a document of their own.
+      const preferences = await fetchReportPreferences(store, meta.reportkey);
+      previewMeta.value = {
+        ...meta,
+        preferences,
+        favorites: preferences.favorites || {},
+      };
+    }
+  } catch {
+    previewMeta.value = null;
+  }
+}
+
+function insertField(event) {
+  const link = event.target.closest('a.schemafield');
+  if (!link) return;
+  const code = link.querySelector('code');
+  const field = code ? code.textContent : '';
+  if (!field) return;
+  const ta = statements.value;
+  if (!ta) {
+    sql.value += field + ', ';
+    return;
+  }
+  const start = ta.selectionStart || 0;
+  const end = ta.selectionEnd || 0;
+  sql.value =
+    sql.value.substring(0, start) + field + ', ' + sql.value.substring(end);
+}
+
+async function save() {
+  const fields = {
+    sql: sql.value,
+    save: 'true',
+    name: name.value,
+    public: isPublic.value ? 'true' : 'false',
+    description: description.value,
+  };
+  if (reportId.value) fields.id = reportId.value;
+  try {
+    const data = await apiFetch(
+      '/reportmanager/',
+      {
+        method: 'POST',
+        body: formBody(fields),
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      },
+      store,
+    );
+    const result = typeof data === 'string' ? JSON.parse(data) : data;
+    if (result.status === 'ok') {
+      dirty.value = false;
+      router.push('/reportmanager/' + result.id + '/');
+      await loadReport();
+    } else {
+      message.value =
+        capfirst(t('Saving the report failed')) + ' : ' + result.status;
+    }
+  } catch {
+    message.value = capfirst(t('Saving the report failed'));
+  }
+}
+
+async function formatSql() {
+  try {
+    const data = await apiFetch(
+      '/reportmanager/',
+      {
+        method: 'POST',
+        body: formBody({ sql: sql.value, format: 'true' }),
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      },
+      store,
+    );
+    const result = typeof data === 'string' ? JSON.parse(data) : data;
+    if (result.formatted !== undefined) sql.value = result.formatted;
+  } catch {
+    /* ignore */
+  }
+}
+
+async function remove() {
+  try {
+    const data = await apiFetch(
+      '/reportmanager/',
+      {
+        method: 'POST',
+        body: formBody({ id: reportId.value, delete: 'true' }),
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      },
+      store,
+    );
+    if (data === 'ok' || data === '"ok"')
+      router.push('/data/reportmanager/sqlreport/');
+    else message.value = capfirst(t('Deleting the report failed'));
+  } catch {
+    message.value = capfirst(t('Deleting the report failed'));
+  }
+}
+
+watch([sql, name, description, isPublic], () => {
+  if (!applying) dirty.value = true;
+});
+
+onMounted(loadReport);
+</script>

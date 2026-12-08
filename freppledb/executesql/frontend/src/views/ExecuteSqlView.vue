@@ -22,10 +22,23 @@
 -->
 
 <template>
+  <div class="row mt-3">
+    <div class="col">
+      <h1>{{ capfirst(t('Execute SQL')) }}</h1>
+    </div>
+    <div class="col-auto d-flex ms-auto align-items-top">
+      <h1>
+        <a class="ms-1" href="/static/doc/user-interface/executesql.html" target="_blank" data-bs-toggle="tooltip"
+          data-bs-placement="top" data-bs-offset="0,7" data-bs-title="{{ capfirst(t('Help')) }} ">
+          <span class="fa fa-question"></span>
+        </a>
+      </h1>
+    </div>
+  </div>
   <div>
     <div class="row mb-3 form-group">
       <div class="col">
-        <button class="btn btn-primary" :disabled="running" @click="run">
+        <button class="btn btn-primary me-1" :disabled="running" @click="run">
           {{ capfirst(t('launch')) }}
         </button>
         <button class="btn btn-primary" :disabled="!running" @click="cancel">

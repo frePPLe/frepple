@@ -294,7 +294,7 @@
 <script setup>
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue';
 import { operationplanService } from '@input/services/operationplanService.js';
-import { getPreference, setPreferences } from '@input/services/preferences.js';
+import { getPreference, setPreferences, refreshFromDataResponse } from '@input/services/preferences.js';
 import { t } from '@spa';
 import CalendarCard from './CalendarCard.vue';
 import {
@@ -529,6 +529,9 @@ async function load() {
     const payload = data && data.value !== undefined ? data.value : data;
     const rows = (payload && payload.rows) || [];
     totalEvents.value = (payload && payload.records) || rows.length;
+    // Same envelope as table mode: refresh the cached preferences
+    // (and menu sync) so changes from other screens show up here.
+    refreshFromDataResponse(payload, window.reportkey);
     events.value = rows.map(normalizeRow).filter((r) => r.reference || r.id);
     if (selected.value && !events.value.some((e) => e === selected.value)) selected.value = null;
   } catch (e) {

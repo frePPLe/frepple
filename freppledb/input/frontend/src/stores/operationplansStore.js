@@ -28,7 +28,7 @@ import { Operationplan } from '@input/models/operationplan.js';
 import { useOperationplanSave } from '@input/composables/useOperationplanSave.js';
 import { useOperationplanEdit } from '@input/composables/useOperationplanEdit.js';
 import { appConfig } from '@input/config.js';
-import { getPreference, setPreferences } from '@input/services/preferences.js';
+import { getPreference, setPreferences, refreshFromDataResponse } from '@input/services/preferences.js';
 
 /**
  * @typedef {Object} OperationplansState
@@ -279,6 +279,9 @@ export const useOperationplansStore = defineStore('operationplans', {
             filters: JSON.stringify(colfilter),
           });
           this.kanbanoperationplans[key] = responseData.value;
+          // Same envelope as table mode: refresh the cached preferences
+          // (and menu sync) so changes from other screens show up here.
+          refreshFromDataResponse(responseData.value, appConfig.reportKey);
         } catch (err) {
           if (err.response && err.response.status === 401) location.reload();
           throw err;

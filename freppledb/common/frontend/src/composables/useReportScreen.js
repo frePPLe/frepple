@@ -44,40 +44,38 @@ import {
   getEmbeddedBootstrap,
   consumeEmbeddedBootstrap,
 } from './useReportMeta';
-import { apiFetch } from '../api/client';
 
 /**
  * The preference document of a report.
  *
- * The same document the server rendered pages publish as window.preferences.
- * A report without preferences is perfectly valid: an empty document is
- * returned in that case.
+ * Resolved without any request: the store holds every document (preloaded
+ * at boot and refreshed from every data response), with the server-rendered
+ * embedded bootstrap as fallback. A missing document simply means "no saved
+ * preferences", so an empty document is returned in that case. The
+ * /settings/ endpoint stays for writes only.
  */
 export async function fetchReportPreferences(store, reportKey) {
   if (!reportKey) return {};
-  // Check the store cache (populated from the bootstrap) first.
+  // Check the store cache (populated from the bootstrap and refreshed from
+  // every data response) first.
   if (store && store.preferences && store.preferences[reportKey]) {
     return store.preferences[reportKey];
   }
-  // Check the embedded bootstrap (initial page load) next.
+  // Check the embedded bootstrap (initial page load) next. It carries this
+  // report's document directly, not keyed by report.
   try {
     const embedded = getEmbeddedBootstrap();
-    if (embedded && embedded.preferences && embedded.preferences[reportKey]) {
-      return embedded.preferences[reportKey];
+    if (
+      embedded &&
+      embedded.preferences &&
+      typeof embedded.preferences === 'object'
+    ) {
+      return embedded.preferences;
     }
   } catch {
     // ignore
   }
-  try {
-    const data = await apiFetch(
-      '/settings/?reportkey=' + encodeURIComponent(reportKey),
-      {},
-      store,
-    );
-    return data && typeof data === 'object' ? data : {};
-  } catch {
-    return {};
-  }
+  return {};
 }
 
 export function useReportScreen(expectedTypes) {

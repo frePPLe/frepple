@@ -1,6 +1,8 @@
 {% extends "basic/layout.html" %}
+{% set pageurl = none %} // Hide canonical URL
 
 {%- block extrahead %}
+<meta name="robots" content="nofollow, noindex, noarchive">
 <link rel="stylesheet" href="{{ pathto('_static/jquery.modal.min.css', 1) }}" />
 <script src="{{ pathto('_static/jquery.modal.min.js', 1) }}"></script>
 <script>

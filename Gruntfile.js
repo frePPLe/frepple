@@ -154,6 +154,14 @@ module.exports = function (grunt) {
       favoriteDetails: {
         src: ['freppledb/input/static/js/frepple-favoritedetails.js'],
         dest: 'freppledb/input/static/js/frepple-favoritedetails.min.js'
+      },
+      preferenceService: {
+        src: ['freppledb/common/static/common/src/preferencesService.js'],
+        dest: 'freppledb/common/static/common/src/preferencesService.min.js'
+      },
+      favoritesService: {
+        src: ['freppledb/common/static/common/src/favoritesService.js'],
+        dest: 'freppledb/common/static/common/src/favoritesService.min.js'
       }
     },
 

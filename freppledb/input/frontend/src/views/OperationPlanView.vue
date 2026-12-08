@@ -318,14 +318,19 @@
 import { computed, onMounted, onBeforeUnmount, nextTick, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useSpaStore } from '@spa';
-const BUNDLE_SCRIPTS = [
-  { src: '/static/common/src/preferencesService.js' },
-  { src: '/static/common/src/favoritesService.js' },
-  // The widget is an ES module build: as a module it keeps its top-level
-  // bindings private (a classic script leaks them as globals).
-  { src: '/static/input/main.js', module: true },
-  { src: '/static/js/frepple-favoritedetails.min.js' },
-];
+const BUNDLE_SCRIPTS = (store) => {
+  // Mirror the Django {% if not debug_js %}.min{% endif %} convention: the
+  // Gruntfile only minifies when DEBUG_JS is off, so load the matching file.
+  const suffix = store && store.ui && store.ui.debug_js ? '' : '.min';
+  return [
+    { src: `/static/common/src/preferencesService${suffix}.js` },
+    { src: `/static/common/src/favoritesService${suffix}.js` },
+    // The widget is an ES module build: as a module it keeps its top-level
+    // bindings private (a classic script leaks them as globals).
+    { src: '/static/input/main.js', module: true },
+    { src: '/static/js/frepple-favoritedetails.min.js' },
+  ];
+};
 
 import { OP_MOUNT, OP_MOUNTED, OP_UNMOUNT, OP_UNMOUNTED } from '../operationplan/protocol.js';
 import { callWidget, publishPreferences } from '@spa';
@@ -864,7 +869,7 @@ function useOperationPlanReport({ meta, origin, store, t }) {
     widgetStatus.value = 'loading';
     widgetError.value = null;
     try {
-      await Promise.all(BUNDLE_SCRIPTS.map((s) => loadScript(s.src, s.module)));
+      await Promise.all(BUNDLE_SCRIPTS(store).map((s) => loadScript(s.src, s.module)));
     } catch (err) {
       if (gen !== widgetGen) return;
       widgetStatus.value = 'error';

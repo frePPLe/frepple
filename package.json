@@ -37,7 +37,7 @@
     "eslint-plugin-vue": "~10.0.1",
     "gettext-extractor": "^4.0.6",
     "gettext-parser": "^8.0.0",
-    "glob": "^14.0.2",
+    "glob": "^14.0.6",
     "globals": "^16.5.0",
     "grunt": "^1.6.3",
     "grunt-contrib-clean": "^2.0.1",

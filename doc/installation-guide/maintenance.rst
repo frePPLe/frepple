@@ -207,8 +207,8 @@ Here is the recommended procedure to upgrade to frepple 10:
 
    - POSTGRES_DB_PREFIX defines the name of the databases. Copy the POSTGRES_DB value from the old configuration.
      Frepple 10 only supports database names with the same prefix as defined in POSTGRES_DB_PREFIX for all scenarios
-     (including the default scenario). If your existing databases do not follow this convention, you will need to rename 
-     them accordingly. Example: if POSTGRES_DB_PREFIX is set to "frepple", then your databases should be named 
+     (including the default scenario). If your existing databases do not follow this convention, you will need to rename
+     them accordingly. Example: if POSTGRES_DB_PREFIX is set to "frepple", then your databases should be named
       "frepple0", "frepple1", etc...
 
    - POSTGRES_USER is the username for the PostgreSQL server. Copy from the old configuration.
@@ -243,9 +243,9 @@ Here is the recommended procedure to upgrade to frepple 10:
    - LANGUAGE_CODE is the language code for the application. Copy from the old configuration
      or leave as default.
 
-   - The old DATE_STYLE and DATE_STYLE_WITH_HOURS have been replaced by the database parameter
-     *display_time*.
-     Update your database parameter according to your preferred date and time format once your container is running.
+   - The old DATE_STYLE and DATE_STYLE_WITH_HOURS have been replaced by the database parameters
+     *date_format* and *display_time*.
+     You can update these parameters once your container is running.
 
    - Copy the EMAIL_USE_TLS, DEFAULT_FROM_EMAIL, SERVER_EMAIL, EMAIL_HOST_USER,
      EMAIL_HOST_PASSWORD, EMAIL_HOST, EMAIL_PORT, EMAIL_BACKEND, EMAIL_URL_PREFIX settings from
@@ -267,7 +267,7 @@ Here is the recommended procedure to upgrade to frepple 10:
    Once your container is running, activate the custom app from the
    :doc:`../user-interface/getting-around/apps` screen.
 
-#. With all configuration files now updated to the new format, the upgrade process  
+#. With all configuration files now updated to the new format, the upgrade process
    can proceed as usual. Restart the frepple container, and it will automatically upgrade
    the database schema.
 

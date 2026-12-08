@@ -27,6 +27,8 @@ from urllib.parse import quote
 from unittest import skipUnless
 
 from django.conf import settings
+from django.db import DEFAULT_DB_ALIAS
+from django.test import TestCase
 
 from freppledb.common.models import User
 from freppledb.common.tests import checkResponse, TransactionTestCaseWithReportDatabases
@@ -152,3 +154,56 @@ class ReportManagerTest(TransactionTestCaseWithReportDatabases):
     def tearDown(self):
         super()._add_databases_failures()
         super().tearDown()
+
+
+def ensure_admin():
+    if not User.objects.using(DEFAULT_DB_ALIAS).filter(username="admin").exists():
+        User.objects.create_superuser("admin", "your@company.com", "admin")
+
+
+class ReportManagerApiTest(TestCase):
+    """The Vue SQL report editor uses /spa/api/reportmanager/."""
+
+    def setUp(self):
+        ensure_admin()
+        self.assertTrue(self.client.login(username="admin", password="admin"))
+
+    def test_get_serves_shell(self):
+        response = self.client.get("/reportmanager/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("window.__SPA__", response.content.decode())
+
+    def test_new_report_endpoint(self):
+        response = self.client.get("/spa/api/reportmanager/")
+        self.assertEqual(response.status_code, 200)
+        data = json.loads(response.content.decode())
+        self.assertIsNone(data["report"])
+        self.assertTrue(data["can_edit"])
+
+    def test_saved_report_endpoint(self):
+        from freppledb.common.middleware import _db_ctxvar
+
+        admin = User.objects.using(DEFAULT_DB_ALIAS).get(username="admin")
+        # SQLReport.save() refreshes its columns, which needs the database
+        # context var that the request middleware normally sets.
+        token = _db_ctxvar.set(DEFAULT_DB_ALIAS)
+        try:
+            report = SQLReport.objects.using(DEFAULT_DB_ALIAS).create(
+                name="My report",
+                sql="select 1",
+                description="demo",
+                public=False,
+                user=admin,
+            )
+        finally:
+            _db_ctxvar.reset(token)
+        response = self.client.get("/spa/api/reportmanager/?id=%s" % report.id)
+        self.assertEqual(response.status_code, 200)
+        data = json.loads(response.content.decode())
+        self.assertEqual(data["report"]["name"], "My report")
+        self.assertEqual(data["report"]["sql"], "select 1")
+        self.assertEqual(data["report"]["user"]["username"], "admin")
+
+    def test_missing_report_endpoint(self):
+        response = self.client.get("/spa/api/reportmanager/?id=999999")
+        self.assertEqual(response.status_code, 404)

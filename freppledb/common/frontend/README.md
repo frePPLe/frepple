@@ -33,14 +33,15 @@ the resulting globals before the colmodel is evaluated.
 
 The backend mirrors this with per-app `register_spa_renderer()` calls in
 each app's views package (`common` itself registers nothing); the route
-tables stay in sync with the Django url patterns (see `test_routes.py`).
+tables mirror the Django url patterns (no catch-all dispatcher: a URL no
+app declares gets the shell 404 page).
 
 ## Per-app static assets
 
-Each app build emits `router.js` + `style.css` under
+Each app build emits `main.js` + `style.css` under
 `freppledb/<app>/static/<app>/spa/` (see the app's
 `frontend/vite.config.js` `assetFileNames`). The shell injects each loaded
-app's `style.css` next to its router entry (`router/apps.js`), so
+app's `style.css` next to its main entry (`router/apps.js`), so
 app-specific styles (e.g. output's pivot cell colors in the
 `ResourceReportView.vue` `<style>` block) ship with the app. A style used
 by only one Vue component lives in that component's file; only genuinely
@@ -49,9 +50,10 @@ app-specific styles in `common/frontend/src/assets/`.
 
 ## App loading
 
-The server is the source of truth for which SPA apps exist: every app
-ships a `freppledb/<app>/spa.py` descriptor (`SPA_ENTRY`, `SPA_ORDER`,
-optional `spa_visible_to_user`), aggregated by
-`common.spa_views.get_spa_apps()` into the bootstrap payload. The shell
-dynamically imports each entry (`router/apps.js`); common never names
-individual apps.
+The server is the source of truth for which SPA apps exist: an installed
+app shipping a built entry at `static/<label>/spa/main.js` is advertised
+by `common.spa_apps.get_spa_apps()` into the bootstrap payload (no
+descriptor module; adding an app is just installing it with its built
+entry). The shell dynamically imports each entry (`router/apps.js`) and
+sorts by the `order` each `main.js` exports; a `requiresSuperuser` export
+hides superuser-only entries. Common never names individual apps.

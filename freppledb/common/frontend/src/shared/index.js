@@ -37,6 +37,7 @@ export * from '../common/widgets.js';
 export { default as FreppleGrid } from '../components/grid/FreppleGrid.vue';
 export { default as FrepplePivotGrid } from '../components/grid/FrepplePivotGrid.vue';
 export { default as DetailHeader } from '../components/grid/DetailHeader.vue';
+export { default as TitleRow } from '../components/TitleRow.vue';
 export { default as D3Chart } from '../components/charts/D3Chart.vue';
 export { default as GridReportView } from '../views/GridReportView.vue';
 export { default as PivotReportView } from '../views/PivotReportView.vue';

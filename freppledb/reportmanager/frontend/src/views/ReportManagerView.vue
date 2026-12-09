@@ -22,19 +22,10 @@
 -->
 
 <template>
-  <div class="row mt-3">
-    <div class="col">
-      <h1>{{ capfirst(t('Add custom report')) }}</h1>
-    </div>
-    <div class="col-auto d-flex ms-auto align-items-top">
-      <h1>
-        <a class="ms-1" href="/static/doc/user-interface/report-manager.html" target="_blank" data-bs-toggle="tooltip"
-          data-bs-placement="top" data-bs-offset="0,7" data-bs-title="{{ capfirst(t('Help')) }} ">
-          <span class="fa fa-question"></span>
-        </a>
-      </h1>
-    </div>
-  </div>
+  <TitleRow
+    :title="t('Add custom report')"
+    help-url="user-interface/report-manager.html"
+  />
   <div>
     <div class="row form-group mb-0">
       <div class="col-md-5">
@@ -162,7 +153,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useSpaStore } from '@spa';
 import { apiFetch, apiGet, fetchReportPreferences } from '@spa';
-import { FreppleGrid } from '@spa';
+import { FreppleGrid, TitleRow } from '@spa';
 import { t, capfirst } from '@spa';
 
 const route = useRoute();

@@ -62,11 +62,12 @@ void CommandList::rollback() {
     i = i->prev;
     t->next = nullptr;
     delete t;  // The delete is expected to also revert the change!
+    lastCommand = i;
+    if (i)
+      i->next = nullptr;
+    else
+      firstCommand = nullptr;
   }
-
-  // Reset the list
-  firstCommand = nullptr;
-  lastCommand = nullptr;
 }
 
 void CommandList::commit() {
@@ -77,11 +78,12 @@ void CommandList::commit() {
     i = i->next;
     t->prev = nullptr;
     delete t;
+    firstCommand = i;
+    if (i)
+      i->prev = nullptr;
+    else
+      lastCommand = nullptr;
   }
-
-  // Reset the list
-  firstCommand = nullptr;
-  lastCommand = nullptr;
 }
 
 CommandList::~CommandList() {
@@ -162,13 +164,13 @@ void CommandManager::rollback(CommandManager::Bookmark* b) {
   Bookmark* i = lastBookmark;
   while (i && i != b) {
     if (i->isChildOf(b)) {
+      i->rollback();
       // Remove from bookmark list
       if (i->prevBookmark) i->prevBookmark->nextBookmark = i->nextBookmark;
       if (i->nextBookmark)
         i->nextBookmark->prevBookmark = i->prevBookmark;
       else
         lastBookmark = i->prevBookmark;
-      i->rollback();
       if (currentBookmark == i) currentBookmark = b;
       Bookmark* tmp = i;
       i = i->prevBookmark;
@@ -188,10 +190,13 @@ void CommandManager::commit() {
     Bookmark* tmp = i;
     i = i->nextBookmark;
     delete tmp;
+    firstBookmark.nextBookmark = i;
+    if (i)
+      i->prevBookmark = &firstBookmark;
+    else
+      lastBookmark = &firstBookmark;
   }
-  firstBookmark.nextBookmark = nullptr;
   currentBookmark = &firstBookmark;
-  lastBookmark = &firstBookmark;
 }
 
 void CommandManager::rollback() {
@@ -200,11 +205,11 @@ void CommandManager::rollback() {
     Bookmark* tmp = i;
     i = i->prevBookmark;
     delete tmp;
+    i->nextBookmark = nullptr;
+    lastBookmark = i;
   }
   firstBookmark.rollback();
-  firstBookmark.nextBookmark = nullptr;
   currentBookmark = &firstBookmark;
-  lastBookmark = &firstBookmark;
 }
 
 bool CommandManager::empty() const {

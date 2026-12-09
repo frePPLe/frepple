@@ -23,7 +23,6 @@
  *                                                                         *
  ***************************************************************************/
 
-#include <execinfo.h>
 #include <signal.h>
 
 #include <cstdlib>
@@ -32,18 +31,27 @@
 #include <iostream>
 #include <sstream>
 
-#include "freppleinterface.h"
+#include "frepple/json.h"
+#include "frepple/model.h"
+#include "frepple/solver.h"
+#include "frepple/xml.h"
 using namespace std;
+using namespace frepple;
+using namespace frepple::utils;
+
+namespace frepple {
+void initializeFrepple();
+}
 
 #ifndef NDEBUG
-extern "C" FREPPLE_API const char* __asan_default_options() {
+extern "C" const char* __asan_default_options() {
   return "detect_leaks=0:halt_on_error=1:abort_on_error=1";
 }
 #endif
 
 void usage() {
   cout
-      << "\nfrePPLe v" << FreppleVersion()
+      << "\nfrePPLe v" << PACKAGE_VERSION
       << " command line application\n"
          "\nUsage:\n"
          "  frepple [options] [files | directories]\n"
@@ -71,81 +79,58 @@ void usage() {
 }
 
 void handler(int sig) {
-  ostringstream o;
-  o << "Planning engine terminating due to ";
+  logger << "Planning engine terminating due to ";
   bool stacktrace = true;
   switch (sig) {
     case SIGHUP:
-      o << "hangup signal";
+      logger << "hangup signal";
       stacktrace = false;
       break;
     case SIGINT:
-      o << "interrupt signal";
+      logger << "interrupt signal";
       stacktrace = false;
       break;
     case SIGQUIT:
-      o << "quit signal";
+      logger << "quit signal";
       break;
     case SIGILL:
-      o << "illegal instruction";
+      logger << "illegal instruction";
       break;
     case SIGABRT:
-      o << "abort signal";
+      logger << "abort signal";
       break;
     case SIGBUS:
-      o << "bad memory access";
+      logger << "bad memory access";
       break;
     case SIGFPE:
-      o << "floating-point exception";
+      logger << "floating-point exception";
       break;
     case SIGKILL:
-      o << "kill signal";
+      logger << "kill signal";
       stacktrace = false;
       break;
     case SIGSEGV:
-      o << "segmentation violation";
+      logger << "segmentation violation";
       break;
     case SIGTERM:
-      o << "termination signal";
+      logger << "termination signal";
       break;
     case SIGSTKFLT:
-      o << "stack fault on coprocressor";
+      logger << "stack fault on coprocressor";
       break;
     case SIGXCPU:
-      o << "CPU limit reached";
+      logger << "CPU limit reached";
       stacktrace = false;
       break;
     case SIGXFSZ:
-      o << "file size limit reached";
+      logger << "file size limit reached";
       stacktrace = false;
       break;
     default:
-      o << "signal " << sig;
+      logger << "signal " << sig;
   }
-  o << '\n';
-
-  // Capture and log stack trace
-  if (stacktrace) {
-    const int max_frames = 32;
-    void* addrlist[max_frames];
-    int addrlen = backtrace(addrlist, max_frames);
-
-    if (addrlen > 0) {
-      o << "\nStack trace:\n";
-      char** symbollist = backtrace_symbols(addrlist, addrlen);
-      if (symbollist) {
-        for (int i = 0; i < addrlen; ++i) {
-          const char* name = symbollist[i];
-          for (const char* p = name; *p && *p != '('; ++p)
-            if (*p == '/') name = p + 1;
-          o << "  [" << i << "] " << name << '\n';
-        }
-        free(symbollist);
-      } else
-        o << "  Unable to resolve stack trace symbols\n";
-    }
-  }
-  FreppleLog(o.str().c_str());
+  logger << endl;
+  if (stacktrace) Environment::printStackTrace();
   exit(sig);
 }
 
@@ -220,31 +205,43 @@ int main(int argc, char* argv[]) {
         // A file or directory name on the command line
         if (!input) {
           // Initialize the library if this wasn't done before
-          FreppleInitialize();
+          initializeFrepple();
           input = true;
         }
         filesystem::path p(argv[i]);
         if (p.extension() == ".py")
-          FreppleReadPythonFile(argv[i]);
-        else if (p.extension() == ".json")
-          FreppleReadJSONFile(argv[i]);
-        else
-          FreppleReadXMLFile(argv[i], validate, validate_only, true);
+          PythonInterpreter::executeFile(argv[i]);
+        else if (p.extension() == ".json") {
+          JSONInputFile(argv[i]).parse(&Plan::instance());
+        } else {
+          auto parser = XMLInputFile(argv[i]);
+          parser.setAllowPython(true);
+          if (validate_only)
+            parser.parse(nullptr, true);
+          else
+            parser.parse(&Plan::instance(), validate);
+        }
       }
     }
 
     // When no filenames are specified, we read the standard input
     if (!input) {
-      FreppleInitialize();
-      FreppleReadXMLFile(nullptr, validate, validate_only, true);
+      initializeFrepple();
+      xercesc::StdInInputSource in;
+      auto parser = XMLInput();
+      parser.setAllowPython(true);
+      if (validate_only)
+        parser.parse(in, nullptr, true);
+      else
+        parser.parse(in, &Plan::instance(), validate);
     }
   } catch (const exception& e) {
     ostringstream ch;
     ch << "Error: " << e.what();
-    FreppleLog(ch.str());
+    logger << ch.str() << '\n';
     return EXIT_FAILURE;
   } catch (...) {
-    FreppleLog("Error: Unknown exception type");
+    logger << "Error: Unknown exception type\n";
     return EXIT_FAILURE;
   }
   return EXIT_SUCCESS;

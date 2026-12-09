@@ -96,7 +96,7 @@ add_dependencies(forecast solver)
 
 # Main shared library
 add_library(frepple SHARED
-  dllmain.cpp
+  libmain.cpp
   tags.cpp
 )
 target_link_libraries(frepple PUBLIC utils)
@@ -111,10 +111,10 @@ target_link_libraries(frepple PRIVATE ${Python3_LIBRARIES})
 # Main executable
 add_executable(frepple-main
   main.cpp
-  "${CMAKE_SOURCE_DIR}/include/freppleinterface.h"
 )
 
 target_link_libraries(frepple-main LINK_PUBLIC frepple)
+target_link_libraries(frepple-main PRIVATE ${Python3_LIBRARIES})
 set_target_properties(frepple-main PROPERTIES
   OUTPUT_NAME "frepple"
   PDB_NAME_DEBUG "frepple-main"

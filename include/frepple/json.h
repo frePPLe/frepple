@@ -25,7 +25,8 @@
 
 #pragma once
 
-#include "frepple.h"
+#include "frepple/model.h"
+#include "frepple/solver.h"
 using namespace frepple;
 
 #if defined(HAVE_STDINT_H)

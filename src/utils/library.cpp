@@ -23,9 +23,9 @@
  *                                                                         *
  ***************************************************************************/
 
-// These headers are required for the loading of dynamic libraries and the
-// detection of the number of cores.
+#include <cxxabi.h>
 #include <dlfcn.h>
+#include <execinfo.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -229,6 +229,53 @@ void Environment::setProcessName() {
     prctl(PR_SET_NAME, nm.c_str());
   }
 #endif
+}
+
+void Environment::printStackTrace() {
+  void* addrlist[32];
+  int addrlen = backtrace(addrlist, 32);
+  if (addrlen <= 1) return;
+
+  char** symbollist = backtrace_symbols(addrlist, addrlen);
+  if (!symbollist) return;
+
+  ThreadSafeLogProxy out(ThreadSafeLogProxy::logger_base);
+  out << "\nStack trace:\n";
+  for (int i = 1; i < addrlen; ++i) {
+    char* name = symbollist[i];
+    char* beginName = nullptr;
+    char* beginOffset = nullptr;
+    char* endOffset = nullptr;
+
+    for (char* p = name; *p; ++p) {
+      if (*p == '(')
+        beginName = p;
+      else if (*p == '+')
+        beginOffset = p;
+      else if (*p == ')' && beginOffset) {
+        endOffset = p;
+        break;
+      }
+    }
+
+    if (beginName && beginOffset && endOffset && beginName < beginOffset) {
+      *beginName++ = '\0';
+      *beginOffset++ = '\0';
+      *endOffset = '\0';
+
+      int r;
+      char* demangled = abi::__cxa_demangle(beginName, nullptr, nullptr, &r);
+      out << "  [" << i - 1 << "] ";
+      if (!r) {
+        out << demangled << " + " << beginOffset;
+        free(demangled);
+      } else
+        out << beginName << " + " << beginOffset;
+    } else
+      out << "  [" << i - 1 << "] " << name;
+    out << endl;
+  }
+  free(symbollist);
 }
 
 void MetaClass::addClass(const string& a, const string& b, bool,

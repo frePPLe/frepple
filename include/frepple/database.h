@@ -31,7 +31,7 @@
 #include <libpq-fe.h>
 #endif
 
-#include "frepple.h"
+#include "frepple/model.h"
 
 using namespace frepple;
 
@@ -518,9 +518,7 @@ class DatabaseResult : public NonCopyable {
   string getFieldName(int i) { return PQfname(res, i); }
 
   /* Get a field value converted to a date. */
-  Date getValueDate(int i, int j) const {
-    return Date(PQgetvalue(res, i, j));
-  }
+  Date getValueDate(int i, int j) const { return Date(PQgetvalue(res, i, j)); }
 
   /* Get a field value converted to a string. */
   string getValueString(int i, int j) const { return PQgetvalue(res, i, j); }

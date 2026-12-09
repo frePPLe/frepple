@@ -1,6 +1,6 @@
 /***************************************************************************
  *                                                                         *
- * Copyright (C) 2007-2015 by frePPLe bv                                   *
+ * Copyright (C) 2026 by frePPLe bv                                        *
  *                                                                         *
  * Permission is hereby granted, free of charge, to any person obtaining   *
  * a copy of this software and associated documentation files (the         *
@@ -23,16 +23,18 @@
  *                                                                         *
  ***************************************************************************/
 
-#include "forecast/forecast.h"
-#include "frepple.h"
+#include "frepple/cache.h"
 #include "frepple/database.h"
-#include "freppleinterface.h"
-using namespace frepple;
+#include "frepple/json.h"
+#include "frepple/model.h"
+#include "frepple/solver.h"
+#include "forecast/forecast.h"
 
-const char* FreppleVersion() { return PACKAGE_VERSION; }
+namespace frepple {
 
-void FreppleInitialize() {
-  // Initialize only once
+using namespace utils;
+
+void initializeFrepple() {
   static bool initialized = false;
   if (initialized) return;
   initialized = true;
@@ -48,16 +50,15 @@ void FreppleInitialize() {
     PythonInterpreter::registerGlobalMethod(
         "readJSONdata", readJSONdata, METH_VARARGS,
         "Processes a JSON string passed as argument.");
-    PythonInterpreter::registerGlobalMethod("readJSONfile", readJSONfile,
-                                            METH_VARARGS, "Read a JSON file.");
-    PythonInterpreter::registerGlobalMethod("saveJSONfile", saveJSONfile,
-                                            METH_VARARGS,
-                                            "Save the model to a JSON file.");
+    PythonInterpreter::registerGlobalMethod(
+        "readJSONfile", readJSONfile, METH_VARARGS, "Read a JSON file.");
+    PythonInterpreter::registerGlobalMethod(
+        "saveJSONfile", saveJSONfile, METH_VARARGS,
+        "Save the model to a JSON file.");
     PythonInterpreter::registerGlobalMethod(
         "runDatabaseThread", runDatabaseThread, METH_VARARGS,
         "Start a thread to persist data in a PostgreSQL database.");
 
-    // Initialize the forecast module
     int nok = 0;
     nok += ForecastBucket::initialize();
     nok += Forecast::initialize();
@@ -88,16 +89,17 @@ void FreppleInitialize() {
     Measures::ordersopen = new ForecastMeasureAggregated("ordersopen", 0);
     Measures::forecastplanned =
         new ForecastMeasureAggregatedPlanned("forecastplanned", 0);
-    Measures::ordersplanned = new ForecastMeasureAggregated("ordersplanned", 0);
+    Measures::ordersplanned =
+        new ForecastMeasureAggregatedPlanned("ordersplanned", 0);
     auto tmp = new ForecastMeasureLocal("outlier", 0);
     tmp->setStored(false);
     Measures::outlier = tmp;
     tmp = new ForecastMeasureLocal("leaf", 0);
     Measures::leaf = tmp;
     tmp->setStored(false);
-    auto t1 = new ForecastMeasureLocal("outlier", 0);
-    t1->setStored(false);
-    Measures::outlier = t1;
+    tmp = new ForecastMeasureLocal("outlier", 0);
+    tmp->setStored(false);
+    Measures::outlier = tmp;
     Measures::nodata = new ForecastMeasureLocal("nodata", 0);
     ForecastMeasureComputed::compileMeasures();
 
@@ -111,64 +113,4 @@ void FreppleInitialize() {
   }
 }
 
-void FreppleReadXMLData(const char* x, bool validate, bool validateonly) {
-  if (!x) return;
-  if (validateonly)
-    XMLInputString(x).parse(nullptr, true);
-  else
-    XMLInputString(x).parse(&Plan::instance(), validate);
-}
-
-void FreppleReadXMLFile(const char* filename, bool validate, bool validateonly,
-                        bool allowPython) {
-  if (!filename) {
-    // Read from standard input
-    xercesc::StdInInputSource in;
-    if (validateonly) {
-      // When no root object is passed, only the input validation happens
-      auto p = XMLInput();
-      if (allowPython) p.setAllowPython(true);
-      p.parse(in, nullptr, true);
-    } else {
-      auto p = XMLInput();
-      if (allowPython) p.setAllowPython(true);
-      p.parse(in, &Plan::instance(), validate);
-    }
-  } else if (validateonly) {
-    // Read and validate a file
-    auto p = XMLInputFile(filename);
-    if (allowPython) p.setAllowPython(true);
-    p.parse(nullptr, true);
-  } else {
-    // Read, execute and optionally validate a file
-    auto p = XMLInputFile(filename);
-    if (allowPython) p.setAllowPython(true);
-    p.parse(&Plan::instance(), validate);
-  }
-}
-
-void FreppleReadJSONFile(const char* filename) {
-  JSONInputFile(filename).parse(&Plan::instance());
-}
-
-void FreppleReadPythonFile(const char* filename) {
-  if (!filename) throw DataException("No Python file passed to execute");
-  PythonInterpreter::executeFile(filename);
-}
-
-void FreppleSaveFile(const char* x) {
-  XMLSerializerFile o(x);
-  o.writeElementWithHeader(Tags::plan, &Plan::instance());
-}
-
-/* Closing any resources still used by frePPle.
- * Allocated memory is not freed up with this call - for performance
- * reasons it is easier to "leak" the memory. The memory is freed when
- * the process exits.
- */
-void FreppleExit() {
-  // Close the log file
-  Environment::setLogFile("");
-}
-
-void FreppleLog(const string& msg) { logger << msg << '\n'; }
+}  // namespace frepple

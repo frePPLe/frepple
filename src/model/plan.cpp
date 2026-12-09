@@ -73,6 +73,7 @@ PyObject* Plan::setBaseClass(PyObject*, PyObject* args) {
 
 Plan::~Plan() {
   resetReferenceCount();
+  cmds.resetReferenceCount();
   Environment::setLogFile("");
 }
 

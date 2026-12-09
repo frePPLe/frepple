@@ -36,7 +36,8 @@
 #include "exprtk.h"
 
 // frepple headers
-#include "frepple.h"
+#include "frepple/model.h"
+#include "frepple/solver.h"
 #include "frepple/cache.h"
 #include "frepple/json.h"
 using namespace frepple;

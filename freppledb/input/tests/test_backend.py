@@ -1009,11 +1009,18 @@ class ManufacturingDemoTest(TransactionTestCase):
         del os.environ["FREPPLE_TEST"]
 
     def test_plan(self):
+        from django.db import connections, DEFAULT_DB_ALIAS
+
         from freppledb.forecast.models import ForecastPlan
         from freppledb.input.models import OperationPlan
 
         # Run frePPLe on the test database.
-        ForecastPlan.objects.all().delete()
+        # Note: the forecastplan table is cleared with raw SQL because the
+        # ForecastPlan model maps a computed "value" attribute (see
+        # ForecastPlanAPI.get_queryset) while the table stores one column
+        # per measure. Full-object ORM fetches are being revised.
+        with connections[DEFAULT_DB_ALIAS].cursor() as cursor:
+            cursor.execute("delete from forecastplan")
         OperationPlan.objects.filter(status="proposed").delete()
         management.call_command(
             "runplan",

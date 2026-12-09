@@ -173,11 +173,11 @@ Upgrade to frepple 10
 ~~~~~~~~~~~~~~~~~~~~~
 
 With frepple 10, the upgrade process is slightly different from other upgrades.
-That's becasue the configuration files have been reorganized, and your setup needs to be upgraded.
+That's because the configuration files have been reorganized, and your setup needs to be upgraded.
 
 Here is the recommended procedure to upgrade to frepple 10:
 
-#. Create a backup your back of your database and the folders /etc/frepple and /var/log/frepple.
+#. Create a backup of your database and the folders /etc/frepple and /var/log/frepple.
 
 #. Extract the default configuration files of the v10 release.
 
@@ -188,9 +188,9 @@ Here is the recommended procedure to upgrade to frepple 10:
 
 #. The files in ``./frepple-defaults`` now contain the default configuration for frepple 10.
    The files nginx.conf, entrypoint.sh and supervisord.conf you can very likely copy straight into your
-   old configuration volume. Most implementation never needed to modify these files.
+   old configuration volume. Most implementation won't need to modify these files.
 
-#. The file djangosettings.py on the other hand needs to migrated. You'll start from the new default
+#. The file djangosettings.py on the other hand needs to be migrated. You'll start from the new default
    content of the file and bring your modifications across from your old configuration.
 
    You may be tempted to copy the entire old djangosettings.py file over, but this is not
@@ -205,25 +205,32 @@ Here is the recommended procedure to upgrade to frepple 10:
 
    - POSTGRES_PORT is the port of the PostgreSQL server. Copy from old configuration.
 
-   - POSTGRES_DB_PREFIX define the name of the databases. Copy the POSTGRES_DB value from the old configuration.
+   - POSTGRES_DB_PREFIX defines the name of the databases. Copy the POSTGRES_DB value from the old configuration.
+     Frepple 10 only supports database names with the same prefix as defined in POSTGRES_DB_PREFIX for all scenarios
+     (including the default scenario). If your existing databases do not follow this convention, you will need to rename
+     them accordingly. Example: if POSTGRES_DB_PREFIX is set to "frepple", then your databases should be named
+      "frepple0", "frepple1", etc...
 
    - POSTGRES_USER is the username for the PostgreSQL server. Copy from the old configuration.
 
    - POSTGRES_PASSWORD is the password for the PostgreSQL server. Copy from the old configuration.
 
+   - POSTGRES_REPORTING_USER is the username for the SQL_ROLE in PostgreSQL. Copy from the old configuration.
+
    - MIN_NUMBER_OF_SCENARIOS and MAX_NUMBER_OF_SCENARIOS define the minimum and maximum number of scenarios.
      Copy from old configuration or leave as default.
 
    - SCENARIOS defines the starting number of scenarios. Set this to the number of database
-     your current configuration has in use.
+     your current configuration has in use. If your current frepple is configured with a production database
+     and 3 scenarios (regardless of their status Free or In use), then SCENARIOS should be set to 4.
 
    - The DATABASES setting from the old configuration is now gone. We build it up based
-     on the settings above. If you used customized database names, you will need to rename your
-     databases to match the POSTGRES_DB_PREFIX convention.
+     on the settings above.
 
    - APPS is the list of installed Django applications. In the old configuration this was in the
-     INSTALLED_APPS and INSTALL_APPS settings. You can choose to switch some apps from 'optional_and_default'
-     to 'optional' if you are not planning to use them. Leave the rest as is.
+     INSTALLED_APPS and INSTALLABLE_APPS settings. You can choose to switch some apps from 'optional_and_default'
+     to 'optional' if you are not planning to use them. Leave the rest as is. You should be able to
+     handle the activation of the apps from the user interface once the container is running.
 
    - ODOO_xxx are settings used by the Odoo integration. Copy from the old configuration if you
      are using Odoo and have the connection details configured in the djangosettings.py file (rather than in
@@ -236,8 +243,9 @@ Here is the recommended procedure to upgrade to frepple 10:
    - LANGUAGE_CODE is the language code for the application. Copy from the old configuration
      or leave as default.
 
-   - The old DATE_STYLE and DATE_STYLE_WITH_HOURS have been replaced by the database parameters.
-     Update your database parameters accordingly once your container is running.
+   - The old DATE_STYLE and DATE_STYLE_WITH_HOURS have been replaced by the database parameters
+     *date_format* and *display_time*.
+     You can update these parameters once your container is running.
 
    - Copy the EMAIL_USE_TLS, DEFAULT_FROM_EMAIL, SERVER_EMAIL, EMAIL_HOST_USER,
      EMAIL_HOST_PASSWORD, EMAIL_HOST, EMAIL_PORT, EMAIL_BACKEND, EMAIL_URL_PREFIX settings from
@@ -254,7 +262,7 @@ Here is the recommended procedure to upgrade to frepple 10:
    - FTP_xxx are settings related to the :ref:`publish reports by FTP <uploadreport>` task. Copy
      the settings from the old configuration if you were using this feature.
 
-#. Asssure that custom frepples apps are copied to the /usr/share/frepple/pythonpackages folder
+#. Asssure that custom frepple apps are copied to the /usr/share/frepple/pythonpackages folder
    of the new container. In this location it will automatically be recognized as an optional app.
    Once your container is running, activate the custom app from the
    :doc:`../user-interface/getting-around/apps` screen.

@@ -218,7 +218,6 @@ class ReportList(GridReport):
 
 class ReportManager(GridReport):
     reportkey = "reportmanager.reportmanager"
-    help_url = "user-interface/report-manager.html"
     default_sort = None
 
     @staticmethod

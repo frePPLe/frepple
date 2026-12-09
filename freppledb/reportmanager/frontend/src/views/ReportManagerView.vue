@@ -22,11 +22,15 @@
 -->
 
 <template>
+  <TitleRow
+    :title="t('Add custom report')"
+    help-url="user-interface/report-manager.html"
+  />
   <div>
     <div class="row form-group mb-0">
       <div class="col-md-5">
         <button
-          class="btn"
+          class="btn me-1"
           :class="dirty ? 'btn-danger' : 'btn-primary'"
           @click="save"
         >
@@ -129,7 +133,7 @@
                   ref="schema"
                   style="overflow-y: scroll; height: 200px"
                   v-html="schemaHtml"
-                  @click="insertField"
+                  @click="handleSchemaClick"
                 ></div>
               </td>
             </tr>
@@ -145,11 +149,11 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useSpaStore } from '@spa';
 import { apiFetch, apiGet, fetchReportPreferences } from '@spa';
-import { FreppleGrid } from '@spa';
+import { FreppleGrid, TitleRow } from '@spa';
 import { t, capfirst } from '@spa';
 
 const route = useRoute();
@@ -197,8 +201,7 @@ async function loadReport() {
   }
   applying = false;
   dirty.value = false;
-  await loadSchema();
-  await loadPreview();
+  await Promise.all([loadSchema(), loadPreview()]);
 }
 
 async function loadSchema() {
@@ -231,21 +234,44 @@ async function loadPreview() {
   }
 }
 
-function insertField(event) {
-  const link = event.target.closest('a.schemafield');
-  if (!link) return;
-  const code = link.querySelector('code');
-  const field = code ? code.textContent : '';
-  if (!field) return;
-  const ta = statements.value;
-  if (!ta) {
-    sql.value += field + ', ';
-    return;
+async function handleSchemaClick(event) {
+  const header = event.target.closest('.schema-header');
+  if (header) {
+    // Clicked on a table name
+    const body = header.nextElementSibling;
+    if (!body?.classList.contains('collapse')) return;
+    event.preventDefault();
+    const expanded = body.classList.contains('show');
+    window.bootstrap.Collapse.getOrCreateInstance(body, { toggle: false }).toggle();
+    const icon = header.querySelector('span.fa');
+    if (icon) {
+      icon.classList.toggle('fa-plus', expanded);
+      icon.classList.toggle('fa-minus', !expanded);
+    }
   }
-  const start = ta.selectionStart || 0;
-  const end = ta.selectionEnd || 0;
-  sql.value =
-    sql.value.substring(0, start) + field + ', ' + sql.value.substring(end);
+  else {
+    // Clicked on a field name
+    const link = event.target.closest('a.schemafield');
+    if (!link) return;
+    event.preventDefault();
+    const code = link.querySelector('code');
+    const field = code ? code.textContent : '';
+    if (!field) return;
+    const ta = statements.value;
+    if (!ta) {
+      sql.value += field + ', ';
+      return;
+    }
+    const start = ta.selectionStart || 0;
+    const end = ta.selectionEnd || 0;
+    sql.value =
+      sql.value.substring(0, start) + field + ', ' + sql.value.substring(end);
+    // Position the caret after the inserted field
+    const caret = start + field.length + 2;
+    await nextTick();
+    ta.focus();
+    ta.setSelectionRange(caret, caret);
+  }
 }
 
 async function save() {

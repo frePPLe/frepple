@@ -32,10 +32,10 @@ export default defineConfig({
     outDir: '../static/executesql/spa',
     emptyOutDir: true,
     lib: { entry: resolve(__dirname, 'src/main.js'), formats: ['es'], fileName: () => 'main.js' },
-    rollupOptions: { external: ['vue', 'vue-router', 'pinia', '@spa'], output: { entryFileNames: 'main.js', chunkFileNames: '[name].js',
-      // Stable per-app stylesheet name: the shell injects
-      // <static>/<app>/spa/style.css next to each loaded main.js.
-      assetFileNames: 'style.css' } },
+    rollupOptions: {
+      external: ['vue', 'vue-router', 'pinia', '@spa'],
+      output: { entryFileNames: 'main.js', chunkFileNames: '[name].js' }
+    },
   },
   plugins: [vue()],
   resolve: {

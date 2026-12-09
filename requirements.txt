@@ -17,7 +17,7 @@ psycopg2 == 2.9.12
 setuptools
 setuptools-rust == 0.12.1
 paramiko == 5.0.0
-autobahn == 25.12.2
+autobahn == 26.10.1
 channels == 4.3.2
 attrs == 26.1.0
 daphne == 4.2.2

@@ -22,10 +22,14 @@
 -->
 
 <template>
+  <TitleRow
+    :title="t('Execute SQL')"
+    help-url="user-interface/executesql.html"
+  />
   <div>
     <div class="row mb-3 form-group">
       <div class="col">
-        <button class="btn btn-primary" :disabled="running" @click="run">
+        <button class="btn btn-primary me-1" :disabled="running" @click="run">
           {{ capfirst(t('launch')) }}
         </button>
         <button class="btn btn-primary" :disabled="!running" @click="cancel">
@@ -94,6 +98,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useSpaStore } from '@spa';
 import { apiFetch, apiGet } from '@spa';
 import { t, capfirst } from '@spa';
+import { TitleRow } from '@spa';
 
 const store = useSpaStore();
 const sql = ref('');

@@ -907,7 +907,8 @@ class ForecastPlan(models.Model):
                 from information_schema.columns
                 where table_name = 'forecastplan'
                 and column_name not in (
-                    'item_id', 'location_id', 'customer_id', 'startdate', 'enddate'
+                    'id', 'item_id', 'location_id', 'customer_id',
+                    'startdate', 'enddate'
                     )
                 """)
             columns = [c[0] for c in cursor.fetchall()]

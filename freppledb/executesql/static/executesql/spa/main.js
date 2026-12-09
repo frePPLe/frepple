@@ -1,59 +1,59 @@
-import { ref as n, computed as A, onMounted as H, watch as J, onBeforeUnmount as U, openBlock as l, createElementBlock as o, createElementVNode as t, toDisplayString as c, unref as h, withDirectives as G, normalizeStyle as I, vModelText as K, normalizeClass as $, createCommentVNode as F, Fragment as x, renderList as k } from "vue";
-import { useSpaStore as j, capfirst as M, t as S, apiGet as Q, apiFetch as N } from "@spa";
-const W = { class: "row mb-3 form-group" }, X = { class: "col" }, Z = ["disabled"], ee = ["disabled"], te = { class: "row mb-3 formgroup" }, ne = { class: "col" }, le = {
+import { ref as n, computed as A, onMounted as H, watch as J, onBeforeUnmount as U, openBlock as l, createElementBlock as o, Fragment as w, createVNode as G, unref as c, createElementVNode as t, toDisplayString as d, withDirectives as I, normalizeStyle as K, vModelText as Q, normalizeClass as $, createCommentVNode as V, renderList as k } from "vue";
+import { useSpaStore as j, TitleRow as W, t as y, capfirst as B, apiGet as X, apiFetch as F } from "@spa";
+const Z = { class: "row mb-3 form-group" }, ee = { class: "col" }, te = ["disabled"], ne = ["disabled"], le = { class: "row mb-3 formgroup" }, oe = { class: "col" }, se = {
   class: "row mb-3",
   style: { "text-align": "center" }
-}, oe = { class: "col" }, se = { class: "row mb-3 form-group" }, ae = { class: "col" }, re = {
+}, ae = { class: "col" }, re = { class: "row mb-3 form-group" }, ie = { class: "col" }, ue = {
   key: 1,
   style: { "padding-right": "10px", width: "100%", "overflow-x": "auto" }
-}, ie = {
+}, ce = {
   class: "table table-striped",
   style: { "background-color": "white" }
-}, ue = {
+}, de = {
   __name: "ExecuteSqlView",
-  setup(me) {
-    const w = j(), a = n(""), s = n(null), d = n([]), y = n([]), f = n(""), g = n(!0), r = n(!1), _ = n(null);
-    let i = null, b = null;
-    const m = n(!1);
+  setup(he) {
+    const g = j(), a = n(""), s = n(null), v = n([]), _ = n([]), m = n(""), b = n(!0), r = n(!1), x = n(null);
+    let i = null, S = null;
+    const p = n(!1);
     let q = 0, E = 0;
-    const O = A(() => ({
+    const M = A(() => ({
       height: s.value ? `${s.value}px` : null,
       resize: "none",
       fontSize: "1.25em",
       fontFamily: "courier"
     }));
-    async function P() {
+    async function O() {
       try {
-        const e = await Q("/spa/api/executesql/", w);
+        const e = await X("/spa/api/executesql/", g);
         a.value || (a.value = e.sql || ""), s.value = e.height || null;
       } catch {
       }
     }
-    function V() {
-      b && clearTimeout(b), b = setTimeout(() => {
+    function P() {
+      S && clearTimeout(S), S = setTimeout(() => {
         const e = { sql: a.value };
-        s.value && (e.height = s.value), N(
+        s.value && (e.height = s.value), F(
           "/settings/",
           {
             method: "POST",
             body: JSON.stringify({ "executesql.executesql": e })
           },
-          w
+          g
         ).catch(() => {
         });
       }, 2e3);
     }
     function z(e) {
-      r.value = !1, e && e.status === "ok" ? (g.value = !0, f.value = "", d.value = e.columns || [], y.value = e.data || []) : (g.value = !1, f.value = e && e.status || S("Error"), d.value = [], y.value = []);
+      r.value = !1, e && e.status === "ok" ? (b.value = !0, m.value = "", v.value = e.columns || [], _.value = e.data || []) : (b.value = !1, m.value = e && e.status || y("Error"), v.value = [], _.value = []);
     }
     async function C() {
       if (!r.value) {
         r.value = !0, i = new AbortController();
         try {
-          const e = await N(
+          const e = await F(
             "/executesql/",
             { method: "POST", body: a.value, signal: i.signal },
-            w
+            g
           );
           z(typeof e == "string" ? JSON.parse(e) : e);
         } catch (e) {
@@ -70,14 +70,14 @@ const W = { class: "row mb-3 form-group" }, X = { class: "col" }, Z = ["disabled
       e.code === "F5" && (e.preventDefault(), C());
     }
     function Y(e) {
-      m.value = !0, q = e.clientY, E = s.value || (_.value ? _.value.getBoundingClientRect().height : 0);
+      p.value = !0, q = e.clientY, E = s.value || (x.value ? x.value.getBoundingClientRect().height : 0);
       try {
         e.target.setPointerCapture(e.pointerId);
       } catch {
       }
     }
     function T(e) {
-      if (!m.value) return;
+      if (!p.value) return;
       const u = Math.max(
         100,
         E + (e.clientY - q)
@@ -85,89 +85,95 @@ const W = { class: "row mb-3 form-group" }, X = { class: "col" }, Z = ["disabled
       s.value = u;
     }
     function R() {
-      m.value && (m.value = !1);
+      p.value && (p.value = !1);
     }
     return H(() => {
-      P(), window.addEventListener("keydown", L), window.addEventListener("pointermove", T), window.addEventListener("pointerup", R);
-    }), J([a, s], V), U(() => {
+      O(), window.addEventListener("keydown", L), window.addEventListener("pointermove", T), window.addEventListener("pointerup", R);
+    }), J([a, s], P), U(() => {
       window.removeEventListener("keydown", L), window.removeEventListener("pointermove", T), window.removeEventListener("pointerup", R), i && i.abort();
-    }), (e, u) => (l(), o("div", null, [
-      t("div", W, [
-        t("div", X, [
-          t("button", {
-            class: "btn btn-primary",
-            disabled: r.value,
-            onClick: C
-          }, c(h(M)(h(S)("launch"))), 9, Z),
-          t("button", {
-            class: "btn btn-primary",
-            disabled: !r.value,
-            onClick: D
-          }, c(h(M)(h(S)("Cancel"))), 9, ee)
-        ])
-      ]),
-      t("div", te, [
-        t("div", ne, [
-          G(t("textarea", {
-            ref_key: "statements",
-            ref: _,
-            "onUpdate:modelValue": u[0] || (u[0] = (v) => a.value = v),
-            rows: "10",
-            class: "w-100 form-control font-monospace",
-            style: I(O.value),
-            spellcheck: "false"
-          }, null, 4), [
-            [K, a.value]
+    }), (e, u) => (l(), o(w, null, [
+      G(c(W), {
+        title: c(y)("Execute SQL"),
+        "help-url": "user-interface/executesql.html"
+      }, null, 8, ["title"]),
+      t("div", null, [
+        t("div", Z, [
+          t("div", ee, [
+            t("button", {
+              class: "btn btn-primary me-1",
+              disabled: r.value,
+              onClick: C
+            }, d(c(B)(c(y)("launch"))), 9, te),
+            t("button", {
+              class: "btn btn-primary",
+              disabled: !r.value,
+              onClick: D
+            }, d(c(B)(c(y)("Cancel"))), 9, ne)
+          ])
+        ]),
+        t("div", le, [
+          t("div", oe, [
+            I(t("textarea", {
+              ref_key: "statements",
+              ref: x,
+              "onUpdate:modelValue": u[0] || (u[0] = (f) => a.value = f),
+              rows: "10",
+              class: "w-100 form-control font-monospace",
+              style: K(M.value),
+              spellcheck: "false"
+            }, null, 4), [
+              [Q, a.value]
+            ])
+          ])
+        ]),
+        t("div", se, [
+          t("div", ae, [
+            t("span", {
+              class: "fa fa-bars handle",
+              style: { display: "inline-block", "touch-action": "none", cursor: "ns-resize" },
+              onPointerdown: Y
+            }, null, 32)
+          ])
+        ]),
+        t("div", re, [
+          t("div", ie, [
+            m.value ? (l(), o("div", {
+              key: 0,
+              class: $(["alert", b.value ? "alert-success" : "alert-danger"])
+            }, d(m.value), 3)) : V("", !0),
+            v.value.length ? (l(), o("div", ue, [
+              t("table", ce, [
+                t("thead", null, [
+                  t("tr", null, [
+                    u[1] || (u[1] = t("th", null, "#", -1)),
+                    (l(!0), o(w, null, k(v.value, (f, h) => (l(), o("th", { key: h }, d(f), 1))), 128))
+                  ])
+                ]),
+                t("tbody", null, [
+                  (l(!0), o(w, null, k(_.value, (f, h) => (l(), o("tr", { key: h }, [
+                    t("td", null, d(h + 1), 1),
+                    (l(!0), o(w, null, k(v.value, (we, N) => (l(), o("td", { key: N }, d(f[String(N)]), 1))), 128))
+                  ]))), 128))
+                ])
+              ])
+            ])) : V("", !0)
           ])
         ])
-      ]),
-      t("div", le, [
-        t("div", oe, [
-          t("span", {
-            class: "fa fa-bars handle",
-            style: { display: "inline-block", "touch-action": "none", cursor: "ns-resize" },
-            onPointerdown: Y
-          }, null, 32)
-        ])
-      ]),
-      t("div", se, [
-        t("div", ae, [
-          f.value ? (l(), o("div", {
-            key: 0,
-            class: $(["alert", g.value ? "alert-success" : "alert-danger"])
-          }, c(f.value), 3)) : F("", !0),
-          d.value.length ? (l(), o("div", re, [
-            t("table", ie, [
-              t("thead", null, [
-                t("tr", null, [
-                  u[1] || (u[1] = t("th", null, "#", -1)),
-                  (l(!0), o(x, null, k(d.value, (v, p) => (l(), o("th", { key: p }, c(v), 1))), 128))
-                ])
-              ]),
-              t("tbody", null, [
-                (l(!0), o(x, null, k(y.value, (v, p) => (l(), o("tr", { key: p }, [
-                  t("td", null, c(p + 1), 1),
-                  (l(!0), o(x, null, k(d.value, (pe, B) => (l(), o("td", { key: B }, c(v[String(B)]), 1))), 128))
-                ]))), 128))
-              ])
-            ])
-          ])) : F("", !0)
-        ])
       ])
-    ]));
+    ], 64));
   }
-}, ce = [
+}, ve = [
   {
     path: "/executesql/",
     name: "executesql",
-    component: ue,
+    component: de,
     meta: { app: "executesql" }
   }
-], de = "executesql", ve = 500, fe = !0, ye = { app: de, order: ve, routes: ce, requiresSuperuser: fe };
+], fe = "executesql", me = 500, pe = !0, _e = { app: fe, order: me, routes: ve, requiresSuperuser: pe };
 export {
-  de as app,
-  ye as default,
-  ve as order,
-  fe as requiresSuperuser,
-  ce as routes
+  fe as app,
+  _e as default,
+  me as order,
+  pe as requiresSuperuser,
+  ve as routes
 };

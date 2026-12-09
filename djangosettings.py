@@ -72,7 +72,11 @@ POSTGRES_PASSWORD = os.environ.get("POSTGRES_PASSWORD") or "frepple"
 # Make sure this role has properly restricted permissions!
 # When left unspecified, SQL statements run with the full read-write
 # permissions of the user specified above. Which can be handy, but is not secure.
-POSTGRES_REPORTING_USER = os.environ.get("POSTGRES_REPORTING_USER") or "report_role"
+POSTGRES_REPORTING_USER = (
+    (os.environ.get("POSTGRES_REPORTING_USER") or "report_role")
+    if os.environ.get("POSTGRES_REPORTING_USER", "unset").lower() != "none"
+    else None
+)
 
 APPS = [
     {"name": "daphne", "status": "required"},

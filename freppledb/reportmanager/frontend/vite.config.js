@@ -21,31 +21,40 @@
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
  */
 
-import { defineConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
-import { resolve, dirname } from 'path'
-import { fileURLToPath } from 'node:url'
-const __dirname = dirname(fileURLToPath(import.meta.url))
+import { defineConfig } from 'vite';
+import vue from '@vitejs/plugin-vue';
+import { resolve, dirname } from 'path';
+import { fileURLToPath } from 'node:url';
+const __dirname = dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   base: '/static/reportmanager/spa/',
   build: {
     outDir: '../static/reportmanager/spa',
     emptyOutDir: true,
-    lib: { entry: resolve(__dirname, 'src/main.js'), formats: ['es'], fileName: () => 'main.js' },
+    lib: {
+      entry: resolve(__dirname, 'src/main.js'),
+      formats: ['es'],
+      fileName: () => 'main.js',
+    },
     rollupOptions: {
       external: ['vue', 'vue-router', 'pinia', '@spa'],
       output: {
-        entryFileNames: 'main.js', chunkFileNames: '[name].js'
-      }
+        entryFileNames: 'main.js',
+        chunkFileNames: '[name].js',
+      },
     },
   },
   plugins: [vue()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
-      '@spa': fileURLToPath(new URL('../../common/frontend/src', import.meta.url)),
-      '@common': fileURLToPath(new URL('../../common/frontend/src/common', import.meta.url)),
+      '@spa': fileURLToPath(
+        new URL('../../common/frontend/src', import.meta.url),
+      ),
+      '@common': fileURLToPath(
+        new URL('../../common/frontend/src/common', import.meta.url),
+      ),
       '@reportmanager': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-})
+});

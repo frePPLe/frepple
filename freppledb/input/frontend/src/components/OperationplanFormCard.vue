@@ -25,7 +25,11 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useOperationplansStore } from '@input/stores/operationplansStore.js';
-import { numberFormat, debouncedInputHandler, dateTimeFormat } from '@common/utils.js';
+import {
+  numberFormat,
+  debouncedInputHandler,
+  dateTimeFormat,
+} from '@common/utils.js';
 import { useOperationplanEdit } from '@input/composables/useOperationplanEdit.js';
 
 const { t: ttt } = useI18n({
@@ -53,7 +57,7 @@ const handleToggle = () => {
     document.getElementById('app').dispatchEvent(
       new CustomEvent('widget-toggle', {
         detail: { widget: props.widget[0], state: !isCollapsed.value },
-      })
+      }),
     );
   }
 };
@@ -63,7 +67,8 @@ const opPlanHasOwnProperty = (key) => {
 };
 
 const filteredColmodel = computed(() => {
-  if (window.debug) console.log('filteredColmodel:', store.operationplan.colmodel);
+  if (window.debug)
+    console.log('filteredColmodel:', store.operationplan.colmodel);
   if (!store.operationplan || !store.operationplan.colmodel) {
     return [];
   }
@@ -93,7 +98,7 @@ const filteredColmodel = computed(() => {
       ([key]) =>
         !excludedKeys.includes(key) &&
         Object.prototype.hasOwnProperty.call(store.operationplan, key) &&
-        store.operationplan[key] != null
+        store.operationplan[key] != null,
     )
     .sort()
     .reverse();
@@ -119,7 +124,9 @@ const opptype = {
   DLVR: ttt('delivery'),
 };
 
-const isMultipleOrNone = computed(() => store.selectedOperationplans.length !== 1);
+const isMultipleOrNone = computed(
+  () => store.selectedOperationplans.length !== 1,
+);
 
 const statusIcons = {
   proposed: 'fa fa-unlock',
@@ -197,7 +204,10 @@ function buildPrefixedUrl(url, reference = null) {
         <span v-if="isMultipleOrNone" class="">
           {{ ttt('selected') }}&nbsp;{{ store.selectedOperationplans.length }}
         </span>
-        <span v-if="store.operationplan.type && !isMultipleOrNone" class="pl3 text-capitalize">
+        <span
+          v-if="store.operationplan.type && !isMultipleOrNone"
+          class="pl3 text-capitalize"
+        >
           {{ opptype[store.operationplan.type] }}
         </span>
       </h5>
@@ -208,7 +218,10 @@ function buildPrefixedUrl(url, reference = null) {
       class="card-body collapse"
       :class="{ show: !isCollapsed }"
       id="widget_operationplanpanel"
-      @show="store.operationplan.reference || store.operationplan.operationplan__reference"
+      @show="
+        store.operationplan.reference ||
+        store.operationplan.operationplan__reference
+      "
     >
       <table
         style="table-layout: fixed"
@@ -216,18 +229,25 @@ function buildPrefixedUrl(url, reference = null) {
         id="opplan-attributes-drvtable"
       >
         <tbody>
-          <tr v-if="store.operationplan.operation?.name || store.operationplan.name">
+          <tr
+            v-if="
+              store.operationplan.operation?.name || store.operationplan.name
+            "
+          >
             <th style="width: 120px">
               <b id="thead1" class="text-capitalize">{{ ttt('name') }}&nbsp;</b>
             </th>
             <th>
-              <b class="text-capitalize" v-if="opPlanHasOwnProperty('operation')">
+              <b
+                class="text-capitalize"
+                v-if="opPlanHasOwnProperty('operation')"
+              >
                 {{ store.operationplan.operation.name }}
                 <a
                   :href="
                     buildPrefixedUrl(
                       '/detail/input/operation/',
-                      store.operationplan.operation?.name
+                      store.operationplan.operation?.name,
                     )
                   "
                   data-entity="input/operation"
@@ -236,7 +256,10 @@ function buildPrefixedUrl(url, reference = null) {
                   <span class="fa fa-caret-right"></span>
                 </a>
               </b>
-              <b class="text-capitalize" v-if="!opPlanHasOwnProperty('operation')">
+              <b
+                class="text-capitalize"
+                v-if="!opPlanHasOwnProperty('operation')"
+              >
                 {{ store.operationplan.name }}
               </b>
             </th>
@@ -247,7 +270,11 @@ function buildPrefixedUrl(url, reference = null) {
             </td>
             <td id="referencerow">{{ store.operationplan.reference }}</td>
           </tr>
-          <tr v-if="store.operationplan.type === 'MO' && store.operationplan.owner">
+          <tr
+            v-if="
+              store.operationplan.type === 'MO' && store.operationplan.owner
+            "
+          >
             <td>
               <b class="text-capitalize">{{ ttt('owner') }}</b>
             </td>
@@ -257,7 +284,7 @@ function buildPrefixedUrl(url, reference = null) {
                 :href="
                   buildPrefixedUrl(
                     '/detail/input/manufacturingorder/',
-                    store.operationplan.reference
+                    store.operationplan.reference,
                   )
                 "
                 data-entity="input/manufacturingorder"
@@ -274,7 +301,12 @@ function buildPrefixedUrl(url, reference = null) {
             <td id="itemrow">
               {{ store.operationplan.item }}
               <a
-                :href="buildPrefixedUrl('/detail/input/item/', store.operationplan.item)"
+                :href="
+                  buildPrefixedUrl(
+                    '/detail/input/item/',
+                    store.operationplan.item,
+                  )
+                "
                 data-entity="input/item"
                 @click.stop
               >
@@ -282,7 +314,12 @@ function buildPrefixedUrl(url, reference = null) {
               </a>
             </td>
           </tr>
-          <tr v-if="store.operationplan.item__description !== null && !isMultipleOrNone">
+          <tr
+            v-if="
+              store.operationplan.item__description !== null &&
+              !isMultipleOrNone
+            "
+          >
             <td></td>
             <td>
               <div
@@ -300,7 +337,12 @@ function buildPrefixedUrl(url, reference = null) {
             <td id="supplierrow">
               {{ store.operationplan.supplier }}
               <a
-                :href="buildPrefixedUrl('/detail/input/supplier/', store.operationplan.supplier)"
+                :href="
+                  buildPrefixedUrl(
+                    '/detail/input/supplier/',
+                    store.operationplan.supplier,
+                  )
+                "
                 data-entity="input/supplier"
                 @click.stop
               >
@@ -308,9 +350,20 @@ function buildPrefixedUrl(url, reference = null) {
               </a>
             </td>
           </tr>
-          <tr v-if="store.operationplan.supplier__description !== null && !isMultipleOrNone">
+          <tr
+            v-if="
+              store.operationplan.supplier__description !== null &&
+              !isMultipleOrNone
+            "
+          >
             <td></td>
-            <td style="max-width: calc(100% - 120px); white-space: nowrap; overflow: hidden">
+            <td
+              style="
+                max-width: calc(100% - 120px);
+                white-space: nowrap;
+                overflow: hidden;
+              "
+            >
               <div
                 style="max-width: 100%; white-space: nowrap; overflow: hidden"
                 v-tooltip="store.operationplan.supplier__description"
@@ -326,7 +379,12 @@ function buildPrefixedUrl(url, reference = null) {
             <td id="locationrow">
               {{ store.operationplan.location }}
               <a
-                :href="buildPrefixedUrl('/detail/input/location/', store.operationplan.location)"
+                :href="
+                  buildPrefixedUrl(
+                    '/detail/input/location/',
+                    store.operationplan.location,
+                  )
+                "
                 data-entity="input/location"
                 @click.stop
               >
@@ -347,7 +405,12 @@ function buildPrefixedUrl(url, reference = null) {
             <td id="originrow">
               {{ store.operationplan.origin }}
               <a
-                :href="buildPrefixedUrl('/detail/input/location/', store.operationplan.origin)"
+                :href="
+                  buildPrefixedUrl(
+                    '/detail/input/location/',
+                    store.operationplan.origin,
+                  )
+                "
                 data-entity="input/location"
                 @click.stop
               >
@@ -357,17 +420,26 @@ function buildPrefixedUrl(url, reference = null) {
           </tr>
           <tr v-if="store.operationplan.type === 'DO'">
             <td>
-              <b v-if="store.operationplan.type !== 'STCK'" class="text-capitalize">{{
-                ttt('destination')
-              }}</b>
-              <b v-if="store.operationplan.type === 'STCK'" class="text-capitalize">{{
-                ttt('location')
-              }}</b>
+              <b
+                v-if="store.operationplan.type !== 'STCK'"
+                class="text-capitalize"
+                >{{ ttt('destination') }}</b
+              >
+              <b
+                v-if="store.operationplan.type === 'STCK'"
+                class="text-capitalize"
+                >{{ ttt('location') }}</b
+              >
             </td>
             <td id="destinationrow">
               {{ store.operationplan.destination }}
               <a
-                :href="buildPrefixedUrl('/detail/input/location/', store.operationplan.destination)"
+                :href="
+                  buildPrefixedUrl(
+                    '/detail/input/location/',
+                    store.operationplan.destination,
+                  )
+                "
                 data-entity="input/location"
                 @click.stop
               >
@@ -380,25 +452,36 @@ function buildPrefixedUrl(url, reference = null) {
               <b
                 class="text-capitalize"
                 v-if="
-                  (store.operationplan.type === 'MO' || store.operationplan.type === 'WO') &&
+                  (store.operationplan.type === 'MO' ||
+                    store.operationplan.type === 'WO') &&
                   !store.operationplan.colmodel
                 "
                 >{{ ttt('start date') }}</b
               >
               <b
                 class="text-capitalize"
-                v-if="store.operationplan.type === 'PO' && !store.operationplan.colmodel"
+                v-if="
+                  store.operationplan.type === 'PO' &&
+                  !store.operationplan.colmodel
+                "
                 >{{ ttt('ordering date') }}</b
               >
               <b
                 class="text-capitalize"
-                v-if="store.operationplan.type === 'DO' && !store.operationplan.colmodel"
+                v-if="
+                  store.operationplan.type === 'DO' &&
+                  !store.operationplan.colmodel
+                "
                 >{{ ttt('shipping date') }}</b
               >
               <b
                 class="text-capitalize"
                 v-if="store.operationplan.colmodel?.operationplan__startdate"
-                >{{ ttt(store.operationplan.colmodel.operationplan__startdate.label) }}</b
+                >{{
+                  ttt(
+                    store.operationplan.colmodel.operationplan__startdate.label,
+                  )
+                }}</b
               >
               <b
                 class="text-capitalize"
@@ -415,10 +498,18 @@ function buildPrefixedUrl(url, reference = null) {
                   (store.operationplan.colmodel?.startdate || isMultipleOrNone)
                 "
               >
-                &nbsp;({{ ttt(store.operationplan.colmodel?.startdate.type || 'min') }})
+                &nbsp;({{
+                  ttt(store.operationplan.colmodel?.startdate.type || 'min')
+                }})
               </small>
-              <small v-if="store.operationplan.colmodel?.operationplan__startdate">
-                &nbsp;({{ ttt(store.operationplan.colmodel?.operationplan__startdate.type) }})
+              <small
+                v-if="store.operationplan.colmodel?.operationplan__startdate"
+              >
+                &nbsp;({{
+                  ttt(
+                    store.operationplan.colmodel?.operationplan__startdate.type,
+                  )
+                }})
               </small>
             </td>
             <td>
@@ -426,12 +517,17 @@ function buildPrefixedUrl(url, reference = null) {
                 v-if="isMultipleOrNone"
                 class="form-control border-0 bg-transparent"
                 type="datetime-local"
-                :value="store.operationplan.startdate || store.operationplan.start"
+                :value="
+                  store.operationplan.startdate || store.operationplan.start
+                "
                 readonly
                 @input="handleShiftGroupDates('startdate', $event.target.value)"
               />
               <input
-                v-if="!isMultipleOrNone && !opPlanHasOwnProperty('operationplan__startdate')"
+                v-if="
+                  !isMultipleOrNone &&
+                  !opPlanHasOwnProperty('operationplan__startdate')
+                "
                 class="form-control"
                 type="datetime-local"
                 v-model="store.operationplan.start"
@@ -439,7 +535,10 @@ function buildPrefixedUrl(url, reference = null) {
                 :readonly="!editable"
               />
               <input
-                v-if="!isMultipleOrNone && opPlanHasOwnProperty('operationplan__startdate')"
+                v-if="
+                  !isMultipleOrNone &&
+                  opPlanHasOwnProperty('operationplan__startdate')
+                "
                 class="form-control"
                 type="datetime-local"
                 v-model="store.operationplan.operationplan__startdate"
@@ -455,7 +554,8 @@ function buildPrefixedUrl(url, reference = null) {
             <td>
               {{
                 dateTimeFormat(
-                  store.operationplan.setupend || store.operationplan.operationplan__setupend
+                  store.operationplan.setupend ||
+                    store.operationplan.operationplan__setupend,
                 )
               }}
             </td>
@@ -464,17 +564,26 @@ function buildPrefixedUrl(url, reference = null) {
             <td>
               <b
                 class="text-capitalize"
-                v-if="store.operationplan.type === 'MO' && !store.operationplan.colmodel"
+                v-if="
+                  store.operationplan.type === 'MO' &&
+                  !store.operationplan.colmodel
+                "
                 >{{ ttt('end date') }}</b
               >
               <b
                 class="text-capitalize"
-                v-if="store.operationplan.type === 'PO' && !store.operationplan.colmodel"
+                v-if="
+                  store.operationplan.type === 'PO' &&
+                  !store.operationplan.colmodel
+                "
                 >{{ ttt('receipt date') }}</b
               >
               <b
                 class="text-capitalize"
-                v-if="store.operationplan.type === 'DO' && !store.operationplan.colmodel"
+                v-if="
+                  store.operationplan.type === 'DO' &&
+                  !store.operationplan.colmodel
+                "
                 >{{ ttt('receipt date') }}</b
               >
               <b
@@ -488,7 +597,9 @@ function buildPrefixedUrl(url, reference = null) {
               <b
                 class="text-capitalize"
                 v-if="store.operationplan.colmodel?.operationplan__enddate"
-                >{{ ttt(store.operationplan.colmodel.operationplan__enddate.label) }}</b
+                >{{
+                  ttt(store.operationplan.colmodel.operationplan__enddate.label)
+                }}</b
               >&nbsp;
               <small
                 v-if="
@@ -497,10 +608,16 @@ function buildPrefixedUrl(url, reference = null) {
                   (store.operationplan.colmodel?.enddate || isMultipleOrNone)
                 "
               >
-                &nbsp;({{ ttt(store.operationplan.colmodel?.enddate.type || 'max') }})
+                &nbsp;({{
+                  ttt(store.operationplan.colmodel?.enddate.type || 'max')
+                }})
               </small>
               <small v-if="store.operationplan.colmodel?.operationplan__enddate"
-                >&nbsp;({{ ttt(store.operationplan.colmodel?.operationplan__enddate.type) }})
+                >&nbsp;({{
+                  ttt(
+                    store.operationplan.colmodel?.operationplan__enddate.type,
+                  )
+                }})
               </small>
             </td>
             <td>
@@ -513,7 +630,10 @@ function buildPrefixedUrl(url, reference = null) {
                 @input="handleShiftGroupDates('enddate', $event.target.value)"
               />
               <input
-                v-if="!isMultipleOrNone && !opPlanHasOwnProperty('operationplan__enddate')"
+                v-if="
+                  !isMultipleOrNone &&
+                  !opPlanHasOwnProperty('operationplan__enddate')
+                "
                 class="form-control"
                 type="datetime-local"
                 v-model="store.operationplan.end"
@@ -521,7 +641,10 @@ function buildPrefixedUrl(url, reference = null) {
                 :readonly="!editable"
               />
               <input
-                v-if="!isMultipleOrNone && opPlanHasOwnProperty('operationplan__enddate')"
+                v-if="
+                  !isMultipleOrNone &&
+                  opPlanHasOwnProperty('operationplan__enddate')
+                "
                 class="form-control"
                 type="datetime-local"
                 v-model="store.operationplan.operationplan__enddate"
@@ -548,15 +671,24 @@ function buildPrefixedUrl(url, reference = null) {
                   store.operationplan.colmodel &&
                   store.operationplan.colmodel['operationplan__quantity']
                 "
-                >({{ ttt(store.operationplan.colmodel.operationplan__quantity.type) }})
+                >({{
+                  ttt(
+                    store.operationplan.colmodel.operationplan__quantity.type,
+                  )
+                }})
               </small>
             </td>
             <td>
-              <span v-if="isMultipleOrNone || store.operationplan.type == 'STCK'">{{
-                numberFormat(
-                  store.operationplan.operationplan__quantity || store.operationplan.quantity || 0
-                )
-              }}</span>
+              <span
+                v-if="isMultipleOrNone || store.operationplan.type == 'STCK'"
+                >{{
+                  numberFormat(
+                    store.operationplan.operationplan__quantity ||
+                      store.operationplan.quantity ||
+                      0,
+                  )
+                }}</span
+              >
               <input
                 v-if="
                   !isMultipleOrNone &&
@@ -591,7 +723,9 @@ function buildPrefixedUrl(url, reference = null) {
             </td>
             <td
               v-if="
-                ['number', 'color', 'currency', 'currencyWithBlanks'].includes(value['formatter'])
+                ['number', 'color', 'currency', 'currencyWithBlanks'].includes(
+                  value['formatter'],
+                )
               "
             >
               {{ numberFormat(store.operationplan[key]) }}
@@ -604,9 +738,14 @@ function buildPrefixedUrl(url, reference = null) {
             </td>
             <td
               v-if="
-                !['date', 'number', 'color', 'currency', 'currencyWithBlanks', 'duration'].includes(
-                  value['formatter']
-                )
+                ![
+                  'date',
+                  'number',
+                  'color',
+                  'currency',
+                  'currencyWithBlanks',
+                  'duration',
+                ].includes(value['formatter'])
               "
             >
               {{ store.operationplan[key] }}
@@ -614,7 +753,10 @@ function buildPrefixedUrl(url, reference = null) {
           </tr>
           <tr
             id="statusrow"
-            v-if="store.operationplan.type !== 'STCK' && store.selectedOperationplans.length > 0"
+            v-if="
+              store.operationplan.type !== 'STCK' &&
+              store.selectedOperationplans.length > 0
+            "
           >
             <td>
               <b class="text-capitalize">{{ ttt('status') }}</b>
@@ -627,25 +769,38 @@ function buildPrefixedUrl(url, reference = null) {
                     :key="s"
                     type="button"
                     class="btn btn-sm text-capitalize"
-                    :class="statusCounts[s] === selectedCount ? 'btn-secondary' : 'btn-primary'"
+                    :class="
+                      statusCounts[s] === selectedCount
+                        ? 'btn-secondary'
+                        : 'btn-primary'
+                    "
                     :disabled="
-                      actions.hasOwnProperty('erp_incr_export') || statusCounts[s] === selectedCount
+                      actions.hasOwnProperty('erp_incr_export') ||
+                      statusCounts[s] === selectedCount
                     "
                     @click="handleSetStatus(s)"
                     v-tooltip="ttt(s)"
                   >
-                    <i :class="statusIcons[s]"></i>&nbsp;{{ statusCounts[s] || 0 }}
+                    <i :class="statusIcons[s]"></i>&nbsp;{{
+                      statusCounts[s] || 0
+                    }}
                   </button>
                   <button
                     id="erp_incr_exportBtn"
-                    v-if="editable && actions.hasOwnProperty('erp_incr_export') && hasProposed"
+                    v-if="
+                      editable &&
+                      actions.hasOwnProperty('erp_incr_export') &&
+                      hasProposed
+                    "
                     type="button"
                     class="btn btn-primary text-capitalize"
                     :disabled="exporting"
                     @click="dispatchERPExport()"
                   >
                     <template v-if="exporting">
-                      <span class="spinner-border spinner-border-sm me-1"></span>
+                      <span
+                        class="spinner-border spinner-border-sm me-1"
+                      ></span>
                       {{ ttt('Exporting...') }}
                     </template>
                     <template v-else>
@@ -657,7 +812,11 @@ function buildPrefixedUrl(url, reference = null) {
               <div v-else class="btn-group" role="group">
                 <button
                   id="proposedBtn"
-                  v-if="(!editable && store.operationplan.status === ttt('proposed')) || editable"
+                  v-if="
+                    (!editable &&
+                      store.operationplan.status === ttt('proposed')) ||
+                    editable
+                  "
                   type="button"
                   class="btn btn-sm text-capitalize"
                   :class="[
@@ -668,14 +827,20 @@ function buildPrefixedUrl(url, reference = null) {
                       : 'btn-primary',
                   ]"
                   @click="setEditValue('status', 'proposed')"
-                  :disabled="actions.hasOwnProperty('erp_incr_export') || !editable"
+                  :disabled="
+                    actions.hasOwnProperty('erp_incr_export') || !editable
+                  "
                   v-tooltip="ttt('proposed')"
                 >
                   <i class="fa fa-unlock"></i>
                 </button>
                 <button
                   id="approvedBtn"
-                  v-if="(!editable && store.operationplan.status === ttt('approved')) || editable"
+                  v-if="
+                    (!editable &&
+                      store.operationplan.status === ttt('approved')) ||
+                    editable
+                  "
                   type="button"
                   class="btn btn-sm text-capitalize"
                   :class="[
@@ -686,14 +851,20 @@ function buildPrefixedUrl(url, reference = null) {
                       : 'btn-primary',
                   ]"
                   @click="setEditValue('status', 'approved')"
-                  :disabled="actions.hasOwnProperty('erp_incr_export') || !editable"
+                  :disabled="
+                    actions.hasOwnProperty('erp_incr_export') || !editable
+                  "
                   v-tooltip="ttt('approved')"
                 >
                   <i class="fa fa-unlock-alt"></i>
                 </button>
                 <button
                   id="confirmedBtn"
-                  v-if="(!editable && store.operationplan.status === ttt('confirmed')) || editable"
+                  v-if="
+                    (!editable &&
+                      store.operationplan.status === ttt('confirmed')) ||
+                    editable
+                  "
                   type="button"
                   class="btn btn-sm text-capitalize"
                   :class="[
@@ -704,14 +875,20 @@ function buildPrefixedUrl(url, reference = null) {
                       : 'btn-primary',
                   ]"
                   @click="setEditValue('status', 'confirmed')"
-                  :disabled="actions.hasOwnProperty('erp_incr_export') || !editable"
+                  :disabled="
+                    actions.hasOwnProperty('erp_incr_export') || !editable
+                  "
                   v-tooltip="ttt('confirmed')"
                 >
                   <i class="fa fa-lock"></i>
                 </button>
                 <button
                   id="completedBtn"
-                  v-if="(!editable && store.operationplan.status === ttt('completed')) || editable"
+                  v-if="
+                    (!editable &&
+                      store.operationplan.status === ttt('completed')) ||
+                    editable
+                  "
                   type="button"
                   class="btn btn-sm text-capitalize"
                   :class="[
@@ -722,14 +899,20 @@ function buildPrefixedUrl(url, reference = null) {
                       : 'btn-primary',
                   ]"
                   @click="setEditValue('status', 'completed')"
-                  :disabled="actions.hasOwnProperty('erp_incr_export') || !editable"
+                  :disabled="
+                    actions.hasOwnProperty('erp_incr_export') || !editable
+                  "
                   v-tooltip="ttt('completed')"
                 >
                   <i class="fa fa-check"></i>
                 </button>
                 <button
                   id="closedBtn"
-                  v-if="(!editable && store.operationplan.status === ttt('closed')) || editable"
+                  v-if="
+                    (!editable &&
+                      store.operationplan.status === ttt('closed')) ||
+                    editable
+                  "
                   type="button"
                   class="btn btn-sm text-capitalize"
                   :class="[
@@ -740,7 +923,9 @@ function buildPrefixedUrl(url, reference = null) {
                       : 'btn-primary',
                   ]"
                   @click="setEditValue('status', 'closed')"
-                  :disabled="actions.hasOwnProperty('erp_incr_export') || !editable"
+                  :disabled="
+                    actions.hasOwnProperty('erp_incr_export') || !editable
+                  "
                   v-tooltip="ttt('closed')"
                 >
                   <i class="fa fa-times"></i>
@@ -769,7 +954,12 @@ function buildPrefixedUrl(url, reference = null) {
               </div>
             </td>
           </tr>
-          <tr v-if="opPlanHasOwnProperty('remark') && store.operationplan.type !== 'STCK'">
+          <tr
+            v-if="
+              opPlanHasOwnProperty('remark') &&
+              store.operationplan.type !== 'STCK'
+            "
+          >
             <td>
               <b class="text-capitalize">{{ ttt('remark') }}</b>
             </td>

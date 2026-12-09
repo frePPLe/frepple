@@ -29,9 +29,19 @@
     <not-found v-else-if="isNotFound" />
     <div v-else-if="error" class="alert alert-danger m-3" role="alert">
       {{ t('Failed to load this report.') }}
-      <a href="" class="text-decoration-underline ms-2" @click.prevent="reload">{{ t('Retry') }}</a>
+      <a
+        href=""
+        class="text-decoration-underline ms-2"
+        @click.prevent="reload"
+        >{{ t('Retry') }}</a
+      >
     </div>
-    <path-view v-else-if="meta" :meta="meta" :origin="origin" :search="search" />
+    <path-view
+      v-else-if="meta"
+      :meta="meta"
+      :origin="origin"
+      :search="search"
+    />
   </div>
 </template>
 
@@ -41,7 +51,11 @@ import PathView from './PathView.vue';
 import { useReportScreen, NotFound, t, TreeCreatorKey } from '@spa';
 import { clearScopedSvgs } from '@spa/d3/scoped.js';
 
-function createPathRenderer({ prefix = '', t = (s) => s, d3: injectedD3 = null } = {}) {
+function createPathRenderer({
+  prefix = '',
+  t = (s) => s,
+  d3: injectedD3 = null,
+} = {}) {
   let nodes = [];
   let links = [];
   let operations = {};
@@ -134,7 +148,8 @@ g.path-node-highlight {
       if (found) return found;
       return mountRoot;
     }
-    if (typeof document !== 'undefined') return document.getElementById('svggraph');
+    if (typeof document !== 'undefined')
+      return document.getElementById('svggraph');
     return null;
   };
 
@@ -211,7 +226,8 @@ g.path-node-highlight {
   }
 
   function rowOperationText(rowData) {
-    if (!rowData || !rowData.operation || typeof document === 'undefined') return '';
+    if (!rowData || !rowData.operation || typeof document === 'undefined')
+      return '';
     const div = document.createElement('div');
     div.innerHTML = rowData.operation;
     return (div.textContent || '').trim();
@@ -310,7 +326,8 @@ g.path-node-highlight {
     const newTy = vbY + vbH / 2 - target.y * scale;
     zoomBehavior.translate([newTx, newTy]);
     zoomState = { translate: [newTx, newTy], scale };
-    const transform = 'translate(' + newTx + ',' + newTy + ') scale(' + scale + ')';
+    const transform =
+      'translate(' + newTx + ',' + newTy + ') scale(' + scale + ')';
     for (const group of [graphGroup, controlsGroup]) {
       if (group) group.transition().duration(300).attr('transform', transform);
     }
@@ -322,16 +339,23 @@ g.path-node-highlight {
       if (!data) return;
       const matches =
         data.id === node.id ||
-        (data.operationNames && data.operationNames.indexOf(operationText) >= 0);
+        (data.operationNames &&
+          data.operationNames.indexOf(operationText) >= 0);
       if (!matches) return;
       const selection = injectedD3.select(this);
-      this.style.setProperty('--node-translate', selection.attr('transform') || 'translate(0,0)');
+      this.style.setProperty(
+        '--node-translate',
+        selection.attr('transform') || 'translate(0,0)',
+      );
       selection.classed('path-node-highlight', true);
     });
   }
 
   function clearNodeHighlight() {
-    if (shapes) injectedD3.selectAll('g.path-node-highlight').classed('path-node-highlight', false);
+    if (shapes)
+      injectedD3
+        .selectAll('g.path-node-highlight')
+        .classed('path-node-highlight', false);
   }
 
   function hoverRow(row) {
@@ -386,12 +410,15 @@ g.path-node-highlight {
   function hostMetrics() {
     const target = el();
     if (!target) return null;
-    const style = typeof getComputedStyle === 'function' ? getComputedStyle(target) : null;
+    const style =
+      typeof getComputedStyle === 'function' ? getComputedStyle(target) : null;
     const padX = style
-      ? (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0)
+      ? (parseFloat(style.paddingLeft) || 0) +
+        (parseFloat(style.paddingRight) || 0)
       : 0;
     const padY = style
-      ? (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0)
+      ? (parseFloat(style.paddingTop) || 0) +
+        (parseFloat(style.paddingBottom) || 0)
       : 0;
     return {
       el: target,
@@ -407,7 +434,8 @@ g.path-node-highlight {
       (n.type === 'routing' || n.type === 'alternate' || n.type === 'split') &&
       n.numsuboperations > 0
     ) {
-      if (n.type === 'alternate' || n.type === 'split') halfH = 13 * (2 + n.numsuboperations);
+      if (n.type === 'alternate' || n.type === 'split')
+        halfH = 13 * (2 + n.numsuboperations);
       else halfH = 13 * 1.4;
     }
     return [halfW, halfH];
@@ -562,7 +590,12 @@ g.path-node-highlight {
         const upstream_nodes = collectReachable(node.id, true);
         for (const id in upstream_nodes) {
           const un = nodes[parseInt(id)];
-          if (un && un.type === 'buffer' && !preserve_upstream[id] && !hidden_nodes[id]) {
+          if (
+            un &&
+            un.type === 'buffer' &&
+            !preserve_upstream[id] &&
+            !hidden_nodes[id]
+          ) {
             hidden_nodes[id] = true;
             changed = true;
           }
@@ -622,8 +655,10 @@ g.path-node-highlight {
         for (const l of links) {
           if (l.type !== 'flow') continue;
           let buf = null;
-          if (l.source.id === node.id && l.target.type === 'buffer') buf = l.target;
-          else if (l.target.id === node.id && l.source.type === 'buffer') buf = l.source;
+          if (l.source.id === node.id && l.target.type === 'buffer')
+            buf = l.target;
+          else if (l.target.id === node.id && l.source.type === 'buffer')
+            buf = l.source;
           if (!buf) continue;
           has_any_buffer = true;
           if (!hidden_nodes[buf.id]) {
@@ -656,7 +691,8 @@ g.path-node-highlight {
           break;
         }
       }
-      if (has_any_producer && all_producers_hidden) hidden_nodes[node.id] = true;
+      if (has_any_producer && all_producers_hidden)
+        hidden_nodes[node.id] = true;
     }
     return hidden_nodes;
   }
@@ -674,7 +710,10 @@ g.path-node-highlight {
           effective_upstream = parseFloat(lvl);
     for (const lvl in collapsed_downstream)
       if (collapsed_downstream[lvl])
-        if (effective_downstream === null || parseFloat(lvl) > effective_downstream)
+        if (
+          effective_downstream === null ||
+          parseFloat(lvl) > effective_downstream
+        )
           effective_downstream = parseFloat(lvl);
 
     if (effective_upstream !== null) {
@@ -683,13 +722,24 @@ g.path-node-highlight {
       for (const seed in upstream_seeds) preserve_visible[seed] = true;
       for (const seed in upstream_seeds) {
         const reach = collectReachable(parseInt(seed), true);
-        for (const id in reach) if (!upstream_seeds[id]) hidden_upstream[id] = true;
+        for (const id in reach)
+          if (!upstream_seeds[id]) hidden_upstream[id] = true;
       }
       hidden_upstream = expandHiddenWithRoutingFamilies(hidden_upstream, true);
-      hidden_upstream = hideBuffersOfHiddenProducers(hidden_upstream, preserve_visible);
-      hidden_upstream = hideOperationsWithAllBuffersHidden(hidden_upstream, preserve_visible);
-      hidden_upstream = hideResourcesOfHiddenNodes(hidden_upstream, preserve_visible);
-      for (const id in hidden_upstream) if (!preserve_visible[id]) visible_nodes[id] = false;
+      hidden_upstream = hideBuffersOfHiddenProducers(
+        hidden_upstream,
+        preserve_visible,
+      );
+      hidden_upstream = hideOperationsWithAllBuffersHidden(
+        hidden_upstream,
+        preserve_visible,
+      );
+      hidden_upstream = hideResourcesOfHiddenNodes(
+        hidden_upstream,
+        preserve_visible,
+      );
+      for (const id in hidden_upstream)
+        if (!preserve_visible[id]) visible_nodes[id] = false;
     }
 
     if (effective_downstream !== null) {
@@ -703,47 +753,72 @@ g.path-node-highlight {
       }
       for (const seed in downstream_seeds) {
         const reach = collectReachable(parseInt(seed), false);
-        for (const id in reach) if (!downstream_seeds[id]) hidden_downstream[id] = true;
+        for (const id in reach)
+          if (!downstream_seeds[id]) hidden_downstream[id] = true;
       }
-      hidden_downstream = expandHiddenWithRoutingFamilies(hidden_downstream, false);
-      hidden_downstream = hideHiddenOperationUpstreams(hidden_downstream, preserve_upstream_path);
+      hidden_downstream = expandHiddenWithRoutingFamilies(
+        hidden_downstream,
+        false,
+      );
+      hidden_downstream = hideHiddenOperationUpstreams(
+        hidden_downstream,
+        preserve_upstream_path,
+      );
       hidden_downstream = hideHiddenRoutingUpstreamBuffers(
         hidden_downstream,
-        preserve_upstream_path
+        preserve_upstream_path,
       );
-      hidden_downstream = hideBuffersOfHiddenProducers(hidden_downstream, preserve_visible);
-      hidden_downstream = hideOperationsWithAllBuffersHidden(hidden_downstream, preserve_visible);
-      hidden_downstream = hideResourcesOfHiddenNodes(hidden_downstream, preserve_visible);
-      for (const id in hidden_downstream) if (!preserve_visible[id]) visible_nodes[id] = false;
+      hidden_downstream = hideBuffersOfHiddenProducers(
+        hidden_downstream,
+        preserve_visible,
+      );
+      hidden_downstream = hideOperationsWithAllBuffersHidden(
+        hidden_downstream,
+        preserve_visible,
+      );
+      hidden_downstream = hideResourcesOfHiddenNodes(
+        hidden_downstream,
+        preserve_visible,
+      );
+      for (const id in hidden_downstream)
+        if (!preserve_visible[id]) visible_nodes[id] = false;
     }
 
-    if (shapes) shapes.style('display', (d) => (visible_nodes[d.id] ? null : 'none'));
+    if (shapes)
+      shapes.style('display', (d) => (visible_nodes[d.id] ? null : 'none'));
     if (path)
       path.style('display', (d) =>
-        visible_nodes[d.source.id] && visible_nodes[d.target.id] ? null : 'none'
+        visible_nodes[d.source.id] && visible_nodes[d.target.id]
+          ? null
+          : 'none',
       );
     if (level_controls) {
       level_controls.style('display', (d) => {
         for (const lvl in collapsed_upstream)
-          if (collapsed_upstream[lvl] && d.level > parseFloat(lvl)) return 'none';
+          if (collapsed_upstream[lvl] && d.level > parseFloat(lvl))
+            return 'none';
         for (const lvl2 in collapsed_downstream)
-          if (collapsed_downstream[lvl2] && d.level < parseFloat(lvl2)) return 'none';
+          if (collapsed_downstream[lvl2] && d.level < parseFloat(lvl2))
+            return 'none';
         return null;
       });
       level_controls
         .selectAll('line.level-upstream-vertical')
-        .style('display', (d) => (d.show_upstream && !collapsed_upstream[d.level] ? null : 'none'));
+        .style('display', (d) =>
+          d.show_upstream && !collapsed_upstream[d.level] ? null : 'none',
+        );
       level_controls
         .selectAll('line.level-downstream-vertical')
         .style('display', (d) =>
-          d.show_downstream && !collapsed_downstream[d.level] ? null : 'none'
+          d.show_downstream && !collapsed_downstream[d.level] ? null : 'none',
         );
     }
     updateLevelControlPositions();
   }
 
   function toggleCollapsedLevel(level, direction) {
-    const set = direction === 'upstream' ? collapsed_upstream : collapsed_downstream;
+    const set =
+      direction === 'upstream' ? collapsed_upstream : collapsed_downstream;
     if (set[level]) delete set[level];
     else {
       for (const existing in set) if (set[existing]) delete set[existing];
@@ -762,9 +837,12 @@ g.path-node-highlight {
   function nodeTransform(d) {
     if (d.parent >= 0 && d.suboperindex >= 0) {
       const parentnode = nodes[d.parent];
-      const parentw = parentnode && parentnode.halfW ? 2 * parentnode.halfW : 105;
+      const parentw =
+        parentnode && parentnode.halfW ? 2 * parentnode.halfW : 105;
       const subops =
-        parentnode && parentnode.numsuboperations > 0 ? parentnode.numsuboperations : 1;
+        parentnode && parentnode.numsuboperations > 0
+          ? parentnode.numsuboperations
+          : 1;
       const subop_margin = 8;
       const pill_margin = 4;
       const slot_w = (parentw - 2 * subop_margin) / subops;
@@ -793,10 +871,13 @@ g.path-node-highlight {
           if (d.suboperindex < 0) {
             d.x = nodes[d.parent].x;
             d.y =
-              nodes[d.parent].y + (d.suboperindex + nodes[d.parent].numsuboperations + 1) * 30 - 5;
+              nodes[d.parent].y +
+              (d.suboperindex + nodes[d.parent].numsuboperations + 1) * 30 -
+              5;
           } else {
             const parentnode = nodes[d.parent];
-            const parentw = parentnode && parentnode.halfW ? 2 * parentnode.halfW : 105;
+            const parentw =
+              parentnode && parentnode.halfW ? 2 * parentnode.halfW : 105;
             const halfparentw = parentw / 2;
             const subop_margin = 8;
             d.y = nodes[d.parent].y;
@@ -812,7 +893,8 @@ g.path-node-highlight {
           if (d.type !== 'buffer') d.y += (1000 - d.y) * k;
         }
       } else if (d.parent < 0) {
-        if (d.type !== 'resource') d.x = width_level * (0.5 + maxlevel - d.level);
+        if (d.type !== 'resource')
+          d.x = width_level * (0.5 + maxlevel - d.level);
         d.y += (1000 - d.y) * k;
       }
       return nodeTransform(d);
@@ -839,7 +921,9 @@ g.path-node-highlight {
       let ny = node.y;
       if (node.type === 'resource') ny = node.y - (node.halfH || 14);
       else if (
-        (node.type === 'routing' || node.type === 'alternate' || node.type === 'split') &&
+        (node.type === 'routing' ||
+          node.type === 'alternate' ||
+          node.type === 'split') &&
         node.numsuboperations
       ) {
         ny = node.type === 'routing' ? node.y - 40 : node.y - 13;
@@ -848,7 +932,10 @@ g.path-node-highlight {
     }
     if (!isFinite(top_y)) top_y = 60;
     const controls_y = top_y - 40;
-    level_controls.attr('transform', (d) => 'translate(' + d.x + ' ' + controls_y + ')');
+    level_controls.attr(
+      'transform',
+      (d) => 'translate(' + d.x + ' ' + controls_y + ')',
+    );
   }
 
   // ---- graph build + render ----
@@ -887,14 +974,21 @@ g.path-node-highlight {
         parentoper = operations[row.parentoper];
 
       let nodetype = 'operation';
-      if (row.alternate === 'true' || row.alternate === true) nodetype = 'operation_alternate';
-      if (['alternate', 'routing', 'split'].includes(row.type)) nodetype = row.type;
+      if (row.alternate === 'true' || row.alternate === true)
+        nodetype = 'operation_alternate';
+      if (['alternate', 'routing', 'split'].includes(row.type))
+        nodetype = row.type;
       else if (row.type === 'purchase') nodetype = 'itemsupplier';
       else if (row.type === 'distribution')
-        nodetype = row.alternate === 'true' ? 'itemdistribution_alternate' : 'itemdistribution';
+        nodetype =
+          row.alternate === 'true'
+            ? 'itemdistribution_alternate'
+            : 'itemdistribution';
 
       const numsuboperations =
-        row.numsuboperations != null ? Math.abs(parseInt(row.numsuboperations)) : 0;
+        row.numsuboperations != null
+          ? Math.abs(parseInt(row.numsuboperations))
+          : 0;
 
       let operindex = -1;
       if (nodetype === 'itemsupplier' && Array.isArray(row.buffers)) {
@@ -902,7 +996,8 @@ g.path-node-highlight {
           .map((b) => b[0])
           .sort()
           .join('|');
-        if (key && key in itemsuppliers_by_buffer) operindex = itemsuppliers_by_buffer[key];
+        if (key && key in itemsuppliers_by_buffer)
+          operindex = itemsuppliers_by_buffer[key];
       }
       if (operindex < 0) {
         count += 1;
@@ -915,12 +1010,18 @@ g.path-node-highlight {
             item: row.item || opName,
             tooltip:
               row.type === 'purchase'
-                ? [opName.replace(' from ', ' from:\n') + ' (' + (row.priority || 1) + ')']
+                ? [
+                    opName.replace(' from ', ' from:\n') +
+                      ' (' +
+                      (row.priority || 1) +
+                      ')',
+                  ]
                 : [opName],
             weight: 1,
             type: nodetype,
             parent: parentoper,
-            suboperindex: row.suboperation != null ? parseInt(row.suboperation) : 0,
+            suboperindex:
+              row.suboperation != null ? parseInt(row.suboperation) : 0,
             numsuboperations,
             halfW: 52,
             halfH: 13,
@@ -929,10 +1030,15 @@ g.path-node-highlight {
           }) - 1;
       } else if (nodetype === 'itemsupplier') {
         const parts = opName.split(' from ');
-        const merged = (parts.length > 1 ? parts[1] : opName) + ' (' + (row.priority || 1) + ')';
+        const merged =
+          (parts.length > 1 ? parts[1] : opName) +
+          ' (' +
+          (row.priority || 1) +
+          ')';
         const node = nodes[operindex];
         if (node.tooltip.indexOf(merged) < 0) node.tooltip.push(merged);
-        if (node.operationNames.indexOf(opName) < 0) node.operationNames.push(opName);
+        if (node.operationNames.indexOf(opName) < 0)
+          node.operationNames.push(opName);
       }
       operations[opName] = nodes[operindex].id;
 
@@ -977,7 +1083,11 @@ g.path-node-highlight {
                 charge: -200,
               }) - 1;
           }
-          links.push({ source: nodes[operindex], target: nodes[resources[rname]], type: 'load' });
+          links.push({
+            source: nodes[operindex],
+            target: nodes[resources[rname]],
+            type: 'load',
+          });
         }
 
       // buffer flow links
@@ -995,9 +1105,17 @@ g.path-node-highlight {
             if (bn.level < buflevel) bn.level = buflevel;
             if (isInfinite) bn.infinite = true;
             if (producer)
-              links.push({ source: nodes[operindex], target: nodes[buffers[bname]], type: 'flow' });
+              links.push({
+                source: nodes[operindex],
+                target: nodes[buffers[bname]],
+                type: 'flow',
+              });
             else
-              links.push({ source: nodes[buffers[bname]], target: nodes[operindex], type: 'flow' });
+              links.push({
+                source: nodes[buffers[bname]],
+                target: nodes[operindex],
+                type: 'flow',
+              });
           } else {
             count += 1;
             buffers[bname] =
@@ -1017,9 +1135,17 @@ g.path-node-highlight {
                 charge: -200,
               }) - 1;
             if (producer)
-              links.push({ source: nodes[operindex], target: nodes[buffers[bname]], type: 'flow' });
+              links.push({
+                source: nodes[operindex],
+                target: nodes[buffers[bname]],
+                type: 'flow',
+              });
             else
-              links.push({ source: nodes[buffers[bname]], target: nodes[operindex], type: 'flow' });
+              links.push({
+                source: nodes[buffers[bname]],
+                target: nodes[operindex],
+                type: 'flow',
+              });
           }
         }
     }
@@ -1035,7 +1161,12 @@ g.path-node-highlight {
         if (lnk.type !== 'flow' && lnk.type !== 'depends') continue;
         const src = lnk.source;
         const tgt = lnk.target;
-        if (lnk.type === 'depends' && src.parent >= 0 && src.parent === tgt.parent) continue;
+        if (
+          lnk.type === 'depends' &&
+          src.parent >= 0 &&
+          src.parent === tgt.parent
+        )
+          continue;
         let srcLevel = src.level;
         if (src.parent >= 0 && nodes[src.parent])
           srcLevel = Math.max(srcLevel, nodes[src.parent].level);
@@ -1062,16 +1193,19 @@ g.path-node-highlight {
       .map(parseFloat)
       .sort((a, b) => a - b);
     const levelMap = {};
-    for (let i = 0; i < sortedLevels.length; i++) levelMap[sortedLevels[i]] = i * 0.5;
+    for (let i = 0; i < sortedLevels.length; i++)
+      levelMap[sortedLevels[i]] = i * 0.5;
     for (const n of nodes) n.level = levelMap[n.level];
     const remapped_realdepth = {};
     for (const rdl in realdepth_levels) {
       const orig = parseFloat(rdl);
-      if (levelMap[orig] !== undefined) remapped_realdepth[levelMap[orig]] = true;
+      if (levelMap[orig] !== undefined)
+        remapped_realdepth[levelMap[orig]] = true;
     }
     realdepth_levels = remapped_realdepth;
     minlevel = sortedLevels.length > 0 ? 0 : minlevel;
-    maxlevel = sortedLevels.length > 0 ? (sortedLevels.length - 1) * 0.5 : maxlevel;
+    maxlevel =
+      sortedLevels.length > 0 ? (sortedLevels.length - 1) * 0.5 : maxlevel;
 
     host.innerHTML = '';
     ensurePathStyles();
@@ -1126,12 +1260,12 @@ g.path-node-highlight {
       .attr('stroke', (l) =>
         l.type === 'load'
           ? 'var(--frepple-color-load, #94a3b8)'
-          : 'var(--frepple-color-flow, #475569)'
+          : 'var(--frepple-color-flow, #475569)',
       )
       .attr('stroke-width', (l) => (l.type === 'load' ? 1.2 : 1.5))
       .attr('stroke-dasharray', (l) => (l.type === 'load' ? '5,4' : null))
       .attr('marker-end', (l) =>
-        l.type === 'load' ? 'url(#path-arrow-load)' : 'url(#path-arrow)'
+        l.type === 'load' ? 'url(#path-arrow-load)' : 'url(#path-arrow)',
       );
 
     shapes = graphGroup
@@ -1192,7 +1326,9 @@ g.path-node-highlight {
       .attr('dy', '.35em')
       .style('fill', '#fff')
       .style('font-size', '11px')
-      .text((n) => (n.name && n.name.length > 16 ? n.name.slice(0, 15) + '…' : n.name));
+      .text((n) =>
+        n.name && n.name.length > 16 ? n.name.slice(0, 15) + '…' : n.name,
+      );
 
     force.on('tick', tick);
 
@@ -1206,7 +1342,12 @@ g.path-node-highlight {
           translate: [d.event.translate[0], d.event.translate[1]],
           scale: d.event.scale,
         };
-        const transform = 'translate(' + zoomState.translate + ') scale(' + zoomState.scale + ')';
+        const transform =
+          'translate(' +
+          zoomState.translate +
+          ') scale(' +
+          zoomState.scale +
+          ')';
         graphGroup.attr('transform', transform);
         if (controlsGroup) controlsGroup.attr('transform', transform);
       });
@@ -1257,7 +1398,10 @@ g.path-node-highlight {
       .text(t('Collapse/expand upstream'));
     level_controls
       .append('svg:line')
-      .attr('class', 'collapse-control collapse-control-icon level-upstream-horizontal')
+      .attr(
+        'class',
+        'collapse-control collapse-control-icon level-upstream-horizontal',
+      )
       .attr('x1', -16)
       .attr('y1', 0)
       .attr('x2', -8)
@@ -1266,7 +1410,10 @@ g.path-node-highlight {
       .on('click', (dd) => clickedLevelCollapseControl(dd, 'upstream'));
     level_controls
       .append('svg:line')
-      .attr('class', 'collapse-control collapse-control-icon level-upstream-vertical')
+      .attr(
+        'class',
+        'collapse-control collapse-control-icon level-upstream-vertical',
+      )
       .attr('x1', -12)
       .attr('y1', -4)
       .attr('x2', -12)
@@ -1288,7 +1435,10 @@ g.path-node-highlight {
       .text(t('Collapse/expand downstream'));
     level_controls
       .append('svg:line')
-      .attr('class', 'collapse-control collapse-control-icon level-downstream-horizontal')
+      .attr(
+        'class',
+        'collapse-control collapse-control-icon level-downstream-horizontal',
+      )
       .attr('x1', 8)
       .attr('y1', 0)
       .attr('x2', 16)
@@ -1297,7 +1447,10 @@ g.path-node-highlight {
       .on('click', (dd) => clickedLevelCollapseControl(dd, 'downstream'));
     level_controls
       .append('svg:line')
-      .attr('class', 'collapse-control collapse-control-icon level-downstream-vertical')
+      .attr(
+        'class',
+        'collapse-control collapse-control-icon level-downstream-vertical',
+      )
       .attr('x1', 12)
       .attr('y1', -4)
       .attr('x2', 12)
@@ -1373,5 +1526,6 @@ g.path-node-highlight {
 provide(TreeCreatorKey, createPathRenderer);
 
 // The supply path (upstream) and where-used (downstream) tree screens.
-const { meta, loading, error, isNotFound, reload, origin, search } = useReportScreen(['path']);
+const { meta, loading, error, isNotFound, reload, origin, search } =
+  useReportScreen(['path']);
 </script>

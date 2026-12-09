@@ -29,10 +29,18 @@
     route table only names this view.
   -->
   <grid-report-view>
-    <template #save_undo_buttons="scope"><slot name="save_undo_buttons" v-bind="scope" /></template>
-    <template #toolicons="scope"><slot name="toolicons" v-bind="scope" /></template>
-    <template #toolicons-extra="scope"><slot name="toolicons-extra" v-bind="scope" /></template>
-    <template #after_table="scope"><slot name="after_table" v-bind="scope" /></template>
+    <template #save_undo_buttons="scope"
+      ><slot name="save_undo_buttons" v-bind="scope"
+    /></template>
+    <template #toolicons="scope"
+      ><slot name="toolicons" v-bind="scope"
+    /></template>
+    <template #toolicons-extra="scope"
+      ><slot name="toolicons-extra" v-bind="scope"
+    /></template>
+    <template #after_table="scope"
+      ><slot name="after_table" v-bind="scope"
+    /></template>
   </grid-report-view>
 </template>
 

@@ -41,7 +41,9 @@ export function getPreference(key, fallback) {
 }
 
 export function setPreferences(patch) {
-  document.dispatchEvent(new CustomEvent('preferences:set', { detail: { patch } }));
+  document.dispatchEvent(
+    new CustomEvent('preferences:set', { detail: { patch } }),
+  );
 }
 
 /*

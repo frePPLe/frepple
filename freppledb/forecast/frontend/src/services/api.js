@@ -21,7 +21,11 @@
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
  */
 
-import { usePostBackendData, useGetBackendData, getCsrfToken } from '@common/useBackend.js';
+import {
+  usePostBackendData,
+  useGetBackendData,
+  getCsrfToken,
+} from '@common/useBackend.js';
 
 export const api = {
   async wspost(endpoint, data, options = {}) {
@@ -32,7 +36,7 @@ export const api = {
     const { loading, backendError, responseData } = await usePostBackendData(
       window.service_url + endpoint,
       data,
-      { ...defaultHeaders, ...options }
+      { ...defaultHeaders, ...options },
     );
 
     if (backendError.value) {
@@ -49,7 +53,7 @@ export const api = {
 
     const { loading, backendError, responseData } = await useGetBackendData(
       window.service_url + endpoint,
-      { ...defaultHeaders, ...options }
+      { ...defaultHeaders, ...options },
     );
 
     if (backendError.value) {
@@ -67,9 +71,14 @@ export const api = {
     };
 
     const { loading, backendError, responseData } = await usePostBackendData(
-      window.location.protocol + '//' + window.location.host + window.url_prefix + '/' + endpoint,
+      window.location.protocol +
+        '//' +
+        window.location.host +
+        window.url_prefix +
+        '/' +
+        endpoint,
       data,
-      { ...defaultHeaders, ...options }
+      { ...defaultHeaders, ...options },
     );
 
     if (backendError.value) {
@@ -87,8 +96,13 @@ export const api = {
     };
 
     const { loading, backendError, responseData } = await useGetBackendData(
-      window.location.protocol + '//' + window.location.host + window.url_prefix + '/' + endpoint,
-      { ...defaultHeaders, ...options }
+      window.location.protocol +
+        '//' +
+        window.location.host +
+        window.url_prefix +
+        '/' +
+        endpoint,
+      { ...defaultHeaders, ...options },
     );
 
     if (backendError.value) {

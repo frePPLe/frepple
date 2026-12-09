@@ -48,7 +48,7 @@ const handleToggle = () => {
     document.getElementById('app').dispatchEvent(
       new CustomEvent('widget-toggle', {
         detail: { widget: props.widget[0], state: !isCollapsed.value },
-      })
+      }),
     );
   }
 };
@@ -118,7 +118,11 @@ const headers = [
       <span class="fa fa-arrows align-middle w-auto widget-handle"></span>
     </div>
 
-    <div id="widget_networkstatus" class="card-body collapse" :class="{ show: !isCollapsed }">
+    <div
+      id="widget_networkstatus"
+      class="card-body collapse"
+      :class="{ show: !isCollapsed }"
+    >
       <table class="table table-sm table-hover table-borderless">
         <thead>
           <tr>
@@ -136,7 +140,10 @@ const headers = [
             <!-- Item column -->
             <td>
               {{ network[0] }}
-              <a :href="`${urlPrefix}/detail/input/item/${adminEscape(network[0])}/`" @click.stop>
+              <a
+                :href="`${urlPrefix}/detail/input/item/${adminEscape(network[0])}/`"
+                @click.stop
+              >
                 <span class="fa fa-caret-right"></span>
               </a>
               <small v-if="network[1] === true">{{ ttt('superseded') }}</small>
@@ -197,7 +204,9 @@ const headers = [
               {{ numberFormat(network[7]) }}
               <a
                 v-if="network[7] > 0"
-                :href="buildOverdueSalesOrderUrl(network[0], network[2], network[9])"
+                :href="
+                  buildOverdueSalesOrderUrl(network[0], network[2], network[9])
+                "
                 @click.stop
               >
                 <span class="fa fa-caret-right"></span>

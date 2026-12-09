@@ -101,7 +101,7 @@ class Item {
   // Check if all required properties are present and valid
   isValid() {
     return Object.keys(REQUIRED_ITEM_PROPERTIES).every(
-      (key) => this[key] !== undefined && this[key] !== null
+      (key) => this[key] !== undefined && this[key] !== null,
     );
   }
 
@@ -162,7 +162,7 @@ class Location {
   // Check if all required properties are present and valid
   isValid() {
     return Object.keys(REQUIRED_LOCATION_PROPERTIES).every(
-      (key) => this[key] !== undefined && this[key] !== null
+      (key) => this[key] !== undefined && this[key] !== null,
     );
   }
 
@@ -220,7 +220,12 @@ const forecastService = {
     return api.get('forecast/itemtree/?measure=' + measure + additional);
   },
 
-  async getLocationtree(measure, item = null, location = null, customer = null) {
+  async getLocationtree(
+    measure,
+    item = null,
+    location = null,
+    customer = null,
+  ) {
     let additional = '';
     if (item) additional += '&item=' + window.admin_escape(item);
     if (location) additional += '&location=' + window.admin_escape(location);
@@ -228,7 +233,12 @@ const forecastService = {
     return api.get('forecast/locationtree/?measure=' + measure + additional);
   },
 
-  async getCustomertree(measure, item = null, location = null, customer = null) {
+  async getCustomertree(
+    measure,
+    item = null,
+    location = null,
+    customer = null,
+  ) {
     let additional = '';
     if (item) additional += '&item=' + window.admin_escape(item);
     if (location) additional += '&location=' + window.admin_escape(location);
@@ -236,7 +246,12 @@ const forecastService = {
     return api.get('forecast/customertree/?measure=' + measure + additional);
   },
 
-  async getForecastDetails(measure, item = null, location = null, customer = null) {
+  async getForecastDetails(
+    measure,
+    item = null,
+    location = null,
+    customer = null,
+  ) {
     let additional = '';
     if (item) additional += '&item=' + window.admin_escape(item);
     if (location) additional += '&location=' + window.admin_escape(location);
@@ -277,7 +292,13 @@ export const useForecastsStore = defineStore('forecasts', {
     currentBucket: null,
     preselectedBucketIndexes: [],
     loading: false,
-    error: { title: '', showError: false, message: '', details: '', type: 'error' },
+    error: {
+      title: '',
+      showError: false,
+      message: '',
+      details: '',
+      type: 'error',
+    },
     dataRowHeight: null,
     showTab: 'forecast',
     bucketChanges: {}, // buckets changed in the UI
@@ -346,7 +367,9 @@ export const useForecastsStore = defineStore('forecasts', {
         'forecasttotal',
       ];
       state.tableRows =
-        window.preferences['rows'] === undefined ? defaultMeasures : window.preferences['rows'];
+        window.preferences['rows'] === undefined
+          ? defaultMeasures
+          : window.preferences['rows'];
       state.showDescription =
         window.preferences['showdescription'] === undefined
           ? false
@@ -405,33 +428,43 @@ export const useForecastsStore = defineStore('forecasts', {
     },
 
     // fetch trees and forecast details in parallel
-    async loadForecasts(itemName = null, locationName = null, customerName = null) {
+    async loadForecasts(
+      itemName = null,
+      locationName = null,
+      customerName = null,
+    ) {
       this.loading = true;
       this.error = null;
 
       try {
         // Execute all 4 API calls in parallel using Promise.all()
-        const [itemResult, locationResult, customerResult, detailsResult] = await Promise.all([
-          forecastService.getItemtree(this.currentMeasure, itemName, locationName, customerName),
-          forecastService.getLocationtree(
-            this.currentMeasure,
-            itemName,
-            locationName,
-            customerName
-          ),
-          forecastService.getCustomertree(
-            this.currentMeasure,
-            itemName,
-            locationName,
-            customerName
-          ),
-          forecastService.getForecastDetails(
-            this.currentMeasure,
-            itemName,
-            locationName,
-            customerName
-          ),
-        ]);
+        const [itemResult, locationResult, customerResult, detailsResult] =
+          await Promise.all([
+            forecastService.getItemtree(
+              this.currentMeasure,
+              itemName,
+              locationName,
+              customerName,
+            ),
+            forecastService.getLocationtree(
+              this.currentMeasure,
+              itemName,
+              locationName,
+              customerName,
+            ),
+            forecastService.getCustomertree(
+              this.currentMeasure,
+              itemName,
+              locationName,
+              customerName,
+            ),
+            forecastService.getForecastDetails(
+              this.currentMeasure,
+              itemName,
+              locationName,
+              customerName,
+            ),
+          ]);
 
         // Process all results
         this.processItemTree(itemResult);
@@ -582,7 +615,9 @@ export const useForecastsStore = defineStore('forecasts', {
         this.item.update(data['attributes']['item']);
         if (this.itemTree[0] && this.itemTree[0].item === this.item.Name) {
           const desc = data['attributes']['item'].find((x) =>
-            [ttt('Description').toLowerCase(), 'description'].includes(x[0].toLowerCase())
+            [ttt('Description').toLowerCase(), 'description'].includes(
+              x[0].toLowerCase(),
+            ),
           );
           if (desc) this.itemTree[0].description = desc[1];
         }
@@ -591,7 +626,8 @@ export const useForecastsStore = defineStore('forecasts', {
         this.customer.update(data['attributes']['customer']);
         this.comments = data['comments'];
         this.buckets = data['forecast'];
-        this.forecastAttributes.forecastmethod = data['attributes']['forecast']['forecastmethod'];
+        this.forecastAttributes.forecastmethod =
+          data['attributes']['forecast']['forecastmethod'];
         this.forecastAttributes.oldForecastmethod =
           data['attributes']['forecast']['forecastmethod'];
         this.forecastAttributes.forecast_out_method =
@@ -615,7 +651,7 @@ export const useForecastsStore = defineStore('forecasts', {
         const rawItemName = window.location.pathname.split('/editor/')[1];
         if (rawItemName !== '') {
           const itemName = decodeURIComponent(
-            window.admin_unescape(rawItemName.replace(/\/$/, ''))
+            window.admin_unescape(rawItemName.replace(/\/$/, '')),
           );
           await this.loadForecasts(itemName, null, null);
           this.itemTree.unshift(this.createFilteredRoot(itemName));
@@ -654,7 +690,13 @@ export const useForecastsStore = defineStore('forecasts', {
       this.preferences.height = height;
     },
 
-    async setItemLocationCustomer(model, objectAttributes, hasChildren, lvl, isExpanded = false) {
+    async setItemLocationCustomer(
+      model,
+      objectAttributes,
+      hasChildren,
+      lvl,
+      isExpanded = false,
+    ) {
       // This function will get the tree values according to the panel ordering
       // and also add get from the backend the leafs/children of the tree.
       let newData = [];
@@ -680,21 +722,21 @@ export const useForecastsStore = defineStore('forecasts', {
                     this.currentMeasure,
                     rootParameters['item'],
                     rootParameters['location'],
-                    rootParameters['customer']
+                    rootParameters['customer'],
                   );
                 case 'location':
                   return forecastService.getLocationtree(
                     this.currentMeasure,
                     rootParameters['item'],
                     rootParameters['location'],
-                    rootParameters['customer']
+                    rootParameters['customer'],
                   );
                 case 'customer':
                   return forecastService.getCustomertree(
                     this.currentMeasure,
                     rootParameters['item'],
                     rootParameters['location'],
-                    rootParameters['customer']
+                    rootParameters['customer'],
                   );
               }
             });
@@ -729,7 +771,7 @@ export const useForecastsStore = defineStore('forecasts', {
         await this.getForecastDetails(
           childrenParameters['item'],
           childrenParameters['location'],
-          childrenParameters['customer']
+          childrenParameters['customer'],
         );
         return;
       }
@@ -738,45 +780,63 @@ export const useForecastsStore = defineStore('forecasts', {
         let insertIndex = 0;
         switch (model) {
           case 'item': {
-            insertIndex = this.itemTree.findIndex((x) => x.item === objectName) + 1;
+            insertIndex =
+              this.itemTree.findIndex((x) => x.item === objectName) + 1;
             newData = await this.getItemtree(
               childrenParameters['item'],
               childrenParameters['location'],
-              childrenParameters['customer']
+              childrenParameters['customer'],
             );
 
             this.itemTree.splice(insertIndex, 0, ...newData);
 
-            if (!Object.prototype.hasOwnProperty.call(this.treeExpansion.item, lvl)) {
+            if (
+              !Object.prototype.hasOwnProperty.call(
+                this.treeExpansion.item,
+                lvl,
+              )
+            ) {
               this.treeExpansion.item[lvl] = new Set();
             }
             this.treeExpansion.item[lvl].add(objectName);
             break;
           }
           case 'location':
-            insertIndex = this.locationTree.findIndex((x) => x.location === objectName) + 1;
+            insertIndex =
+              this.locationTree.findIndex((x) => x.location === objectName) + 1;
             newData = await this.getLocationtree(
               childrenParameters['item'],
               childrenParameters['location'],
-              childrenParameters['customer']
+              childrenParameters['customer'],
             );
             this.locationTree.splice(insertIndex, 0, ...newData);
 
-            if (!Object.prototype.hasOwnProperty.call(this.treeExpansion.location, lvl)) {
+            if (
+              !Object.prototype.hasOwnProperty.call(
+                this.treeExpansion.location,
+                lvl,
+              )
+            ) {
               this.treeExpansion.location[lvl] = new Set();
             }
             this.treeExpansion.location[lvl].add(objectName);
             break;
           case 'customer':
-            insertIndex = this.customerTree.findIndex((x) => x.customer === objectName) + 1;
+            insertIndex =
+              this.customerTree.findIndex((x) => x.customer === objectName) + 1;
             newData = await this.getCustomertree(
               childrenParameters['item'],
               childrenParameters['location'],
-              childrenParameters['customer']
+              childrenParameters['customer'],
             );
             this.customerTree.splice(insertIndex, 0, ...newData);
 
-            if (!Object.prototype.hasOwnProperty.call(this.treeExpansion.customer, lvl)) {
+            if (
+              !Object.prototype.hasOwnProperty.call(
+                this.treeExpansion.customer,
+                lvl,
+              )
+            ) {
               this.treeExpansion.customer[lvl] = new Set();
             }
             this.treeExpansion.customer[lvl].add(objectName);
@@ -788,13 +848,17 @@ export const useForecastsStore = defineStore('forecasts', {
       await this.getForecastDetails(
         childrenParameters['item'],
         childrenParameters['location'],
-        childrenParameters['customer']
+        childrenParameters['customer'],
       );
 
       await this.savePreferences();
     },
 
-    async getItemtree(itemName = null, locationName = null, customerName = null) {
+    async getItemtree(
+      itemName = null,
+      locationName = null,
+      customerName = null,
+    ) {
       this.loading = true;
       this.error = null;
 
@@ -804,7 +868,7 @@ export const useForecastsStore = defineStore('forecasts', {
           this.currentMeasure,
           itemName,
           locationName,
-          customerName
+          customerName,
         );
 
         // The result now contains the resolved refs with data
@@ -853,7 +917,11 @@ export const useForecastsStore = defineStore('forecasts', {
       }
     },
 
-    async getLocationtree(itemName = null, locationName = null, customerName = null) {
+    async getLocationtree(
+      itemName = null,
+      locationName = null,
+      customerName = null,
+    ) {
       this.error = null;
 
       try {
@@ -862,7 +930,7 @@ export const useForecastsStore = defineStore('forecasts', {
           this.currentMeasure,
           itemName,
           locationName,
-          customerName
+          customerName,
         );
 
         // The result now contains the resolved refs with data
@@ -882,7 +950,8 @@ export const useForecastsStore = defineStore('forecasts', {
         if (responseData.value) {
           const result = toRaw(responseData.value);
 
-          if (result.length > 0) this.treeBuckets = result[0].values.map((x) => x['bucketname']);
+          if (result.length > 0)
+            this.treeBuckets = result[0].values.map((x) => x['bucketname']);
 
           if (result[0]['lvl'] === 0) {
             this.location.Name = result[0].location;
@@ -913,7 +982,11 @@ export const useForecastsStore = defineStore('forecasts', {
       }
     },
 
-    async getCustomertree(itemName = null, locationName = null, customerName = null) {
+    async getCustomertree(
+      itemName = null,
+      locationName = null,
+      customerName = null,
+    ) {
       this.error = null;
 
       try {
@@ -921,7 +994,7 @@ export const useForecastsStore = defineStore('forecasts', {
           this.currentMeasure,
           itemName,
           locationName,
-          customerName
+          customerName,
         );
 
         const { loading, backendError, responseData } = result;
@@ -940,7 +1013,8 @@ export const useForecastsStore = defineStore('forecasts', {
         if (responseData.value) {
           const result = toRaw(responseData.value);
 
-          if (result.length > 0) this.treeBuckets = result[0].values.map((x) => x['bucketname']);
+          if (result.length > 0)
+            this.treeBuckets = result[0].values.map((x) => x['bucketname']);
 
           if (result[0]['lvl'] === 0) {
             this.customer.Name = result[0].customer;
@@ -964,7 +1038,11 @@ export const useForecastsStore = defineStore('forecasts', {
       }
     },
 
-    async getForecastDetails(itemName = null, locationName = null, customerName = null) {
+    async getForecastDetails(
+      itemName = null,
+      locationName = null,
+      customerName = null,
+    ) {
       this.error = null;
 
       const ttt = i18n.global.t;
@@ -974,7 +1052,7 @@ export const useForecastsStore = defineStore('forecasts', {
           this.currentMeasure,
           itemName,
           locationName,
-          customerName
+          customerName,
         );
 
         const { loading, backendError, responseData } = result;
@@ -997,7 +1075,9 @@ export const useForecastsStore = defineStore('forecasts', {
           // set the description in the item selection card in the top of the screen in case it is null (url as filter)
           if (this.itemTree[0].item === this.item.Name) {
             const desc = result['attributes']['item'].find((x) =>
-              [ttt('Description').toLowerCase(), 'description'].includes(x[0].toLowerCase())
+              [ttt('Description').toLowerCase(), 'description'].includes(
+                x[0].toLowerCase(),
+              ),
             );
             if (desc) this.itemTree[0].description = desc[1];
           }
@@ -1051,7 +1131,8 @@ export const useForecastsStore = defineStore('forecasts', {
       // Reset comment and forecast attributes
       this.newComment = '';
       this.commentType = '';
-      this.forecastAttributes.forecastmethod = this.forecastAttributes.oldForecastmethod;
+      this.forecastAttributes.forecastmethod =
+        this.forecastAttributes.oldForecastmethod;
 
       // Reset edit form to initial state
       this.editForm = {
@@ -1069,15 +1150,23 @@ export const useForecastsStore = defineStore('forecasts', {
       this.bucketChanges = {};
 
       // Refresh forecast details from backend
-      await this.getForecastDetails(this.item.Name, this.location.Name, this.customer.Name);
+      await this.getForecastDetails(
+        this.item.Name,
+        this.location.Name,
+        this.customer.Name,
+      );
     },
 
     getBucketIndexesFromFormDates() {
       let bucketIndexes = [];
 
       for (const bckt in this.buckets) {
-        const bucketStartDate = new Date(this.buckets[bckt]['startdate'].replace(' ', 'T') + 'Z');
-        const bucketEndDate = new Date(this.buckets[bckt]['enddate'].replace(' ', 'T') + 'Z');
+        const bucketStartDate = new Date(
+          this.buckets[bckt]['startdate'].replace(' ', 'T') + 'Z',
+        );
+        const bucketEndDate = new Date(
+          this.buckets[bckt]['enddate'].replace(' ', 'T') + 'Z',
+        );
         const editFormStartDate = new Date(this.editForm.startDate);
         const editFormEndDate = new Date(this.editForm.endDate);
 
@@ -1094,7 +1183,9 @@ export const useForecastsStore = defineStore('forecasts', {
 
     setPreselectedBucketIndexes() {
       this.preselectedBucketIndexes.length = 0;
-      this.preselectedBucketIndexes.push(...this.getBucketIndexesFromFormDates());
+      this.preselectedBucketIndexes.push(
+        ...this.getBucketIndexesFromFormDates(),
+      );
     },
 
     getBucketIndexFromName(bucketName) {
@@ -1111,8 +1202,10 @@ export const useForecastsStore = defineStore('forecasts', {
 
       // Get the date right in the middle between start and end date and subtract years
       const middleDate = new Date(
-        Math.round(startDate.getTime() + (endDate.getTime() - startDate.getTime()) / 2.0) -
-          365 * 24 * 3600 * 1000 * yearsAgo
+        Math.round(
+          startDate.getTime() + (endDate.getTime() - startDate.getTime()) / 2.0,
+        ) -
+          365 * 24 * 3600 * 1000 * yearsAgo,
       );
 
       for (const [index, forecastBucket] of this.buckets.entries()) {
@@ -1224,7 +1317,9 @@ export const useForecastsStore = defineStore('forecasts', {
             this.logChange(
               bckt,
               msr,
-              isDiscrete ? Math.round(this.editForm.setTo) : this.editForm.setTo
+              isDiscrete
+                ? Math.round(this.editForm.setTo)
+                : this.editForm.setTo,
             );
             break;
           case 'increase': {
@@ -1232,11 +1327,19 @@ export const useForecastsStore = defineStore('forecasts', {
               bckt,
               newMSR,
               isDiscrete
-                ? Math.round(parseInt(this.buckets[bckt][newMSR]) + this.editForm.increaseBy)
-                : parseFloat(this.buckets[bckt][newMSR]) + this.editForm.increaseBy
+                ? Math.round(
+                    parseInt(this.buckets[bckt][newMSR]) +
+                      this.editForm.increaseBy,
+                  )
+                : parseFloat(this.buckets[bckt][newMSR]) +
+                    this.editForm.increaseBy,
             );
             if (msr === 'forecastoverride') {
-              this.logChange(bckt, 'forecastoverride', this.buckets[bckt][newMSR]);
+              this.logChange(
+                bckt,
+                'forecastoverride',
+                this.buckets[bckt][newMSR],
+              );
             }
             break;
           }
@@ -1247,10 +1350,14 @@ export const useForecastsStore = defineStore('forecasts', {
               newMSR,
               isDiscrete
                 ? Math.round(this.buckets[bckt][newMSR] * factor)
-                : this.buckets[bckt][newMSR] * factor
+                : this.buckets[bckt][newMSR] * factor,
             );
             if (msr === 'forecastoverride') {
-              this.logChange(bckt, 'forecastoverride', this.buckets[bckt][newMSR]);
+              this.logChange(
+                bckt,
+                'forecastoverride',
+                this.buckets[bckt][newMSR],
+              );
             }
             break;
           }
@@ -1276,7 +1383,10 @@ export const useForecastsStore = defineStore('forecasts', {
       let payload = Object.values(toRaw(this.bucketChanges));
       payload.forEach((obj) => {
         Object.keys(obj).forEach((key) => {
-          if (Object.hasOwn(window.measures, key) && (obj[key] === '' || obj[key] == undefined))
+          if (
+            Object.hasOwn(window.measures, key) &&
+            (obj[key] === '' || obj[key] == undefined)
+          )
             obj[key] = window.measures[key].defaultvalue;
         });
       });
@@ -1300,16 +1410,24 @@ export const useForecastsStore = defineStore('forecasts', {
       for (const bckt in newData.buckets) {
         for (const key of Object.keys(newData.buckets[bckt])) {
           if (key == 'bucket') continue;
-          if (key.endsWith('1ago') || key.endsWith('2ago') || key.endsWith('3ago')) {
+          if (
+            key.endsWith('1ago') ||
+            key.endsWith('2ago') ||
+            key.endsWith('3ago')
+          ) {
             delete newData.buckets[bckt][key];
           }
-          // eslint-disable-next-line no-undef
-          if (measures[key]['editable'] != undefined && measures[key]['editable'] === false) {
+          if (
+            window.measures[key]['editable'] != undefined &&
+            window.measures[key]['editable'] === false
+          ) {
             delete newData.buckets[bckt][key];
           }
         }
       }
-      newData.buckets = newData.buckets.filter((x) => Object.keys(x).length > 1);
+      newData.buckets = newData.buckets.filter(
+        (x) => Object.keys(x).length > 1,
+      );
 
       try {
         const result = await forecastService.postForecastDetails(newData);
@@ -1325,7 +1443,9 @@ export const useForecastsStore = defineStore('forecasts', {
             details: '',
             type: 'error',
           });
-          throw new Error(backendError.value.message || 'API Error in forecast changes');
+          throw new Error(
+            backendError.value.message || 'API Error in forecast changes',
+          );
         }
 
         if (responseData.value) {

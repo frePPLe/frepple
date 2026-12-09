@@ -77,14 +77,19 @@ const props = defineProps({
 const oldValue = ref(undefined);
 
 const pField = computed(() =>
-  Object.prototype.hasOwnProperty.call(props.opplan, 'operationplan__' + props.field)
+  Object.prototype.hasOwnProperty.call(
+    props.opplan,
+    'operationplan__' + props.field,
+  )
     ? 'operationplan__' + props.field
-    : props.field
+    : props.field,
 );
 
 const isSelected = computed(() => !!props.opplan.selected);
 
-const isDirty = computed(() => !!(props.opplan.__dirty && props.opplan.__dirty[pField.value]));
+const isDirty = computed(
+  () => !!(props.opplan.__dirty && props.opplan.__dirty[pField.value]),
+);
 
 const value = computed(() => props.opplan[pField.value]);
 

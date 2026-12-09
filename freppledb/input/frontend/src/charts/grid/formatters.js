@@ -39,7 +39,8 @@ function delayfmt(cellvalue) {
   let d = [];
   let t = [];
 
-  if (cellvalue === undefined || cellvalue === '' || cellvalue === null) return '';
+  if (cellvalue === undefined || cellvalue === '' || cellvalue === null)
+    return '';
   if (typeof cellvalue === 'number') {
     seconds = cellvalue;
     sign = Math.sign(seconds);
@@ -58,7 +59,9 @@ function delayfmt(cellvalue) {
         seconds = Math.abs(days) * 86400;
         break;
       case 1:
-        seconds = Math.abs(days) * 86400 + (t[0] !== '' ? Math.abs(parseFloat(t[0])) : 0);
+        seconds =
+          Math.abs(days) * 86400 +
+          (t[0] !== '' ? Math.abs(parseFloat(t[0])) : 0);
         break;
       case 2:
         seconds =
@@ -79,8 +82,10 @@ function delayfmt(cellvalue) {
 
   let thecolor0 = '';
   const thenumber = sign * days;
-  if (thenumber <= 0) thecolor0 = '<div class="invStatus" style="background-color: #008000">';
-  else if (thenumber > 7) thecolor0 = '<div class="invStatus" style="background-color: #f00">';
+  if (thenumber <= 0)
+    thecolor0 = '<div class="invStatus" style="background-color: #008000">';
+  else if (thenumber > 7)
+    thecolor0 = '<div class="invStatus" style="background-color: #f00">';
   else
     thecolor0 =
       '<div class="invStatus" style="background-color: rgb(' +
@@ -108,10 +113,19 @@ function plannedquantitycellattr(cellvalue, options, rowdata) {
 
 function enddatecellattr(rowId, value, rowdata) {
   const delay = parseFloat(rowdata.delay);
-  if (isNaN(delay) || rowdata.status === 'closed' || rowdata.status === 'canceled') return '';
+  if (
+    isNaN(delay) ||
+    rowdata.status === 'closed' ||
+    rowdata.status === 'canceled'
+  )
+    return '';
   if (delay <= 0) return 'style="background-color: #008000"';
   if (delay > 7) return 'style="background-color: #f00"';
-  return 'style="background-color: rgb(255,' + Math.round((1 - delay / 7) * 255) + ',0)"';
+  return (
+    'style="background-color: rgb(255,' +
+    Math.round((1 - delay / 7) * 255) +
+    ',0)"'
+  );
 }
 
 export function createDemandFormatters() {

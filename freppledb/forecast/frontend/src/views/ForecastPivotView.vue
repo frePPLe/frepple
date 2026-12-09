@@ -30,8 +30,12 @@
     (e.g. <template #toolicons-extra>), exactly like Django blocks.
   -->
   <pivot-report-view>
-    <template #toolicons="scope"><slot name="toolicons" v-bind="scope" /></template>
-    <template #toolicons-extra="scope"><slot name="toolicons-extra" v-bind="scope" /></template>
+    <template #toolicons="scope"
+      ><slot name="toolicons" v-bind="scope"
+    /></template>
+    <template #toolicons-extra="scope"
+      ><slot name="toolicons-extra" v-bind="scope"
+    /></template>
   </pivot-report-view>
 </template>
 
@@ -95,9 +99,13 @@ function createForecastRenderer({
     const ev = window.event;
     if (!ev || !ev.target) return;
     const left_of_cell = $(ev.target).offset().left;
-    const min_visible = $('#grid_frozen').offset().left + $('#grid_frozen').width();
+    const min_visible =
+      $('#grid_frozen').offset().left + $('#grid_frozen').width();
     const max_visible = $('#gbox_grid').offset().left + $('#gbox_grid').width();
-    if (left_of_cell < min_visible || left_of_cell + $(ev.target).width() > max_visible) {
+    if (
+      left_of_cell < min_visible ||
+      left_of_cell + $(ev.target).width() > max_visible
+    ) {
       const scr = $('.ui-jqgrid-bdiv');
       scr.scrollLeft(scr.scrollLeft() + left_of_cell - min_visible - 3);
     }
@@ -120,7 +128,9 @@ function createForecastRenderer({
         customer: curRowData.customer,
         startdate: colmodel.startdate,
         enddate: colmodel.enddate,
-        [measure]: $(this).val() ? $(this).val() : cross[crossIdx[tabindex]].defaultvalue,
+        [measure]: $(this).val()
+          ? $(this).val()
+          : cross[crossIdx[tabindex]].defaultvalue,
       });
     });
     return changes;
@@ -309,10 +319,14 @@ function createForecastRenderer({
       domain_x.push(timebuckets[i].name);
       bucketnamelength = Math.max(timebuckets[i].name.length, bucketnamelength);
     }
-    const x = d3.scale.ordinal().domain(domain_x).rangeRoundBands([0, width], 0);
+    const x = d3.scale
+      .ordinal()
+      .domain(domain_x)
+      .rangeRoundBands([0, width], 0);
     const x_width = x.rangeBand();
     // Mirrors forecast.html {% if mode == "graph" %}: header only in graph mode.
-    if (pivot.currentMode === 'graph' && graph && graph.header) graph.header(margin.left, x);
+    if (pivot.currentMode === 'graph' && graph && graph.header)
+      graph.header(margin.left, x);
     const y = d3.scale.linear().rangeRound([height, 0]);
 
     const targets = resolveTargets({ hostEl: root, singleEl, single });
@@ -332,7 +346,10 @@ function createForecastRenderer({
       const data = [];
       for (const bckt in timebuckets) {
         const tmp = jsondata.rows[index][timebuckets[bckt].name];
-        const tmpdict = { forecast: jsondata.rows[index].forecast, bucket: bckt };
+        const tmpdict = {
+          forecast: jsondata.rows[index].forecast,
+          bucket: bckt,
+        };
         for (const i in cross) tmpdict[cross[i].key] = tmp[i];
         data.push(tmpdict);
         if (
@@ -366,7 +383,10 @@ function createForecastRenderer({
           ('forecastplanned' in fields || 'forecastplannedvalue' in fields)
         )
           max_y = tmpdict.forecastplanned;
-        if (tmpdict.backlog > max_y && ('backlog' in fields || 'backlogvalue' in fields))
+        if (
+          tmpdict.backlog > max_y &&
+          ('backlog' in fields || 'backlogvalue' in fields)
+        )
           max_y = tmpdict.backlog;
       }
       y.domain([min_y, max_y]);
@@ -377,10 +397,16 @@ function createForecastRenderer({
         .data(data)
         .enter()
         .append('g')
-        .attr('transform', (d) => 'translate(' + x(timebuckets[d.bucket].name) + ',0)')
+        .attr(
+          'transform',
+          (d) => 'translate(' + x(timebuckets[d.bucket].name) + ',0)',
+        )
         .each(function (d) {
           const bucket = d3.select(this);
-          if (d.ordersopen > 0 && ('ordersopen' in fields || 'ordersopenvalue' in fields))
+          if (
+            d.ordersopen > 0 &&
+            ('ordersopen' in fields || 'ordersopenvalue' in fields)
+          )
             bucket
               .append('rect')
               .attr('width', x_width / 2)
@@ -388,7 +414,10 @@ function createForecastRenderer({
               .attr('x', x_width / 2)
               .attr('y', y(d.ordersopen))
               .style('fill', 'var(--frepple-color-orders-open, #2B95EC)');
-          if (d.ordersplanned > 0 && ('ordersplanned' in fields || 'ordersplannedvalue' in fields))
+          if (
+            d.ordersplanned > 0 &&
+            ('ordersplanned' in fields || 'ordersplannedvalue' in fields)
+          )
             bucket
               .append('rect')
               .attr('width', x_width / 2)
@@ -403,7 +432,10 @@ function createForecastRenderer({
               .append('rect')
               .attr('width', x_width / 2)
               .attr('y', y(d.forecastplanned + d.ordersplanned))
-              .attr('height', y(d.ordersplanned) - y(d.forecastplanned + d.ordersplanned))
+              .attr(
+                'height',
+                y(d.ordersplanned) - y(d.forecastplanned + d.ordersplanned),
+              )
               .style('fill', 'var(--frepple-color-forecast-planned, #F6BD0F)');
 
           bucket
@@ -469,10 +501,18 @@ function createForecastRenderer({
           .line()
           .x((dd) => x(timebuckets[dd.bucket].name) + x_width / 2)
           .y((dd) => y(field(dd)));
-        svg.append('svg:path').attr('class', 'graphline').attr('stroke', color).attr('d', l(data));
+        svg
+          .append('svg:path')
+          .attr('class', 'graphline')
+          .attr('stroke', color)
+          .attr('d', l(data));
       };
       if ('orderstotal' in fields || 'orderstotalvalue' in fields)
-        line('orderstotal', (dd) => dd.orderstotal, 'var(--frepple-color-orders-total, #8BBA00)');
+        line(
+          'orderstotal',
+          (dd) => dd.orderstotal,
+          'var(--frepple-color-orders-total, #8BBA00)',
+        );
       if (
         'forecasttotal' in fields ||
         'forecasttotalvalue' in fields ||
@@ -482,26 +522,39 @@ function createForecastRenderer({
         line(
           'forecasttotal',
           (dd) => (dd.future == 1 ? dd.forecasttotal : 0),
-          'var(--frepple-color-forecast, #FF0000)'
+          'var(--frepple-color-forecast, #FF0000)',
         );
         line(
           'forecasttotal',
           (dd) => (dd.future != 1 ? dd.forecasttotal : 0),
-          'var(--frepple-color-forecast-past, #FF7B00)'
+          'var(--frepple-color-forecast-past, #FF7B00)',
         );
       }
       if ('backlog' in fields || 'backlogvalue' in fields)
         line('backlog', (dd) => dd.backlog, '#090808');
 
-      const yAxis = d3.svg.axis().scale(y).orient('left').tickFormat(d3.format('s'));
+      const yAxis = d3.svg
+        .axis()
+        .scale(y)
+        .orient('left')
+        .tickFormat(d3.format('s'));
       if (!single && graph && graph.miniAxis) {
-        svg.append('g').attr('class', 'miniaxis').call(graph.miniAxis.bind(yAxis));
+        svg
+          .append('g')
+          .attr('class', 'miniaxis')
+          .call(graph.miniAxis.bind(yAxis));
       } else {
         svg.append('g').attr('class', 'y axis').call(yAxis);
-        const nth = Math.ceil((timebuckets.length / width) * bucketnamelength * 10) || 1;
+        const nth =
+          Math.ceil((timebuckets.length / width) * bucketnamelength * 10) || 1;
         const myticks = [];
-        for (const i in timebuckets) if (i % nth === 0) myticks.push(timebuckets[i].name);
-        const xAxis = d3.svg.axis().scale(x).tickValues(myticks).orient('bottom');
+        for (const i in timebuckets)
+          if (i % nth === 0) myticks.push(timebuckets[i].name);
+        const xAxis = d3.svg
+          .axis()
+          .scale(x)
+          .tickValues(myticks)
+          .orient('bottom');
         svg
           .append('g')
           .attr('class', 'x axis')
@@ -510,9 +563,21 @@ function createForecastRenderer({
 
         const legend = svg.append('g');
         const codes = [
-          [cap(t('open orders')), 'var(--frepple-color-orders-open, #2B95EC)', 'ordersopen'],
-          [cap(t('total orders')), 'var(--frepple-color-orders-total, #8BBA00)', 'orderstotal'],
-          [cap(t('forecast total')), 'var(--frepple-color-forecast, #FF0000)', 'forecasttotal'],
+          [
+            cap(t('open orders')),
+            'var(--frepple-color-orders-open, #2B95EC)',
+            'ordersopen',
+          ],
+          [
+            cap(t('total orders')),
+            'var(--frepple-color-orders-total, #8BBA00)',
+            'orderstotal',
+          ],
+          [
+            cap(t('forecast total')),
+            'var(--frepple-color-forecast, #FF0000)',
+            'forecasttotal',
+          ],
           [
             cap(t('planned orders')),
             'var(--frepple-color-orders-planned, #7B5E08)',
@@ -523,8 +588,16 @@ function createForecastRenderer({
             'var(--frepple-color-forecast-planned, #F6BD0F)',
             'forecastplanned',
           ],
-          [cap(t('past forecast')), 'var(--frepple-color-forecast-past, #FF7B00)', 'forecasttotal'],
-          [cap(t('backlog')), 'var(--frepple-color-backlog, #090808)', 'backlog'],
+          [
+            cap(t('past forecast')),
+            'var(--frepple-color-forecast-past, #FF7B00)',
+            'forecasttotal',
+          ],
+          [
+            cap(t('backlog')),
+            'var(--frepple-color-backlog, #090808)',
+            'backlog',
+          ],
         ];
         let visible = 0;
         for (const c of codes) {

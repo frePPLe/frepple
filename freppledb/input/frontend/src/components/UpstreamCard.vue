@@ -50,14 +50,16 @@ const handleToggle = () => {
     document.getElementById('app').dispatchEvent(
       new CustomEvent('widget-toggle', {
         detail: { widget: props.widget[0], state: !isCollapsed.value },
-      })
+      }),
     );
   }
 };
 
 const filteredUpstream = computed(() => {
   if (!store.operationplan['upstreamoperationplans']) return [];
-  return store.operationplan.upstreamoperationplans.filter((peg) => peg[11] !== 2);
+  return store.operationplan.upstreamoperationplans.filter(
+    (peg) => peg[11] !== 2,
+  );
 });
 
 const urlPrefix = computed(() => window.url_prefix || '');
@@ -84,7 +86,9 @@ function buildPrefixedUrl(url, reference = null) {
       aria-expanded="false"
       aria-controls="widget_upstream"
     >
-      <h5 class="card-title fs-5 me-auto text-capitalize">{{ ttt('upstream operations') }}</h5>
+      <h5 class="card-title fs-5 me-auto text-capitalize">
+        {{ ttt('upstream operations') }}
+      </h5>
       <span class="fa fa-arrows align-middle w-auto widget-handle"></span>
     </div>
     <div
@@ -154,7 +158,7 @@ function buildPrefixedUrl(url, reference = null) {
                 :href="
                   buildPrefixedUrl(
                     '/data/input/manufacturingorder/?noautofilter&parentreference=',
-                    peg[1]
+                    peg[1],
                   )
                 "
               >
@@ -165,7 +169,10 @@ function buildPrefixedUrl(url, reference = null) {
               {{ peg[1] }}
               <a
                 :href="
-                  buildPrefixedUrl('/data/input/workorder/?noautofilter&parentreference=', peg[1])
+                  buildPrefixedUrl(
+                    '/data/input/workorder/?noautofilter&parentreference=',
+                    peg[1],
+                  )
                 "
               >
                 <span class="fa fa-caret-right"></span>
@@ -177,7 +184,7 @@ function buildPrefixedUrl(url, reference = null) {
                 :href="
                   buildPrefixedUrl(
                     '/data/input/distributionorder/?noautofilter&parentreference=',
-                    peg[1]
+                    peg[1],
                   )
                 "
               >
@@ -190,7 +197,7 @@ function buildPrefixedUrl(url, reference = null) {
                 :href="
                   buildPrefixedUrl(
                     '/data/input/purchaseorder/?noautofilter&parentreference=',
-                    peg[1]
+                    peg[1],
                   )
                 "
               >

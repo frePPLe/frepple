@@ -45,7 +45,7 @@ const emit = defineEmits(['close']);
 
 const availableMeasures = computed(() => {
   const hidden = Object.values(store.measures).filter(
-    (measure) => !store.tableRows.includes(measure.name)
+    (measure) => !store.tableRows.includes(measure.name),
   );
   return hidden.sort((a, b) => a.label.localeCompare(b.label));
 });
@@ -99,7 +99,7 @@ const getModalContent = () => {
                     ${availableMeasures.value
                       .map(
                         (measure) =>
-                          `<li class="list-group-item" style="cursor: move; border: 0px;" data-value="${measure.name}">${measure.label}</li>`
+                          `<li class="list-group-item" style="cursor: move; border: 0px;" data-value="${measure.name}">${measure.label}</li>`,
                       )
                       .join('')}
                   </ul>
@@ -114,7 +114,7 @@ const getModalContent = () => {
                     ${selectedMeasures.value
                       .map(
                         (measure) =>
-                          `<li class="list-group-item" style="cursor: move;; border: 0px;" data-value="${measure.name}">${measure.label}</li>`
+                          `<li class="list-group-item" style="cursor: move;; border: 0px;" data-value="${measure.name}">${measure.label}</li>`,
                       )
                       .join('')}
                   </ul>
@@ -268,7 +268,7 @@ watch(
     if (newValue) {
       showModal();
     }
-  }
+  },
 );
 
 // Cleanup on unmount

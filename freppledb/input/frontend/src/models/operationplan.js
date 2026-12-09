@@ -51,7 +51,7 @@ export class Operationplan {
   // Check if all required properties are present and valid
   isValid() {
     return Object.keys(REQUIRED_PROPERTIES).every(
-      (key) => this[key] !== undefined && this[key] !== null
+      (key) => this[key] !== undefined && this[key] !== null,
     );
   }
 

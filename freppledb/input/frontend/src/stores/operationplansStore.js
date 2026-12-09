@@ -28,7 +28,11 @@ import { Operationplan } from '@input/models/operationplan.js';
 import { useOperationplanSave } from '@input/composables/useOperationplanSave.js';
 import { useOperationplanEdit } from '@input/composables/useOperationplanEdit.js';
 import { appConfig } from '@input/config.js';
-import { getPreference, setPreferences, refreshFromDataResponse } from '@input/services/preferences.js';
+import {
+  getPreference,
+  setPreferences,
+  refreshFromDataResponse,
+} from '@input/services/preferences.js';
 
 /**
  * @typedef {Object} OperationplansState
@@ -94,7 +98,13 @@ export const useOperationplansStore = defineStore('operationplans', {
     exporting: false,
     exportError: null,
     exportSuccess: null,
-    error: { title: '', showError: false, message: '', details: '', type: 'error' },
+    error: {
+      title: '',
+      showError: false,
+      message: '',
+      details: '',
+      type: 'error',
+    },
     dataRowHeight: getPreference('height', null),
     width: 300,
     detailwidth: 300,
@@ -159,11 +169,18 @@ export const useOperationplansStore = defineStore('operationplans', {
 
     isChanged(reference, field = null) {
       if (!reference) return false;
-      if (!field) return Object.keys(this.operationplanChanges).includes(reference);
+      if (!field)
+        return Object.keys(this.operationplanChanges).includes(reference);
       else
         return (
-          Object.prototype.hasOwnProperty.call(this.operationplanChanges, reference) &&
-          Object.prototype.hasOwnProperty.call(this.operationplanChanges[reference], field)
+          Object.prototype.hasOwnProperty.call(
+            this.operationplanChanges,
+            reference,
+          ) &&
+          Object.prototype.hasOwnProperty.call(
+            this.operationplanChanges[reference],
+            field,
+          )
         );
     },
 
@@ -204,7 +221,8 @@ export const useOperationplansStore = defineStore('operationplans', {
             title: 'Failed to load operation plans',
             showError: true,
             message:
-              error.response?.data?.message || 'An error occurred while loading operation plans',
+              error.response?.data?.message ||
+              'An error occurred while loading operation plans',
             details: error.message,
             type: 'error',
           };
@@ -216,7 +234,9 @@ export const useOperationplansStore = defineStore('operationplans', {
         this.operationplanChanges[this.operationplan.reference] !== undefined &&
         !window.isDataSaved
       ) {
-        for (const field in this.operationplanChanges[this.operationplan.reference]) {
+        for (const field in this.operationplanChanges[
+          this.operationplan.reference
+        ]) {
           this.operationplan[field] =
             this.operationplanChanges[this.operationplan.reference][field];
         }
@@ -252,7 +272,9 @@ export const useOperationplansStore = defineStore('operationplans', {
       };
 
       const promises = this.kanbancolumns.map(async (key) => {
-        let colfilter = thefilter ? JSON.parse(JSON.stringify(thefilter)) : undefined;
+        let colfilter = thefilter
+          ? JSON.parse(JSON.stringify(thefilter))
+          : undefined;
         const extrafilter = {
           field: this.groupBy,
           op: this.groupOperator,
@@ -265,7 +287,8 @@ export const useOperationplansStore = defineStore('operationplans', {
             groups: [],
           };
         } else {
-          if (colfilter['groupOp'] === 'AND') colfilter['rules'].push(extrafilter);
+          if (colfilter['groupOp'] === 'AND')
+            colfilter['rules'].push(extrafilter);
           else
             colfilter = {
               groupOp: 'AND',
@@ -287,16 +310,23 @@ export const useOperationplansStore = defineStore('operationplans', {
           throw err;
         }
         if (
-          this.operationplanChanges[this.operationplan.reference] !== undefined &&
+          this.operationplanChanges[this.operationplan.reference] !==
+            undefined &&
           !window.isDataSaved
         ) {
-          for (const field in this.operationplanChanges[this.operationplan.reference]) {
-            this.kanbanoperationplans[key][this.operationplan.reference][field] =
-              this.operationplanChanges[this.operationplan.reference][field];
+          for (const field in this.operationplanChanges[
+            this.operationplan.reference
+          ]) {
+            this.kanbanoperationplans[key][this.operationplan.reference][
+              field
+            ] = this.operationplanChanges[this.operationplan.reference][field];
           }
-          for (const field in this.operationplanChanges[this.operationplan.reference]) {
-            this.kanbanoperationplans[key][this.operationplan.reference][field] =
-              this.operationplanChanges[this.operationplan.reference][field];
+          for (const field in this.operationplanChanges[
+            this.operationplan.reference
+          ]) {
+            this.kanbanoperationplans[key][this.operationplan.reference][
+              field
+            ] = this.operationplanChanges[this.operationplan.reference][field];
           }
         }
       });
@@ -319,7 +349,8 @@ export const useOperationplansStore = defineStore('operationplans', {
     },
 
     async setStatus(value) {
-      if (!this._editComposable) this._editComposable = useOperationplanEdit(this);
+      if (!this._editComposable)
+        this._editComposable = useOperationplanEdit(this);
       return this._editComposable.setStatus(value);
     },
 
@@ -327,10 +358,16 @@ export const useOperationplansStore = defineStore('operationplans', {
       if (!this.kanbancolumns.includes(newStatus)) return;
 
       const currentRef =
-        this.operationplan?.reference || this.operationplan?.operationplan__reference;
+        this.operationplan?.reference ||
+        this.operationplan?.operationplan__reference;
       if (currentRef === reference) {
         this.operationplan.status = newStatus;
-        if (Object.prototype.hasOwnProperty.call(this.operationplan, 'operationplan__status')) {
+        if (
+          Object.prototype.hasOwnProperty.call(
+            this.operationplan,
+            'operationplan__status',
+          )
+        ) {
           this.operationplan.operationplan__status = newStatus;
         }
       }
@@ -356,14 +393,20 @@ export const useOperationplansStore = defineStore('operationplans', {
       // Collect all matching cards, preserving their source order.
       const moved = [];
       for (let i = oldColumn.rows.length - 1; i >= 0; i--) {
-        if (matches(oldColumn.rows[i])) moved.unshift(oldColumn.rows.splice(i, 1)[0]);
+        if (matches(oldColumn.rows[i]))
+          moved.unshift(oldColumn.rows.splice(i, 1)[0]);
       }
       if (moved.length === 0) return;
 
       // Update status fields
       for (const cardData of moved) {
         cardData.status = newStatus;
-        if (Object.prototype.hasOwnProperty.call(cardData, 'operationplan__status')) {
+        if (
+          Object.prototype.hasOwnProperty.call(
+            cardData,
+            'operationplan__status',
+          )
+        ) {
           cardData.operationplan__status = newStatus;
         }
         cardData.dirty = true;
@@ -480,7 +523,7 @@ export const useOperationplansStore = defineStore('operationplans', {
           '?' +
           new URLSearchParams(params).toString();
         const response = await operationplanService.getCalendarData(
-          endpoint.startsWith('/') ? endpoint.substring(1) : endpoint
+          endpoint.startsWith('/') ? endpoint.substring(1) : endpoint,
         );
         this.calendarevents = response.responseData.value || [];
       } catch (err) {
@@ -496,9 +539,15 @@ export const useOperationplansStore = defineStore('operationplans', {
     undo(skipSavedEvent = false, reloadKanban = true) {
       // Preserve reference before clearing for refresh after save
       const savedRef =
-        this.operationplan?.reference || this.operationplan?.operationplan__reference;
+        this.operationplan?.reference ||
+        this.operationplan?.operationplan__reference;
       this.operationplan = new Operationplan();
-      this.editForm = { setQuantity: null, setStart: '', setEnd: '', setRemark: '' };
+      this.editForm = {
+        setQuantity: null,
+        setStart: '',
+        setEnd: '',
+        setRemark: '',
+      };
       this.selectedOperationplans = [];
       this.selectedStatusCounts = {};
       this.operationplanChanges = {};
@@ -508,7 +557,9 @@ export const useOperationplansStore = defineStore('operationplans', {
       // Dispatch 'saved' event for post-save refresh only
       const rootEl = document.getElementById('app');
       if (!skipSavedEvent && rootEl && savedRef) {
-        rootEl.dispatchEvent(new CustomEvent('saved', { detail: { reference: savedRef } }));
+        rootEl.dispatchEvent(
+          new CustomEvent('saved', { detail: { reference: savedRef } }),
+        );
       }
       if (this.mode === 'kanban' && reloadKanban) {
         this.loadKanbanData();
@@ -516,12 +567,14 @@ export const useOperationplansStore = defineStore('operationplans', {
     },
 
     async saveOperationplanChanges() {
-      if (!this._saveComposable) this._saveComposable = useOperationplanSave(this);
+      if (!this._saveComposable)
+        this._saveComposable = useOperationplanSave(this);
       return this._saveComposable.savePendingChanges();
     },
 
     async saveBatchChanges() {
-      if (!this._saveComposable) this._saveComposable = useOperationplanSave(this);
+      if (!this._saveComposable)
+        this._saveComposable = useOperationplanSave(this);
       return this._saveComposable.saveBatchChanges();
     },
 
@@ -532,16 +585,20 @@ export const useOperationplansStore = defineStore('operationplans', {
         const toExportOplan = (rec) => {
           const op = rec.operationplan || rec;
           return {
-            reference: rec.reference || op.reference || rec.operationplan__reference,
+            reference:
+              rec.reference || op.reference || rec.operationplan__reference,
             type:
               rec.type ||
               op.type ||
               rec.operationplan__type ||
               rec.ordertype ||
               op.ordertype ||
-              this.multiSelectOperationplans[rec.reference || op.reference]?.type,
-            quantity: rec.quantity ?? op.quantity ?? rec.operationplan__quantity,
-            enddate: rec.end || op.end || rec.enddate || rec.operationplan__enddate,
+              this.multiSelectOperationplans[rec.reference || op.reference]
+                ?.type,
+            quantity:
+              rec.quantity ?? op.quantity ?? rec.operationplan__quantity,
+            enddate:
+              rec.end || op.end || rec.enddate || rec.operationplan__enddate,
           };
         };
 
@@ -577,7 +634,8 @@ export const useOperationplansStore = defineStore('operationplans', {
         } else if (response.responseData?.value.messages) {
           this.exportError = response.responseData.value.messages.join('\n');
         } else {
-          this.exportError = 'Export failed: Unexpected response format from server';
+          this.exportError =
+            'Export failed: Unexpected response format from server';
         }
       } catch (err) {
         if (err.response) {
@@ -587,7 +645,8 @@ export const useOperationplansStore = defineStore('operationplans', {
           } else if (err.response.data && err.response.data.message) {
             this.exportError = err.response.data.message;
           } else {
-            this.exportError = 'Server error: ' + (err.response.status || 'Unknown');
+            this.exportError =
+              'Server error: ' + (err.response.status || 'Unknown');
           }
         } else if (err.request) {
           // Request made but no response received
@@ -629,7 +688,8 @@ export const useOperationplansStore = defineStore('operationplans', {
       operationplans.forEach((op) => {
         const status = op.status || op.operationplan__status || 'proposed';
         if (status) {
-          this.selectedStatusCounts[status] = (this.selectedStatusCounts[status] || 0) + 1;
+          this.selectedStatusCounts[status] =
+            (this.selectedStatusCounts[status] || 0) + 1;
         }
       });
 
@@ -641,7 +701,12 @@ export const useOperationplansStore = defineStore('operationplans', {
 
       colModel.forEach((modelValue, key) => {
         if (Object.prototype.hasOwnProperty.call(modelValue, 'summaryType')) {
-          aggColModel.push([key, modelValue.name, modelValue.summaryType, modelValue.formatter]);
+          aggColModel.push([
+            key,
+            modelValue.name,
+            modelValue.summaryType,
+            modelValue.formatter,
+          ]);
           aggregatedopplan[modelValue.name] = null;
           aggregatedopplan.colmodel[modelValue.name] = {
             type: modelValue.summaryType,
@@ -658,7 +723,8 @@ export const useOperationplansStore = defineStore('operationplans', {
             if (field[3] === 'duration') {
               temp = new moment.duration(opplan[field[1]]).asSeconds();
               if (temp._d !== 'Invalid Date') {
-                if (aggregatedopplan[field[1]] === null) aggregatedopplan[field[1]] = temp;
+                if (aggregatedopplan[field[1]] === null)
+                  aggregatedopplan[field[1]] = temp;
                 else aggregatedopplan[field[1]] += temp;
               }
             } else if (!isNaN(parseFloat(opplan[field[1]]))) {
@@ -679,7 +745,7 @@ export const useOperationplansStore = defineStore('operationplans', {
                 } else {
                   aggregatedopplan[field[1]] = Math.max(
                     aggregatedopplan[field[1]],
-                    parseFloat(opplan[field[1]])
+                    parseFloat(opplan[field[1]]),
                   );
                 }
               }
@@ -689,25 +755,40 @@ export const useOperationplansStore = defineStore('operationplans', {
                 if (aggregatedopplan[field[1]] === null) {
                   aggregatedopplan[field[1]] = temp;
                 } else {
-                  aggregatedopplan[field[1]] = Math.max(aggregatedopplan[field[1]], temp);
+                  aggregatedopplan[field[1]] = Math.max(
+                    aggregatedopplan[field[1]],
+                    temp,
+                  );
                 }
               }
             } else if (field[3] === 'date') {
               dateKeys.add(field[1]);
-              temp = new moment(opplan[field[1]], [window.datetimeformat, moment.ISO_8601]);
+              temp = new moment(opplan[field[1]], [
+                window.datetimeformat,
+                moment.ISO_8601,
+              ]);
               if (temp._d !== 'Invalid Date') {
-                if (aggregatedopplan[field[1]] === null || temp.isAfter(aggregatedopplan[field[1]]))
+                if (
+                  aggregatedopplan[field[1]] === null ||
+                  temp.isAfter(aggregatedopplan[field[1]])
+                )
                   aggregatedopplan[field[1]] = temp;
               }
             }
           } else if (field[2] === 'min') {
-            if (['color', 'number'].indexOf(field[3]) !== -1 && opplan[field[1]] !== '') {
+            if (
+              ['color', 'number'].indexOf(field[3]) !== -1 &&
+              opplan[field[1]] !== ''
+            ) {
               temp = parseFloat(opplan[field[1]]);
               if (!isNaN(temp)) {
                 if (aggregatedopplan[field[1]] === null) {
                   aggregatedopplan[field[1]] = temp;
                 } else {
-                  aggregatedopplan[field[1]] = Math.min(aggregatedopplan[field[1]], temp);
+                  aggregatedopplan[field[1]] = Math.min(
+                    aggregatedopplan[field[1]],
+                    temp,
+                  );
                 }
               }
             } else if (field[3] === 'duration') {
@@ -716,17 +797,26 @@ export const useOperationplansStore = defineStore('operationplans', {
                 if (aggregatedopplan[field[1]] === null) {
                   aggregatedopplan[field[1]] = temp;
                 } else {
-                  aggregatedopplan[field[1]] = Math.min(aggregatedopplan[field[1]], temp);
+                  aggregatedopplan[field[1]] = Math.min(
+                    aggregatedopplan[field[1]],
+                    temp,
+                  );
                 }
               }
             } else if (field[3] === 'date') {
               dateKeys.add(field[1]);
-              const temp = new moment(opplan[field[1]], [window.datetimeformat, moment.ISO_8601]);
+              const temp = new moment(opplan[field[1]], [
+                window.datetimeformat,
+                moment.ISO_8601,
+              ]);
               if (temp._d !== 'Invalid Date') {
                 if (aggregatedopplan[field[1]] === null) {
                   aggregatedopplan[field[1]] = temp;
                 } else {
-                  aggregatedopplan[field[1]] = moment.min(aggregatedopplan[field[1]], temp);
+                  aggregatedopplan[field[1]] = moment.min(
+                    aggregatedopplan[field[1]],
+                    temp,
+                  );
                 }
               }
             }
@@ -736,10 +826,16 @@ export const useOperationplansStore = defineStore('operationplans', {
 
       aggregatedopplan.start =
         aggregatedopplan.startdate || aggregatedopplan.operationplan__startdate;
-      aggregatedopplan.end = aggregatedopplan.enddate || aggregatedopplan.operationplan__enddate;
+      aggregatedopplan.end =
+        aggregatedopplan.enddate || aggregatedopplan.operationplan__enddate;
       dateKeys.forEach((key) => {
-        if (aggregatedopplan[key] != null && typeof aggregatedopplan[key].format === 'function') {
-          aggregatedopplan[key] = aggregatedopplan[key].format('YYYY-MM-DD[T]HH:mm:ss');
+        if (
+          aggregatedopplan[key] != null &&
+          typeof aggregatedopplan[key].format === 'function'
+        ) {
+          aggregatedopplan[key] = aggregatedopplan[key].format(
+            'YYYY-MM-DD[T]HH:mm:ss',
+          );
         }
       });
 
@@ -751,7 +847,9 @@ export const useOperationplansStore = defineStore('operationplans', {
           if (!name) return;
           if (resourceMap.has(name)) {
             const existing = resourceMap.get(name);
-            (lp.alternates || []).forEach((alt) => existing.alternates.add(alt.name));
+            (lp.alternates || []).forEach((alt) =>
+              existing.alternates.add(alt.name),
+            );
           } else {
             const altSet = new Set();
             (lp.alternates || []).forEach((alt) => altSet.add(alt.name));
@@ -787,14 +885,19 @@ export const useOperationplansStore = defineStore('operationplans', {
 
     async fetchMultiSelectLoadplans(operationplans) {
       const refs = operationplans
-        .map((op) => (typeof op === 'string' ? op : op.reference || op.operationplan__reference))
+        .map((op) =>
+          typeof op === 'string'
+            ? op
+            : op.reference || op.operationplan__reference,
+        )
         .filter(Boolean);
 
       const missing = refs.filter((r) => !this.multiSelectLoadplans[r]);
       if (missing.length === 0) return;
 
       try {
-        const response = await operationplanService.getOperationplanDetailsBatch(missing);
+        const response =
+          await operationplanService.getOperationplanDetailsBatch(missing);
         const data = response.responseData?.value || response.data || [];
         data.forEach((op) => {
           if (op.loadplans) {
@@ -822,9 +925,11 @@ export const useOperationplansStore = defineStore('operationplans', {
         if (data[j][0] <= myLevel) break;
         else if (data[j][0] > myLevel + 1 || data[i][11] === 0) data[j][11] = 2;
         else if (j === data.length - 1 || data[j][0] >= data[j + 1][0]) {
-          if (data[j][12] != null && data[j][12] === data[j + 1][12]) data[j][11] = 1;
+          if (data[j][12] != null && data[j][12] === data[j + 1][12])
+            data[j][11] = 1;
           else data[j][11] = 3;
-        } else if (data[j][0] === myLevel + 1 && data[i][11] === 1) data[j][11] = 0;
+        } else if (data[j][0] === myLevel + 1 && data[i][11] === 1)
+          data[j][11] = 0;
         ++j;
       }
     },
@@ -852,11 +957,12 @@ export const useOperationplansStore = defineStore('operationplans', {
             if (newField === 'quantity' || newField === 'quantity_completed') {
               if (
                 ['ResourceDetail', 'InventoryDetail'].includes(
-                  appConfig.reportKey.split('.').pop()
+                  appConfig.reportKey.split('.').pop(),
                 ) ||
                 target.type === 'DO'
               ) {
-                newField = 'operationplan__' + newField.replace('operationplan__', '');
+                newField =
+                  'operationplan__' + newField.replace('operationplan__', '');
               }
             }
           }
@@ -868,18 +974,21 @@ export const useOperationplansStore = defineStore('operationplans', {
     },
 
     async setEditFormValues(field, value) {
-      if (!this._editComposable) this._editComposable = useOperationplanEdit(this);
+      if (!this._editComposable)
+        this._editComposable = useOperationplanEdit(this);
       return this._editComposable.setEditFormValues(field, value);
     },
 
     async shiftGroupDates(field, value) {
-      if (!this._editComposable) this._editComposable = useOperationplanEdit(this);
+      if (!this._editComposable)
+        this._editComposable = useOperationplanEdit(this);
       return this._editComposable.shiftGroupDates(field, value);
     },
 
     applyGridCellEdit: function ({ reference, field, value }) {
       const currentRef =
-        this.operationplan?.reference || this.operationplan?.operationplan__reference;
+        this.operationplan?.reference ||
+        this.operationplan?.operationplan__reference;
 
       if (currentRef && reference && String(currentRef) !== String(reference)) {
         return;
@@ -926,7 +1035,8 @@ export const useOperationplansStore = defineStore('operationplans', {
     },
 
     trackOperationplanChanges(reference, field, value) {
-      this.operationplanChanges[reference] = this.operationplanChanges[reference] || {};
+      this.operationplanChanges[reference] =
+        this.operationplanChanges[reference] || {};
 
       if (field === 'quantity' || field === 'operationplan__quantity') {
         const n = parseFloat(value);
@@ -938,10 +1048,15 @@ export const useOperationplansStore = defineStore('operationplans', {
         field === 'operationplan__startdate' ||
         field === 'start'
       ) {
-        this.operationplanChanges[reference]['operationplan__startdate'] = value;
+        this.operationplanChanges[reference]['operationplan__startdate'] =
+          value;
         this.operationplanChanges[reference]['start'] = value;
         this.operationplanChanges[reference]['startdate'] = value;
-      } else if (field === 'enddate' || field === 'operationplan__enddate' || field === 'end') {
+      } else if (
+        field === 'enddate' ||
+        field === 'operationplan__enddate' ||
+        field === 'end'
+      ) {
         this.operationplanChanges[reference]['operationplan__enddate'] = value;
         this.operationplanChanges[reference]['end'] = value;
         this.operationplanChanges[reference]['enddate'] = value;

@@ -48,7 +48,7 @@ const handleToggle = () => {
     document.getElementById('app').dispatchEvent(
       new CustomEvent('widget-toggle', {
         detail: { widget: props.widget[0], state: !isCollapsed.value },
-      })
+      }),
     );
   }
 };
@@ -61,7 +61,10 @@ const loadplans = computed(() => {
   if (multipleOpplans.value && store.selectedOperationplans.length > 0) {
     const resourceMap = new Map();
     store.selectedOperationplans.forEach((op) => {
-      const ref = typeof op === 'string' ? op : op.reference || op.operationplan__reference;
+      const ref =
+        typeof op === 'string'
+          ? op
+          : op.reference || op.operationplan__reference;
       const lp = multiSelectLoadplans.value?.[ref] || op.loadplans;
       if (lp) {
         lp.forEach((l) => {
@@ -71,7 +74,9 @@ const loadplans = computed(() => {
             const existing = resourceMap.get(name);
             existing.quantity += l.quantity || 0;
             existing.references.push(l.reference || ref);
-            (l.alternates || []).forEach((a) => existing.alternates.add(a.name));
+            (l.alternates || []).forEach((a) =>
+              existing.alternates.add(a.name),
+            );
           } else {
             resourceMap.set(name, {
               resource: l.resource,
@@ -104,7 +109,7 @@ watch(
       await store.fetchMultiSelectLoadplans(selectedOps);
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 // Get URL prefix
@@ -116,7 +121,9 @@ function selectAlternateResource(loadplan, newResource) {
   if (newResource === currentResource) return;
 
   // Find the first matching loadplan (in the case of duplicates)
-  const loadplanIndex = loadplans.value.findIndex((lp) => lp.resource.name === currentResource);
+  const loadplanIndex = loadplans.value.findIndex(
+    (lp) => lp.resource.name === currentResource,
+  );
   if (loadplanIndex === -1) return;
 
   const targetLoadplan = loadplans.value[loadplanIndex];
@@ -135,10 +142,19 @@ function selectAlternateResource(loadplan, newResource) {
   }
 
   // Handle different modes
-  if (props.mode && (props.mode.startsWith('calendar') || props.mode === 'kanban')) {
-    const ref = store.operationplan?.reference || store.operationplan?.operationplan__reference;
+  if (
+    props.mode &&
+    (props.mode.startsWith('calendar') || props.mode === 'kanban')
+  ) {
+    const ref =
+      store.operationplan?.reference ||
+      store.operationplan?.operationplan__reference;
     if (ref) {
-      const resources = loadplans.value.map((lp) => [lp.resource?.name, lp.quantity, ref]);
+      const resources = loadplans.value.map((lp) => [
+        lp.resource?.name,
+        lp.quantity,
+        ref,
+      ]);
       store.trackOperationplanChanges(ref, 'resource', resources);
       window.isDataSaved = false;
     }
@@ -165,7 +181,8 @@ function updateGrid(currentResource, newResource) {
   }
 
   let refCol = colModel?.find((i) => i.name === 'reference');
-  if (!refCol) refCol = colModel?.find((i) => i.name === 'operationplan__reference');
+  if (!refCol)
+    refCol = colModel?.find((i) => i.name === 'operationplan__reference');
 
   if (!targetCol || !refCol) return;
 
@@ -221,7 +238,11 @@ function markDirty() {
       <span class="fa fa-arrows align-middle w-auto widget-handle"></span>
     </div>
 
-    <div id="widget_resources" class="card-body collapse" :class="{ show: !isCollapsed }">
+    <div
+      id="widget_resources"
+      class="card-body collapse"
+      :class="{ show: !isCollapsed }"
+    >
       <table class="table table-sm table-hover table-borderless">
         <thead>
           <tr>
@@ -235,7 +256,9 @@ function markDirty() {
         </thead>
         <tbody>
           <tr v-if="!hasLoadplans">
-            <td :colspan="multipleOpplans ? 1 : 2">{{ ttt('no resources') }}</td>
+            <td :colspan="multipleOpplans ? 1 : 2">
+              {{ ttt('no resources') }}
+            </td>
           </tr>
 
           <tr v-for="(loadplan, index) in loadplans" :key="index">
@@ -265,16 +288,26 @@ function markDirty() {
                     <a
                       role="menuitem"
                       class="dropdown-item text-capitalize"
-                      @click.prevent="selectAlternateResource(loadplan, loadplan.resource?.name)"
+                      @click.prevent="
+                        selectAlternateResource(
+                          loadplan,
+                          loadplan.resource?.name,
+                        )
+                      "
                     >
                       {{ loadplan.resource?.name }}
                     </a>
                   </li>
-                  <li v-for="(alternate, altIndex) in loadplan.alternates" :key="altIndex">
+                  <li
+                    v-for="(alternate, altIndex) in loadplan.alternates"
+                    :key="altIndex"
+                  >
                     <a
                       role="menuitem"
                       class="dropdown-item text-capitalize"
-                      @click.prevent="selectAlternateResource(loadplan, alternate.name)"
+                      @click.prevent="
+                        selectAlternateResource(loadplan, alternate.name)
+                      "
                     >
                       {{ alternate.name }}
                     </a>

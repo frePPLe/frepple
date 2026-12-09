@@ -53,7 +53,10 @@ const sortedEditableMeasureList = computed(() => {
 
 // Initialize selectedMeasure when component mounts
 onMounted(() => {
-  if (sortedEditableMeasureList.value.length > 0 && !store.editForm.selectedMeasure?.label) {
+  if (
+    sortedEditableMeasureList.value.length > 0 &&
+    !store.editForm.selectedMeasure?.label
+  ) {
     store.editForm.selectedMeasure = sortedEditableMeasureList.value[0];
   }
   store.editForm.mode = 'set';
@@ -123,7 +126,9 @@ function changeEdit() {
 
   switch (store.editForm.mode) {
     case 'set':
-      result = isNumeric(store.editForm.setTo) && parseFloat(store.editForm.setTo) >= 0;
+      result =
+        isNumeric(store.editForm.setTo) &&
+        parseFloat(store.editForm.setTo) >= 0;
       break;
     case 'increase':
       result = isNumeric(store.editForm.increaseBy);
@@ -137,7 +142,9 @@ function changeEdit() {
   }
 
   // check validation errors
-  const hasValidationErrors = Object.values(validationErrors.value).some((error) => error !== '');
+  const hasValidationErrors = Object.values(validationErrors.value).some(
+    (error) => error !== '',
+  );
   activateApply.value = result && !hasValidationErrors;
   store.preselectedBucketIndexes.value = store.getBucketIndexesFromFormDates();
 }
@@ -180,12 +187,17 @@ function changeEdit() {
                     style="min-width: 200px"
                   >
                     {{
-                      store.editForm.selectedMeasure?.label || ttt('select measure')
+                      store.editForm.selectedMeasure?.label ||
+                      ttt('select measure')
                     }}&nbsp;&nbsp;<span class="caret"></span>
                   </button>
                   <ul class="dropdown-menu" aria-labelledby="editmeasure">
                     <li v-for="m in sortedEditableMeasureList" :key="m.label">
-                      <a class="dropdown-item" @click="setSelectedMeasure(m)" href="#">
+                      <a
+                        class="dropdown-item"
+                        @click="setSelectedMeasure(m)"
+                        href="#"
+                      >
                         <span class="ng-binding ng-scope">{{ m.label }}</span>
                       </a>
                     </li>
@@ -297,9 +309,13 @@ function changeEdit() {
                   <input
                     type="text"
                     class="form-control d-inline pristine untouched valid empty"
-                    :class="{ 'is-invalid': validationErrors.increaseByPercent }"
+                    :class="{
+                      'is-invalid': validationErrors.increaseByPercent,
+                    }"
                     :value="store.editForm.increaseByPercent"
-                    @input="setEditValue('increaseByPercent', $event.target.value)"
+                    @input="
+                      setEditValue('increaseByPercent', $event.target.value)
+                    "
                     @focus="setEditMode('increasePercent')"
                     style="width: 3rem"
                   />

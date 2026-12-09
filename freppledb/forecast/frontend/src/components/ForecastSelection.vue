@@ -62,7 +62,9 @@ const currentSequence = computed(() => {
   return store.currentSequence;
 });
 
-const favoriteNames = ref(Object.keys(store.preferences?.favorites ?? {}) || []);
+const favoriteNames = ref(
+  Object.keys(store.preferences?.favorites ?? {}) || [],
+);
 
 const currentHeight = computed(() => {
   if (store.dataRowHeight === null) {
@@ -197,7 +199,8 @@ onUnmounted(() => {
               aria-expanded="false"
             >
               {{ dictLabels[currentSequence[0]]
-              }}{{ currentSequence.length > 1 ? ',' : '' }}&nbsp;{{ dictLabels[currentSequence[1]]
+              }}{{ currentSequence.length > 1 ? ',' : '' }}&nbsp;{{
+                dictLabels[currentSequence[1]]
               }}{{ currentSequence.length > 2 ? ',' : '' }}&nbsp;{{
                 dictLabels[currentSequence[2]]
               }}&nbsp;&nbsp;<span class="caret"></span>
@@ -208,7 +211,9 @@ onUnmounted(() => {
                   class="dropdown-item text-capitalize"
                   href="#"
                   v-on:click="store.setCurrentSequence('ILC')"
-                  >{{ ttt(dict['I']) }},&nbsp;{{ ttt(dict['L']) }},&nbsp;{{ ttt(dict['C']) }}</a
+                  >{{ ttt(dict['I']) }},&nbsp;{{ ttt(dict['L']) }},&nbsp;{{
+                    ttt(dict['C'])
+                  }}</a
                 >
               </li>
               <li v-if="itemUnlocked">
@@ -216,7 +221,9 @@ onUnmounted(() => {
                   class="dropdown-item text-capitalize"
                   href="#"
                   v-on:click="store.setCurrentSequence('LIC')"
-                  >{{ ttt(dict['L']) }},&nbsp;{{ ttt(dict['I']) }},&nbsp;{{ ttt(dict['C']) }}</a
+                  >{{ ttt(dict['L']) }},&nbsp;{{ ttt(dict['I']) }},&nbsp;{{
+                    ttt(dict['C'])
+                  }}</a
                 >
               </li>
               <li v-if="itemUnlocked">
@@ -224,7 +231,9 @@ onUnmounted(() => {
                   class="dropdown-item text-capitalize"
                   href="#"
                   v-on:click="store.setCurrentSequence('CLI')"
-                  >{{ ttt(dict['C']) }},&nbsp;{{ ttt(dict['L']) }},&nbsp;{{ ttt(dict['I']) }}</a
+                  >{{ ttt(dict['C']) }},&nbsp;{{ ttt(dict['L']) }},&nbsp;{{
+                    ttt(dict['I'])
+                  }}</a
                 >
               </li>
               <li>
@@ -232,7 +241,9 @@ onUnmounted(() => {
                   class="dropdown-item text-capitalize"
                   href="#"
                   v-on:click="store.setCurrentSequence('ICL')"
-                  >{{ ttt(dict['I']) }},&nbsp;{{ ttt(dict['C']) }},&nbsp;{{ ttt(dict['L']) }}</a
+                  >{{ ttt(dict['I']) }},&nbsp;{{ ttt(dict['C']) }},&nbsp;{{
+                    ttt(dict['L'])
+                  }}</a
                 >
               </li>
               <li v-if="itemUnlocked">
@@ -240,7 +251,9 @@ onUnmounted(() => {
                   class="dropdown-item text-capitalize"
                   href="#"
                   v-on:click="store.setCurrentSequence('LCI')"
-                  >{{ ttt(dict['L']) }},&nbsp;{{ ttt(dict['C']) }},&nbsp;{{ ttt(dict['I']) }}</a
+                  >{{ ttt(dict['L']) }},&nbsp;{{ ttt(dict['C']) }},&nbsp;{{
+                    ttt(dict['I'])
+                  }}</a
                 >
               </li>
               <li v-if="itemUnlocked">
@@ -248,7 +261,9 @@ onUnmounted(() => {
                   class="dropdown-item text-capitalize"
                   href="#"
                   v-on:click="store.setCurrentSequence('CIL')"
-                  >{{ ttt(dict['C']) }},&nbsp;{{ ttt(dict['I']) }},&nbsp;{{ ttt(dict['L']) }}</a
+                  >{{ ttt(dict['C']) }},&nbsp;{{ ttt(dict['I']) }},&nbsp;{{
+                    ttt(dict['L'])
+                  }}</a
                 >
               </li>
               <li>
@@ -338,7 +353,9 @@ onUnmounted(() => {
               data-bs-toggle="dropdown"
               aria-expanded="false"
             >
-              {{ ttt(store.measures[currentMeasure].label) }}&nbsp;&nbsp;<span class="caret"></span>
+              {{ ttt(store.measures[currentMeasure].label) }}&nbsp;&nbsp;<span
+                class="caret"
+              ></span>
             </button>
             <ul class="dropdown-menu">
               <li v-for="m in sortedMeasureList" :key="m.name">
@@ -355,7 +372,10 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <div id="toolicons" class="col-auto ms-auto hor-align-right ver-align-middle">
+      <div
+        id="toolicons"
+        class="col-auto ms-auto hor-align-right ver-align-middle"
+      >
         <div>
           <button
             type="button"
@@ -385,7 +405,10 @@ onUnmounted(() => {
                 <a class="dropdown-item" @click="openFavorite(favname, $event)"
                   >{{ favname }}
                   <div style="float: right">
-                    <span class="fa fa-trash-o" @click="removeFavorite(favname, $event)"></span>
+                    <span
+                      class="fa fa-trash-o"
+                      @click="removeFavorite(favname, $event)"
+                    ></span>
                   </div>
                 </a>
               </li>
@@ -460,7 +483,12 @@ onUnmounted(() => {
         id="resize-handle"
         ref="resizeHandle"
         class="fa fa-bars handle col"
-        style="display: block; text-align: center; clear: both; touch-action: none"
+        style="
+          display: block;
+          text-align: center;
+          clear: both;
+          touch-action: none;
+        "
         @mousedown="startResize"
       ></div>
     </div>

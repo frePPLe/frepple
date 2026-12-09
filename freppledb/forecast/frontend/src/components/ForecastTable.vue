@@ -44,7 +44,8 @@ const outlierString = ttt('Demand outlier');
 const visibleBuckets = computed(() => {
   if (!forecastData.value) return [];
 
-  const currentBucketIndex = store.getBucketIndexFromName(store.currentBucketName) || 0;
+  const currentBucketIndex =
+    store.getBucketIndexFromName(store.currentBucketName) || 0;
   return forecastData.value.slice(currentBucketIndex);
 });
 
@@ -105,8 +106,14 @@ const getCellData = (bucket, row) => {
 
 const onCellFocus = (bucketName, row) => {
   const bucketIndex = store.getBucketIndexFromName(bucketName);
-  store.setEditFormValues('startDate', forecastData.value[bucketIndex].startdate.split(' ')[0]);
-  store.setEditFormValues('endDate', forecastData.value[bucketIndex].enddate.split(' ')[0]);
+  store.setEditFormValues(
+    'startDate',
+    forecastData.value[bucketIndex].startdate.split(' ')[0],
+  );
+  store.setEditFormValues(
+    'endDate',
+    forecastData.value[bucketIndex].enddate.split(' ')[0],
+  );
   store.setEditFormValues('selectedMeasure', measures[row]);
   store.setEditFormValues('mode', 'set');
   store.setEditFormValues('setTo', forecastData.value[bucketIndex][row]);
@@ -116,8 +123,14 @@ const onCellFocus = (bucketName, row) => {
 
 const getCellValue = (bucket, row) => {
   if (isDirtyCell(bucket.bucket, row))
-    return store.bucketChanges[store.getBucketIndexFromName(bucket.bucket)][row];
-  const cellData = getCellData(bucket, row, visibleBuckets.value.indexOf(bucket));
+    return store.bucketChanges[store.getBucketIndexFromName(bucket.bucket)][
+      row
+    ];
+  const cellData = getCellData(
+    bucket,
+    row,
+    visibleBuckets.value.indexOf(bucket),
+  );
   return cellData?.value ?? null;
 };
 
@@ -134,15 +147,19 @@ const formatCellValue = (value, measure) => {
 const isBacklogRow = (row) => row.includes('backlog');
 
 const isOutlierBucket = (bucket, row) => {
-  const cellData = getCellData(bucket, row, visibleBuckets.value.indexOf(bucket));
+  const cellData = getCellData(
+    bucket,
+    row,
+    visibleBuckets.value.indexOf(bucket),
+  );
   return cellData.outlier === 1;
 };
 
 const isEditCell = (bucketName, row) => {
   if (!store.editForm.selectedMeasure) return false;
   return (
-    preselectedIndexes.value.indexOf(store.getBucketIndexFromName(bucketName)) > -1 &&
-    row === store.editForm.selectedMeasure.name
+    preselectedIndexes.value.indexOf(store.getBucketIndexFromName(bucketName)) >
+      -1 && row === store.editForm.selectedMeasure.name
   );
 };
 
@@ -181,7 +198,9 @@ const getDrilldownUrl = (row, bucket) => {
 
   const item = encodeURIComponent(store.item.Name || 'All items');
   const location = encodeURIComponent(store.location.Name || 'All locations');
-  const customer = encodeURIComponent(store.customer.Name || 'Generic customer');
+  const customer = encodeURIComponent(
+    store.customer.Name || 'Generic customer',
+  );
 
   let startdate = bucket.startdate.split('-');
   let enddate = bucket.enddate.split('-');
@@ -227,17 +246,21 @@ watch(
           bucketIndex &&
           measure &&
           store.bucketChanges[
-            store.getBucketIndexFromName(visibleBuckets.value[bucketIndex].bucket)
+            store.getBucketIndexFromName(
+              visibleBuckets.value[bucketIndex].bucket,
+            )
           ]
         ) {
           input.value =
             store.bucketChanges[
-              store.getBucketIndexFromName(visibleBuckets.value[bucketIndex].bucket)
+              store.getBucketIndexFromName(
+                visibleBuckets.value[bucketIndex].bucket,
+              )
             ][measure] || input.value;
         }
       });
     });
-  }
+  },
 );
 
 const navigateToDrilldown = (event) => {
@@ -261,7 +284,12 @@ const navigateToDrilldown = (event) => {
             <table class="table-sm table-hover" id="forecasttabletags">
               <thead class="thead-default">
                 <tr>
-                  <th style="background-color: var(--bs-card-cap-bg); border-top-left-radius: 6px">
+                  <th
+                    style="
+                      background-color: var(--bs-card-cap-bg);
+                      border-top-left-radius: 6px;
+                    "
+                  >
                     &nbsp;
                   </th>
                 </tr>
@@ -274,7 +302,10 @@ const navigateToDrilldown = (event) => {
                   >
                     {{ measures[row].label || row }}
                   </td>
-                  <td v-else style="white-space: nowrap; text-transform: capitalize">
+                  <td
+                    v-else
+                    style="white-space: nowrap; text-transform: capitalize"
+                  >
                     {{ measures[row].label || row }}
                     <input style="width: 0" class="invisible" />
                   </td>
@@ -302,7 +333,9 @@ const navigateToDrilldown = (event) => {
                     :key="bucketIndex"
                     class="text-center text-nowrap"
                     style="background-color: var(--bs-card-cap-bg)"
-                    v-tooltip="`${formatDate(bucket.startdate)} - ${formatDate(bucket.enddate)}`"
+                    v-tooltip="
+                      `${formatDate(bucket.startdate)} - ${formatDate(bucket.enddate)}`
+                    "
                   >
                     {{ bucket.bucket }}
                   </th>
@@ -310,8 +343,13 @@ const navigateToDrilldown = (event) => {
               </thead>
               <tbody id="forecasttablebody">
                 <tr v-for="(row, rowIndex) in store.tableRows" :key="rowIndex">
-                  <td v-for="(bucket, bucketIndex) in visibleBuckets" :key="bucketIndex">
-                    <template v-if="getCellData(bucket, row, rowIndex) !== undefined">
+                  <td
+                    v-for="(bucket, bucketIndex) in visibleBuckets"
+                    :key="bucketIndex"
+                  >
+                    <template
+                      v-if="getCellData(bucket, row, rowIndex) !== undefined"
+                    >
                       <!-- Editable cell -->
                       <template v-if="measures[row].mode_future === 'edit'">
                         <input
@@ -334,13 +372,25 @@ const navigateToDrilldown = (event) => {
                       <template v-else>
                         <div class="text-center text-nowrap">
                           <span
-                            v-if="isBacklogRow(row) && getCellValue(bucket, row) > 0"
+                            v-if="
+                              isBacklogRow(row) && getCellValue(bucket, row) > 0
+                            "
                             class="red"
                           >
-                            {{ formatCellValue(getCellValue(bucket, row), measures[row]) }}
+                            {{
+                              formatCellValue(
+                                getCellValue(bucket, row),
+                                measures[row],
+                              )
+                            }}
                           </span>
                           <span v-else>
-                            {{ formatCellValue(getCellValue(bucket, row), measures[row]) }}
+                            {{
+                              formatCellValue(
+                                getCellValue(bucket, row),
+                                measures[row],
+                              )
+                            }}
                           </span>
 
                           <!-- Drilldown links -->

@@ -36,7 +36,11 @@ const __dirname = dirname(__filename);
 export default defineConfig({
   // The i18n runtime references process.env.NODE_ENV, which does not exist
   // in browsers. Define it away so a widget rebuild never throws at import.
-  define: { 'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'production') },
+  define: {
+    'process.env.NODE_ENV': JSON.stringify(
+      process.env.NODE_ENV || 'production',
+    ),
+  },
   server: {
     // Allow any host to enable proper integration with Django
     host: '0.0.0.0',
@@ -79,9 +83,15 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
       '@input': fileURLToPath(new URL('./src', import.meta.url)),
       vue: 'vue/dist/vue.esm-bundler.js',
-      '@spa': fileURLToPath(new URL('../../../common/frontend/src', import.meta.url)),
-      '@common': fileURLToPath(new URL('../../common/frontend/src/common', import.meta.url)),
-      '@translations': fileURLToPath(new URL('src/i18n/translations', import.meta.url)),
+      '@spa': fileURLToPath(
+        new URL('../../../common/frontend/src', import.meta.url),
+      ),
+      '@common': fileURLToPath(
+        new URL('../../common/frontend/src/common', import.meta.url),
+      ),
+      '@translations': fileURLToPath(
+        new URL('src/i18n/translations', import.meta.url),
+      ),
     },
   },
   base: '/static/', // This ensures assets are loaded from the correct path

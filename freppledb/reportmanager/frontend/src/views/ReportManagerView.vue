@@ -242,14 +242,15 @@ async function handleSchemaClick(event) {
     if (!body?.classList.contains('collapse')) return;
     event.preventDefault();
     const expanded = body.classList.contains('show');
-    window.bootstrap.Collapse.getOrCreateInstance(body, { toggle: false }).toggle();
+    window.bootstrap.Collapse.getOrCreateInstance(body, {
+      toggle: false,
+    }).toggle();
     const icon = header.querySelector('span.fa');
     if (icon) {
       icon.classList.toggle('fa-plus', expanded);
       icon.classList.toggle('fa-minus', !expanded);
     }
-  }
-  else {
+  } else {
     // Clicked on a field name
     const link = event.target.closest('a.schemafield');
     if (!link) return;

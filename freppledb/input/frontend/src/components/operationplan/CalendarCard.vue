@@ -26,7 +26,8 @@
     class="card"
     :class="{
       'calendar-event-inner':
-        (mode === 'calendarweek' || mode === 'calendarday') && calendarmode === 'duration',
+        (mode === 'calendarweek' || mode === 'calendarday') &&
+        calendarmode === 'duration',
       active: !!opplan.selected,
       dirty: !!opplan.dirty,
     }"
@@ -37,9 +38,11 @@
     <!-- Purchase order -->
     <div v-if="type === 'PO'">
       <p>
-        <span v-if="opplan.dirty && !opplan.selected" class="badge bg-danger float-end">{{
-          t('unsaved')
-        }}</span>
+        <span
+          v-if="opplan.dirty && !opplan.selected"
+          class="badge bg-danger float-end"
+          >{{ t('unsaved') }}</span
+        >
         <i v-if="isStart(opplan, dt)" class="fa fa-step-backward"></i>&nbsp;
         <i
           class="fa fa-shopping-cart"
@@ -47,9 +50,17 @@
           data-bs-html="true"
           :title="t('Purchase Order')"
         ></i
-        >&nbsp; <strong>{{ opplan.operationplan__reference || opplan.reference }}</strong
-        >&nbsp; <i v-if="isEnd(opplan, dt)" class="fa fa-step-forward"></i>&nbsp;
-        <i v-if="!showStatusButtons" :class="statusIconClass" aria-hidden="true"></i>
+        >&nbsp;
+        <strong>{{
+          opplan.operationplan__reference || opplan.reference
+        }}</strong
+        >&nbsp;
+        <i v-if="isEnd(opplan, dt)" class="fa fa-step-forward"></i>&nbsp;
+        <i
+          v-if="!showStatusButtons"
+          :class="statusIconClass"
+          aria-hidden="true"
+        ></i>
         <span v-if="showStatusButtons" class="btn-group" role="group">
           <template v-for="st in statuses" :key="st">
             <button
@@ -72,7 +83,13 @@
               data-bs-toggle="tooltip"
               data-bs-html="true"
               :title="t(st)"
-              @click.stop="setStatus('operationplan__status', opplan.operationplan__status, st)"
+              @click.stop="
+                setStatus(
+                  'operationplan__status',
+                  opplan.operationplan__status,
+                  st,
+                )
+              "
             >
               <i :class="statusButtonIcon(st)"></i>
             </button>
@@ -85,8 +102,14 @@
           ><i class="fa fa-caret-right"></i
         ></a>
       </p>
-      <p v-if="opplan.item__description || opplan.operationplan__item__description">
-        {{ opplan.item__description || opplan.operationplan__item__description }}&nbsp;
+      <p
+        v-if="
+          opplan.item__description || opplan.operationplan__item__description
+        "
+      >
+        {{
+          opplan.item__description || opplan.operationplan__item__description
+        }}&nbsp;
       </p>
       <p>
         {{ opplan.location }}&nbsp;
@@ -133,9 +156,11 @@
     <!-- Distribution order -->
     <div v-else-if="type === 'DO'">
       <p>
-        <span v-if="opplan.dirty && !opplan.selected" class="badge bg-danger float-end">{{
-          t('unsaved')
-        }}</span>
+        <span
+          v-if="opplan.dirty && !opplan.selected"
+          class="badge bg-danger float-end"
+          >{{ t('unsaved') }}</span
+        >
         <i v-if="isStart(opplan, dt)" class="fa fa-step-backward"></i>&nbsp;
         <i
           class="fa fa-truck"
@@ -143,9 +168,17 @@
           data-bs-html="true"
           :title="t('Distribution Order')"
         ></i
-        >&nbsp; <strong>{{ opplan.operationplan__reference || opplan.reference }}</strong
-        >&nbsp; <i v-if="isEnd(opplan, dt)" class="fa fa-step-forward"></i>&nbsp;
-        <i v-if="!showStatusButtons" :class="statusIconClass" aria-hidden="true"></i>
+        >&nbsp;
+        <strong>{{
+          opplan.operationplan__reference || opplan.reference
+        }}</strong
+        >&nbsp;
+        <i v-if="isEnd(opplan, dt)" class="fa fa-step-forward"></i>&nbsp;
+        <i
+          v-if="!showStatusButtons"
+          :class="statusIconClass"
+          aria-hidden="true"
+        ></i>
         <span v-if="showStatusButtons" class="btn-group" role="group">
           <template v-for="st in statuses" :key="st">
             <button
@@ -164,7 +197,13 @@
               class="btn btn-sm btn-primary"
               :class="{ active: opplan.operationplan__status === st }"
               :title="t(st)"
-              @click.stop="setStatus('operationplan__status', opplan.operationplan__status, st)"
+              @click.stop="
+                setStatus(
+                  'operationplan__status',
+                  opplan.operationplan__status,
+                  st,
+                )
+              "
             >
               <i :class="statusButtonIcon(st)"></i>
             </button>
@@ -177,12 +216,22 @@
           ><i class="fa fa-caret-right"></i
         ></a>
       </p>
-      <p v-if="opplan.item__description || opplan.operationplan__item__description">
-        {{ opplan.item__description || opplan.operationplan__item__description }}&nbsp;
+      <p
+        v-if="
+          opplan.item__description || opplan.operationplan__item__description
+        "
+      >
+        {{
+          opplan.item__description || opplan.operationplan__item__description
+        }}&nbsp;
       </p>
       <p>
         {{ opplan.operationplan__origin || opplan.origin }}&nbsp;
-        <a :href="link('location', opplan.operationplan__origin || opplan.origin)" @click.stop
+        <a
+          :href="
+            link('location', opplan.operationplan__origin || opplan.origin)
+          "
+          @click.stop
           ><i class="fa fa-caret-right"></i
         ></a>
       </p>
@@ -200,7 +249,7 @@
               opplan.destination ||
                 opplan.operationplan__destination ||
                 opplan.operationplan__location ||
-                opplan.location
+                opplan.location,
             )
           "
           @click.stop
@@ -240,9 +289,11 @@
     <!-- Manufacturing / work order -->
     <div v-else-if="type === 'MO' || type === 'WO'">
       <p>
-        <span v-if="opplan.dirty && !opplan.selected" class="badge bg-danger float-end">{{
-          t('unsaved')
-        }}</span>
+        <span
+          v-if="opplan.dirty && !opplan.selected"
+          class="badge bg-danger float-end"
+          >{{ t('unsaved') }}</span
+        >
         <i v-if="isStart(opplan, dt)" class="fa fa-step-backward"></i>&nbsp;
         <i
           class="fa fa-wrench"
@@ -250,9 +301,17 @@
           data-bs-html="true"
           :title="t('Manufacturing Order')"
         ></i
-        >&nbsp; <strong>{{ opplan.operationplan__reference || opplan.reference }}</strong
-        >&nbsp; <i v-if="isEnd(opplan, dt)" class="fa fa-step-forward"></i>&nbsp;
-        <i v-if="!showStatusButtons" :class="statusIconClass" aria-hidden="true"></i>
+        >&nbsp;
+        <strong>{{
+          opplan.operationplan__reference || opplan.reference
+        }}</strong
+        >&nbsp;
+        <i v-if="isEnd(opplan, dt)" class="fa fa-step-forward"></i>&nbsp;
+        <i
+          v-if="!showStatusButtons"
+          :class="statusIconClass"
+          aria-hidden="true"
+        ></i>
         <span v-if="showStatusButtons" class="btn-group" role="group">
           <template v-for="st in statuses" :key="st">
             <button
@@ -271,7 +330,13 @@
               class="btn btn-sm btn-primary"
               :class="{ active: opplan.operationplan__status === st }"
               :title="t(st)"
-              @click.stop="setStatus('operationplan__status', opplan.operationplan__status, st)"
+              @click.stop="
+                setStatus(
+                  'operationplan__status',
+                  opplan.operationplan__status,
+                  st,
+                )
+              "
             >
               <i :class="statusButtonIcon(st)"></i>
             </button>
@@ -280,16 +345,28 @@
       </p>
       <p v-if="opplan.item__name || opplan.operationplan__item__name">
         {{ opplan.item__name || opplan.operationplan__item__name }}&nbsp;
-        <a :href="link('item', opplan.item__name || opplan.operationplan__item__name)" @click.stop
+        <a
+          :href="
+            link('item', opplan.item__name || opplan.operationplan__item__name)
+          "
+          @click.stop
           ><i class="fa fa-caret-right"></i
         ></a>
       </p>
-      <p v-if="opplan.item__description || opplan.operationplan__item__description">
-        {{ opplan.item__description || opplan.operationplan__item__description }}&nbsp;
+      <p
+        v-if="
+          opplan.item__description || opplan.operationplan__item__description
+        "
+      >
+        {{
+          opplan.item__description || opplan.operationplan__item__description
+        }}&nbsp;
       </p>
       <p>
         {{
-          opplan.operationplan__name || opplan.operationplan__operation__name || opplan.operation
+          opplan.operationplan__name ||
+          opplan.operationplan__operation__name ||
+          opplan.operation
         }}&nbsp;
         <a
           :href="
@@ -297,15 +374,23 @@
               'operation',
               opplan.operationplan__name ||
                 opplan.operationplan__operation__name ||
-                opplan.operation
+                opplan.operation,
             )
           "
           @click.stop
           ><i class="fa fa-caret-right"></i
         ></a>
       </p>
-      <p v-if="opplan.operation__description || opplan.operationplan__operation__description">
-        {{ opplan.operation__description || opplan.operationplan__operation__description }}&nbsp;
+      <p
+        v-if="
+          opplan.operation__description ||
+          opplan.operationplan__operation__description
+        "
+      >
+        {{
+          opplan.operation__description ||
+          opplan.operationplan__operation__description
+        }}&nbsp;
       </p>
       <card-field
         field="quantity"
@@ -347,19 +432,37 @@
     <!-- Stock -->
     <div v-else-if="type === 'STCK'" data-no-drag>
       <p>
-        <i class="fa fa-box" data-bs-toggle="tooltip" data-bs-html="true" :title="t('Stock')"></i
+        <i
+          class="fa fa-box"
+          data-bs-toggle="tooltip"
+          data-bs-html="true"
+          :title="t('Stock')"
+        ></i
         >&nbsp; <strong>{{ opplan.item__name }} @ {{ opplan.location }}</strong
         >&nbsp;
         <a
-          :href="link('buffer', (opplan.item__name || opplan.item) + ' @ ' + opplan.location)"
+          :href="
+            link(
+              'buffer',
+              (opplan.item__name || opplan.item) + ' @ ' + opplan.location,
+            )
+          "
           @click.stop
           ><i class="fa fa-caret-right"></i
         ></a>
       </p>
-      <p v-if="opplan.item__description || opplan.operationplan__item__description">
-        {{ opplan.item__description || opplan.operationplan__item__description }}&nbsp;
+      <p
+        v-if="
+          opplan.item__description || opplan.operationplan__item__description
+        "
+      >
+        {{
+          opplan.item__description || opplan.operationplan__item__description
+        }}&nbsp;
       </p>
-      <p>{{ formatNumber(opplan.operationplan__quantity || opplan.quantity) }}</p>
+      <p>
+        {{ formatNumber(opplan.operationplan__quantity || opplan.quantity) }}
+      </p>
     </div>
 
     <!-- Delivery -->
@@ -372,14 +475,24 @@
           :title="t('Delivery')"
         ></i
         >&nbsp;
-        <strong>{{ opplan.demands && opplan.demands[0] ? opplan.demands[0][1] : '' }}</strong>
+        <strong>{{
+          opplan.demands && opplan.demands[0] ? opplan.demands[0][1] : ''
+        }}</strong>
       </p>
       <p v-if="opplan.item__name">
         {{ opplan.item }}&nbsp;
-        <a :href="link('item', opplan.item__name)" @click.stop><i class="fa fa-caret-right"></i></a>
+        <a :href="link('item', opplan.item__name)" @click.stop
+          ><i class="fa fa-caret-right"></i
+        ></a>
       </p>
-      <p v-if="opplan.item__description || opplan.operationplan__item__description">
-        {{ opplan.item__description || opplan.operationplan__item__description }}&nbsp;
+      <p
+        v-if="
+          opplan.item__description || opplan.operationplan__item__description
+        "
+      >
+        {{
+          opplan.item__description || opplan.operationplan__item__description
+        }}&nbsp;
       </p>
       <p>
         {{ opplan.location }}&nbsp;
@@ -388,7 +501,9 @@
         ></a>
       </p>
       <p>{{ formatDate(opplan.operationplan__enddate || opplan.enddate) }}</p>
-      <p>{{ formatNumber(opplan.operationplan__quantity || opplan.quantity) }}</p>
+      <p>
+        {{ formatNumber(opplan.operationplan__quantity || opplan.quantity) }}
+      </p>
     </div>
   </div>
 </template>
@@ -415,11 +530,15 @@ const props = defineProps({
 
 const statuses = ['proposed', 'approved', 'confirmed', 'completed', 'closed'];
 
-const type = computed(() => props.opplan.type || props.opplan.operationplan__type);
-const hasOperationplanStatus = computed(() =>
-  Object.prototype.hasOwnProperty.call(props.opplan, 'operationplan__status')
+const type = computed(
+  () => props.opplan.type || props.opplan.operationplan__type,
 );
-const showStatusButtons = computed(() => props.editable && !!props.opplan.selected);
+const hasOperationplanStatus = computed(() =>
+  Object.prototype.hasOwnProperty.call(props.opplan, 'operationplan__status'),
+);
+const showStatusButtons = computed(
+  () => props.editable && !!props.opplan.selected,
+);
 
 function t(s) {
   return translate(s);
@@ -449,11 +568,14 @@ function statusButtonIcon(s) {
 }
 
 const statusIconClass = computed(() =>
-  statusButtonIcon(props.opplan.status || props.opplan.operationplan__status)
+  statusButtonIcon(props.opplan.status || props.opplan.operationplan__status),
 );
 
 function adminEscape(v) {
-  if (typeof window !== 'undefined' && typeof window.admin_escape === 'function') {
+  if (
+    typeof window !== 'undefined' &&
+    typeof window.admin_escape === 'function'
+  ) {
     return window.admin_escape(v);
   }
   return encodeURIComponent(v == null ? '' : v);

@@ -117,7 +117,8 @@ function monthRange(currentDate) {
   const month = currentDate.getMonth();
   const firstDayOfMonth = new Date(year, month, 1);
   const difference = 1 - firstDayOfMonth.getDay();
-  const numDisplayedFromPreviousMonth = difference > 0 ? 7 - difference : -difference;
+  const numDisplayedFromPreviousMonth =
+    difference > 0 ? 7 - difference : -difference;
   const startDate = new Date(firstDayOfMonth);
   if (numDisplayedFromPreviousMonth > 0) {
     startDate.setDate(-numDisplayedFromPreviousMonth + 1);
@@ -143,7 +144,10 @@ function dayRange(currentDate) {
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
   const date = currentDate.getDate();
-  return { start: new Date(year, month, date), end: new Date(year, month, date + 1) };
+  return {
+    start: new Date(year, month, date),
+    end: new Date(year, month, date + 1),
+  };
 }
 
 export function getRange(mode, currentDate) {
@@ -171,12 +175,12 @@ export function isoWeekNumberMonth(date) {
   const firstThurs = new Date(
     date.getFullYear(),
     0,
-    (dayOfWeekOnFirst <= 4 ? 5 : 12) - dayOfWeekOnFirst
+    (dayOfWeekOnFirst <= 4 ? 5 : 12) - dayOfWeekOnFirst,
   );
   const thisThurs = new Date(
     date.getFullYear(),
     date.getMonth(),
-    date.getDate() + (4 - date.getDay())
+    date.getDate() + (4 - date.getDay()),
   );
   const diff = thisThurs - firstThurs;
   return 1 + Math.round(diff / 6.048e8);
@@ -244,13 +248,16 @@ export function formatDateTime(value) {
   const m = momentLib();
   if (!m) return new Date(value).toLocaleString();
   const mm = m(value);
-  return mm.year() > 1971 ? mm.format(window.datetimeformat || 'YYYY-MM-DD HH:mm:ss') : '';
+  return mm.year() > 1971
+    ? mm.format(window.datetimeformat || 'YYYY-MM-DD HH:mm:ss')
+    : '';
 }
 
 export function formatNumber(value, maxdecimals = 6) {
   if (value === undefined || value === null || value === '') return '';
   const g = typeof window !== 'undefined' ? window.grid : undefined;
-  if (g && typeof g.formatNumber === 'function') return g.formatNumber(value, maxdecimals);
+  if (g && typeof g.formatNumber === 'function')
+    return g.formatNumber(value, maxdecimals);
   const n = Number(value);
   return Number.isNaN(n) ? String(value) : String(n);
 }
@@ -360,23 +367,35 @@ export function displayEvent(opplan, dt, calendarmode, range = null) {
     }
     case 'start_end': {
       const end = adjustedEnd();
-      return (s ? sameDay(new Date(s), day) : false) || (end ? sameDay(end, day) : false);
+      return (
+        (s ? sameDay(new Date(s), day) : false) ||
+        (end ? sameDay(end, day) : false)
+      );
     }
     case 'duration': {
       // only insert the opplan into day cells it actually
       // spans; reproduce that here so it is not repeated on every day.
       const rangeStart = range && range.start ? new Date(range.start) : null;
-      const effectiveStart = s ? new Date(s) : rangeStart ? new Date(rangeStart) : null;
+      const effectiveStart = s
+        ? new Date(s)
+        : rangeStart
+          ? new Date(rangeStart)
+          : null;
       if (!effectiveStart) return false;
       const clampedStart =
-        rangeStart && effectiveStart < rangeStart ? new Date(rangeStart) : effectiveStart;
+        rangeStart && effectiveStart < rangeStart
+          ? new Date(rangeStart)
+          : effectiveStart;
       const end = e ? new Date(e) : new Date(effectiveStart);
       let adjusted = end;
       if (end > effectiveStart) adjusted = new Date(end.getTime() - 1);
       const startDay = startOfDay(clampedStart);
       const endDay = startOfDay(adjusted);
       const dayStart = startOfDay(new Date(day));
-      return dayStart.getTime() >= startDay.getTime() && dayStart.getTime() <= endDay.getTime();
+      return (
+        dayStart.getTime() >= startDay.getTime() &&
+        dayStart.getTime() <= endDay.getTime()
+      );
     }
     default:
       return true;

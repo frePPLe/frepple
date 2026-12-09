@@ -21,11 +21,11 @@
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
  */
 
-import { defineConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
-import { resolve, dirname } from 'path'
-import { fileURLToPath } from 'node:url'
-const __dirname = dirname(fileURLToPath(import.meta.url))
+import { defineConfig } from 'vite';
+import vue from '@vitejs/plugin-vue';
+import { resolve, dirname } from 'path';
+import { fileURLToPath } from 'node:url';
+const __dirname = dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   base: '/static/output/spa/',
   build: {
@@ -38,19 +38,26 @@ export default defineConfig({
     },
     rollupOptions: {
       external: ['vue', 'vue-router', 'pinia', '@spa'],
-      output: { entryFileNames: 'main.js', chunkFileNames: '[name].js',
+      output: {
+        entryFileNames: 'main.js',
+        chunkFileNames: '[name].js',
         // Stable per-app stylesheet name: the shell injects
         // <static>/<app>/spa/style.css next to each loaded main.js.
-        assetFileNames: 'style.css' },
+        assetFileNames: 'style.css',
+      },
     },
   },
   plugins: [vue()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
-      '@spa': fileURLToPath(new URL('../../common/frontend/src', import.meta.url)),
-      '@common': fileURLToPath(new URL('../../common/frontend/src/common', import.meta.url)),
+      '@spa': fileURLToPath(
+        new URL('../../common/frontend/src', import.meta.url),
+      ),
+      '@common': fileURLToPath(
+        new URL('../../common/frontend/src/common', import.meta.url),
+      ),
       '@output': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-})
+});

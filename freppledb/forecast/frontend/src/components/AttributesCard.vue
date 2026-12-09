@@ -38,7 +38,12 @@ const props = defineProps({
     default: null,
   },
 });
-const modelName = props.panelid === 'I' ? 'item' : props.panelid === 'L' ? 'location' : 'customer';
+const modelName =
+  props.panelid === 'I'
+    ? 'item'
+    : props.panelid === 'L'
+      ? 'location'
+      : 'customer';
 </script>
 
 <template>
@@ -59,8 +64,15 @@ const modelName = props.panelid === 'I' ? 'item' : props.panelid === 'L' ? 'loca
               >
                 {{ key }}:
               </td>
-              <td v-if="key === 'Name' && (locale === 'en' || locale === 'de')">{{ value }}</td>
-              <td v-if="key !== 'Name'" style="width: 100px; white-space: nowrap">{{ key }}:</td>
+              <td v-if="key === 'Name' && (locale === 'en' || locale === 'de')">
+                {{ value }}
+              </td>
+              <td
+                v-if="key !== 'Name'"
+                style="width: 100px; white-space: nowrap"
+              >
+                {{ key }}:
+              </td>
               <td v-if="key !== 'Name'">{{ value }}</td>
             </tr>
           </tbody>

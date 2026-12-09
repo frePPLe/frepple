@@ -40,10 +40,14 @@ export function favoriteNames() {
 }
 
 export function setFavorite(name, config) {
-  document.dispatchEvent(new CustomEvent('favorites:set', { detail: { name, config } }));
+  document.dispatchEvent(
+    new CustomEvent('favorites:set', { detail: { name, config } }),
+  );
 }
 
 /* Delete a favorite. */
 export function removeFavorite(name) {
-  document.dispatchEvent(new CustomEvent('favorites:remove', { detail: { name } }));
+  document.dispatchEvent(
+    new CustomEvent('favorites:remove', { detail: { name } }),
+  );
 }

@@ -62,7 +62,8 @@ export function recordChange(reference, field, value, opts = {}) {
   if (!reference || !field) return;
   const stored = value instanceof Date ? formatEngineDate(value) : value;
   const existing = boardState.dirty[reference] || { id: reference };
-  if (opts.hasOperationplanReference) existing.operationplan__reference = reference;
+  if (opts.hasOperationplanReference)
+    existing.operationplan__reference = reference;
   existing[field] = stored;
   boardState.dirty[reference] = existing;
 }
@@ -91,7 +92,8 @@ export function normalizeRow(x) {
   }
   const pick = (...names) => {
     for (const n of names) {
-      if (row[n] !== undefined && row[n] !== null && row[n] !== '') return row[n];
+      if (row[n] !== undefined && row[n] !== null && row[n] !== '')
+        return row[n];
     }
     return undefined;
   };

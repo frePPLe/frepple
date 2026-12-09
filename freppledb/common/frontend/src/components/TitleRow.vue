@@ -23,7 +23,8 @@
 <template>
   <div class="row mt-3">
     <div class="col">
-      <h1>{{ capfirst(title) }}
+      <h1>
+        {{ capfirst(title) }}
         {{ post_title ? ': ' + capfirst(post_title) : '' }}
         <small>
           <slot name="filter"></slot>
@@ -53,7 +54,7 @@ import { capfirst, t } from '../i18n.js';
 
 defineProps({
   title: { type: String, required: true },
-  post_title: {type: String, default: ''},
+  post_title: { type: String, default: '' },
   helpUrl: { type: String, default: '' },
 });
 </script>

@@ -230,9 +230,9 @@ function createGraphTooltipHelper(d3Instance) {
   if (!d3Instance) {
     console.warn('Graph tooltip helper created without d3 instance');
     return {
-      showTooltip: () => { },
-      hideTooltip: () => { },
-      moveTooltip: () => { },
+      showTooltip: () => {},
+      hideTooltip: () => {},
+      moveTooltip: () => {},
     };
   }
 

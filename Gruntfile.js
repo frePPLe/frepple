@@ -60,25 +60,24 @@ function themeconfig(themefolder, themename) {
       implementation: sass,
       includePaths: [
         themefolder + '/static/css/' + themename, // frePPLe theme folder
-        'freppledb/common/static/css'//, // frePPLe folder
+        'freppledb/common/static/css', //, // frePPLe folder
       ],
       outputStyle: 'compressed',
       functions: {
-        'theme-name()': () => new sass.SassString(themename)
-      }
+        'theme-name()': () => new sass.SassString(themename),
+      },
     },
-    files: {}
-  }
+    files: {},
+  };
   cfg.files[themefolder + '/static/css/' + themename + '/bootstrap.min.css'] = [
     'freppledb/common/static/css/frepple.scss', // Generic frePPLe styles
-    themefolder + '/static/css/' + themename + '/frepple.scss' // Theme specific styles
-  ]
+    themefolder + '/static/css/' + themename + '/frepple.scss', // Theme specific styles
+  ];
   return cfg;
 }
 
 // Grunt configuration
 module.exports = function (grunt) {
-
   // The DEBUG_JS setting tells us if the javascript files must be minified.
   const debugjs = readDebugJs(grunt);
   grunt.log.writeln('DEBUG_JS: ' + debugjs);
@@ -100,8 +99,8 @@ module.exports = function (grunt) {
     },
     // When any .scss file changes we automatically run the "sass"-task.
     watch: {
-      files: ["**/*.scss"],
-      tasks: ["sass"]
+      files: ['**/*.scss'],
+      tasks: ['sass'],
     },
 
     // Extract translations
@@ -117,7 +116,7 @@ module.exports = function (grunt) {
         src: [
           'freppledb/input/static/operationplandetail/src/favoriteDetails.js',
         ],
-        dest: 'freppledb/input/static/js/frepple-favoritedetails.js'
+        dest: 'freppledb/input/static/js/frepple-favoritedetails.js',
       },
     },
 
@@ -125,7 +124,8 @@ module.exports = function (grunt) {
     uglify: {
       options: {
         sourceMap: true,
-        banner: '/* frePPLe <%= pkg.version %>\n' +
+        banner:
+          '/* frePPLe <%= pkg.version %>\n' +
           'Copyright (C) 2010-2019 by frePPLe bv\n\n' +
           'Permission is hereby granted, free of charge, to any person obtaining\n' +
           'a copy of this software and associated documentation files(the\n' +
@@ -145,24 +145,24 @@ module.exports = function (grunt) {
           'LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\n' +
           'OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\n' +
           'WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n' +
-          '*/\n'
+          '*/\n',
       },
       js: {
         src: ['freppledb/common/static/js/frepple.js'],
-        dest: 'freppledb/common/static/js/frepple.min.js'
+        dest: 'freppledb/common/static/js/frepple.min.js',
       },
       favoriteDetails: {
         src: ['freppledb/input/static/js/frepple-favoritedetails.js'],
-        dest: 'freppledb/input/static/js/frepple-favoritedetails.min.js'
+        dest: 'freppledb/input/static/js/frepple-favoritedetails.min.js',
       },
       preferenceService: {
         src: ['freppledb/common/static/common/src/preferencesService.js'],
-        dest: 'freppledb/common/static/common/src/preferencesService.min.js'
+        dest: 'freppledb/common/static/common/src/preferencesService.min.js',
       },
       favoritesService: {
         src: ['freppledb/common/static/common/src/favoritesService.js'],
-        dest: 'freppledb/common/static/common/src/favoritesService.min.js'
-      }
+        dest: 'freppledb/common/static/common/src/favoritesService.min.js',
+      },
     },
 
     // Clean intermediate files
@@ -180,11 +180,9 @@ module.exports = function (grunt) {
     // In debug mode we build the unminified vue bundles.
     shell: {
       viteBuild: {
-        command: debugjs
-          ? 'pnpm -r run build:debug'
-          : 'pnpm -r run build',
+        command: debugjs ? 'pnpm -r run build:debug' : 'pnpm -r run build',
       },
-    }
+    },
   });
 
   // Load tasks
@@ -202,5 +200,4 @@ module.exports = function (grunt) {
   const jsTasks = debugjs ? [] : ['concat', 'uglify'];
   grunt.registerTask('minify', [...jsTasks, 'clean']);
   grunt.registerTask('default', ['sass', ...jsTasks, 'shell', 'clean']);
-
 };

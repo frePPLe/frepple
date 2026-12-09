@@ -36,7 +36,7 @@ const store = useForecastsStore();
 const detaildata = computed(() => store.forecastAttributes);
 
 let isDirty = computed(
-  () => detaildata.value.oldForecastmethod !== detaildata.value.forecastmethod
+  () => detaildata.value.oldForecastmethod !== detaildata.value.forecastmethod,
 );
 </script>
 
@@ -55,14 +55,17 @@ let isDirty = computed(
               <span>{{ ttt('Forecast method') }}</span>
             </td>
             <td>
-              <div v-if="detaildata.forecastmethod" class="dropdown d-inline w-auto">
+              <div
+                v-if="detaildata.forecastmethod"
+                class="dropdown d-inline w-auto"
+              >
                 <!--          Vue dynamic class does not play well with bootstrap dropdown (could be a version specific issue?) so I used a dynamic style instead-->
                 <!--          A dropdown toggle cannot carry a Bootstrap tooltip itself, so the tooltip lives on this wrapper span -->
                 <span
                   class="d-inline-block"
                   v-tooltip="
                     ttt(
-                      'Select forecast method, only possible at single item/location/customer level'
+                      'Select forecast method, only possible at single item/location/customer level',
                     )
                   "
                 >
@@ -83,7 +86,9 @@ let isDirty = computed(
                     {{ ttt(detaildata.forecastmethod) }}&nbsp;&nbsp;
                   </button>
                   <ul
-                    :class="detaildata.forecastmethod === 'aggregate' ? 'd-none' : ''"
+                    :class="
+                      detaildata.forecastmethod === 'aggregate' ? 'd-none' : ''
+                    "
                     class="dropdown-menu"
                     aria-labelledby="forecastmethodbutton"
                   >
@@ -169,7 +174,9 @@ let isDirty = computed(
             <td translate="" style="white-space: nowrap">
               <span>{{ ttt('Estimated forecast error') }}</span>
             </td>
-            <td class="ng-binding">{{ ttt(detaildata.forecast_out_smape) }}&nbsp;%</td>
+            <td class="ng-binding">
+              {{ ttt(detaildata.forecast_out_smape) }}&nbsp;%
+            </td>
           </tr>
         </tbody>
       </table>

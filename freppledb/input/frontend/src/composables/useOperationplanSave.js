@@ -50,7 +50,8 @@ export function useOperationplanSave(store) {
       if (c.enddate) c.enddate = dateToISO(c.enddate);
       if (c.operationplan__startdate)
         c.operationplan__startdate = dateToISO(c.operationplan__startdate);
-      if (c.operationplan__enddate) c.operationplan__enddate = dateToISO(c.operationplan__enddate);
+      if (c.operationplan__enddate)
+        c.operationplan__enddate = dateToISO(c.operationplan__enddate);
       return c;
     });
   }
@@ -64,7 +65,10 @@ export function useOperationplanSave(store) {
       await operationplanService.postToEngine({
         resolveConstraints: resolveConstraints === 1,
         propagateFwd: !changes.some(
-          (change) => 'end' in change || 'enddate' in change || 'operationplan__enddate' in change
+          (change) =>
+            'end' in change ||
+            'enddate' in change ||
+            'operationplan__enddate' in change,
         ),
         operationplans: formatChanges(changes),
       });
@@ -75,13 +79,16 @@ export function useOperationplanSave(store) {
     window.operationplanChanges = {};
     const rootEl = document.getElementById('app');
     const savedRef =
-      store.operationplan?.reference || store.operationplan?.operationplan__reference;
+      store.operationplan?.reference ||
+      store.operationplan?.operationplan__reference;
 
     // For multi-select mode, the panel re-aggregation happens via the
     // 'opplan-form-changed' -> planningStore.refreshData() -> 'reaggregateSelection'
 
     if (rootEl && savedRef) {
-      rootEl.dispatchEvent(new CustomEvent('saved', { detail: { reference: savedRef } }));
+      rootEl.dispatchEvent(
+        new CustomEvent('saved', { detail: { reference: savedRef } }),
+      );
     }
     return true;
   }

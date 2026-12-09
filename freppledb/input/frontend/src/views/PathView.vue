@@ -30,7 +30,11 @@
         ref="graphHost"
         data-d3-path
         id="svggraph"
-        :style="{ clear: 'both', height: graphHeight + 'px', overflow: 'hidden' }"
+        :style="{
+          clear: 'both',
+          height: graphHeight + 'px',
+          overflow: 'hidden',
+        }"
       ></div>
       <div style="text-align: center">
         <span

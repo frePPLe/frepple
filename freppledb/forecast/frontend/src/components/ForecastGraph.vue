@@ -105,7 +105,9 @@ const getFirstBucket = () => {
   // Get the date right in the middle between start and end date and remove 365*nyearsago milliseconds
   const middledate = new Date(
     -365 * 24 * 3600 * 1000 * nyearsago +
-      Math.round(startdate.getTime() + (enddate.getTime() - startdate.getTime()) / 2.0)
+      Math.round(
+        startdate.getTime() + (enddate.getTime() - startdate.getTime()) / 2.0,
+      ),
   );
 
   for (const item of graphData.value) {
@@ -140,7 +142,8 @@ const moveTooltip = () => {
 
 // Main render function
 const render = () => {
-  if (!graphData.value || !graphContainer.value || graphData.value.length === 0) return;
+  if (!graphData.value || !graphContainer.value || graphData.value.length === 0)
+    return;
 
   const margin = {
     top: 0,
@@ -320,12 +323,18 @@ const render = () => {
     .attr('d', line(filteredGraphData));
 
   // Display Y-Axis
-  const yAxis = d3.svg.axis().scale(y).orient('left').tickFormat(d3.format('s'));
+  const yAxis = d3.svg
+    .axis()
+    .scale(y)
+    .orient('left')
+    .tickFormat(d3.format('s'));
 
   svg.append('g').attr('class', 'y axis').call(yAxis);
 
   // Display X-axis for a single forecast
-  const nth = Math.ceil((filteredGraphData.length / width) * bucketnamelength * 10);
+  const nth = Math.ceil(
+    (filteredGraphData.length / width) * bucketnamelength * 10,
+  );
   const myticks = [];
 
   filteredGraphData.forEach((item, i) => {
@@ -336,7 +345,11 @@ const render = () => {
 
   const xAxis = d3.svg.axis().scale(x).tickValues(myticks).orient('bottom');
 
-  svg.append('g').attr('class', 'x axis').attr('transform', `translate(0,${height})`).call(xAxis);
+  svg
+    .append('g')
+    .attr('class', 'x axis')
+    .attr('transform', `translate(0,${height})`)
+    .call(xAxis);
 
   // Display legend
   const legend = svg.append('g');
@@ -378,7 +391,7 @@ watch(
       render();
     });
   },
-  { deep: true }
+  { deep: true },
 );
 
 // Watch for window resize

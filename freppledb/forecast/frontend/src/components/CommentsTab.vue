@@ -24,7 +24,11 @@
 <script setup lang="js">
 import { useI18n } from 'vue-i18n';
 import { useForecastsStore } from '@/stores/forecastsStore';
-import { debouncedInputHandler, dateFormat, timeFormat } from '@common/utils.js';
+import {
+  debouncedInputHandler,
+  dateFormat,
+  timeFormat,
+} from '@common/utils.js';
 
 const { t: ttt } = useI18n({
   useScope: 'global', // This is crucial for reactivity
@@ -50,7 +54,9 @@ const translateCommentHeaderString = (commentString) => {
   const commentParts = commentString.split(' ');
 
   commentParts[0] =
-    (commentParts[0] === 'itemlocation' ? ttt('item-location') : ttt(commentParts[0])) + ':';
+    (commentParts[0] === 'itemlocation'
+      ? ttt('item-location')
+      : ttt(commentParts[0])) + ':';
   return commentParts.join(' ');
 };
 </script>
@@ -77,7 +83,9 @@ const translateCommentHeaderString = (commentString) => {
             :value="ttt('new item-location comment')"
             v-on:click="setCommentType('itemlocation')"
             aria-disabled="false"
-            :class="store.commentType === 'itemlocation' ? 'active' : 'inactive'"
+            :class="
+              store.commentType === 'itemlocation' ? 'active' : 'inactive'
+            "
             class="btn btn-primary text-capitalize me-1"
           />
           <input
@@ -115,13 +123,20 @@ const translateCommentHeaderString = (commentString) => {
           ><br />
 
           <div v-if="getComments().length > 0">
-            <div :id="'pastcomments' + index" v-for="(record, index) in getComments()" :key="index">
+            <div
+              :id="'pastcomments' + index"
+              v-for="(record, index) in getComments()"
+              :key="index"
+            >
               <hr />
               <h3 class="text-capitalize">
-                {{ record.user }}&nbsp;-&nbsp;{{ translateCommentHeaderString(record.type) }}
+                {{ record.user }}&nbsp;-&nbsp;{{
+                  translateCommentHeaderString(record.type)
+                }}
               </h3>
               <span class="float_right"
-                >{{ dateFormat(record.lastmodified) }} {{ timeFormat(record.lastmodified) }}</span
+                >{{ dateFormat(record.lastmodified) }}
+                {{ timeFormat(record.lastmodified) }}</span
               >
               <pre>{{ record.comment }}</pre>
             </div>

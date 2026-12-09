@@ -57,7 +57,13 @@
             data-bs-offset="0,5"
             v-tooltip="capfirst(t('clear filters'))"
           >
-            <div><i id="resetfilter" @click="resetFilter" class="fa fa-times fs-6"></i></div>
+            <div>
+              <i
+                id="resetfilter"
+                @click="resetFilter"
+                class="fa fa-times fs-6"
+              ></i>
+            </div>
           </div>
         </span>
       </template>
@@ -66,22 +72,40 @@
     <!-- Save / Undo / Actions / toolicons -->
     <div class="row">
       <div id="save_undo" class="col-auto">
-        <template v-if="!meta.is_popup && report.editable && permissions.haschangeperm">
-          <span v-tooltip="capfirst(t('save changes'))" class="d-inline-block me-1">
+        <template
+          v-if="!meta.is_popup && report.editable && permissions.haschangeperm"
+        >
+          <span
+            v-tooltip="capfirst(t('save changes'))"
+            class="d-inline-block me-1"
+          >
             <button class="btn btn-primary" disabled id="save">
               <i class="fa fa-spinner fa-spin d-none"></i>
               {{ capfirst(t('Save')) }}
             </button>
           </span>
-          <span v-tooltip="capfirst(t('undo changes'))" class="d-inline-block me-1">
+          <span
+            v-tooltip="capfirst(t('undo changes'))"
+            class="d-inline-block me-1"
+          >
             <button class="btn btn-primary" disabled id="undo">
               {{ capfirst(t('Undo')) }}
             </button>
           </span>
           <template v-if="actions.length">
             <template v-if="actions.length === 1">
-              <input type="hidden" name="actions" id="actions" :value="actions[0].name" />
-              <button class="btn btn-primary me-1" disabled id="actions1" :name="actions[0].name">
+              <input
+                type="hidden"
+                name="actions"
+                id="actions"
+                :value="actions[0].name"
+              />
+              <button
+                class="btn btn-primary me-1"
+                disabled
+                id="actions1"
+                :name="actions[0].name"
+              >
                 {{ capfirst(actions[0].label) }}
               </button>
             </template>
@@ -101,7 +125,9 @@
                 </button>
                 <ul class="dropdown-menu" id="actionsul">
                   <li v-for="a in actions" :key="a.name">
-                    <a class="dropdown-item" :name="a.name">{{ capfirst(a.label) }}</a>
+                    <a class="dropdown-item" :name="a.name">{{
+                      capfirst(a.label)
+                    }}</a>
                   </li>
                 </ul>
               </div>
@@ -130,7 +156,10 @@
             id="kanbanmode"
             name="mode"
           >
-            <span class="fa fa-columns fa-lg" style="margin: 2px 0 3px 0"></span>
+            <span
+              class="fa fa-columns fa-lg"
+              style="margin: 2px 0 3px 0"
+            ></span>
           </button>
           <div
             class="btn-group dropdown"
@@ -171,9 +200,14 @@
         >
           <span class="fa fa-plus"></span>
         </button>
-        <span v-tooltip="capfirst(t('Copy selected objects'))" class="d-inline-block">
+        <span
+          v-tooltip="capfirst(t('Copy selected objects'))"
+          class="d-inline-block"
+        >
           <button
-            v-if="permissions.hasaddperm && !meta.is_popup && report.canDuplicate"
+            v-if="
+              permissions.hasaddperm && !meta.is_popup && report.canDuplicate
+            "
             class="btn btn-sm btn-primary me-1"
             disabled
             id="copy_selected"
@@ -183,7 +217,10 @@
             <span class="fa fa-copy"></span>
           </button>
         </span>
-        <span v-tooltip="capfirst(t('Delete selected objects'))" class="d-inline-block">
+        <span
+          v-tooltip="capfirst(t('Delete selected objects'))"
+          class="d-inline-block"
+        >
           <button
             v-if="permissions.hasdeleteperm && !meta.is_popup"
             class="btn btn-sm btn-primary me-1"
@@ -260,10 +297,17 @@
           style="min-height: 150px; margin-top: 0.7em; overflow: hidden"
         >
           <div id="tablemode" :class="{ 'd-none': mode !== 'table' }">
-            <table id="grid" class="table table-striped" style="background-color: white"></table>
+            <table
+              id="grid"
+              class="table table-striped"
+              style="background-color: white"
+            ></table>
             <div id="gridpager"></div>
           </div>
-          <div id="calendar" :class="['col-md-12', { 'd-none': !isCalendarMode }]">
+          <div
+            id="calendar"
+            :class="['col-md-12', { 'd-none': !isCalendarMode }]"
+          >
             <calendar-board
               v-if="isCalendarMode"
               :key="'cal-' + boardKey"
@@ -279,7 +323,10 @@
               :store="store"
             />
           </div>
-          <div id="kanban" :class="['row', { 'd-none': mode !== 'kanban' }]"></div>
+          <div
+            id="kanban"
+            :class="['row', { 'd-none': mode !== 'kanban' }]"
+          ></div>
         </div>
       </div>
       <div class="row" style="text-align: center">
@@ -302,20 +349,39 @@
       <div v-if="widgetStatus === 'loading'" class="text-center py-4">
         <div class="spinner-border" role="status" aria-hidden="true"></div>
       </div>
-      <div v-else-if="widgetStatus === 'error'" class="alert alert-warning py-2 mt-2">
+      <div
+        v-else-if="widgetStatus === 'error'"
+        class="alert alert-warning py-2 mt-2"
+      >
         Detail panel failed to load
-        <button class="btn btn-sm btn-outline-secondary ms-2" type="button" @click="retryInit">
+        <button
+          class="btn btn-sm btn-outline-secondary ms-2"
+          type="button"
+          @click="retryInit"
+        >
           Retry
         </button>
       </div>
       <div id="app"></div>
     </div>
-    <div id="popup" class="modal fade in" role="dialog" style="z-index: 10000"></div>
+    <div
+      id="popup"
+      class="modal fade in"
+      role="dialog"
+      style="z-index: 10000"
+    ></div>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, onBeforeUnmount, nextTick, ref, watch } from 'vue';
+import {
+  computed,
+  onMounted,
+  onBeforeUnmount,
+  nextTick,
+  ref,
+  watch,
+} from 'vue';
 import { useRoute } from 'vue-router';
 import { useSpaStore } from '@spa';
 const BUNDLE_SCRIPTS = (store) => {
@@ -332,9 +398,17 @@ const BUNDLE_SCRIPTS = (store) => {
   ];
 };
 
-import { OP_MOUNT, OP_MOUNTED, OP_UNMOUNT, OP_UNMOUNTED } from '../operationplan/protocol.js';
+import {
+  OP_MOUNT,
+  OP_MOUNTED,
+  OP_UNMOUNT,
+  OP_UNMOUNTED,
+} from '../operationplan/protocol.js';
 import { callWidget, publishPreferences } from '@spa';
-import { boardDirtyRows, clearBoardChanges } from '../components/operationplan/boardState';
+import {
+  boardDirtyRows,
+  clearBoardChanges,
+} from '../components/operationplan/boardState';
 
 function loadScript(src, asModule = false) {
   return new Promise((resolve, reject) => {
@@ -423,7 +497,13 @@ function useOperationPlanReport({ meta, origin, store, t }) {
     }
     if (
       urlMode &&
-      ['table', 'kanban', 'calendarmonth', 'calendarweek', 'calendarday'].includes(urlMode)
+      [
+        'table',
+        'kanban',
+        'calendarmonth',
+        'calendarweek',
+        'calendarday',
+      ].includes(urlMode)
     ) {
       mode = urlMode;
     } else {
@@ -431,7 +511,9 @@ function useOperationPlanReport({ meta, origin, store, t }) {
       if (mode === 'gantt') mode = 'table'; // stale Gantt preference removed server-side; never render it
     }
     calendarmode =
-      (meta.preferences && meta.preferences.calendarmode) || report.calendarmode || 'duration';
+      (meta.preferences && meta.preferences.calendarmode) ||
+      report.calendarmode ||
+      'duration';
     grouping = (meta.preferences && meta.preferences.grouping) || null;
     groupingdir = (meta.preferences && meta.preferences.groupingdir) || 'asc';
     window.mode = mode;
@@ -491,11 +573,16 @@ function useOperationPlanReport({ meta, origin, store, t }) {
   }
 
   function attemptModeChange(targetMode, fn) {
-    dispatchToApp('attemptModeChange', { mode: targetMode, modeChangeFunction: fn });
+    dispatchToApp('attemptModeChange', {
+      mode: targetMode,
+      modeChangeFunction: fn,
+    });
   }
 
   function switchMode(m, buttonId) {
-    window.preferences.height = Math.floor(window.jQuery('#content-main').height());
+    window.preferences.height = Math.floor(
+      window.jQuery('#content-main').height(),
+    );
     mode = m;
     window.mode = m;
     window.preferences.mode = m;
@@ -510,7 +597,8 @@ function useOperationPlanReport({ meta, origin, store, t }) {
 
   function getVisibleSelectedIds() {
     const $ = window.jQuery;
-    const pageIDs = ($('#grid').jqGrid && $('#grid').jqGrid('getDataIDs')) || [];
+    const pageIDs =
+      ($('#grid').jqGrid && $('#grid').jqGrid('getDataIDs')) || [];
     const selectedRefs = window.upload.selectedReferences || [];
     if (selectedRefs.length === 0) {
       window.upload.selectedRows = [];
@@ -539,7 +627,9 @@ function useOperationPlanReport({ meta, origin, store, t }) {
       baseCol === 'quantity_completed' ||
       baseCol === 'remark' ||
       (baseCol === 'status' &&
-        ['proposed', 'approved', 'confirmed', 'completed', 'closed'].indexOf(value) > -1)
+        ['proposed', 'approved', 'confirmed', 'completed', 'closed'].indexOf(
+          value,
+        ) > -1)
     ) {
       let targetCol = baseCol;
       const cols = $('#grid').jqGrid('getGridParam', 'colModel') || [];
@@ -635,7 +725,11 @@ function useOperationPlanReport({ meta, origin, store, t }) {
     }
     const dirty = $('#grid').getChangedCells('dirty');
     for (const c of dirty) {
-      const ref = $('#grid').jqGrid('getCell', c.id, 'operationplan__reference');
+      const ref = $('#grid').jqGrid(
+        'getCell',
+        c.id,
+        'operationplan__reference',
+      );
       if (ref) c.operationplan__reference = ref;
     }
     return dirty;
@@ -658,7 +752,9 @@ function useOperationPlanReport({ meta, origin, store, t }) {
         if (typeof ok_callback !== 'undefined') ok_callback();
         window.isDataSaved = true;
         if (mode === 'table') {
-          $('#grid').jqGrid('setGridParam', { datatype: 'json' }).trigger('reloadGrid');
+          $('#grid')
+            .jqGrid('setGridParam', { datatype: 'json' })
+            .trigger('reloadGrid');
         }
       },
       error: window.ajaxerror,
@@ -670,7 +766,10 @@ function useOperationPlanReport({ meta, origin, store, t }) {
   function buildGridOptions() {
     const $ = window.jQuery;
     const multiselect =
-      report.editable && report.multiselect && !meta.is_popup && permissions.hasaddperm;
+      report.editable &&
+      report.multiselect &&
+      !meta.is_popup &&
+      permissions.hasaddperm;
     const opts = {
       url: dataUrl(),
       datatype: mode === 'table' ? 'json' : 'local',
@@ -707,7 +806,12 @@ function useOperationPlanReport({ meta, origin, store, t }) {
       shrinkToFit: false,
       height: report.height
         ? report.height
-        : Math.max(150, $(window).height() - $('#grid').offset().top - (report.heightmargin || 85)),
+        : Math.max(
+            150,
+            $(window).height() -
+              $('#grid').offset().top -
+              (report.heightmargin || 85),
+          ),
       onSelectRow: function (rowid, status) {
         const rowData = $('#grid').getRowData(rowid);
         const reference = rowData.operationplan__reference
@@ -717,7 +821,9 @@ function useOperationPlanReport({ meta, origin, store, t }) {
         const rowIds = selarrrow.filter((x) => String(x) !== 'cb');
         const selectedReferences = rowIds.map((rowId) => {
           const rd = $('#grid').getRowData(rowId);
-          return rd && rd.operationplan__reference ? rd.operationplan__reference : rowId;
+          return rd && rd.operationplan__reference
+            ? rd.operationplan__reference
+            : rowId;
         });
         dispatchToApp('singleSelect', {
           execute: 'displayInfo',
@@ -730,21 +836,32 @@ function useOperationPlanReport({ meta, origin, store, t }) {
         window.upload.selectedReferences = selectedReferences;
       },
       onSelectAll: function (aRowids, status) {
-        dispatchToApp('allSelect', { execute: 'displayInfo', status, selectedRows: aRowids });
+        dispatchToApp('allSelect', {
+          execute: 'displayInfo',
+          status,
+          selectedRows: aRowids,
+        });
         $('#actions1').prop('disabled', !status);
         const sel = $('#grid').jqGrid('getGridParam', 'selarrrow') || [];
         window.upload.selectedRows = sel.filter((x) => x.id !== 'cb');
-        window.upload.selectedReferences = window.upload.selectedRows.map((rowId) => {
-          const rd = $('#grid').getRowData(rowId);
-          return rd.operationplan__reference || rowId;
-        });
+        window.upload.selectedReferences = window.upload.selectedRows.map(
+          (rowId) => {
+            const rd = $('#grid').getRowData(rowId);
+            return rd.operationplan__reference || rowId;
+          },
+        );
       },
       afterSaveCell: function (rowid, cellname, value) {
         const rowData = $('#grid').getRowData(rowid);
         const reference = rowData.operationplan__reference
           ? rowData.operationplan__reference
           : rowid;
-        dispatchToApp('displayonpanel', { rowid, reference, field: cellname, value });
+        dispatchToApp('displayonpanel', {
+          rowid,
+          reference,
+          field: cellname,
+          value,
+        });
         window.isDataSaved = false;
       },
       multiboxonly: false,
@@ -779,17 +896,28 @@ function useOperationPlanReport({ meta, origin, store, t }) {
     if (changed.length > 0) {
       for (const reference of changed) {
         if (pageSelectedIDs.includes(reference)) {
-          for (const field of Object.keys(window.operationplanChanges[reference])) {
+          for (const field of Object.keys(
+            window.operationplanChanges[reference],
+          )) {
             try {
-              const selarrrow = $('#grid').jqGrid('getGridParam', 'selarrrow') || [];
+              const selarrrow =
+                $('#grid').jqGrid('getGridParam', 'selarrrow') || [];
               let rowId = reference;
               const found = selarrrow.find(
                 (id) =>
                   String(id) === String(reference) ||
-                  $('#grid').jqGrid('getCell', id, 'operationplan__reference') === reference
+                  $('#grid').jqGrid(
+                    'getCell',
+                    id,
+                    'operationplan__reference',
+                  ) === reference,
               );
               if (found) rowId = found;
-              displayongrid(rowId, field, window.operationplanChanges[reference][field]);
+              displayongrid(
+                rowId,
+                field,
+                window.operationplanChanges[reference][field],
+              );
             } catch {
               /* ignore */
             }
@@ -798,7 +926,9 @@ function useOperationPlanReport({ meta, origin, store, t }) {
       }
     }
     $('#curerror').html('');
-    getVisibleSelectedIds().forEach((op) => $('#grid').jqGrid('setSelection', op, false));
+    getVisibleSelectedIds().forEach((op) =>
+      $('#grid').jqGrid('setSelection', op, false),
+    );
     const scrollToId = getVisibleSelectedIds()[0];
     if (scrollToId && $('#' + scrollToId).length) {
       $('#grid')
@@ -808,7 +938,9 @@ function useOperationPlanReport({ meta, origin, store, t }) {
     const selectedRowId = getVisibleSelectedIds()[0];
     if (getVisibleSelectedIds().length === 1) {
       const rd = $('#grid').getRowData(selectedRowId);
-      const ref = rd.operationplan__reference ? rd.operationplan__reference : selectedRowId;
+      const ref = rd.operationplan__reference
+        ? rd.operationplan__reference
+        : selectedRowId;
       dispatchToApp('displayonpanel', rd);
       dispatchToApp('singleSelect', {
         execute: 'displayInfo',
@@ -818,13 +950,18 @@ function useOperationPlanReport({ meta, origin, store, t }) {
       });
     } else if (getVisibleSelectedIds().length > 1) {
       const selectiondata = [];
-      for (const x of getVisibleSelectedIds()) selectiondata.push($('#grid').getRowData(x));
+      for (const x of getVisibleSelectedIds())
+        selectiondata.push($('#grid').getRowData(x));
       dispatchToApp('processAggregatedInfo', {
         selectiondata,
         colModel: $('#grid').jqGrid('getGridParam', 'colModel'),
       });
     } else {
-      dispatchToApp('allSelect', { execute: 'displayInfo', status: false, selectedRows: [] });
+      dispatchToApp('allSelect', {
+        execute: 'displayInfo',
+        status: false,
+        selectedRows: [],
+      });
     }
     void data;
   }
@@ -834,19 +971,30 @@ function useOperationPlanReport({ meta, origin, store, t }) {
     $('#grid').jqGrid(buildGridOptions());
     if (report.frozenColumns > 0) $('#grid').jqGrid('setFrozenColumns');
     if (editable) $('th').bindFirst('click', window.upload.validateSort);
-    if (meta.filters) window.grid.getFilterGroup($('#grid'), meta.filters, true, $('#curfilter'));
+    if (meta.filters)
+      window.grid.getFilterGroup(
+        $('#grid'),
+        meta.filters,
+        true,
+        $('#curfilter'),
+      );
 
     $('#grid').jqGrid('setGridParam', { singleSelectClickMode: 'selectonly' });
   }
 
   function loadKanbanCardTemplate() {
     if (window.kanban_card_template) {
-      window.kanban_card_template_promise = Promise.resolve(window.kanban_card_template);
+      window.kanban_card_template_promise = Promise.resolve(
+        window.kanban_card_template,
+      );
       return window.kanban_card_template_promise;
     }
-    window.kanban_card_template_promise = fetch(`${store.prefix}/input/kanbancard.html/`, {
-      credentials: 'same-origin',
-    })
+    window.kanban_card_template_promise = fetch(
+      `${store.prefix}/input/kanbancard.html/`,
+      {
+        credentials: 'same-origin',
+      },
+    )
       .then((resp) => (resp.ok ? resp.text() : ''))
       .then((html) => {
         const clean = html
@@ -869,7 +1017,9 @@ function useOperationPlanReport({ meta, origin, store, t }) {
     widgetStatus.value = 'loading';
     widgetError.value = null;
     try {
-      await Promise.all(BUNDLE_SCRIPTS(store).map((s) => loadScript(s.src, s.module)));
+      await Promise.all(
+        BUNDLE_SCRIPTS(store).map((s) => loadScript(s.src, s.module)),
+      );
     } catch (err) {
       if (gen !== widgetGen) return;
       widgetStatus.value = 'error';
@@ -879,7 +1029,9 @@ function useOperationPlanReport({ meta, origin, store, t }) {
     }
     if (gen !== widgetGen) return;
     try {
-      await callWidget(OP_MOUNT, OP_MOUNTED, { target: document.getElementById('app') });
+      await callWidget(OP_MOUNT, OP_MOUNTED, {
+        target: document.getElementById('app'),
+      });
     } catch (err) {
       if (gen !== widgetGen) return;
       widgetStatus.value = 'error';
@@ -902,7 +1054,11 @@ function useOperationPlanReport({ meta, origin, store, t }) {
     }
     wireButtons();
     setActiveButton(
-      mode === 'table' ? 'gridmode' : mode === 'kanban' ? 'kanbanmode' : 'calendarmode'
+      mode === 'table'
+        ? 'gridmode'
+        : mode === 'kanban'
+          ? 'kanbanmode'
+          : 'calendarmode',
     );
     setVisibleByMode(mode);
     // Native vertical resize (no jQuery resizable).
@@ -924,10 +1080,17 @@ function useOperationPlanReport({ meta, origin, store, t }) {
           if (!resizing) return;
           resizing = false;
           if (typeof window.preferences !== 'undefined') {
-            window.preferences.height = Math.floor(contentMain.getBoundingClientRect().height);
+            window.preferences.height = Math.floor(
+              contentMain.getBoundingClientRect().height,
+            );
           }
-          contentHeight.value = Math.floor(contentMain.getBoundingClientRect().height);
-          if (window.grid && typeof window.grid.saveColumnConfiguration === 'function') {
+          contentHeight.value = Math.floor(
+            contentMain.getBoundingClientRect().height,
+          );
+          if (
+            window.grid &&
+            typeof window.grid.saveColumnConfiguration === 'function'
+          ) {
             window.grid.saveColumnConfiguration();
           }
           window.removeEventListener('pointermove', onMove);
@@ -967,31 +1130,42 @@ function useOperationPlanReport({ meta, origin, store, t }) {
     const $ = window.jQuery;
     $('#gridmode')
       .off('click')
-      .on('click', () => attemptModeChange('table', () => switchMode('table', 'gridmode')));
+      .on('click', () =>
+        attemptModeChange('table', () => switchMode('table', 'gridmode')),
+      );
     $('#kanbanmode')
       .off('click')
-      .on('click', () => attemptModeChange('kanban', () => switchMode('kanban', 'kanbanmode')));
+      .on('click', () =>
+        attemptModeChange('kanban', () => switchMode('kanban', 'kanbanmode')),
+      );
     $('#calendarmonth')
       .off('click')
       .on('click', () =>
-        attemptModeChange('calendarmonth', () => switchMode('calendarmonth', 'calendarmode'))
+        attemptModeChange('calendarmonth', () =>
+          switchMode('calendarmonth', 'calendarmode'),
+        ),
       );
     $('#calendarweek')
       .off('click')
       .on('click', () =>
-        attemptModeChange('calendarweek', () => switchMode('calendarweek', 'calendarmode'))
+        attemptModeChange('calendarweek', () =>
+          switchMode('calendarweek', 'calendarmode'),
+        ),
       );
     $('#calendarday')
       .off('click')
       .on('click', () =>
-        attemptModeChange('calendarday', () => switchMode('calendarday', 'calendarmode'))
+        attemptModeChange('calendarday', () =>
+          switchMode('calendarday', 'calendarmode'),
+        ),
       );
 
     $('#save')
       .off('click')
       .on('click', (e) => {
         e.stopImmediatePropagation();
-        if (mode === 'kanban') dispatchToApp('triggerSave', { execute: 'triggerSave' });
+        if (mode === 'kanban')
+          dispatchToApp('triggerSave', { execute: 'triggerSave' });
         else if (isBoardMode(mode)) {
           if (hasBoardChanges()) {
             $('#save i').removeClass('d-none').addClass('d-inline');
@@ -1027,7 +1201,9 @@ function useOperationPlanReport({ meta, origin, store, t }) {
       .off('click')
       .on('click', function (event) {
         let action = $(this).attr('name') || $(this).prop('name');
-        if (!action) action = $(this).parent().attr('name') || $(this).parent().prop('name');
+        if (!action)
+          action =
+            $(this).parent().attr('name') || $(this).parent().prop('name');
         if (!action && $('#actions').length) action = $('#actions').val();
         if (
           (mode === 'kanban' || String(mode).startsWith('calendar')) &&
@@ -1035,7 +1211,10 @@ function useOperationPlanReport({ meta, origin, store, t }) {
         ) {
           dispatchToApp('triggerERPExport', { mode });
         } else if (action) {
-          dispatchToApp('refreshStatus', { execute: 'refreshStatus', status: action });
+          dispatchToApp('refreshStatus', {
+            execute: 'refreshStatus',
+            status: action,
+          });
           if (mode === 'table') {
             $('#actions1 span').text($(this).text());
             $('#actions').val(action);
@@ -1053,7 +1232,9 @@ function useOperationPlanReport({ meta, origin, store, t }) {
     const $ = window.jQuery;
     if (mode === 'kanban' || String(mode).startsWith('calendar')) {
       const w =
-        $('#workarea').width() - $('#detailspanel').width() - $('#resize-handle').parent().width();
+        $('#workarea').width() -
+        $('#detailspanel').width() -
+        $('#resize-handle').parent().width();
       $('#grid').setGridWidth(w);
       $('#kanban').css('width', w - 25);
     } else if (mode === 'table') {
@@ -1075,7 +1256,8 @@ function useOperationPlanReport({ meta, origin, store, t }) {
       /* ignore */
     }
     try {
-      if (typeof window.__opPlanResizeCleanup === 'function') window.__opPlanResizeCleanup();
+      if (typeof window.__opPlanResizeCleanup === 'function')
+        window.__opPlanResizeCleanup();
       delete window.__opPlanResizeCleanup;
     } catch {
       /* ignore */
@@ -1110,7 +1292,10 @@ function useOperationPlanReport({ meta, origin, store, t }) {
 }
 
 import CalendarBoard from '../components/operationplan/CalendarBoard.vue';
-import { boardState, hasBoardChanges } from '../components/operationplan/boardState';
+import {
+  boardState,
+  hasBoardChanges,
+} from '../components/operationplan/boardState';
 import { DetailHeader, t, capfirst } from '@spa';
 
 const props = defineProps({
@@ -1126,7 +1311,9 @@ const boardKey = ref(0);
 const report = computed(() => props.meta.report || {});
 const permissions = computed(() => props.meta.permissions || {});
 const actions = computed(() => props.meta.actions || []);
-const canEdit = computed(() => !!(report.value.editable && permissions.value.haschangeperm));
+const canEdit = computed(
+  () => !!(report.value.editable && permissions.value.haschangeperm),
+);
 
 const reportPath = computed(() => route.path);
 
@@ -1141,7 +1328,9 @@ const contentHeight = controller.contentHeight;
 
 const mode = controller.mode;
 const widgetStatus = controller.widgetStatus;
-const isCalendarMode = computed(() => String(mode.value).startsWith('calendar'));
+const isCalendarMode = computed(() =>
+  String(mode.value).startsWith('calendar'),
+);
 const calendarView = computed(() => {
   if (mode.value === 'calendarweek') return 'week';
   if (mode.value === 'calendarday') return 'day';
@@ -1174,7 +1363,7 @@ watch(
         undo.disabled = true;
       }
     }
-  }
+  },
 );
 
 function onBoardReload() {
@@ -1220,7 +1409,8 @@ function importCsv() {
 
 function goAdd() {
   const m = props.meta.model;
-  if (m) window.location.href = `${store.prefix}/data/${m.app_label}/${m.model_name}/add/`;
+  if (m)
+    window.location.href = `${store.prefix}/data/${m.app_label}/${m.model_name}/add/`;
 }
 
 function triggerCopy() {
@@ -1233,7 +1423,8 @@ function triggerDelete() {
   const m = props.meta.model;
   const url = m ? `${store.prefix}/data/${m.app_label}/${m.model_name}/` : '';
   const el = document.getElementById('app');
-  if (el) el.dispatchEvent(new CustomEvent('triggerDelete', { detail: { url } }));
+  if (el)
+    el.dispatchEvent(new CustomEvent('triggerDelete', { detail: { url } }));
   else window.grid.showDelete(url);
 }
 

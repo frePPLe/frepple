@@ -90,10 +90,12 @@ onMounted(() => {
           enddate: plan.enddate,
         }));
 
-        jq(gridContainer.value).jqGrid('clearGridData').jqGrid('addRowData', 1, gridData);
+        jq(gridContainer.value)
+          .jqGrid('clearGridData')
+          .jqGrid('addRowData', 1, gridData);
       } else {
         console.error(
-          'jQuery is not available. Please ensure it is loaded before initializing jqGrid.'
+          'jQuery is not available. Please ensure it is loaded before initializing jqGrid.',
         );
       }
     }
@@ -126,10 +128,12 @@ watch(
           enddate: plan.enddate,
         }));
 
-        jq(gridContainer.value).jqGrid('clearGridData').jqGrid('addRowData', 1, gridData);
+        jq(gridContainer.value)
+          .jqGrid('clearGridData')
+          .jqGrid('addRowData', 1, gridData);
       }
     }
   },
-  { deep: true }
+  { deep: true },
 );
 </script>

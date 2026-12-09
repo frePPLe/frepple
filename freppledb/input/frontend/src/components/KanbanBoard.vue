@@ -78,7 +78,8 @@ onMounted(async () => {
               ?.querySelector('[data-reference]')
               ?.getAttribute('data-reference');
             const oldStatus = evt.from.getAttribute('data-column');
-            const newStatus = evt.item.parentElement.getAttribute('data-column');
+            const newStatus =
+              evt.item.parentElement.getAttribute('data-column');
             if (!rawReference || !newStatus || !oldStatus) return;
 
             if (Object.hasOwn(actions, 'erp_incr_export') || !editable) return;
@@ -95,31 +96,48 @@ onMounted(async () => {
               (row) =>
                 row.reference == rawReference ||
                 row.operationplan__reference == rawReference ||
-                row.id == rawReference
+                row.id == rawReference,
             );
             if (cardIndex === -1) {
               console.error('Card not found in source column:', rawReference);
               return;
             }
             const reference =
-              rows[cardIndex].reference || rows[cardIndex].operationplan__reference || rawReference;
+              rows[cardIndex].reference ||
+              rows[cardIndex].operationplan__reference ||
+              rawReference;
 
             if (newStatus !== oldStatus) {
               // The status field is prefixed in the detail reports.
               const statusField = Object.prototype.hasOwnProperty.call(
                 rows[cardIndex],
-                'operationplan__status'
+                'operationplan__status',
               )
                 ? 'operationplan__status'
                 : 'status';
 
               // Track change for save
-              store.trackOperationplanChanges(reference, statusField, newStatus);
-              store.setKanbanStatus(oldStatus, evt.oldIndex, newStatus, evt.newIndex, reference);
+              store.trackOperationplanChanges(
+                reference,
+                statusField,
+                newStatus,
+              );
+              store.setKanbanStatus(
+                oldStatus,
+                evt.oldIndex,
+                newStatus,
+                evt.newIndex,
+                reference,
+              );
 
               // A status change applies to the whole operationplan: every card
               // sharing the reference moves along, landing at the drop position.
-              store.moveKanbanCard(reference, oldStatus, newStatus, evt.newIndex);
+              store.moveKanbanCard(
+                reference,
+                oldStatus,
+                newStatus,
+                evt.newIndex,
+              );
             } else {
               // Reorder inside same column
               const [moved] = rows.splice(evt.oldIndex, 1);
@@ -131,7 +149,9 @@ onMounted(async () => {
         sortableInstances.set(el, inst);
       });
 
-      const columnsContainer = document.querySelector('#kanban .kanban-columns');
+      const columnsContainer = document.querySelector(
+        '#kanban .kanban-columns',
+      );
       if (columnsContainer) {
         const prevCol = sortableInstances.get(columnsContainer);
         if (prevCol && typeof prevCol.destroy === 'function') {
@@ -158,7 +178,7 @@ onMounted(async () => {
 
             // Rebuild full list: visible first, then any hidden columns (keep their order)
             const hidden = store.kanbancolumns.filter(
-              (c) => hiddenColumns.value.includes(c) && !visible.includes(c)
+              (c) => hiddenColumns.value.includes(c) && !visible.includes(c),
             );
             store.kanbancolumns = [...visible, ...hidden];
             setPreferences({ columns: [...visible] });
@@ -175,7 +195,9 @@ onMounted(async () => {
 
 const kanbancolumns = computed(() => store.kanbancolumns);
 const visibleKanbancolumns = computed(() => {
-  return kanbancolumns.value.filter((col) => !hiddenColumns.value.includes(col));
+  return kanbancolumns.value.filter(
+    (col) => !hiddenColumns.value.includes(col),
+  );
 });
 
 const hiddenColumns = ref([]);
@@ -186,7 +208,8 @@ const kanbanoperationplans = computed(() => {
     const tmp = store.kanbanoperationplans[col];
     if (tmp && tmp.rows) {
       for (const x of tmp.rows) {
-        x.type = x.operationplan__type || x.type || window.default_operationplan_type;
+        x.type =
+          x.operationplan__type || x.type || window.default_operationplan_type;
         x.reference = x.operationplan__reference || x.reference;
         if (Object.prototype.hasOwnProperty.call(x, 'quantity'))
           x.quantity = parseFloat(x.quantity);
@@ -194,8 +217,15 @@ const kanbanoperationplans = computed(() => {
           x.operationplan__quantity = parseFloat(x.operationplan__quantity);
         if (Object.prototype.hasOwnProperty.call(x, 'quantity_completed'))
           x.quantity_completed = parseFloat(x.quantity_completed);
-        if (Object.prototype.hasOwnProperty.call(x, 'operationplan__quantity_completed'))
-          x.operationplan__quantity_completed = parseFloat(x.operationplan__quantity_completed);
+        if (
+          Object.prototype.hasOwnProperty.call(
+            x,
+            'operationplan__quantity_completed',
+          )
+        )
+          x.operationplan__quantity_completed = parseFloat(
+            x.operationplan__quantity_completed,
+          );
         if (Object.prototype.hasOwnProperty.call(x, 'operationplan__status'))
           x.status = x.operationplan__status;
         if (Object.prototype.hasOwnProperty.call(x, 'operationplan__origin'))
@@ -232,10 +262,15 @@ function formatInventoryStatus(opplan) {
     }
   } else {
     let thedelay = Math.round(parseInt(opplan.delay) / 8640) / 10;
-    if (isNaN(thedelay)) thedelay = Math.round(parseInt(opplan.operationplan__delay) / 8640) / 10;
-    if (parseInt(opplan.criticality) === 999 || parseInt(opplan.operationplan__criticality) === 999)
+    if (isNaN(thedelay))
+      thedelay = Math.round(parseInt(opplan.operationplan__delay) / 8640) / 10;
+    if (
+      parseInt(opplan.criticality) === 999 ||
+      parseInt(opplan.operationplan__criticality) === 999
+    )
       return [undefined, ''];
-    else if (thedelay < 0) return ['rgba(0,128,0,0.5)', -thedelay + ' ' + ttt('days early')];
+    else if (thedelay < 0)
+      return ['rgba(0,128,0,0.5)', -thedelay + ' ' + ttt('days early')];
     else if (thedelay === 0) return ['rgba(0,128,0,0.5)', ttt('on time')];
     else if (thedelay > 0) {
       if (thenumber > 100 || thenumber < 0)
@@ -278,7 +313,10 @@ function selectCard(opplan) {
         :data-column="col"
         class="col gy-3 kanban-col"
       >
-        <div class="card kanbancolumn" :class="{ hidden: hiddenColumns.includes(col) }">
+        <div
+          class="card kanbancolumn"
+          :class="{ hidden: hiddenColumns.includes(col) }"
+        >
           <div draggable="true" class="card-header">
             <!-- used as Sortable handle -->
             <div class="dropdown float-end">
@@ -290,9 +328,15 @@ function selectCard(opplan) {
                 aria-expanded="true"
                 ><i class="fa fa-ellipsis-h"></i
               ></a>
-              <ul class="dropdown-menu dropdown-menu-right" style="min-width: 0">
+              <ul
+                class="dropdown-menu dropdown-menu-right"
+                style="min-width: 0"
+              >
                 <li>
-                  <a class="dropdown-item text-capitalize" @click="hideColumn(col)">
+                  <a
+                    class="dropdown-item text-capitalize"
+                    @click="hideColumn(col)"
+                  >
                     {{ ttt('hide') }}
                   </a>
                 </li>
@@ -304,13 +348,21 @@ function selectCard(opplan) {
                 >{{ kanbanoperationplans[col]?.records }}
                 <span
                   style="font-size: 65%"
-                  v-if="kanbanoperationplans[col]?.records > kanbanoperationplans[col]?.rows.length"
-                  >{{ kanbanoperationplans[col]?.rows.length }} {{ ttt('shown') }}</span
+                  v-if="
+                    kanbanoperationplans[col]?.records >
+                    kanbanoperationplans[col]?.rows.length
+                  "
+                  >{{ kanbanoperationplans[col]?.rows.length }}
+                  {{ ttt('shown') }}</span
                 >
               </span>
             </h3>
           </div>
-          <div class="card-body column-body" style="overflow-y: auto" :data-column="col">
+          <div
+            class="card-body column-body"
+            style="overflow-y: auto"
+            :data-column="col"
+          >
             <template v-if="kanbanoperationplans[col]">
               <div
                 class="card-kanban"

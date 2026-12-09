@@ -29,9 +29,19 @@
     <not-found v-else-if="isNotFound" />
     <div v-else-if="error" class="alert alert-danger m-3" role="alert">
       {{ t('Failed to load this report.') }}
-      <a href="" class="text-decoration-underline ms-2" @click.prevent="reload">{{ t('Retry') }}</a>
+      <a
+        href=""
+        class="text-decoration-underline ms-2"
+        @click.prevent="reload"
+        >{{ t('Retry') }}</a
+      >
     </div>
-    <calendar-detail-view v-else-if="meta" :meta="meta" :origin="origin" :search="search" />
+    <calendar-detail-view
+      v-else-if="meta"
+      :meta="meta"
+      :origin="origin"
+      :search="search"
+    />
   </div>
 </template>
 
@@ -40,7 +50,6 @@ import CalendarDetailView from './CalendarDetailView.vue';
 import { useReportScreen, NotFound, t } from '@spa';
 
 // The calendar detail screen, showing the buckets of a single calendar.
-const { meta, loading, error, isNotFound, reload, origin, search } = useReportScreen([
-  'calendardetail',
-]);
+const { meta, loading, error, isNotFound, reload, origin, search } =
+  useReportScreen(['calendardetail']);
 </script>

@@ -50,14 +50,16 @@ const handleToggle = () => {
     document.getElementById('app').dispatchEvent(
       new CustomEvent('widget-toggle', {
         detail: { widget: props.widget[0], state: !isCollapsed.value },
-      })
+      }),
     );
   }
 };
 
 const hasFlowplans = computed(() => {
   const op = store.operationplan;
-  return op && op.flowplans && Array.isArray(op.flowplans) && op.flowplans.length > 0;
+  return (
+    op && op.flowplans && Array.isArray(op.flowplans) && op.flowplans.length > 0
+  );
 });
 
 const flowplans = computed(() => {
@@ -73,7 +75,7 @@ function selectAlternateItem(flowplan, newItem) {
     const operationplan = store.operationplan;
     if (operationplan && operationplan.flowplans) {
       const flowToUpdate = operationplan.flowplans.find(
-        (flow) => flow.buffer?.item === currentItem
+        (flow) => flow.buffer?.item === currentItem,
       );
 
       if (flowToUpdate) {
@@ -97,7 +99,9 @@ function updateGrid(currentItem, newItem) {
 
   const grid = window.jQuery(gridElement);
   const selrow = grid.jqGrid('getGridParam', 'selarrrow');
-  const colmodel = grid.jqGrid('getGridParam', 'colModel')?.find((i) => i.name === 'material');
+  const colmodel = grid
+    .jqGrid('getGridParam', 'colModel')
+    ?.find((i) => i.name === 'material');
 
   if (!colmodel || !selrow) return;
 
@@ -165,7 +169,14 @@ function enableSaveUndoButtons() {
       >
         <thead>
           <tr v-if="store.operationplan.type === 'DO'">
-            <th style="width: 100%; max-width: 0; overflow: hidden; text-overflow: ellipsis">
+            <th
+              style="
+                width: 100%;
+                max-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+              "
+            >
               <b class="text-capitalize">{{ ttt('item') }}</b>
             </th>
             <th class="w-auto text-center px-3">
@@ -182,7 +193,14 @@ function enableSaveUndoButtons() {
             </th>
           </tr>
           <tr v-else>
-            <th style="width: 100%; max-width: 0; overflow: hidden; text-overflow: ellipsis">
+            <th
+              style="
+                width: 100%;
+                max-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+              "
+            >
               <b class="text-capitalize">{{ ttt('item') }}</b>
             </th>
             <th class="w-auto text-center px-3">
@@ -208,7 +226,12 @@ function enableSaveUndoButtons() {
           >
             <!-- Item column - with or without alternates -->
             <td
-              style="width: 100%; max-width: 0; overflow: hidden; text-overflow: ellipsis"
+              style="
+                width: 100%;
+                max-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+              "
               v-if="!flowplan.alternates"
             >
               <div class="d-flex align-items-center">
@@ -238,7 +261,15 @@ function enableSaveUndoButtons() {
               </div>
             </td>
 
-            <td style="width: 100%; max-width: 0; overflow: hidden; text-overflow: ellipsis" v-else>
+            <td
+              style="
+                width: 100%;
+                max-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+              "
+              v-else
+            >
               <div class="dropdown d-flex w-100">
                 <button
                   class="btn btn-primary text-capitalize"
@@ -253,12 +284,17 @@ function enableSaveUndoButtons() {
                     <a
                       role="menuitem"
                       class="dropdown-item text-capitalize"
-                      @click.prevent="selectAlternateItem(flowplan, flowplan.buffer?.item)"
+                      @click.prevent="
+                        selectAlternateItem(flowplan, flowplan.buffer?.item)
+                      "
                     >
                       {{ flowplan.buffer?.item }}
                     </a>
                   </li>
-                  <li v-for="(alternate, altIndex) in flowplan.alternates" :key="altIndex">
+                  <li
+                    v-for="(alternate, altIndex) in flowplan.alternates"
+                    :key="altIndex"
+                  >
                     <a
                       role="menuitem"
                       class="dropdown-item text-capitalize"
@@ -272,15 +308,22 @@ function enableSaveUndoButtons() {
             </td>
 
             <!-- Location column -->
-            <td class="w-auto text-center px-3" v-if="store.operationplan.type === 'DO'">
+            <td
+              class="w-auto text-center px-3"
+              v-if="store.operationplan.type === 'DO'"
+            >
               {{ flowplan.buffer?.location }}
             </td>
 
             <!-- Quantity column -->
-            <td class="w-auto text-center px-3">{{ numberFormat(flowplan.quantity) }}</td>
+            <td class="w-auto text-center px-3">
+              {{ numberFormat(flowplan.quantity) }}
+            </td>
 
             <!-- Onhand column -->
-            <td class="w-auto text-center px-3">{{ numberFormat(flowplan.onhand) }}</td>
+            <td class="w-auto text-center px-3">
+              {{ numberFormat(flowplan.onhand) }}
+            </td>
 
             <!-- Date column -->
             <td class="w-auto text-center px-3" style="white-space: nowrap">

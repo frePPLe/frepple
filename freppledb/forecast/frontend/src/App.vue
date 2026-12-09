@@ -36,7 +36,13 @@ const showErrorDialog = computed({
   get: () => !!store.error && store.error.showError,
   set: (value) => {
     if (!value) {
-      store.error = { showError: false, message: '', details: '', type: 'error', title: '' };
+      store.error = {
+        showError: false,
+        message: '',
+        details: '',
+        type: 'error',
+        title: '',
+      };
     }
   },
 });

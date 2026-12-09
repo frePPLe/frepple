@@ -26,7 +26,12 @@
 import { useI18n } from 'vue-i18n';
 import { useOperationplansStore } from '@input/stores/operationplansStore.js';
 import { appConfig } from '@input/config.js';
-import { numberFormat, dateTimeFormat, adminEscape, dateFormat } from '@common/utils.js';
+import {
+  numberFormat,
+  dateTimeFormat,
+  adminEscape,
+  dateFormat,
+} from '@common/utils.js';
 import { computed, defineComponent, ref, watch } from 'vue';
 import kanbanCardTemplate from './kanbanCardTemplate.html?raw';
 
@@ -62,7 +67,7 @@ export default defineComponent({
       () => {
         cardVersion.value++;
       },
-      { deep: true }
+      { deep: true },
     );
 
     const mode = window.mode;
@@ -90,7 +95,8 @@ export default defineComponent({
       if (!d) return false;
       // Subtract 1 microsecond to assure that an end date of 00:00:00 is seen
       // as ending on the previous day.
-      if (d > (opplan.startdate || opplan.operationplan__startdate)) d = new Date(d - 1);
+      if (d > (opplan.startdate || opplan.operationplan__startdate))
+        d = new Date(d - 1);
       if (dt instanceof Date)
         return (
           d.getFullYear() === dt.getFullYear() &&
@@ -101,18 +107,23 @@ export default defineComponent({
     }
 
     function isSelected(OPPreference) {
-      return OPPreference === undefined ? false : OPPreference === store.operationplan.reference;
+      return OPPreference === undefined
+        ? false
+        : OPPreference === store.operationplan.reference;
     }
 
     function getStatus(op) {
-      return op && Object.prototype.hasOwnProperty.call(op, 'operationplan__status')
+      return op &&
+        Object.prototype.hasOwnProperty.call(op, 'operationplan__status')
         ? op.operationplan__status
         : op?.status;
     }
 
     function setStatus(op, s) {
       if (!op) return;
-      const field = Object.hasOwn(op, 'operationplan__status') ? 'operationplan__status' : 'status';
+      const field = Object.hasOwn(op, 'operationplan__status')
+        ? 'operationplan__status'
+        : 'status';
       const oldVal = op[field];
       // Use store to sync changes to OperationplanFormCard
       const ref = op.reference || op.operationplan__reference;
@@ -223,7 +234,8 @@ export default defineComponent({
   `,
   computed: {
     innerComponent() {
-      if (!window.kanban_card_template) window.kanban_card_template = kanbanCardTemplate;
+      if (!window.kanban_card_template)
+        window.kanban_card_template = kanbanCardTemplate;
       const template = kanbanCardTemplate;
       return defineComponent({
         props: [

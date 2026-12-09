@@ -47,7 +47,7 @@ const handleToggle = () => {
     document.getElementById('app').dispatchEvent(
       new CustomEvent('widget-toggle', {
         detail: { widget: props.widget[0], state: !isCollapsed.value },
-      })
+      }),
     );
   }
 };
@@ -90,7 +90,11 @@ const headers = [
       <span class="fa fa-arrows align-middle w-auto widget-handle"></span>
     </div>
 
-    <div id="widget_supply" class="card-body collapse" :class="{ show: !isCollapsed }">
+    <div
+      id="widget_supply"
+      class="card-body collapse"
+      :class="{ show: !isCollapsed }"
+    >
       <div class="table-responsive">
         <table class="table table-hover table-sm">
           <thead>

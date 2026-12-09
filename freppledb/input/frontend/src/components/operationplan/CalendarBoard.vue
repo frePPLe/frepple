@@ -28,7 +28,9 @@
     </div>
     <div v-else-if="error" class="alert alert-danger m-3" role="alert">
       {{ t('Failed to load calendar data.') }}
-      <a href="" class="text-decoration-underline ms-2" @click.prevent="load">{{ t('Retry') }}</a>
+      <a href="" class="text-decoration-underline ms-2" @click.prevent="load">{{
+        t('Retry')
+      }}</a>
     </div>
     <div v-else>
       <!-- Calendar chrome: grouping, navigation, display mode -->
@@ -43,12 +45,16 @@
               data-bs-toggle="dropdown"
             >
               {{
-                grouping ? t('Group by') + ' ' + groupingcfg[grouping] : t('No grouping')
+                grouping
+                  ? t('Group by') + ' ' + groupingcfg[grouping]
+                  : t('No grouping')
               }}&nbsp;&nbsp;<i class="caret"></i>
             </button>
             <ul class="dropdown-menu" aria-labelledby="grouping">
               <li>
-                <a class="dropdown-item" @click="setGrouping(null)">{{ t('No grouping') }}</a>
+                <a class="dropdown-item" @click="setGrouping(null)">{{
+                  t('No grouping')
+                }}</a>
               </li>
               <li v-for="(label, name) in groupingcfg" :key="name">
                 <a class="dropdown-item" @click="setGrouping(name)"
@@ -59,7 +65,11 @@
           </span>
         </div>
         <div class="col-1 hor-align-right ver-align-middle">
-          <button type="button" class="btn btn-primary btn-sm" @click="move(-1)">
+          <button
+            type="button"
+            class="btn btn-primary btn-sm"
+            @click="move(-1)"
+          >
             <i class="fa fa-chevron-left"></i>
           </button>
         </div>
@@ -95,12 +105,16 @@
                 }}</a>
               </li>
               <li>
-                <a class="dropdown-item" @click="setCalendarMode('end')">{{ calendarmodes.end }}</a>
+                <a class="dropdown-item" @click="setCalendarMode('end')">{{
+                  calendarmodes.end
+                }}</a>
               </li>
               <li>
-                <a class="dropdown-item" @click="setCalendarMode('start_end')">{{
-                  calendarmodes.start_end
-                }}</a>
+                <a
+                  class="dropdown-item"
+                  @click="setCalendarMode('start_end')"
+                  >{{ calendarmodes.start_end }}</a
+                >
               </li>
               <li>
                 <a class="dropdown-item" @click="setCalendarMode('duration')">{{
@@ -123,31 +137,56 @@
                   class="calendar-sort-column"
                   @click="setGroupingDir('desc')"
                 >
-                  {{ groupingcfg[grouping] }}&nbsp;<i class="fa fa-sort-asc"></i>
+                  {{ groupingcfg[grouping] }}&nbsp;<i
+                    class="fa fa-sort-asc"
+                  ></i>
                 </th>
                 <th
                   v-if="grouping && groupingdir === 'desc'"
                   class="calendar-sort-column"
                   @click="setGroupingDir('asc')"
                 >
-                  {{ groupingcfg[grouping] }}&nbsp;<i class="fa fa-sort-desc"></i>
+                  {{ groupingcfg[grouping] }}&nbsp;<i
+                    class="fa fa-sort-desc"
+                  ></i>
                 </th>
-                <th v-show="showWeeks" class="calendar-week-column text-center" title="week number">
+                <th
+                  v-show="showWeeks"
+                  class="calendar-week-column text-center"
+                  title="week number"
+                >
                   #
                 </th>
-                <th v-for="(label, i) in monthLabels" :key="i" class="text-center">
+                <th
+                  v-for="(label, i) in monthLabels"
+                  :key="i"
+                  class="text-center"
+                >
                   <small>{{ label }}</small>
                 </th>
-                <th class="gutter-column" :style="{ width: scrollBarWidth + 'px' }"></th>
+                <th
+                  class="gutter-column"
+                  :style="{ width: scrollBarWidth + 'px' }"
+                ></th>
               </tr>
             </thead>
           </table>
         </div>
-        <div id="scrollmonthview" class="scrollable" :style="{ height: getHeight(45) + 'px' }">
+        <div
+          id="scrollmonthview"
+          class="scrollable"
+          :style="{ height: getHeight(45) + 'px' }"
+        >
           <table class="table table-bordered table-fixed monthview-datetable">
             <tbody v-for="cat in categories" :key="cat">
-              <tr v-for="(row, index) in monthRows" :key="index" :data-row="cat">
-                <td v-if="grouping && index === 0" :rowspan="monthRows.length">{{ cat }}</td>
+              <tr
+                v-for="(row, index) in monthRows"
+                :key="index"
+                :data-row="cat"
+              >
+                <td v-if="grouping && index === 0" :rowspan="monthRows.length">
+                  {{ cat }}
+                </td>
                 <td v-show="showWeeks" class="calendar-week-column text-center">
                   <small>{{ row.week }}</small>
                 </td>
@@ -199,14 +238,18 @@
                   class="calendar-sort-column"
                   @click="setGroupingDir('desc')"
                 >
-                  {{ groupingcfg[grouping] }}&nbsp;<i class="fa fa-sort-asc"></i>
+                  {{ groupingcfg[grouping] }}&nbsp;<i
+                    class="fa fa-sort-asc"
+                  ></i>
                 </th>
                 <th
                   v-if="grouping && groupingdir === 'desc'"
                   class="calendar-sort-column"
                   @click="setGroupingDir('asc')"
                 >
-                  {{ groupingcfg[grouping] }}&nbsp;<i class="fa fa-sort-desc"></i>
+                  {{ groupingcfg[grouping] }}&nbsp;<i
+                    class="fa fa-sort-desc"
+                  ></i>
                 </th>
                 <th
                   v-for="cell in weekCells"
@@ -215,12 +258,19 @@
                 >
                   {{ cell.label }}
                 </th>
-                <th class="gutter-column" :style="{ width: scrollBarWidth + 'px' }"></th>
+                <th
+                  class="gutter-column"
+                  :style="{ width: scrollBarWidth + 'px' }"
+                ></th>
               </tr>
             </thead>
           </table>
         </div>
-        <div id="scrollweekview" class="scrollable" :style="{ height: getHeight(60) + 'px' }">
+        <div
+          id="scrollweekview"
+          class="scrollable"
+          :style="{ height: getHeight(60) + 'px' }"
+        >
           <table class="table table-bordered table-fixed">
             <tbody>
               <tr v-for="cat in categories" :key="cat" :data-row="cat">
@@ -258,7 +308,11 @@
 
       <!-- Day view -->
       <div v-else>
-        <div id="scrolldayview" class="scrollable" :style="{ height: getHeight(25) + 'px' }">
+        <div
+          id="scrolldayview"
+          class="scrollable"
+          :style="{ height: getHeight(25) + 'px' }"
+        >
           <table class="table table-bordered table-fixed">
             <tbody>
               <tr v-for="cat in categories" :key="cat" :data-row="cat">
@@ -294,7 +348,11 @@
 <script setup>
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue';
 import { operationplanService } from '@input/services/operationplanService.js';
-import { getPreference, setPreferences, refreshFromDataResponse } from '@input/services/preferences.js';
+import {
+  getPreference,
+  setPreferences,
+  refreshFromDataResponse,
+} from '@input/services/preferences.js';
 import { t } from '@spa';
 import CalendarCard from './CalendarCard.vue';
 import {
@@ -341,13 +399,17 @@ const groupingcfg = ref({});
 const hasGrouping = computed(() => Object.keys(groupingcfg.value).length > 0);
 
 const savedPrefs = (typeof window !== 'undefined' && window.preferences) || {};
-const grouping = ref(savedPrefs.grouping ?? getPreference('grouping', null) ?? null);
-const groupingdir = ref(savedPrefs.groupingdir || getPreference('groupingdir', 'asc') || 'asc');
+const grouping = ref(
+  savedPrefs.grouping ?? getPreference('grouping', null) ?? null,
+);
+const groupingdir = ref(
+  savedPrefs.groupingdir || getPreference('groupingdir', 'asc') || 'asc',
+);
 const calendarmode = ref(
   savedPrefs.calendarmode ||
     getPreference('calendarmode', null) ||
     props.defaultCalendarmode ||
-    'duration'
+    'duration',
 );
 
 const calendarmodes = computed(() => ({
@@ -371,16 +433,20 @@ function initialDate() {
 
 const currentCalendarDate = ref(initialDate());
 
-const range = computed(() => getRange(calModeName.value, currentCalendarDate.value));
+const range = computed(() =>
+  getRange(calModeName.value, currentCalendarDate.value),
+);
 const title = computed(() => calendarTitle(calModeName.value, range.value));
 const dayDate = computed(() => range.value.start);
-const monthLabels = computed(() => getDates(range.value.start, 7).map((d) => weekdayLabel(d)));
+const monthLabels = computed(() =>
+  getDates(range.value.start, 7).map((d) => weekdayLabel(d)),
+);
 const weekCells = computed(() =>
   getDates(range.value.start, 7).map((d) => ({
     date: d,
     key: dateKey(d),
     label: weekHeaderLabel(d),
-  }))
+  })),
 );
 
 const monthRows = computed(() => {
@@ -402,7 +468,9 @@ const monthRows = computed(() => {
   return rows;
 });
 
-const overlapping = computed(() => events.value.filter((ev) => overlapsRange(ev, range.value)));
+const overlapping = computed(() =>
+  events.value.filter((ev) => overlapsRange(ev, range.value)),
+);
 
 const categories = computed(() => {
   if (!grouping.value) return ['dummy'];
@@ -420,7 +488,7 @@ function cardsFor(day, cat) {
     .filter(
       (ev) =>
         (!grouping.value || (ev[grouping.value] || '') === (cat || '')) &&
-        displayEvent(ev, day, calendarmode.value, range.value)
+        displayEvent(ev, day, calendarmode.value, range.value),
     )
     .sort(sortByStart);
 }
@@ -453,7 +521,10 @@ function getHeight(headerheight) {
   const $ = typeof window !== 'undefined' ? window.jQuery : undefined;
   if (prefs.details && prefs.details !== 'bottom' && $) {
     const el = $('#content-main');
-    return Math.max(150, $(window).height() - el.offset().top - headerheight - 40);
+    return Math.max(
+      150,
+      $(window).height() - el.offset().top - headerheight - 40,
+    );
   } else if (prefs && prefs.height) {
     return prefs.height - headerheight;
   }
@@ -474,8 +545,11 @@ function normalizeRow(x) {
   row.type =
     row.operationplan__type ||
     row.type ||
-    (typeof window !== 'undefined' ? window.default_operationplan_type : undefined);
-  if (Object.prototype.hasOwnProperty.call(row, 'enddate')) row.enddate = new Date(row.enddate);
+    (typeof window !== 'undefined'
+      ? window.default_operationplan_type
+      : undefined);
+  if (Object.prototype.hasOwnProperty.call(row, 'enddate'))
+    row.enddate = new Date(row.enddate);
   if (Object.prototype.hasOwnProperty.call(row, 'operationplan__enddate')) {
     row.operationplan__enddate = new Date(row.operationplan__enddate);
     row.enddate = row.operationplan__enddate;
@@ -492,8 +566,15 @@ function normalizeRow(x) {
     row.operationplan__quantity = parseFloat(row.operationplan__quantity);
   if (Object.prototype.hasOwnProperty.call(row, 'quantity_completed'))
     row.quantity_completed = parseFloat(row.quantity_completed);
-  if (Object.prototype.hasOwnProperty.call(row, 'operationplan__quantity_completed'))
-    row.operationplan__quantity_completed = parseFloat(row.operationplan__quantity_completed);
+  if (
+    Object.prototype.hasOwnProperty.call(
+      row,
+      'operationplan__quantity_completed',
+    )
+  )
+    row.operationplan__quantity_completed = parseFloat(
+      row.operationplan__quantity_completed,
+    );
   if (Object.prototype.hasOwnProperty.call(row, 'operationplan__status'))
     row.status = row.operationplan__status;
   if (Object.prototype.hasOwnProperty.call(row, 'operationplan__origin'))
@@ -511,7 +592,9 @@ async function load() {
   error.value = null;
   try {
     const raw = props.search || '';
-    const params = new URLSearchParams(raw.startsWith('?') ? raw.slice(1) : raw);
+    const params = new URLSearchParams(
+      raw.startsWith('?') ? raw.slice(1) : raw,
+    );
     params.set('format', 'calendar');
     params.set('calendarstart', legacyCalendarParam(range.value.start));
     params.set('calendarend', legacyCalendarParam(range.value.end));
@@ -520,12 +603,16 @@ async function load() {
     if (!params.has('sord') && prefs.sord) params.set('sord', prefs.sord);
     if (!params.has('filters')) {
       const f =
-        (typeof window !== 'undefined' && (window.thefilter || window.initialfilter)) || null;
-      if (f) params.set('filters', typeof f === 'string' ? f : JSON.stringify(f));
+        (typeof window !== 'undefined' &&
+          (window.thefilter || window.initialfilter)) ||
+        null;
+      if (f)
+        params.set('filters', typeof f === 'string' ? f : JSON.stringify(f));
     }
     const endpoint = `${backendPath()}?${params.toString()}`.replace(/^\//, '');
     const response = await operationplanService.getCalendarData(endpoint);
-    const data = response && response.responseData ? response.responseData : response;
+    const data =
+      response && response.responseData ? response.responseData : response;
     const payload = data && data.value !== undefined ? data.value : data;
     const rows = (payload && payload.rows) || [];
     totalEvents.value = (payload && payload.records) || rows.length;
@@ -533,7 +620,8 @@ async function load() {
     // (and menu sync) so changes from other screens show up here.
     refreshFromDataResponse(payload, window.reportkey);
     events.value = rows.map(normalizeRow).filter((r) => r.reference || r.id);
-    if (selected.value && !events.value.some((e) => e === selected.value)) selected.value = null;
+    if (selected.value && !events.value.some((e) => e === selected.value))
+      selected.value = null;
   } catch (e) {
     error.value = e;
   } finally {
@@ -542,7 +630,11 @@ async function load() {
 }
 
 function move(dir) {
-  currentCalendarDate.value = moveAnchor(calModeName.value, currentCalendarDate.value, dir);
+  currentCalendarDate.value = moveAnchor(
+    calModeName.value,
+    currentCalendarDate.value,
+    dir,
+  );
   load();
 }
 
@@ -590,7 +682,7 @@ function changeCard(opplan, field, oldvalue, newvalue) {
   recordChange(reference, field, newvalue, {
     hasOperationplanReference: Object.prototype.hasOwnProperty.call(
       opplan,
-      'operationplan__reference'
+      'operationplan__reference',
     ),
   });
   enableSaveUndo();
@@ -617,7 +709,8 @@ function selectCard(opplan) {
   opplan.selected = true;
   selected.value = opplan;
   const reference = opplan.reference || opplan.id;
-  const host = typeof document !== 'undefined' ? document.getElementById('app') : null;
+  const host =
+    typeof document !== 'undefined' ? document.getElementById('app') : null;
   if (host) {
     host.dispatchEvent(
       new CustomEvent('singleSelect', {
@@ -628,7 +721,7 @@ function selectCard(opplan) {
           selectedReferences: [reference],
           status: true,
         },
-      })
+      }),
     );
   }
   for (const id of ['delete_selected', 'copy_selected', 'edit_selected']) {
@@ -646,9 +739,16 @@ function onDragStart(e, opplan, dateStr) {
   }
   e.dataTransfer.effectAllowed = 'move';
   e.dataTransfer.setData('dragstart', dateStr);
-  e.dataTransfer.setData('dragreference', String(opplan.id || opplan.reference));
-  const rowEl = e.target && e.target.closest ? e.target.closest('[data-row]') : null;
-  e.dataTransfer.setData('dragrow', rowEl ? rowEl.getAttribute('data-row') : '');
+  e.dataTransfer.setData(
+    'dragreference',
+    String(opplan.id || opplan.reference),
+  );
+  const rowEl =
+    e.target && e.target.closest ? e.target.closest('[data-row]') : null;
+  e.dataTransfer.setData(
+    'dragrow',
+    rowEl ? rowEl.getAttribute('data-row') : '',
+  );
   e.stopPropagation();
 }
 
@@ -658,7 +758,8 @@ function onDrop(e, dateStr) {
   const dragend = new Date(dateStr);
   const dragreference = e.dataTransfer.getData('dragreference');
   const rowDragStart = e.dataTransfer.getData('dragrow');
-  const rowEl = e.target && e.target.closest ? e.target.closest('[data-row]') : null;
+  const rowEl =
+    e.target && e.target.closest ? e.target.closest('[data-row]') : null;
   let rowDragEnd = rowEl ? rowEl.getAttribute('data-row') : rowDragStart;
 
   if (
@@ -668,7 +769,10 @@ function onDrop(e, dateStr) {
   ) {
     e.preventDefault();
     return;
-  } else if (grouping.value !== 'resource' && dragstart.getTime() === dragend.getTime()) {
+  } else if (
+    grouping.value !== 'resource' &&
+    dragstart.getTime() === dragend.getTime()
+  ) {
     e.preventDefault();
     rowDragEnd = rowDragStart;
     return;
@@ -681,10 +785,16 @@ function onDrop(e, dateStr) {
     const isE = isEndLike(card, dragstart);
     if (isS) {
       if (hasPlain('operationplan__startdate')) {
-        changeCard(card, 'operationplan__startdate', card.operationplan__startdate, dragend);
+        changeCard(
+          card,
+          'operationplan__startdate',
+          card.operationplan__startdate,
+          dragend,
+        );
         card.operationplan__startdate = dragend;
         card.startdate = dragend;
-        if (card.operationplan__enddate < dragend) card.operationplan__enddate = dragend;
+        if (card.operationplan__enddate < dragend)
+          card.operationplan__enddate = dragend;
       } else if (hasPlain('startdate')) {
         changeCard(card, 'startdate', card.startdate, dragend);
         card.startdate = dragend;
@@ -692,10 +802,16 @@ function onDrop(e, dateStr) {
       }
     } else if (isE) {
       if (hasPlain('operationplan__enddate')) {
-        changeCard(card, 'operationplan__enddate', card.operationplan__enddate, dragend);
+        changeCard(
+          card,
+          'operationplan__enddate',
+          card.operationplan__enddate,
+          dragend,
+        );
         card.operationplan__enddate = dragend;
         card.enddate = dragend;
-        if (card.operationplan__startdate > dragend) card.operationplan__startdate = dragend;
+        if (card.operationplan__startdate > dragend)
+          card.operationplan__startdate = dragend;
       } else if (hasPlain('enddate')) {
         changeCard(card, 'enddate', card.enddate, dragend);
         card.enddate = dragend;
@@ -706,10 +822,16 @@ function onDrop(e, dateStr) {
       if (hasPlain('operationplan__startdate')) {
         const newstart = new Date(card.operationplan__startdate);
         newstart.setDate(card.operationplan__startdate.getDate() + delta);
-        changeCard(card, 'operationplan__startdate', card.operationplan__startdate, newstart);
+        changeCard(
+          card,
+          'operationplan__startdate',
+          card.operationplan__startdate,
+          newstart,
+        );
         card.operationplan__startdate = newstart;
         card.startdate = newstart;
-        if (card.operationplan__enddate < newstart) card.operationplan__enddate = dragend;
+        if (card.operationplan__enddate < newstart)
+          card.operationplan__enddate = dragend;
       } else if (hasPlain('startdate')) {
         const newstart = new Date(card.startdate);
         newstart.setDate(card.startdate.getDate() + delta);
@@ -760,15 +882,16 @@ watch(
   () => {
     currentCalendarDate.value = initialDate();
     load();
-  }
+  },
 );
 watch(
   () => props.search,
-  () => load()
+  () => load(),
 );
 
 onMounted(() => {
-  groupingcfg.value = (typeof window !== 'undefined' && window.groupingcfg) || {};
+  groupingcfg.value =
+    (typeof window !== 'undefined' && window.groupingcfg) || {};
   scrollBarWidth.value = getScrollBarWidth();
   window.addEventListener('spa-board-reload', onReload);
   load();

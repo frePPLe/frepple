@@ -98,11 +98,7 @@ export async function loadAppRoutes(apps, options = {}) {
       const exists = await entryExists(app.entry);
       if (exists === false) {
         if (debug)
-          console.debug(
-            'Skipping missing SPA app entry',
-            app.label,
-            app.entry,
-          );
+          console.debug('Skipping missing SPA app entry', app.label, app.entry);
         continue;
       }
       await ensureAppStyles(app, debug);
@@ -110,10 +106,7 @@ export async function loadAppRoutes(apps, options = {}) {
       if (mod && mod.requiresSuperuser) {
         if (!user || !user.is_superuser) {
           if (debug)
-            console.debug(
-              'Skipping superuser-only SPA app entry',
-              app.label,
-            );
+            console.debug('Skipping superuser-only SPA app entry', app.label);
           continue;
         }
       }

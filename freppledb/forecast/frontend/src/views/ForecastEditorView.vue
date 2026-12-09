@@ -28,7 +28,9 @@
     </div>
     <div v-else-if="error" class="alert alert-warning m-3" role="alert">
       {{ t('The forecast editor could not be loaded.') }}
-      <a href="" class="text-decoration-underline ms-2" @click.prevent="load">{{ t('Retry') }}</a>
+      <a href="" class="text-decoration-underline ms-2" @click.prevent="load">{{
+        t('Retry')
+      }}</a>
     </div>
     <div ref="host" v-show="!error"></div>
   </div>
@@ -67,7 +69,9 @@ let mounted = false;
 
 function loadScript(src) {
   return new Promise((resolve, reject) => {
-    const existing = document.querySelector(`script[data-forecast-editor="${src}"]`);
+    const existing = document.querySelector(
+      `script[data-forecast-editor="${src}"]`,
+    );
     if (existing) {
       resolve();
       return;
@@ -137,6 +141,8 @@ onMounted(load);
 onBeforeUnmount(() => {
   if (!mounted) return;
   mounted = false;
-  callWidget('forecast:unmount-request', 'forecast:unmounted', {}, 2000).catch(() => {});
+  callWidget('forecast:unmount-request', 'forecast:unmounted', {}, 2000).catch(
+    () => {},
+  );
 });
 </script>

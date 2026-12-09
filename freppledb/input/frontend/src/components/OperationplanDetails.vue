@@ -91,7 +91,7 @@ function useLegacyBridge(store, callbacks = {}) {
             detail.status,
             refs,
             window.savedData,
-            detail.forceRefresh || false
+            detail.forceRefresh || false,
           );
         }
       } else {
@@ -137,10 +137,13 @@ function useLegacyBridge(store, callbacks = {}) {
       }
     };
 
-    const applyGridCellEditDebounced = debounce(({ reference, field, value }) => {
-      store.applyGridCellEdit({ reference, field, value });
-      window.isDataSaved = false;
-    }, 10);
+    const applyGridCellEditDebounced = debounce(
+      ({ reference, field, value }) => {
+        store.applyGridCellEdit({ reference, field, value });
+        window.isDataSaved = false;
+      },
+      10,
+    );
 
     const handleDisplayOnPanel = (e) => {
       const detail = e?.detail;
@@ -153,7 +156,10 @@ function useLegacyBridge(store, callbacks = {}) {
             value: detail.value,
           });
         } catch (err) {
-          console.warn('Failed to apply grid cell edit from displayonpanel event', err);
+          console.warn(
+            'Failed to apply grid cell edit from displayonpanel event',
+            err,
+          );
         }
       }
     };
@@ -189,7 +195,8 @@ function useLegacyBridge(store, callbacks = {}) {
 
     const saveHeightPrefDebounced = debounce(() => {
       try {
-        if (store.dataRowHeight != null) setPreferences({ height: store.dataRowHeight });
+        if (store.dataRowHeight != null)
+          setPreferences({ height: store.dataRowHeight });
       } catch (e) {
         console.warn('Failed to save row height preference', e);
       }
@@ -225,7 +232,9 @@ function useLegacyBridge(store, callbacks = {}) {
         if (store.selectedOperationplans.length > 1) {
           const selectedRefs = store.selectedOperationplans
             .map((op) =>
-              typeof op === 'string' ? op : op.id || op.reference || op.operationplan__reference
+              typeof op === 'string'
+                ? op
+                : op.id || op.reference || op.operationplan__reference,
             )
             .filter(Boolean);
           window.__pendingReselectionRefs = selectedRefs;
@@ -304,17 +313,22 @@ function useLegacyBridge(store, callbacks = {}) {
       // pills, reload) is owned by the stock favorite.open running right
       // after this event, so it is deliberately left alone here.
       try {
-        const fStr = typeof filter === 'string' ? filter : JSON.stringify(filter);
+        const fStr =
+          typeof filter === 'string' ? filter : JSON.stringify(filter);
         let fObj = null;
         try {
           fObj = fStr ? JSON.parse(fStr) : null;
         } catch (parseErr) {
-          console.warn('Failed to parse favorite filter, keeping current filter', parseErr);
+          console.warn(
+            'Failed to parse favorite filter, keeping current filter',
+            parseErr,
+          );
           return;
         }
         window.initialfilter = fObj;
         window.thefilter = fObj;
-        if (typeof store.setCurrentFilter === 'function') store.setCurrentFilter(fObj || '');
+        if (typeof store.setCurrentFilter === 'function')
+          store.setCurrentFilter(fObj || '');
         else store.currentFilter = fObj || '';
         if (store.mode === 'kanban') {
           store.loadKanbanData(fObj);
@@ -385,7 +399,10 @@ const confirmCopy = async () => {
       type: 'POST',
       contentType: 'application/json',
       success: function () {
-        $('#delete_selected, #copy_selected, #edit_selected').prop('disabled', true);
+        $('#delete_selected, #copy_selected, #edit_selected').prop(
+          'disabled',
+          true,
+        );
         $('.cbox, #cb_grid.cbox').prop('checked', false);
         showCopyDialog.value = false;
         copySelectedItems.value = [];
@@ -414,7 +431,10 @@ const confirmDelete = async () => {
       type: 'POST',
       contentType: 'application/json',
       success: function () {
-        $('#delete_selected, #copy_selected, #edit_selected').prop('disabled', true);
+        $('#delete_selected, #copy_selected, #edit_selected').prop(
+          'disabled',
+          true,
+        );
         $('.cbox, #cb_grid.cbox').prop('checked', false);
         showDeleteDialog.value = false;
         deleteSelectedItems.value = [];
@@ -557,7 +577,7 @@ watch(
           .prop('disabled', true);
       }
     }
-  }
+  },
 );
 
 // Watch for selection changes and update legacy buttons
@@ -567,13 +587,15 @@ watch(
     // Update button states for kanban mode
     if (typeof jQuery !== 'undefined' && store.mode === 'kanban') {
       const hasVisible = selected && selected.length > 0;
-      ['#actions1', '#actions2', '#copy_selected', '#delete_selected'].forEach((s) => {
-        const el = jQuery(s);
-        if (el.length) el.prop('disabled', !hasVisible);
-      });
+      ['#actions1', '#actions2', '#copy_selected', '#delete_selected'].forEach(
+        (s) => {
+          const el = jQuery(s);
+          if (el.length) el.prop('disabled', !hasVisible);
+        },
+      );
     }
   },
-  { deep: true }
+  { deep: true },
 );
 
 // Pre-fetch loadplans for multi-select so shouldShowWidget can decide accurately
@@ -584,7 +606,7 @@ watch(
       store.fetchMultiSelectLoadplans(selectedOps);
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 function getWidgetComponent(widgetName) {
@@ -626,12 +648,15 @@ function shouldShowWidget(widgetName) {
           typeof opplan === 'string'
             ? opplan
             : opplan?.reference || opplan?.opplanerationplan__reference;
-        const ldplan = (ref && store.multiSelectLoadplans?.[ref]) || opplan?.loadplans;
+        const ldplan =
+          (ref && store.multiSelectLoadplans?.[ref]) || opplan?.loadplans;
         if (ldplan?.length > 0) return true;
         const resField = opplan?.resource || opplan?.resources;
         if (
           Array.isArray(resField) &&
-          resField.some((i) => Array.isArray(i) && i.length >= 2 && String(i[0]))
+          resField.some(
+            (i) => Array.isArray(i) && i.length >= 2 && String(i[0]),
+          )
         )
           return true;
       }
@@ -646,12 +671,16 @@ function shouldShowWidget(widgetName) {
     inventorygraph: () => store.operationplan.inventoryreport !== undefined,
     inventorydata: () => store.operationplan.inventoryreport !== undefined,
     operationproblems: () =>
-      store.operationplan.problems !== undefined || store.operationplan.info !== undefined,
+      store.operationplan.problems !== undefined ||
+      store.operationplan.info !== undefined,
     operationflowplans: () => store.operationplan.flowplans !== undefined,
-    operationdemandpegging: () => store.operationplan.pegging_demand !== undefined,
+    operationdemandpegging: () =>
+      store.operationplan.pegging_demand !== undefined,
     networkstatus: () => store.operationplan.network !== undefined,
-    downstreamoperationplans: () => store.operationplan.downstreamoperationplans !== undefined,
-    upstreamoperationplans: () => store.operationplan.upstreamoperationplans !== undefined,
+    downstreamoperationplans: () =>
+      store.operationplan.downstreamoperationplans !== undefined,
+    upstreamoperationplans: () =>
+      store.operationplan.upstreamoperationplans !== undefined,
     supplyinformation: () => store.operationplan !== undefined,
   };
 
@@ -667,12 +696,23 @@ const confirmERPExport = async () => {
   if (store.exportError) {
     if (store.exportError === 'No response from server') {
       exportDialogError.value = ttt('No response from server');
-    } else if (store.exportError === 'No records with status proposed, approved or confirmed') {
-      exportDialogError.value = ttt('No records with status proposed, approved or confirmed');
+    } else if (
+      store.exportError ===
+      'No records with status proposed, approved or confirmed'
+    ) {
+      exportDialogError.value = ttt(
+        'No records with status proposed, approved or confirmed',
+      );
     } else if (store.exportError.startsWith('Server error: ')) {
-      exportDialogError.value = ttt('Server error: ') + store.exportError.split(': ')[1];
-    } else if (store.exportError === 'Export failed: Unexpected response format from server') {
-      exportDialogError.value = ttt('Export failed: Unexpected response format from server');
+      exportDialogError.value =
+        ttt('Server error: ') + store.exportError.split(': ')[1];
+    } else if (
+      store.exportError ===
+      'Export failed: Unexpected response format from server'
+    ) {
+      exportDialogError.value = ttt(
+        'Export failed: Unexpected response format from server',
+      );
     } else if (store.exportError === 'Export failed: Unknown error') {
       exportDialogError.value = ttt('Export failed: Unknown error');
     } else {
@@ -707,7 +747,10 @@ function widgetLayoutWithState(base) {
       ...row,
       widgets: (row.widgets || []).map(([name, cfg]) => [
         name,
-        { ...(cfg || {}), collapsed: collapsed[name] ?? (cfg || {}).collapsed ?? false },
+        {
+          ...(cfg || {}),
+          collapsed: collapsed[name] ?? (cfg || {}).collapsed ?? false,
+        },
       ]),
     })),
   }));
@@ -724,7 +767,10 @@ function widgetLayout() {
 // already had it in. That is what keeps a drag from dropping it.
 function widgetLayoutFromDom() {
   const stored = getPreference('widgets') || [];
-  if (typeof window.widget === 'undefined' || typeof window.widget.getConfig !== 'function') {
+  if (
+    typeof window.widget === 'undefined' ||
+    typeof window.widget.getConfig !== 'function'
+  ) {
     return widgetLayout();
   }
   const live = window.widget.getConfig();
@@ -749,7 +795,7 @@ function widgetLayoutFromDom() {
         if (!rendered.has(name)) widgets.push([name, cfg]);
       }
       return { ...col, cols: [{ ...(col.cols?.[0] || {}), widgets }] };
-    })
+    }),
   );
 }
 
@@ -799,7 +845,7 @@ function initWidgetDrag() {
           handle: '.widget-handle',
           animation: 100,
           onEnd: onWidgetDragEnd,
-        })
+        }),
       );
     } catch (err) {
       console.warn('Failed to make widget column sortable', err);
@@ -835,7 +881,8 @@ function applyRestoredWidgets(restored) {
   for (const col of restored) {
     for (const row of col.cols || []) {
       for (const [name, cfg] of row.widgets || []) {
-        if (cfg && typeof cfg.collapsed !== 'undefined') nextCollapsed[name] = cfg.collapsed;
+        if (cfg && typeof cfg.collapsed !== 'undefined')
+          nextCollapsed[name] = cfg.collapsed;
       }
     }
   }
@@ -878,7 +925,9 @@ const bridge = useLegacyBridge(store, {
   },
   onTriggerDelete: (e) => {
     const sel = store.selectedOperationplans || [];
-    const url = e?.detail?.url || window.url_prefix + '/data/operationplan/operationplan/';
+    const url =
+      e?.detail?.url ||
+      window.url_prefix + '/data/operationplan/operationplan/';
     deleteUrl.value = url;
     if (sel.length === 1) {
       location.href = url + encodeURIComponent(sel[0]) + '/delete/';
@@ -901,7 +950,9 @@ const bridge = useLegacyBridge(store, {
       if (!op || !op.reference) return;
       const status = op?.status || op?.operationplan__status;
       if (!['proposed', 'approved', 'confirmed'].includes(status)) {
-        exportDialogError.value = ttt('No records with status proposed, approved or confirmed');
+        exportDialogError.value = ttt(
+          'No records with status proposed, approved or confirmed',
+        );
         store.setExporting(false);
       }
     }
@@ -912,7 +963,10 @@ const bridge = useLegacyBridge(store, {
 const widgetToggleHandler = (e) => {
   const detail = e?.detail || {};
   if (!detail.widget) return;
-  collapsedState.value = { ...collapsedState.value, [detail.widget]: detail.state };
+  collapsedState.value = {
+    ...collapsedState.value,
+    [detail.widget]: detail.state,
+  };
   nextTick(() => {
     setPreferences({ widgets: widgetLayout() });
   });
@@ -941,7 +995,8 @@ const collectPreferencesHandler = (e) => {
     // hidden (kanban/calendar) and its postData is stale.
     if (store.mode && store.mode !== 'table') {
       const f = store.currentFilter || window.thefilter || window.initialfilter;
-      if (f) preferencesData.filter = typeof f === 'string' ? f : JSON.stringify(f);
+      if (f)
+        preferencesData.filter = typeof f === 'string' ? f : JSON.stringify(f);
     }
   } catch (err) {
     console.warn('Failed to collect filter for preferences', err);
@@ -970,7 +1025,10 @@ onUnmounted(() => {
   destroyWidgetDrag();
   if (appElement.value) {
     appElement.value.removeEventListener('widget-toggle', widgetToggleHandler);
-    appElement.value.removeEventListener('collect-preferences', collectPreferencesHandler);
+    appElement.value.removeEventListener(
+      'collect-preferences',
+      collectPreferencesHandler,
+    );
   }
 });
 </script>
@@ -997,13 +1055,20 @@ onUnmounted(() => {
       v-model="showCopyDialog"
       :title="ttt('Copy data')"
       :message="
-        ttt('You are about to duplicate %s objects').replace('%s', copySelectedItems.length)
+        ttt('You are about to duplicate %s objects').replace(
+          '%s',
+          copySelectedItems.length,
+        )
       "
       :details="copyDialogError"
       :type="copyDialogError ? 'error' : 'info'"
     >
       <template #actions>
-        <button type="button" class="btn btn-gray" @click="showCopyDialog = false">
+        <button
+          type="button"
+          class="btn btn-gray"
+          @click="showCopyDialog = false"
+        >
           {{ ttt('Cancel') }}
         </button>
         <button type="button" class="btn btn-primary" @click="confirmCopy">
@@ -1016,16 +1081,19 @@ onUnmounted(() => {
       v-model="showDeleteDialog"
       :title="ttt('Delete data')"
       :message="
-        ttt('You are about to delete %s objects AND ALL RELATED RECORDS!').replace(
-          '%s',
-          deleteSelectedItems.length
-        )
+        ttt(
+          'You are about to delete %s objects AND ALL RELATED RECORDS!',
+        ).replace('%s', deleteSelectedItems.length)
       "
       :details="deleteDialogError"
       :type="deleteDialogError ? 'error' : 'warning'"
     >
       <template #actions>
-        <button type="button" class="btn btn-gray" @click="showDeleteDialog = false">
+        <button
+          type="button"
+          class="btn btn-gray"
+          @click="showDeleteDialog = false"
+        >
           {{ ttt('Cancel') }}
         </button>
         <button type="button" class="btn btn-primary" @click="confirmDelete">
@@ -1040,10 +1108,19 @@ onUnmounted(() => {
       :message="ttt('Export selected records?')"
     >
       <template #actions>
-        <button type="button" class="btn btn-gray" @click="showExportDialog = false">
+        <button
+          type="button"
+          class="btn btn-gray"
+          @click="showExportDialog = false"
+        >
           {{ exporting ? ttt('Close') : ttt('Cancel') }}
         </button>
-        <button v-if="!exporting" type="button" class="btn btn-primary" @click="confirmERPExport">
+        <button
+          v-if="!exporting"
+          type="button"
+          class="btn btn-primary"
+          @click="confirmERPExport"
+        >
           {{ ttt('Confirm') }}
         </button>
       </template>
@@ -1072,8 +1149,15 @@ onUnmounted(() => {
       :data-widget-width="col.cols?.[0].width || '6'"
     >
       <template v-if="col.cols?.[0]">
-        <template v-for="(widget, index) in col.cols[0].widgets || []" :key="widget[0] || index">
-          <div v-if="shouldShowWidget(widget[0])" class="card widget mb-3" :data-widget="widget[0]">
+        <template
+          v-for="(widget, index) in col.cols[0].widgets || []"
+          :key="widget[0] || index"
+        >
+          <div
+            v-if="shouldShowWidget(widget[0])"
+            class="card widget mb-3"
+            :data-widget="widget[0]"
+          >
             <component
               :is="getWidgetComponent(widget[0])"
               :widget="widget"

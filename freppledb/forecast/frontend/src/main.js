@@ -42,7 +42,8 @@ let vueApp = null;
 let mountedEl = null;
 
 function mountWidget(target) {
-  const el = target instanceof HTMLElement ? target : document.getElementById('app');
+  const el =
+    target instanceof HTMLElement ? target : document.getElementById('app');
   if (!el) throw new Error('forecast editor host "#app" not found');
 
   // Re-mounting the exact same (still live) element is a no-op.
@@ -86,7 +87,9 @@ function onMountRequest(e) {
     ok = false;
     error = (err && err.message) || String(err);
   }
-  document.dispatchEvent(new CustomEvent('forecast:mounted', { detail: { requestId, ok, error } }));
+  document.dispatchEvent(
+    new CustomEvent('forecast:mounted', { detail: { requestId, ok, error } }),
+  );
 }
 
 function onUnmountRequest(e) {
@@ -98,7 +101,9 @@ function onUnmountRequest(e) {
   } catch {
     ok = false;
   }
-  document.dispatchEvent(new CustomEvent('forecast:unmounted', { detail: { requestId, ok } }));
+  document.dispatchEvent(
+    new CustomEvent('forecast:unmounted', { detail: { requestId, ok } }),
+  );
 }
 
 document.addEventListener('forecast:mount-request', onMountRequest);
@@ -155,11 +160,15 @@ const grid = report(ForecastGridReportView);
 
 export const routes = [
   // The forecast report. ForecastPivotView imports the D3 pivot renderer.
-  pivot('/forecast/', 'forecast-overview', 'freppledb.forecast.views.OverviewReport'),
+  pivot(
+    '/forecast/',
+    'forecast-overview',
+    'freppledb.forecast.views.OverviewReport',
+  ),
   pivot(
     '/forecast/:name(.+)/',
     'forecast-overview-detail',
-    'freppledb.forecast.views.OverviewReport'
+    'freppledb.forecast.views.OverviewReport',
   ),
 
   // The forecast editor. These are static routes, so they win over the
@@ -179,9 +188,21 @@ export const routes = [
   },
 
   // Forecast master data and the demand forecast.
-  grid('/data/forecast/forecast/', 'forecast-list', 'freppledb.forecast.views.ForecastList'),
-  grid('/data/forecast/measure/', 'forecast-measure-list', 'freppledb.forecast.views.MeasureList'),
-  grid('/forecast/demand/', 'forecast-demand-list', 'freppledb.forecast.views.OrderReport'),
+  grid(
+    '/data/forecast/forecast/',
+    'forecast-list',
+    'freppledb.forecast.views.ForecastList',
+  ),
+  grid(
+    '/data/forecast/measure/',
+    'forecast-measure-list',
+    'freppledb.forecast.views.MeasureList',
+  ),
+  grid(
+    '/forecast/demand/',
+    'forecast-demand-list',
+    'freppledb.forecast.views.OrderReport',
+  ),
 
   // The forecast constraint report inherits output's constraint rows.
   // Output's ProblemReportView installs the probfmt globals it needs.
@@ -189,7 +210,10 @@ export const routes = [
     path: '/constraintforecast/:name(.+)/',
     name: 'forecast-constraint',
     component: ProblemReportView,
-    meta: { app: 'forecast', reportKey: 'freppledb.forecast.views.ConstraintReport' },
+    meta: {
+      app: 'forecast',
+      reportKey: 'freppledb.forecast.views.ConstraintReport',
+    },
   },
 
   // The pegging tree of a forecast.
@@ -197,7 +221,10 @@ export const routes = [
     path: '/demandpegging/forecast/:name(.+)/',
     name: 'forecast-demandpegging',
     component: ForecastPeggingView,
-    meta: { app: 'forecast', reportKey: 'freppledb.forecast.views.PeggingReport' },
+    meta: {
+      app: 'forecast',
+      reportKey: 'freppledb.forecast.views.PeggingReport',
+    },
   },
 
   // The supply path of a forecast. Owned by the input app, which owns the
@@ -206,7 +233,10 @@ export const routes = [
     path: '/supplypath/forecast/:name(.+)/',
     name: 'forecast-supplypath',
     component: PathReportView,
-    meta: { app: 'forecast', reportKey: 'freppledb.forecast.views.UpstreamForecastPath' },
+    meta: {
+      app: 'forecast',
+      reportKey: 'freppledb.forecast.views.UpstreamForecastPath',
+    },
   },
 ];
 

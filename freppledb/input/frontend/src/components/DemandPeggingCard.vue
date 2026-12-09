@@ -48,7 +48,7 @@ const handleToggle = () => {
     document.getElementById('app').dispatchEvent(
       new CustomEvent('widget-toggle', {
         detail: { widget: props.widget[0], state: !isCollapsed.value },
-      })
+      }),
     );
   }
 };
@@ -130,7 +130,9 @@ const urlPrefix = computed(() => window.url_prefix || '');
                 >
                   {{ demand.demand.item.name }}
                 </span>
-                <span v-else style="padding-right: 3px">{{ demand.demand?.item?.name }}</span>
+                <span v-else style="padding-right: 3px">{{
+                  demand.demand?.item?.name
+                }}</span>
                 <a
                   :href="`${urlPrefix}/detail/input/item/${adminEscape(demand.demand?.item?.name)}/`"
                   @click.stop

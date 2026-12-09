@@ -45,18 +45,26 @@ const data = computed(() =>
     ? store.itemTree
     : props.panelid === 'L'
       ? store.locationTree
-      : store.customerTree
+      : store.customerTree,
 );
-const modelName = props.panelid === 'I' ? 'item' : props.panelid === 'L' ? 'location' : 'customer';
+const modelName =
+  props.panelid === 'I'
+    ? 'item'
+    : props.panelid === 'L'
+      ? 'location'
+      : 'customer';
 const currentHeight = computed(() => store.dataRowHeight || 240);
 
 function selectILCobject(model, rowIndex) {
   store.setItemLocationCustomer(
     model,
-    { Name: data.value[rowIndex][model], Description: data.value[rowIndex]['description'] },
+    {
+      Name: data.value[rowIndex][model],
+      Description: data.value[rowIndex]['description'],
+    },
     data.value[rowIndex]['children'],
     data.value[rowIndex]['lvl'],
-    data.value[rowIndex].expanded === 0
+    data.value[rowIndex].expanded === 0,
   );
   if (data.value[rowIndex]['children']) {
     toggleRowVisibility(rowIndex);
@@ -70,7 +78,8 @@ function toggleRowVisibility(rowIndex) {
   let lineCount = 0;
   for (let i = rowIndex + 1; i < data.value.length; i++) {
     if (data.value[i].lvl < data.value[rowIndex].lvl + 1) break;
-    if (data.value[i].lvl > data.value[rowIndex].lvl + 1 && isExpanded) continue;
+    if (data.value[i].lvl > data.value[rowIndex].lvl + 1 && isExpanded)
+      continue;
     if (isExpanded) {
       data.value[i].visible = isExpanded;
     } else {
@@ -101,7 +110,11 @@ function toggleRowVisibility(rowIndex) {
         <div :id="modelName + 'table'">
           <div class="d-flex w-100">
             <div class="w-100 d-flex justify-content-end text-start">
-              <span v-for="bucketname in store.treeBuckets" :key="bucketname" class="numbervalues">
+              <span
+                v-for="bucketname in store.treeBuckets"
+                :key="bucketname"
+                class="numbervalues"
+              >
                 <strong
                   ><small>{{ bucketname }}</small></strong
                 >
@@ -131,10 +144,16 @@ function toggleRowVisibility(rowIndex) {
                 &nbsp;-&nbsp;{{ row['description'] }}
               </template>
             </div>
-            <div v-if="row.visible" class="ms-auto d-flex justify-content-end text-start">
-              <span v-for="val in row.values" :key="val.bucketname" class="numbervalues">{{
-                val.value
-              }}</span>
+            <div
+              v-if="row.visible"
+              class="ms-auto d-flex justify-content-end text-start"
+            >
+              <span
+                v-for="val in row.values"
+                :key="val.bucketname"
+                class="numbervalues"
+                >{{ val.value }}</span
+              >
             </div>
           </div>
         </div>

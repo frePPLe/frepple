@@ -26,11 +26,16 @@ import { usePostBackendData } from '@common/useBackend.js';
 
 export const operationplanService = {
   async getOperationplanDetails(params) {
-    return api.get('operationplan/?reference=' + encodeURIComponent(params.reference), {});
+    return api.get(
+      'operationplan/?reference=' + encodeURIComponent(params.reference),
+      {},
+    );
   },
 
   async getOperationplanDetailsBatch(references) {
-    const params = references.map((r) => 'reference=' + encodeURIComponent(r)).join('&');
+    const params = references
+      .map((r) => 'reference=' + encodeURIComponent(r))
+      .join('&');
     return api.get('operationplan/?' + params, {});
   },
 
@@ -41,7 +46,7 @@ export const operationplanService = {
     const { backendError } = await usePostBackendData(
       (window.svc_url || window.service_url) + 'operationplan/',
       postData,
-      defaultHeaders
+      defaultHeaders,
     );
     if (backendError.value) {
       throw new Error(backendError.value);
@@ -64,7 +69,10 @@ export const operationplanService = {
         : location.pathname) +
       '?' +
       searchParams;
-    return api.get(endpoint.startsWith('/') ? endpoint.substring(1) : endpoint, {});
+    return api.get(
+      endpoint.startsWith('/') ? endpoint.substring(1) : endpoint,
+      {},
+    );
   },
 
   async getCalendarData(endpoint) {

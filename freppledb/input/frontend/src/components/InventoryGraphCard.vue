@@ -25,7 +25,12 @@
 import { computed, onMounted, onUnmounted, watch, ref, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useOperationplansStore } from '@input/stores/operationplansStore.js';
-import { numberFormat, debounce, adminEscape, createGraphTooltipHelper } from '@common/utils.js';
+import {
+  numberFormat,
+  debounce,
+  adminEscape,
+  createGraphTooltipHelper,
+} from '@common/utils.js';
 import d3 from 'd3';
 
 const tooltip = createGraphTooltipHelper(d3);
@@ -53,7 +58,7 @@ const handleToggle = () => {
     document.getElementById('app').dispatchEvent(
       new CustomEvent('widget-toggle', {
         detail: { widget: props.widget[0], state: !isCollapsed.value },
-      })
+      }),
     );
   }
 };
@@ -208,7 +213,10 @@ function drawGraph() {
         .attr('height', height)
         .attr('width', x_width)
         .attr('fill-opacity', (d) => {
-          if (d.startinv >= 0 && (d.startinv >= d.safetystock || d.safetystock === 0)) {
+          if (
+            d.startinv >= 0 &&
+            (d.startinv >= d.safetystock || d.safetystock === 0)
+          ) {
             return 0;
           }
           return 0.2;
@@ -260,7 +268,10 @@ function drawGraph() {
           return `url(#${gradId})`;
         })
         .on('click', (d) => {
-          if (d3.event.defaultPrevented || (d.produced_total === 0 && d.consumed_total === 0))
+          if (
+            d3.event.defaultPrevented ||
+            (d.produced_total === 0 && d.consumed_total === 0)
+          )
             return;
           tooltip.hideTooltip();
           window.location = `${urlPrefix.value}/data/input/operationplanmaterial/buffer/${adminEscape(d.buffer)}/?noautofilter&flowdate__gte=${d.startdate}&flowdate__lt=${d.enddate}`;
@@ -292,7 +303,11 @@ function drawGraph() {
     });
 
   // Draw Y-axis
-  const yAxis = d3.svg.axis().scale(y).orient('left').tickFormat(d3.format('s'));
+  const yAxis = d3.svg
+    .axis()
+    .scale(y)
+    .orient('left')
+    .tickFormat(d3.format('s'));
   svg.append('g').attr('class', 'y axis').call(yAxis);
 
   // Draw zero line if needed
@@ -337,7 +352,11 @@ function drawGraph() {
     if (i % nth === 0) myticks.push(timebuckets[i][0]);
   }
   const xAxis = d3.svg.axis().scale(x).tickValues(myticks).orient('bottom');
-  svg.append('g').attr('class', 'x axis').attr('transform', `translate(0,${height})`).call(xAxis);
+  svg
+    .append('g')
+    .attr('class', 'x axis')
+    .attr('transform', `translate(0,${height})`)
+    .call(xAxis);
 }
 
 const debouncedDrawGraph = debounce(drawGraph, 150);
@@ -354,7 +373,7 @@ watch(
   async () => {
     await nextTick();
     drawGraph();
-  }
+  },
 );
 
 onMounted(async () => {
@@ -407,7 +426,10 @@ onUnmounted(() => {
         <tbody>
           <tr>
             <td role="gridcell" aria-describedby="grid_graph">
-              <div ref="graphContainer" class="graph overflow-hidden w-100"></div>
+              <div
+                ref="graphContainer"
+                class="graph overflow-hidden w-100"
+              ></div>
             </td>
           </tr>
         </tbody>

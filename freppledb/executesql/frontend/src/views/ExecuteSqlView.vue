@@ -26,68 +26,67 @@
     :title="t('Execute SQL')"
     help-url="user-interface/executesql.html"
   />
-  <div>
-    <div class="row mb-3 form-group">
-      <div class="col">
-        <button class="btn btn-primary me-1" :disabled="running" @click="run">
-          {{ capfirst(t('launch')) }}
-        </button>
-        <button class="btn btn-primary" :disabled="!running" @click="cancel">
-          {{ capfirst(t('Cancel')) }}
-        </button>
-      </div>
+  <div class="row mb-3 form-group">
+    <div class="col">
+      <button class="btn btn-primary me-1" :disabled="running" @click="run">
+        {{ capfirst(t('launch')) }}
+      </button>
+      <button class="btn btn-primary" :disabled="!running" @click="cancel">
+        {{ capfirst(t('Cancel')) }}
+      </button>
     </div>
+  </div>
 
-    <div class="row mb-3 formgroup">
-      <div class="col">
-        <textarea
-          ref="statements"
-          v-model="sql"
-          rows="10"
-          class="w-100 form-control font-monospace"
-          :style="textareaStyle"
-          spellcheck="false"
-        ></textarea>
-      </div>
+  <div class="row formgroup">
+    <div class="col">
+      <textarea
+        ref="statements"
+        v-model="sql"
+        rows="10"
+        class="w-100 form-control font-monospace"
+        :style="textareaStyle"
+        spellcheck="false"
+      ></textarea>
     </div>
-    <div class="row mb-3" style="text-align: center">
-      <div class="col">
-        <span
-          class="fa fa-bars handle"
-          style="display: inline-block; touch-action: none; cursor: ns-resize"
-          @pointerdown="startResize"
-        ></span>
-      </div>
+  </div>
+  <div class="row mb-3" style="text-align: center">
+    <div class="col">
+      <span
+        class="fa fa-bars handle"
+        style="display: inline-block; touch-action: none; cursor: ns-resize"
+        @pointerdown="startResize"
+      ></span>
     </div>
+  </div>
 
-    <div class="row mb-3 form-group">
-      <div class="col">
-        <div
-          v-if="message"
-          class="alert"
-          :class="ok ? 'alert-success' : 'alert-danger'"
-        >
-          {{ message }}
-        </div>
-        <div
-          v-if="columns.length"
-          style="padding-right: 10px; width: 100%; overflow-x: auto"
-        >
-          <table class="table table-striped" style="background-color: white">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th v-for="(c, i) in columns" :key="i">{{ c }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(row, r) in data" :key="r">
-                <td>{{ r + 1 }}</td>
-                <td v-for="(c, i) in columns" :key="i">{{ row[String(i)] }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+  <div class="row mb-3 form-group">
+    <div class="col">
+      <div
+        v-if="message"
+        class="alert"
+        :class="ok ? 'alert-success' : 'alert-danger'"
+      >
+        {{ message }}
+      </div>
+      <!-- TODO replace with jqgrid component. -->
+      <div
+        v-if="columns.length"
+        style="padding-right: 10px; width: 100%; overflow-x: auto"
+      >
+        <table class="table table-striped" style="background-color: white">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th v-for="(c, i) in columns" :key="i">{{ c }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(row, r) in data" :key="r">
+              <td>{{ r + 1 }}</td>
+              <td v-for="(c, i) in columns" :key="i">{{ row[String(i)] }}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </div>
@@ -96,7 +95,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useSpaStore } from '@spa';
-import { apiFetch, apiGet } from '@spa';
+import { apiPost, apiGet } from '@spa';
 import { t, capfirst } from '@spa';
 import { TitleRow } from '@spa';
 
@@ -138,10 +137,9 @@ function scheduleSave() {
   saveTimeout = setTimeout(() => {
     const value = { sql: sql.value };
     if (height.value) value.height = height.value;
-    apiFetch(
+    apiPost(
       '/settings/',
       {
-        method: 'POST',
         body: JSON.stringify({ 'executesql.executesql': value }),
       },
       store,
@@ -169,9 +167,9 @@ async function run() {
   running.value = true;
   controller = new AbortController();
   try {
-    const result = await apiFetch(
+    const result = await apiPost(
       '/executesql/',
-      { method: 'POST', body: sql.value, signal: controller.signal },
+      { body: sql.value, signal: controller.signal },
       store,
     );
     render(typeof result === 'string' ? JSON.parse(result) : result);

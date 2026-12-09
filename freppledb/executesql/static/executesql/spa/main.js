@@ -1,6 +1,6 @@
-import { ref as n, computed as A, onMounted as H, watch as J, onBeforeUnmount as U, openBlock as l, createElementBlock as o, Fragment as w, createVNode as G, unref as c, createElementVNode as t, toDisplayString as d, withDirectives as I, normalizeStyle as K, vModelText as Q, normalizeClass as $, createCommentVNode as V, renderList as k } from "vue";
-import { useSpaStore as j, TitleRow as W, t as y, capfirst as B, apiGet as X, apiFetch as F } from "@spa";
-const Z = { class: "row mb-3 form-group" }, ee = { class: "col" }, te = ["disabled"], ne = ["disabled"], le = { class: "row mb-3 formgroup" }, oe = { class: "col" }, se = {
+import { ref as n, computed as H, onMounted as J, watch as O, onBeforeUnmount as U, openBlock as l, createElementBlock as o, Fragment as w, createVNode as G, unref as c, createElementVNode as t, toDisplayString as d, withDirectives as I, normalizeStyle as K, vModelText as Q, normalizeClass as $, createCommentVNode as V, renderList as S } from "vue";
+import { useSpaStore as j, TitleRow as W, t as y, capfirst as B, apiGet as X, apiPost as M } from "@spa";
+const Z = { class: "row mb-3 form-group" }, ee = { class: "col" }, te = ["disabled"], ne = ["disabled"], le = { class: "row formgroup" }, oe = { class: "col" }, se = {
   class: "row mb-3",
   style: { "text-align": "center" }
 }, ae = { class: "col" }, re = { class: "row mb-3 form-group" }, ie = { class: "col" }, ue = {
@@ -13,16 +13,16 @@ const Z = { class: "row mb-3 form-group" }, ee = { class: "col" }, te = ["disabl
   __name: "ExecuteSqlView",
   setup(he) {
     const g = j(), a = n(""), s = n(null), v = n([]), _ = n([]), m = n(""), b = n(!0), r = n(!1), x = n(null);
-    let i = null, S = null;
+    let i = null, k = null;
     const p = n(!1);
     let q = 0, E = 0;
-    const M = A(() => ({
+    const D = H(() => ({
       height: s.value ? `${s.value}px` : null,
       resize: "none",
       fontSize: "1.25em",
       fontFamily: "courier"
     }));
-    async function O() {
+    async function F() {
       try {
         const e = await X("/spa/api/executesql/", g);
         a.value || (a.value = e.sql || ""), s.value = e.height || null;
@@ -30,12 +30,11 @@ const Z = { class: "row mb-3 form-group" }, ee = { class: "col" }, te = ["disabl
       }
     }
     function P() {
-      S && clearTimeout(S), S = setTimeout(() => {
+      k && clearTimeout(k), k = setTimeout(() => {
         const e = { sql: a.value };
-        s.value && (e.height = s.value), F(
+        s.value && (e.height = s.value), M(
           "/settings/",
           {
-            method: "POST",
             body: JSON.stringify({ "executesql.executesql": e })
           },
           g
@@ -50,9 +49,9 @@ const Z = { class: "row mb-3 form-group" }, ee = { class: "col" }, te = ["disabl
       if (!r.value) {
         r.value = !0, i = new AbortController();
         try {
-          const e = await F(
+          const e = await M(
             "/executesql/",
-            { method: "POST", body: a.value, signal: i.signal },
+            { body: a.value, signal: i.signal },
             g
           );
           z(typeof e == "string" ? JSON.parse(e) : e);
@@ -63,20 +62,20 @@ const Z = { class: "row mb-3 form-group" }, ee = { class: "col" }, te = ["disabl
         }
       }
     }
-    function D() {
+    function Y() {
       i && i.abort(), r.value = !1;
     }
     function L(e) {
       e.code === "F5" && (e.preventDefault(), C());
     }
-    function Y(e) {
+    function A(e) {
       p.value = !0, q = e.clientY, E = s.value || (x.value ? x.value.getBoundingClientRect().height : 0);
       try {
         e.target.setPointerCapture(e.pointerId);
       } catch {
       }
     }
-    function T(e) {
+    function R(e) {
       if (!p.value) return;
       const u = Math.max(
         100,
@@ -84,80 +83,78 @@ const Z = { class: "row mb-3 form-group" }, ee = { class: "col" }, te = ["disabl
       );
       s.value = u;
     }
-    function R() {
+    function N() {
       p.value && (p.value = !1);
     }
-    return H(() => {
-      O(), window.addEventListener("keydown", L), window.addEventListener("pointermove", T), window.addEventListener("pointerup", R);
-    }), J([a, s], P), U(() => {
-      window.removeEventListener("keydown", L), window.removeEventListener("pointermove", T), window.removeEventListener("pointerup", R), i && i.abort();
+    return J(() => {
+      F(), window.addEventListener("keydown", L), window.addEventListener("pointermove", R), window.addEventListener("pointerup", N);
+    }), O([a, s], P), U(() => {
+      window.removeEventListener("keydown", L), window.removeEventListener("pointermove", R), window.removeEventListener("pointerup", N), i && i.abort();
     }), (e, u) => (l(), o(w, null, [
       G(c(W), {
         title: c(y)("Execute SQL"),
         "help-url": "user-interface/executesql.html"
       }, null, 8, ["title"]),
-      t("div", null, [
-        t("div", Z, [
-          t("div", ee, [
-            t("button", {
-              class: "btn btn-primary me-1",
-              disabled: r.value,
-              onClick: C
-            }, d(c(B)(c(y)("launch"))), 9, te),
-            t("button", {
-              class: "btn btn-primary",
-              disabled: !r.value,
-              onClick: D
-            }, d(c(B)(c(y)("Cancel"))), 9, ne)
+      t("div", Z, [
+        t("div", ee, [
+          t("button", {
+            class: "btn btn-primary me-1",
+            disabled: r.value,
+            onClick: C
+          }, d(c(B)(c(y)("launch"))), 9, te),
+          t("button", {
+            class: "btn btn-primary",
+            disabled: !r.value,
+            onClick: Y
+          }, d(c(B)(c(y)("Cancel"))), 9, ne)
+        ])
+      ]),
+      t("div", le, [
+        t("div", oe, [
+          I(t("textarea", {
+            ref_key: "statements",
+            ref: x,
+            "onUpdate:modelValue": u[0] || (u[0] = (f) => a.value = f),
+            rows: "10",
+            class: "w-100 form-control font-monospace",
+            style: K(D.value),
+            spellcheck: "false"
+          }, null, 4), [
+            [Q, a.value]
           ])
-        ]),
-        t("div", le, [
-          t("div", oe, [
-            I(t("textarea", {
-              ref_key: "statements",
-              ref: x,
-              "onUpdate:modelValue": u[0] || (u[0] = (f) => a.value = f),
-              rows: "10",
-              class: "w-100 form-control font-monospace",
-              style: K(M.value),
-              spellcheck: "false"
-            }, null, 4), [
-              [Q, a.value]
-            ])
-          ])
-        ]),
-        t("div", se, [
-          t("div", ae, [
-            t("span", {
-              class: "fa fa-bars handle",
-              style: { display: "inline-block", "touch-action": "none", cursor: "ns-resize" },
-              onPointerdown: Y
-            }, null, 32)
-          ])
-        ]),
-        t("div", re, [
-          t("div", ie, [
-            m.value ? (l(), o("div", {
-              key: 0,
-              class: $(["alert", b.value ? "alert-success" : "alert-danger"])
-            }, d(m.value), 3)) : V("", !0),
-            v.value.length ? (l(), o("div", ue, [
-              t("table", ce, [
-                t("thead", null, [
-                  t("tr", null, [
-                    u[1] || (u[1] = t("th", null, "#", -1)),
-                    (l(!0), o(w, null, k(v.value, (f, h) => (l(), o("th", { key: h }, d(f), 1))), 128))
-                  ])
-                ]),
-                t("tbody", null, [
-                  (l(!0), o(w, null, k(_.value, (f, h) => (l(), o("tr", { key: h }, [
-                    t("td", null, d(h + 1), 1),
-                    (l(!0), o(w, null, k(v.value, (we, N) => (l(), o("td", { key: N }, d(f[String(N)]), 1))), 128))
-                  ]))), 128))
+        ])
+      ]),
+      t("div", se, [
+        t("div", ae, [
+          t("span", {
+            class: "fa fa-bars handle",
+            style: { display: "inline-block", "touch-action": "none", cursor: "ns-resize" },
+            onPointerdown: A
+          }, null, 32)
+        ])
+      ]),
+      t("div", re, [
+        t("div", ie, [
+          m.value ? (l(), o("div", {
+            key: 0,
+            class: $(["alert", b.value ? "alert-success" : "alert-danger"])
+          }, d(m.value), 3)) : V("", !0),
+          v.value.length ? (l(), o("div", ue, [
+            t("table", ce, [
+              t("thead", null, [
+                t("tr", null, [
+                  u[1] || (u[1] = t("th", null, "#", -1)),
+                  (l(!0), o(w, null, S(v.value, (f, h) => (l(), o("th", { key: h }, d(f), 1))), 128))
                 ])
+              ]),
+              t("tbody", null, [
+                (l(!0), o(w, null, S(_.value, (f, h) => (l(), o("tr", { key: h }, [
+                  t("td", null, d(h + 1), 1),
+                  (l(!0), o(w, null, S(v.value, (we, T) => (l(), o("td", { key: T }, d(f[String(T)]), 1))), 128))
+                ]))), 128))
               ])
-            ])) : V("", !0)
-          ])
+            ])
+          ])) : V("", !0)
         ])
       ])
     ], 64));

@@ -152,7 +152,7 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useSpaStore } from '@spa';
-import { apiFetch, apiGet, fetchReportPreferences } from '@spa';
+import { apiPost, apiGet, fetchReportPreferences } from '@spa';
 import { FreppleGrid, TitleRow } from '@spa';
 import { t, capfirst } from '@spa';
 
@@ -285,10 +285,9 @@ async function save() {
   };
   if (reportId.value) fields.id = reportId.value;
   try {
-    const data = await apiFetch(
+    const data = await apiPost(
       '/reportmanager/',
       {
-        method: 'POST',
         body: formBody(fields),
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       },
@@ -310,10 +309,9 @@ async function save() {
 
 async function formatSql() {
   try {
-    const data = await apiFetch(
+    const data = await apiPost(
       '/reportmanager/',
       {
-        method: 'POST',
         body: formBody({ sql: sql.value, format: 'true' }),
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       },
@@ -328,10 +326,9 @@ async function formatSql() {
 
 async function remove() {
   try {
-    const data = await apiFetch(
+    const data = await apiPost(
       '/reportmanager/',
       {
-        method: 'POST',
         body: formBody({ id: reportId.value, delete: 'true' }),
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       },

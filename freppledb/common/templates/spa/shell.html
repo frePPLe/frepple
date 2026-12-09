@@ -35,6 +35,9 @@
 <body>
     <div id="spa-app"></div>
 
+    {# Ensures the CSRF cookie is set for the Vue app (login form and API calls). #}
+    {% csrf_token %}
+
     {% if report_bootstrap_json %}
     <script type="application/json" id="frepple-report-bootstrap">{{ report_bootstrap_json|safe }}</script>
     {% endif %}

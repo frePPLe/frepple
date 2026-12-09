@@ -164,6 +164,11 @@ def ensure_admin():
 class ReportManagerApiTest(TestCase):
     """The Vue SQL report editor uses /spa/api/reportmanager/."""
 
+    # SQLReport.save() refreshes its columns through the "<db>_report"
+    # connection. Allow queries on all databases like the other
+    # reportmanager tests do through TransactionTestCaseWithReportDatabases.
+    databases = "__all__"
+
     def setUp(self):
         ensure_admin()
         self.assertTrue(self.client.login(username="admin", password="admin"))

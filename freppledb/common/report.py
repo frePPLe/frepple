@@ -2550,14 +2550,6 @@ class GridReport(View):
             response["Cache-Control"] = "no-cache, no-store"
             return response
         elif fmt in ("spreadsheetlist", "spreadsheettable", "spreadsheet"):
-            # Return JSON data to fill the grid.
-            response = StreamingHttpResponse(
-                content_type="application/json; charset=%s" % settings.DEFAULT_CHARSET,
-                streaming_content=cls._generate_json_data(request, *args, **kwargs),
-            )
-            response["Cache-Control"] = "no-cache, no-store"
-            return response
-        elif fmt in ("spreadsheetlist", "spreadsheettable", "spreadsheet"):
             scenarios = request.GET.get("scenarios", None)
             scenario_list = scenarios.split(",") if scenarios else [request.database]
             # Make sure the user has the requiredd permissions in the requested scenarios!

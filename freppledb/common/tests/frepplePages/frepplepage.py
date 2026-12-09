@@ -63,6 +63,8 @@ class BasePage:
         self.testclass = testclass
 
     def login(self, user="admin", password="admin"):
+        from selenium.webdriver.support import expected_conditions as EC
+
         self.open("/")
         if (
             "freppledb.common.middleware.AutoLoginAsAdminUser"
@@ -71,20 +73,33 @@ class BasePage:
             self.driver.find_element(By.NAME, "username").send_keys(user)
             self.driver.find_element(By.NAME, "password").send_keys(password)
             self.driver.find_element(By.CSS_SELECTOR, "[type='submit']").click()
+        # The Vue shell logs in with an XHR request followed by a full page
+        # reload, and populates the menu from the bootstrap API. Wait for at
+        # least one menu group to be rendered before returning.
+        self.wait(60).until(
+            EC.presence_of_element_located(
+                (By.CSS_SELECTOR, "#nav-menu li.nav-item")
+            )
+        )
 
     def wait(self, timing):
         return WebDriverWait(self.driver, timing)
 
     def go_to_target_page_by_menu(self, menu_item, submenu_item):
+        from selenium.webdriver.support import expected_conditions as EC
+
         menuby, menulocator = BasePageLocators.mainMenuLinkLocator(menu_item)
-        self.menuitem = self.driver.find_element(menuby, menulocator)
-        ActionChains(self.driver).move_to_element(self.menuitem).perform()
+        self.menuitem = self.wait(30).until(
+            EC.element_to_be_clickable((menuby, menulocator))
+        )
+        # The Vue navbar uses Bootstrap dropdowns, which open on click.
+        self.menuitem.click()
 
         submenuby, submenulocator = BasePageLocators.subMenuItemLocator(submenu_item)
-        self.submenuitem = self.driver.find_element(submenuby, submenulocator)
-        time.sleep(1)
-        ActionChains(self.driver).move_to_element(self.submenuitem).click().perform()
-        time.sleep(1)
+        self.submenuitem = self.wait(30).until(
+            EC.element_to_be_clickable((submenuby, submenulocator))
+        )
+        self.submenuitem.click()
 
     def open(self, url):
         return self.driver.get("%s%s" % (self.testclass.live_server_url, url))

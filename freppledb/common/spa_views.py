@@ -57,6 +57,12 @@ def _user_payload(request):
             avatar = u.avatar.url
     except Exception:
         avatar = ""
+    try:
+        permissions = (
+            sorted(u.get_all_permissions()) if u.is_authenticated else []
+        )
+    except Exception:
+        permissions = []
     return {
         "id": u.id,
         "username": u.username,
@@ -66,6 +72,7 @@ def _user_payload(request):
         "avatar": avatar,
         "is_staff": bool(u.is_staff),
         "is_superuser": bool(getattr(u, "is_superuser", False)),
+        "permissions": permissions,
         "language": getattr(u, "language", "auto"),
         "theme": getattr(u, "theme", settings.DEFAULT_THEME),
         "pagesize": getattr(u, "pagesize", settings.DEFAULT_PAGESIZE),
@@ -206,6 +213,7 @@ def bootstrap_view(request):
                 "is_staff": False,
                 "is_superuser": False,
                 "is_authenticated": False,
+                "permissions": [],
                 "language": "auto",
                 "theme": getattr(request, "theme", settings.DEFAULT_THEME),
                 "pagesize": getattr(request, "pagesize", settings.DEFAULT_PAGESIZE),

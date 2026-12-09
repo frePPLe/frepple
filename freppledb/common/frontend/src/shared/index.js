@@ -29,6 +29,7 @@ export { default as graph } from '../d3/graph.js';
 export * from '../composables/useD3Chart.js';
 export * from '../composables/useReportMeta.js';
 export * from '../composables/useReportScreen.js';
+export * from '../composables/usePermissions.js';
 export * from '../composables/reportProviders.js';
 export * from '../d3/client.js';
 export * from '../d3/scoped.js';

@@ -23,6 +23,7 @@
 
 import { createRouter, createWebHistory } from 'vue-router';
 import NotFound from '../views/NotFound.vue';
+import PermissionDenied from '../views/PermissionDenied.vue';
 import { loadAppRoutes } from './apps';
 import commonApp from '../apps/common/router.js';
 
@@ -51,10 +52,42 @@ export async function createSpaRouter(store) {
     ...commonRoutes,
     ...appRoutes,
     ...commonFallbackRoutes,
+    {
+      path: '/permission-denied/',
+      name: 'permission-denied',
+      component: PermissionDenied,
+    },
     { path: '/:pathMatch(.*)*', name: 'not-found', component: NotFound },
   ];
-  return createRouter({
+  const router = createRouter({
     history: createWebHistory(store.base || '/'),
     routes,
   });
+  // Route-level permission gates, mirroring the per-view checks Django
+  // runs before serving a page (e.g. executesql's superuser-only
+  // dispatch). Guests fall through to the regular login/401 handling;
+  // authenticated users without the required permission or superuser
+  // flag land on the in-shell permission-denied screen, like the
+  // legacy 403 page. Every action stays enforced server-side.
+  router.beforeEach((to) => {
+    const meta = to.meta || {};
+    const needsSuperuser = !!meta.requiresSuperuser;
+    const needed = Array.isArray(meta.permission)
+      ? meta.permission
+      : meta.permission
+        ? [meta.permission]
+        : [];
+    if (!needsSuperuser && needed.length === 0) return true;
+    const user = (store && store.user) || {};
+    if (!user.username) return true;
+    if (needsSuperuser && !user.is_superuser)
+      return { name: 'permission-denied' };
+    if (needed.length > 0 && !user.is_superuser) {
+      const granted = Array.isArray(user.permissions) ? user.permissions : [];
+      if (!needed.every((p) => granted.includes(p)))
+        return { name: 'permission-denied' };
+    }
+    return true;
+  });
+  return router;
 }

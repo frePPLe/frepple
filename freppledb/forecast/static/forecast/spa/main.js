@@ -6765,7 +6765,13 @@ const An = {
     currentBucket: null,
     preselectedBucketIndexes: [],
     loading: !1,
-    error: { title: "", showError: !1, message: "", details: "", type: "error" },
+    error: {
+      title: "",
+      showError: !1,
+      message: "",
+      details: "",
+      type: "error"
+    },
     dataRowHeight: null,
     showTab: "forecast",
     bucketChanges: {},
@@ -6869,7 +6875,12 @@ const An = {
       this.loading = !0, this.error = null;
       try {
         const [u, f, p, b] = await Promise.all([
-          An.getItemtree(this.currentMeasure, r, e, s),
+          An.getItemtree(
+            this.currentMeasure,
+            r,
+            e,
+            s
+          ),
           An.getLocationtree(
             this.currentMeasure,
             r,
@@ -6966,7 +6977,9 @@ const An = {
         const p = Ye(u.value);
         if (this.item.update(p.attributes.item), this.itemTree[0] && this.itemTree[0].item === this.item.Name) {
           const b = p.attributes.item.find(
-            (_) => [f("Description").toLowerCase(), "description"].includes(_[0].toLowerCase())
+            (_) => [f("Description").toLowerCase(), "description"].includes(
+              _[0].toLowerCase()
+            )
           );
           b && (this.itemTree[0].description = b[1]);
         }
@@ -7065,7 +7078,10 @@ const An = {
               M.item,
               M.location,
               M.customer
-            ), this.itemTree.splice(O, 0, ...p), Object.prototype.hasOwnProperty.call(this.treeExpansion.item, u) || (this.treeExpansion.item[u] = /* @__PURE__ */ new Set()), this.treeExpansion.item[u].add(b);
+            ), this.itemTree.splice(O, 0, ...p), Object.prototype.hasOwnProperty.call(
+              this.treeExpansion.item,
+              u
+            ) || (this.treeExpansion.item[u] = /* @__PURE__ */ new Set()), this.treeExpansion.item[u].add(b);
             break;
           }
           case "location":
@@ -7073,14 +7089,20 @@ const An = {
               M.item,
               M.location,
               M.customer
-            ), this.locationTree.splice(O, 0, ...p), Object.prototype.hasOwnProperty.call(this.treeExpansion.location, u) || (this.treeExpansion.location[u] = /* @__PURE__ */ new Set()), this.treeExpansion.location[u].add(b);
+            ), this.locationTree.splice(O, 0, ...p), Object.prototype.hasOwnProperty.call(
+              this.treeExpansion.location,
+              u
+            ) || (this.treeExpansion.location[u] = /* @__PURE__ */ new Set()), this.treeExpansion.location[u].add(b);
             break;
           case "customer":
             O = this.customerTree.findIndex((A) => A.customer === b) + 1, p = await this.getCustomertree(
               M.item,
               M.location,
               M.customer
-            ), this.customerTree.splice(O, 0, ...p), Object.prototype.hasOwnProperty.call(this.treeExpansion.customer, u) || (this.treeExpansion.customer[u] = /* @__PURE__ */ new Set()), this.treeExpansion.customer[u].add(b);
+            ), this.customerTree.splice(O, 0, ...p), Object.prototype.hasOwnProperty.call(
+              this.treeExpansion.customer,
+              u
+            ) || (this.treeExpansion.customer[u] = /* @__PURE__ */ new Set()), this.treeExpansion.customer[u].add(b);
             break;
         }
       }
@@ -7198,7 +7220,9 @@ const An = {
           const y = Ye(_.value);
           if (this.item.update(y.attributes.item), this.itemTree[0].item === this.item.Name) {
             const E = y.attributes.item.find(
-              (M) => [u("Description").toLowerCase(), "description"].includes(M[0].toLowerCase())
+              (M) => [u("Description").toLowerCase(), "description"].includes(
+                M[0].toLowerCase()
+              )
             );
             E && (this.itemTree[0].description = E[1]);
           }
@@ -7229,18 +7253,28 @@ const An = {
         setTo: 0,
         increaseBy: 0,
         increaseByPercent: 0
-      }, this.hasChanges = !1, this.bucketChanges = {}, await this.getForecastDetails(this.item.Name, this.location.Name, this.customer.Name);
+      }, this.hasChanges = !1, this.bucketChanges = {}, await this.getForecastDetails(
+        this.item.Name,
+        this.location.Name,
+        this.customer.Name
+      );
     },
     getBucketIndexesFromFormDates() {
       let r = [];
       for (const e in this.buckets) {
-        const s = /* @__PURE__ */ new Date(this.buckets[e].startdate.replace(" ", "T") + "Z"), u = /* @__PURE__ */ new Date(this.buckets[e].enddate.replace(" ", "T") + "Z"), f = new Date(this.editForm.startDate), p = new Date(this.editForm.endDate);
+        const s = /* @__PURE__ */ new Date(
+          this.buckets[e].startdate.replace(" ", "T") + "Z"
+        ), u = /* @__PURE__ */ new Date(
+          this.buckets[e].enddate.replace(" ", "T") + "Z"
+        ), f = new Date(this.editForm.startDate), p = new Date(this.editForm.endDate);
         if (s.getTime() < p.getTime() && u.getTime() > f.getTime() && r.push(parseInt(e)), s > p) break;
       }
       return r;
     },
     setPreselectedBucketIndexes() {
-      this.preselectedBucketIndexes.length = 0, this.preselectedBucketIndexes.push(...this.getBucketIndexesFromFormDates());
+      this.preselectedBucketIndexes.length = 0, this.preselectedBucketIndexes.push(
+        ...this.getBucketIndexesFromFormDates()
+      );
     },
     getBucketIndexFromName(r) {
       return r ? this.buckets.findIndex((e) => e.bucket === r) : 0;
@@ -7248,7 +7282,9 @@ const An = {
     getBucket(r, e) {
       if (!this.buckets[r]) return;
       const s = this.buckets[r], u = new Date(s.startdate), f = new Date(s.enddate), p = new Date(
-        Math.round(u.getTime() + (f.getTime() - u.getTime()) / 2) - 365 * 24 * 3600 * 1e3 * e
+        Math.round(
+          u.getTime() + (f.getTime() - u.getTime()) / 2
+        ) - 365 * 24 * 3600 * 1e3 * e
       );
       for (const [b, _] of this.buckets.entries()) {
         const y = new Date(_.startdate), E = new Date(_.enddate);
@@ -7332,8 +7368,14 @@ const An = {
             this.logChange(
               u,
               e,
-              s ? Math.round(parseInt(this.buckets[u][e]) + this.editForm.increaseBy) : parseFloat(this.buckets[u][e]) + this.editForm.increaseBy
-            ), r === "forecastoverride" && this.logChange(u, "forecastoverride", this.buckets[u][e]);
+              s ? Math.round(
+                parseInt(this.buckets[u][e]) + this.editForm.increaseBy
+              ) : parseFloat(this.buckets[u][e]) + this.editForm.increaseBy
+            ), r === "forecastoverride" && this.logChange(
+              u,
+              "forecastoverride",
+              this.buckets[u][e]
+            );
             break;
           }
           case "increasePercent": {
@@ -7342,7 +7384,11 @@ const An = {
               u,
               e,
               s ? Math.round(this.buckets[u][e] * f) : this.buckets[u][e] * f
-            ), r === "forecastoverride" && this.logChange(u, "forecastoverride", this.buckets[u][e]);
+            ), r === "forecastoverride" && this.logChange(
+              u,
+              "forecastoverride",
+              this.buckets[u][e]
+            );
             break;
           }
           default:
@@ -7374,8 +7420,10 @@ const An = {
       this.newComment != "" && (s.comment = this.newComment, s.commenttype = this.commentType);
       for (const p in s.buckets)
         for (const b of Object.keys(s.buckets[p]))
-          b != "bucket" && ((b.endsWith("1ago") || b.endsWith("2ago") || b.endsWith("3ago")) && delete s.buckets[p][b], measures[b].editable != null && measures[b].editable === !1 && delete s.buckets[p][b]);
-      s.buckets = s.buckets.filter((p) => Object.keys(p).length > 1);
+          b != "bucket" && ((b.endsWith("1ago") || b.endsWith("2ago") || b.endsWith("3ago")) && delete s.buckets[p][b], window.measures[b].editable != null && window.measures[b].editable === !1 && delete s.buckets[p][b]);
+      s.buckets = s.buckets.filter(
+        (p) => Object.keys(p).length > 1
+      );
       try {
         const p = await An.postForecastDetails(s), { loading: b, backendError: _, responseData: y } = p;
         if (this.loading = b, _)
@@ -7384,7 +7432,9 @@ const An = {
             message: _e("Error in forecast changes"),
             details: "",
             type: "error"
-          }), new Error(_.value.message || "API Error in forecast changes");
+          }), new Error(
+            _.value.message || "API Error in forecast changes"
+          );
         y.value ? await this.undo() : console.warn("Forecast changes not saved");
       } catch (p) {
         this.setError({
@@ -7468,7 +7518,10 @@ const An = {
     function _(E, M) {
       s.setItemLocationCustomer(
         E,
-        { Name: f.value[M][E], Description: f.value[M].description },
+        {
+          Name: f.value[M][E],
+          Description: f.value[M].description
+        },
         f.value[M].children,
         f.value[M].lvl,
         f.value[M].expanded === 0
@@ -7700,7 +7753,7 @@ const An = {
     }), () => {
     };
   }
-}, d1 = /* @__PURE__ */ c1(f1, [["__scopeId", "data-v-83ca99e0"]]), h1 = { class: "row mb-1" }, p1 = { class: "col-auto" }, m1 = { class: "dropdown d-inline w-auto" }, g1 = { class: "d-inline-block" }, b1 = {
+}, d1 = /* @__PURE__ */ c1(f1, [["__scopeId", "data-v-1f374b3b"]]), h1 = { class: "row mb-1" }, p1 = { class: "col-auto" }, m1 = { class: "dropdown d-inline w-auto" }, g1 = { class: "d-inline-block" }, b1 = {
   id: "selectseq",
   class: "form-control d-inline w-auto dropdown-toggle text-capitalize",
   name: "sequence",
@@ -7724,7 +7777,9 @@ const An = {
       useScope: "global",
       // This is crucial for reactivity
       inheritLocale: !0
-    }), s = $n(), u = { I: "item", L: "location", C: "customer" }, f = { I: e("item"), L: e("location"), C: e("customer") }, p = je(null), b = je(null), _ = je(!1), y = je(null), E = Oe(() => s.currentMeasure === null ? (s.setCurrentMeasure(s.preferences.measure || "nodata", !1), s.preferences.measure || "nodata") : s.currentMeasure), M = Oe(() => s.currentSequence === null ? (s.setCurrentSequence(s.preferences.sequence || "ILC", !1), s.preferences.sequence || "ILC") : s.currentSequence), O = je(Object.keys(((nt = s.preferences) == null ? void 0 : nt.favorites) ?? {}) || []), A = Oe(() => s.dataRowHeight === null ? (s.setCurrentHeight(s.preferences.height || 240), s.preferences.height || 240) : s.dataRowHeight), J = Oe(() => Object.values(s.measures).sort(($, Q) => $.label.localeCompare(Q.label))), it = window.location.pathname.split("/editor/")[1] === "", B = () => window.grid.showBucket(), rt = () => {
+    }), s = $n(), u = { I: "item", L: "location", C: "customer" }, f = { I: e("item"), L: e("location"), C: e("customer") }, p = je(null), b = je(null), _ = je(!1), y = je(null), E = Oe(() => s.currentMeasure === null ? (s.setCurrentMeasure(s.preferences.measure || "nodata", !1), s.preferences.measure || "nodata") : s.currentMeasure), M = Oe(() => s.currentSequence === null ? (s.setCurrentSequence(s.preferences.sequence || "ILC", !1), s.preferences.sequence || "ILC") : s.currentSequence), O = je(
+      Object.keys(((nt = s.preferences) == null ? void 0 : nt.favorites) ?? {}) || []
+    ), A = Oe(() => s.dataRowHeight === null ? (s.setCurrentHeight(s.preferences.height || 240), s.preferences.height || 240) : s.dataRowHeight), J = Oe(() => Object.values(s.measures).sort(($, Q) => $.label.localeCompare(Q.label))), it = window.location.pathname.split("/editor/")[1] === "", B = () => window.grid.showBucket(), rt = () => {
       typeof window.url_prefix < "u" && (window.url = window.url_prefix + "/forecast/"), window.import_show("", void 0, !0);
     }, N = ($) => {
       $.preventDefault(), y.value && y.value.showModal();
@@ -8071,7 +8126,7 @@ const An = {
               (gt(!0), wt(De, null, mn(U(u)[U(p)], (y, E) => (gt(), wt("tr", { key: E }, [
                 E === "Name" && (U(s) === "en" || U(s) === "de") ? (gt(), wt("td", G1, yt(E) + ": ", 1)) : Gt("", !0),
                 E === "Name" && (U(s) === "en" || U(s) === "de") ? (gt(), wt("td", J1, yt(y), 1)) : Gt("", !0),
-                E !== "Name" ? (gt(), wt("td", Q1, yt(E) + ":", 1)) : Gt("", !0),
+                E !== "Name" ? (gt(), wt("td", Q1, yt(E) + ": ", 1)) : Gt("", !0),
                 E !== "Name" ? (gt(), wt("td", Z1, yt(y), 1)) : Gt("", !0)
               ]))), 128))
             ])
@@ -8195,7 +8250,9 @@ const An = {
           B = !1;
           break;
       }
-      const rt = Object.values(f.value).some((I) => I !== "");
+      const rt = Object.values(f.value).some(
+        (I) => I !== ""
+      );
       u.value = B && !rt, s.preselectedBucketIndexes.value = s.getBucketIndexesFromFormDates();
     }
     return (B, rt) => {
@@ -8319,7 +8376,9 @@ const An = {
                       Ae(" " + yt(U(e)("Increase by")) + " ", 1),
                       z("input", {
                         type: "text",
-                        class: Ze(["form-control d-inline pristine untouched valid empty", { "is-invalid": f.value.increaseByPercent }]),
+                        class: Ze(["form-control d-inline pristine untouched valid empty", {
+                          "is-invalid": f.value.increaseByPercent
+                        }]),
                         value: U(s).editForm.increaseByPercent,
                         onInput: rt[8] || (rt[8] = (nt) => A("increaseByPercent", nt.target.value)),
                         onFocus: rt[9] || (rt[9] = (nt) => M("increasePercent")),
@@ -8426,7 +8485,10 @@ const An = {
                         "data-bs-auto-close": "true"
                       }, yt(U(e)(u.value.forecastmethod)) + "   ", 5),
                       z("ul", {
-                        class: Ze([u.value.forecastmethod === "aggregate" ? "d-none" : "", "dropdown-menu"]),
+                        class: Ze([
+                          u.value.forecastmethod === "aggregate" ? "d-none" : "",
+                          "dropdown-menu"
+                        ]),
                         "aria-labelledby": "forecastmethodbutton"
                       }, [
                         z("li", {
@@ -8500,7 +8562,7 @@ const An = {
                 z("td", J3, [
                   z("span", null, yt(U(e)("Estimated forecast error")), 1)
                 ]),
-                z("td", Q3, yt(U(e)(u.value.forecast_out_smape)) + " %", 1)
+                z("td", Q3, yt(U(e)(u.value.forecast_out_smape)) + " % ", 1)
               ])) : Gt("", !0)
             ])
           ])
@@ -15122,7 +15184,9 @@ const Pn = /* @__PURE__ */ tw(nw), rw = { class: "row mb-3" }, iw = { class: "co
         }
       if (!rt) return f.value[0].bucket;
       const N = new Date(rt.startdate), I = new Date(rt.enddate), tt = new Date(
-        -365 * 24 * 3600 * 1e3 * B + Math.round(N.getTime() + (I.getTime() - N.getTime()) / 2)
+        -365 * 24 * 3600 * 1e3 * B + Math.round(
+          N.getTime() + (I.getTime() - N.getTime()) / 2
+        )
       );
       for (const G of f.value) {
         const ot = new Date(G.startdate.substring(0, 10)), nt = new Date(G.enddate.substring(0, 10));
@@ -15137,7 +15201,8 @@ const Pn = /* @__PURE__ */ tw(nw), rw = { class: "row mb-3" }, iw = { class: "co
     }, J = () => {
       b.moveTooltip();
     }, it = () => {
-      if (!f.value || !u.value || f.value.length === 0) return;
+      if (!f.value || !u.value || f.value.length === 0)
+        return;
       const B = {
         top: 0,
         right: 130,
@@ -15191,7 +15256,9 @@ const Pn = /* @__PURE__ */ tw(nw), rw = { class: "row mb-3" }, iw = { class: "co
       At.append("svg:path").attr("class", "graphline").attr("stroke", "var(--frepple-color-orders-total, #8BBA00)").attr("d", Qt(dt)), Qt = Pn.svg.line().x((Wt) => ut(Wt.bucket) + Lt / 2).y((Wt, ae) => at(ae >= $ && Wt.forecasttotal || 0)), At.append("svg:path").attr("class", "graphline").attr("stroke", "var(--frepple-color-forecast, #FF0000)").attr("d", Qt(dt)), Qt = Pn.svg.line().x((Wt) => ut(Wt.bucket) + Lt / 2).y((Wt, ae) => at(ae < $ && Wt.forecasttotal || 0)), At.append("svg:path").attr("class", "graphline").attr("stroke", "var(--frepple-color-forecast-past, #FF7B00)").attr("d", Qt(dt));
       const ye = Pn.svg.axis().scale(at).orient("left").tickFormat(Pn.format("s"));
       At.append("g").attr("class", "y axis").call(ye);
-      const Se = Math.ceil(dt.length / I * nt * 10), Ht = [];
+      const Se = Math.ceil(
+        dt.length / I * nt * 10
+      ), Ht = [];
       dt.forEach((Wt, ae) => {
         ae % Se === 0 && Ht.push(Wt.bucket);
       });
@@ -15309,13 +15376,27 @@ const Pn = /* @__PURE__ */ tw(nw), rw = { class: "row mb-3" }, iw = { class: "co
       return { value: Lt, idx: at, outlier: At };
     }, O = ($, Q) => {
       const dt = s.getBucketIndexFromName($);
-      s.setEditFormValues("startDate", f.value[dt].startdate.split(" ")[0]), s.setEditFormValues("endDate", f.value[dt].enddate.split(" ")[0]), s.setEditFormValues("selectedMeasure", p[Q]), s.setEditFormValues("mode", "set"), s.setEditFormValues("setTo", f.value[dt][Q]), s.setPreselectedBucketIndexes();
+      s.setEditFormValues(
+        "startDate",
+        f.value[dt].startdate.split(" ")[0]
+      ), s.setEditFormValues(
+        "endDate",
+        f.value[dt].enddate.split(" ")[0]
+      ), s.setEditFormValues("selectedMeasure", p[Q]), s.setEditFormValues("mode", "set"), s.setEditFormValues("setTo", f.value[dt][Q]), s.setPreselectedBucketIndexes();
     }, A = ($, Q) => {
       if (N($.bucket, Q))
         return s.bucketChanges[s.getBucketIndexFromName($.bucket)][Q];
-      const dt = M($, Q, _.value.indexOf($));
+      const dt = M(
+        $,
+        Q,
+        _.value.indexOf($)
+      );
       return (dt == null ? void 0 : dt.value) ?? null;
-    }, J = ($, Q) => $ == null ? "" : Q.formatter === "currency" ? `${s.currency[0] || ""}${u($, 0)}${s.currency[1] || ""}` : u($), it = ($) => $.includes("backlog"), B = ($, Q) => M($, Q, _.value.indexOf($)).outlier === 1, rt = ($, Q) => s.editForm.selectedMeasure ? y.value.indexOf(s.getBucketIndexFromName($)) > -1 && Q === s.editForm.selectedMeasure.name : !1, N = ($, Q) => {
+    }, J = ($, Q) => $ == null ? "" : Q.formatter === "currency" ? `${s.currency[0] || ""}${u($, 0)}${s.currency[1] || ""}` : u($), it = ($) => $.includes("backlog"), B = ($, Q) => M(
+      $,
+      Q,
+      _.value.indexOf($)
+    ).outlier === 1, rt = ($, Q) => s.editForm.selectedMeasure ? y.value.indexOf(s.getBucketIndexFromName($)) > -1 && Q === s.editForm.selectedMeasure.name : !1, N = ($, Q) => {
       if (!s.editForm.selectedMeasure) return !1;
       const dt = s.getBucketIndexFromName($).toString();
       return Object.keys(s.bucketChanges).includes(dt) && s.bucketChanges[dt][Q] !== void 0;
@@ -15336,7 +15417,9 @@ const Pn = /* @__PURE__ */ tw(nw), rw = { class: "row mb-3" }, iw = { class: "co
       ].includes((Lt = p[$]) == null ? void 0 : Lt.name);
     }, tt = ($, Q) => {
       if (!f.value) return "#";
-      const dt = encodeURIComponent(s.item.Name || "All items"), ut = encodeURIComponent(s.location.Name || "All locations"), Lt = encodeURIComponent(s.customer.Name || "Generic customer");
+      const dt = encodeURIComponent(s.item.Name || "All items"), ut = encodeURIComponent(s.location.Name || "All locations"), Lt = encodeURIComponent(
+        s.customer.Name || "Generic customer"
+      );
       let at = Q.startdate.split("-"), At = Q.enddate.split("-");
       return $.endsWith("1ago") ? (at[0] = parseInt(at[0]) - 1, At[0] = parseInt(At[0]) - 1) : $.endsWith("2ago") ? (at[0] = parseInt(at[0]) - 2, At[0] = parseInt(At[0]) - 2) : $.endsWith("3ago") && (at[0] = parseInt(at[0]) - 3, At[0] = parseInt(At[0]) - 3), at = at.join("-"), At = At.join("-"), `${window.url_prefix || ""}/forecast/demand/?noautofilter&item__name__ico=${dt}&location__name__ico=${ut}&customer__name__ico=${Lt}&due__gte=${at}&due__lt=${At}`;
     }, G = yl(($, Q, dt) => {
@@ -15351,7 +15434,11 @@ const Pn = /* @__PURE__ */ tw(nw), rw = { class: "row mb-3" }, iw = { class: "co
         us(() => {
           document.querySelectorAll("input.ng-dirty").forEach((Q) => {
             const dt = Q.getAttribute("data-index"), ut = Q.getAttribute("data-measure");
-            dt && ut && s.bucketChanges[s.getBucketIndexFromName(_.value[dt].bucket)] && (Q.value = s.bucketChanges[s.getBucketIndexFromName(_.value[dt].bucket)][ut] || Q.value);
+            dt && ut && s.bucketChanges[s.getBucketIndexFromName(
+              _.value[dt].bucket
+            )] && (Q.value = s.bucketChanges[s.getBucketIndexFromName(
+              _.value[dt].bucket
+            )][ut] || Q.value);
           });
         });
       }
@@ -15398,7 +15485,10 @@ const Pn = /* @__PURE__ */ tw(nw), rw = { class: "row mb-3" }, iw = { class: "co
                       }, [
                         Ae(yt(ut.bucket), 1)
                       ])), [
-                        [dt, `${E(ut.startdate)} - ${E(ut.enddate)}`]
+                        [
+                          dt,
+                          `${E(ut.startdate)} - ${E(ut.enddate)}`
+                        ]
                       ])), 128))
                     ])
                   ]),
@@ -15422,7 +15512,13 @@ const Pn = /* @__PURE__ */ tw(nw), rw = { class: "row mb-3" }, iw = { class: "co
                             }, null, 42, vw),
                             Q[2] || (Q[2] = z("br", null, null, -1))
                           ], 64)) : (gt(), wt("div", yw, [
-                            it(ut) && A(at, ut) > 0 ? (gt(), wt("span", ww, yt(J(A(at, ut), U(p)[ut])), 1)) : (gt(), wt("span", Ew, yt(J(A(at, ut), U(p)[ut])), 1)),
+                            it(ut) && A(at, ut) > 0 ? (gt(), wt("span", ww, yt(J(
+                              A(at, ut),
+                              U(p)[ut]
+                            )), 1)) : (gt(), wt("span", Ew, yt(J(
+                              A(at, ut),
+                              U(p)[ut]
+                            )), 1)),
                             I(ut, at) ? (gt(), wt("a", {
                               key: 2,
                               href: tt(ut, at),
@@ -15514,7 +15610,10 @@ const Pn = /* @__PURE__ */ tw(nw), rw = { class: "row mb-3" }, iw = { class: "co
               value: U(e)("new item-location comment"),
               onClick: y[1] || (y[1] = (E) => f("itemlocation")),
               "aria-disabled": "false",
-              class: Ze([U(s).commentType === "itemlocation" ? "active" : "inactive", "btn btn-primary text-capitalize me-1"])
+              class: Ze([
+                U(s).commentType === "itemlocation" ? "active" : "inactive",
+                "btn btn-primary text-capitalize me-1"
+              ])
             }, null, 10, Iw),
             z("input", {
               type: "submit",
@@ -15797,7 +15896,13 @@ const Pn = /* @__PURE__ */ tw(nw), rw = { class: "row mb-3" }, iw = { class: "co
     const { t: e } = xn(), s = $n(), u = Oe({
       get: () => !!s.error && s.error.showError,
       set: (f) => {
-        f || (s.error = { showError: !1, message: "", details: "", type: "error", title: "" });
+        f || (s.error = {
+          showError: !1,
+          message: "",
+          details: "",
+          type: "error",
+          title: ""
+        });
       }
     });
     return (f, p) => {
@@ -15966,7 +16071,11 @@ const x2 = {
           ref: e,
           "data-d3-path": "",
           id: "svggraph",
-          style: zi({ clear: "both", height: f.value + "px", overflow: "hidden" })
+          style: zi({
+            clear: "both",
+            height: f.value + "px",
+            overflow: "hidden"
+          })
         }, null, 4),
         z("div", C2, [
           z("span", {
@@ -16056,7 +16165,11 @@ const N2 = {
 }, P2 = {
   __name: "PathReportView",
   setup(r) {
-    function e({ prefix: E = "", t: M = (A) => A, d3: O = null } = {}) {
+    function e({
+      prefix: E = "",
+      t: M = (A) => A,
+      d3: O = null
+    } = {}) {
       let A = [], J = [], it = {}, B = {}, rt = {}, N = {}, I = 0, tt = 0, G = 150, ot = null, nt = null, $ = null, Q = null, dt = null, ut = null, Lt = null, at = null, At = { translate: [0, 0], scale: 1 }, Mt = null, It = null, Pt = null, Qt = null, ye = !1;
       const Se = {}, Ht = {}, re = {};
       let Xt = null;
@@ -16170,7 +16283,8 @@ g.path-node-highlight {
         return typeof document > "u" ? null : document.getElementById("buffer-tooltip");
       }
       function Xe(Y) {
-        if (!Y || !Y.operation || typeof document > "u") return "";
+        if (!Y || !Y.operation || typeof document > "u")
+          return "";
         const st = document.createElement("div");
         return st.innerHTML = Y.operation, (st.textContent || "").trim();
       }
@@ -16239,7 +16353,10 @@ g.path-node-highlight {
         $ && $.each(function(j) {
           if (!j || !(j.id === Y.id || j.operationNames && j.operationNames.indexOf(st) >= 0)) return;
           const Tt = O.select(this);
-          this.style.setProperty("--node-translate", Tt.attr("transform") || "translate(0,0)"), Tt.classed("path-node-highlight", !0);
+          this.style.setProperty(
+            "--node-translate",
+            Tt.attr("transform") || "translate(0,0)"
+          ), Tt.classed("path-node-highlight", !0);
         });
       }
       function D() {
@@ -16459,10 +16576,21 @@ g.path-node-highlight {
           for (const Ft in Tt) Y[Ft] = !0;
           for (const Ft in Tt) {
             const zt = Ve(parseInt(Ft), !0);
-            for (const ee in zt) Tt[ee] || (W[ee] = !0);
+            for (const ee in zt)
+              Tt[ee] || (W[ee] = !0);
           }
-          W = zn(W, !0), W = Wn(W, Y), W = Qi(W, Y), W = Xr(W, Y);
-          for (const Ft in W) Y[Ft] || (re[Ft] = !1);
+          W = zn(W, !0), W = Wn(
+            W,
+            Y
+          ), W = Qi(
+            W,
+            Y
+          ), W = Xr(
+            W,
+            Y
+          );
+          for (const Ft in W)
+            Y[Ft] || (re[Ft] = !1);
         }
         if (j !== null) {
           let W = {};
@@ -16474,24 +16602,46 @@ g.path-node-highlight {
           }
           for (const zt in Tt) {
             const ee = Ve(parseInt(zt), !1);
-            for (const Ee in ee) Tt[Ee] || (W[Ee] = !0);
+            for (const Ee in ee)
+              Tt[Ee] || (W[Ee] = !0);
           }
-          W = zn(W, !1), W = Kr(W, Ft), W = Yr(
+          W = zn(
+            W,
+            !1
+          ), W = Kr(
             W,
             Ft
-          ), W = Wn(W, Y), W = Qi(W, Y), W = Xr(W, Y);
-          for (const zt in W) Y[zt] || (re[zt] = !1);
+          ), W = Yr(
+            W,
+            Ft
+          ), W = Wn(
+            W,
+            Y
+          ), W = Qi(
+            W,
+            Y
+          ), W = Xr(
+            W,
+            Y
+          );
+          for (const zt in W)
+            Y[zt] || (re[zt] = !1);
         }
         $ && $.style("display", (W) => re[W.id] ? null : "none"), Q && Q.style(
           "display",
           (W) => re[W.source.id] && re[W.target.id] ? null : "none"
         ), dt && (dt.style("display", (W) => {
           for (const Tt in Se)
-            if (Se[Tt] && W.level > parseFloat(Tt)) return "none";
+            if (Se[Tt] && W.level > parseFloat(Tt))
+              return "none";
           for (const Tt in Ht)
-            if (Ht[Tt] && W.level < parseFloat(Tt)) return "none";
+            if (Ht[Tt] && W.level < parseFloat(Tt))
+              return "none";
           return null;
-        }), dt.selectAll("line.level-upstream-vertical").style("display", (W) => W.show_upstream && !Se[W.level] ? null : "none"), dt.selectAll("line.level-downstream-vertical").style(
+        }), dt.selectAll("line.level-upstream-vertical").style(
+          "display",
+          (W) => W.show_upstream && !Se[W.level] ? null : "none"
+        ), dt.selectAll("line.level-downstream-vertical").style(
           "display",
           (W) => W.show_downstream && !Ht[W.level] ? null : "none"
         )), wr();
@@ -16557,7 +16707,10 @@ g.path-node-highlight {
         }
         isFinite(Y) || (Y = 60);
         const st = Y - 40;
-        dt.attr("transform", (j) => "translate(" + j.x + " " + st + ")");
+        dt.attr(
+          "transform",
+          (j) => "translate(" + j.x + " " + st + ")"
+        );
       }
       function qt(Y) {
         const st = O, j = jt();
@@ -16590,8 +16743,10 @@ g.path-node-highlight {
               name: ne,
               operationNames: [ne],
               item: _t.item || ne,
-              tooltip: _t.type === "purchase" ? [ne.replace(" from ", ` from:
-`) + " (" + (_t.priority || 1) + ")"] : [ne],
+              tooltip: _t.type === "purchase" ? [
+                ne.replace(" from ", ` from:
+`) + " (" + (_t.priority || 1) + ")"
+              ] : [ne],
               weight: 1,
               type: rn,
               parent: Un,
@@ -16636,7 +16791,11 @@ g.path-node-highlight {
                 halfH: 14,
                 y: 900 + Tt,
                 charge: -200
-              }) - 1), J.push({ source: A[Pe], target: A[B[le]], type: "load" }));
+              }) - 1), J.push({
+                source: A[Pe],
+                target: A[B[le]],
+                type: "load"
+              }));
             }
           if (Array.isArray(_t.buffers))
             for (const he of _t.buffers) {
@@ -16645,7 +16804,15 @@ g.path-node-highlight {
               const Cn = he[1] > 0, wi = he[2] === "infinite", Kn = Cn ? ve - 0.5 : ve + 0.5;
               if (Kn < I && (I = Kn), Kn > tt && (tt = Kn), le in rt) {
                 const Jr = A[rt[le]];
-                Jr.level < Kn && (Jr.level = Kn), wi && (Jr.infinite = !0), Cn ? J.push({ source: A[Pe], target: A[rt[le]], type: "flow" }) : J.push({ source: A[rt[le]], target: A[Pe], type: "flow" });
+                Jr.level < Kn && (Jr.level = Kn), wi && (Jr.infinite = !0), Cn ? J.push({
+                  source: A[Pe],
+                  target: A[rt[le]],
+                  type: "flow"
+                }) : J.push({
+                  source: A[rt[le]],
+                  target: A[Pe],
+                  type: "flow"
+                });
               } else
                 Tt += 1, rt[le] = A.push({
                   id: Tt,
@@ -16661,7 +16828,15 @@ g.path-node-highlight {
                   halfH: 10,
                   y: 1050,
                   charge: -200
-                }) - 1, Cn ? J.push({ source: A[Pe], target: A[rt[le]], type: "flow" }) : J.push({ source: A[rt[le]], target: A[Pe], type: "flow" });
+                }) - 1, Cn ? J.push({
+                  source: A[Pe],
+                  target: A[rt[le]],
+                  type: "flow"
+                }) : J.push({
+                  source: A[rt[le]],
+                  target: A[Pe],
+                  type: "flow"
+                });
             }
         }
         if (!A.length) return;
@@ -16671,7 +16846,8 @@ g.path-node-highlight {
           for (const _t of J) {
             if (_t.type !== "flow" && _t.type !== "depends") continue;
             const ne = _t.source, ve = _t.target;
-            if (_t.type === "depends" && ne.parent >= 0 && ne.parent === ve.parent) continue;
+            if (_t.type === "depends" && ne.parent >= 0 && ne.parent === ve.parent)
+              continue;
             let Un = ne.level;
             ne.parent >= 0 && A[ne.parent] && (Un = Math.max(Un, A[ne.parent].level));
             let rn = ve.level;
@@ -16684,7 +16860,8 @@ g.path-node-highlight {
         const Ee = {};
         for (const _t of A) Ee[_t.level] = !0;
         const ze = Object.keys(Ee).map(parseFloat).sort((_t, ne) => _t - ne), en = {};
-        for (let _t = 0; _t < ze.length; _t++) en[ze[_t]] = _t * 0.5;
+        for (let _t = 0; _t < ze.length; _t++)
+          en[ze[_t]] = _t * 0.5;
         for (const _t of A) _t.level = en[_t.level];
         const de = {};
         for (const _t in N) {
@@ -16714,7 +16891,9 @@ g.path-node-highlight {
         }).on("mouseout", function() {
           const _t = O.event;
           _t && _t.relatedTarget && this.contains(_t.relatedTarget) || Le();
-        }).call(ut.drag), $.filter((_t) => _t.type === "resource").append("ellipse").attr("class", "bg-ellipse resource").attr("rx", 34).attr("ry", 14).style("fill", (_t) => ae(_t.type)), $.filter((_t) => _t.type === "buffer").append("rect").attr("class", "bg-rect").attr("x", -30).attr("y", -10).attr("width", 60).attr("height", 20).attr("rx", 3).style("fill", (_t) => ae(_t.type)), $.filter((_t) => _t.type !== "resource" && _t.type !== "buffer").append("rect").attr("class", "bg-rect").attr("x", -52).attr("y", -13).attr("width", 104).attr("height", 26).attr("rx", 13).style("fill", (_t) => ae(_t.type)), $.append("text").attr("class", "id").attr("text-anchor", "middle").attr("dy", ".35em").style("fill", "#fff").style("font-size", "11px").text((_t) => _t.name && _t.name.length > 16 ? _t.name.slice(0, 15) + "…" : _t.name), ut.on("tick", Os), cn(), Lt = st.behavior.zoom().scaleExtent([0.2, 4]).on("zoom", () => {
+        }).call(ut.drag), $.filter((_t) => _t.type === "resource").append("ellipse").attr("class", "bg-ellipse resource").attr("rx", 34).attr("ry", 14).style("fill", (_t) => ae(_t.type)), $.filter((_t) => _t.type === "buffer").append("rect").attr("class", "bg-rect").attr("x", -30).attr("y", -10).attr("width", 60).attr("height", 20).attr("rx", 3).style("fill", (_t) => ae(_t.type)), $.filter((_t) => _t.type !== "resource" && _t.type !== "buffer").append("rect").attr("class", "bg-rect").attr("x", -52).attr("y", -13).attr("width", 104).attr("height", 26).attr("rx", 13).style("fill", (_t) => ae(_t.type)), $.append("text").attr("class", "id").attr("text-anchor", "middle").attr("dy", ".35em").style("fill", "#fff").style("font-size", "11px").text(
+          (_t) => _t.name && _t.name.length > 16 ? _t.name.slice(0, 15) + "…" : _t.name
+        ), ut.on("tick", Os), cn(), Lt = st.behavior.zoom().scaleExtent([0.2, 4]).on("zoom", () => {
           At = {
             translate: [st.event.translate[0], st.event.translate[1]],
             scale: st.event.scale
@@ -16736,7 +16915,19 @@ g.path-node-highlight {
             show_upstream: W < st.length - 1,
             show_downstream: W > 0
           });
-        at = ot.append("svg:g"), dt = at.selectAll("g.level-control").data(j).enter().append("svg:g").attr("class", "level-control").attr("transform", (W) => "translate(" + W.x + " " + W.y + ")"), dt.append("svg:circle").attr("class", "collapse-control level-upstream").attr("cx", -12).attr("cy", 0).attr("r", 9).style("display", (W) => W.show_upstream ? null : "none").style("fill", "#f1f5f9").style("stroke", "#94a3b8").style("stroke-width", "1.5").on("click", (W) => Yn(W, "upstream")).append("svg:title").text(M("Collapse/expand upstream")), dt.append("svg:line").attr("class", "collapse-control collapse-control-icon level-upstream-horizontal").attr("x1", -16).attr("y1", 0).attr("x2", -8).attr("y2", 0).style("display", (W) => W.show_upstream ? null : "none").on("click", (W) => Yn(W, "upstream")), dt.append("svg:line").attr("class", "collapse-control collapse-control-icon level-upstream-vertical").attr("x1", -12).attr("y1", -4).attr("x2", -12).attr("y2", 4).style("display", (W) => W.show_upstream ? null : "none").on("click", (W) => Yn(W, "upstream")), dt.append("svg:circle").attr("class", "collapse-control level-downstream").attr("cx", 12).attr("cy", 0).attr("r", 9).style("display", (W) => W.show_downstream ? null : "none").style("fill", "#f1f5f9").style("stroke", "#94a3b8").style("stroke-width", "1.5").on("click", (W) => Yn(W, "downstream")).append("svg:title").text(M("Collapse/expand downstream")), dt.append("svg:line").attr("class", "collapse-control collapse-control-icon level-downstream-horizontal").attr("x1", 8).attr("y1", 0).attr("x2", 16).attr("y2", 0).style("display", (W) => W.show_downstream ? null : "none").on("click", (W) => Yn(W, "downstream")), dt.append("svg:line").attr("class", "collapse-control collapse-control-icon level-downstream-vertical").attr("x1", 12).attr("y1", -4).attr("x2", 12).attr("y2", 4).style("display", (W) => W.show_downstream ? null : "none").on("click", (W) => Yn(W, "downstream")), wr();
+        at = ot.append("svg:g"), dt = at.selectAll("g.level-control").data(j).enter().append("svg:g").attr("class", "level-control").attr("transform", (W) => "translate(" + W.x + " " + W.y + ")"), dt.append("svg:circle").attr("class", "collapse-control level-upstream").attr("cx", -12).attr("cy", 0).attr("r", 9).style("display", (W) => W.show_upstream ? null : "none").style("fill", "#f1f5f9").style("stroke", "#94a3b8").style("stroke-width", "1.5").on("click", (W) => Yn(W, "upstream")).append("svg:title").text(M("Collapse/expand upstream")), dt.append("svg:line").attr(
+          "class",
+          "collapse-control collapse-control-icon level-upstream-horizontal"
+        ).attr("x1", -16).attr("y1", 0).attr("x2", -8).attr("y2", 0).style("display", (W) => W.show_upstream ? null : "none").on("click", (W) => Yn(W, "upstream")), dt.append("svg:line").attr(
+          "class",
+          "collapse-control collapse-control-icon level-upstream-vertical"
+        ).attr("x1", -12).attr("y1", -4).attr("x2", -12).attr("y2", 4).style("display", (W) => W.show_upstream ? null : "none").on("click", (W) => Yn(W, "upstream")), dt.append("svg:circle").attr("class", "collapse-control level-downstream").attr("cx", 12).attr("cy", 0).attr("r", 9).style("display", (W) => W.show_downstream ? null : "none").style("fill", "#f1f5f9").style("stroke", "#94a3b8").style("stroke-width", "1.5").on("click", (W) => Yn(W, "downstream")).append("svg:title").text(M("Collapse/expand downstream")), dt.append("svg:line").attr(
+          "class",
+          "collapse-control collapse-control-icon level-downstream-horizontal"
+        ).attr("x1", 8).attr("y1", 0).attr("x2", 16).attr("y2", 0).style("display", (W) => W.show_downstream ? null : "none").on("click", (W) => Yn(W, "downstream")), dt.append("svg:line").attr(
+          "class",
+          "collapse-control collapse-control-icon level-downstream-vertical"
+        ).attr("x1", 12).attr("y1", -4).attr("x2", 12).attr("y2", 4).style("display", (W) => W.show_downstream ? null : "none").on("click", (W) => Yn(W, "downstream")), wr();
       }
       return {
         id: "path",
@@ -16842,7 +17033,9 @@ g.path-node-highlight {
     let b = !1;
     function _(O) {
       return new Promise((A, J) => {
-        if (document.querySelector(`script[data-forecast-editor="${O}"]`)) {
+        if (document.querySelector(
+          `script[data-forecast-editor="${O}"]`
+        )) {
           A();
           return;
         }
@@ -16877,8 +17070,10 @@ g.path-node-highlight {
       }
     }
     return Wi(M), bl(() => {
-      b && (b = !1, Wc("forecast:unmount-request", "forecast:unmounted", {}, 2e3).catch(() => {
-      }));
+      b && (b = !1, Wc("forecast:unmount-request", "forecast:unmounted", {}, 2e3).catch(
+        () => {
+        }
+      ));
     }), (O, A) => (gt(), wt("div", null, [
       f.value ? (gt(), wt("div", D2, [...A[0] || (A[0] = [
         z("div", {
@@ -17042,15 +17237,24 @@ const W2 = {
           let ie = 0;
           const tn = 0, Le = [];
           for (const F in E) {
-            const pt = at.rows[$t][E[F].name], St = { forecast: at.rows[$t].forecast, bucket: F };
+            const pt = at.rows[$t][E[F].name], St = {
+              forecast: at.rows[$t].forecast,
+              bucket: F
+            };
             for (const Zt in O) St[O[Zt].key] = pt[Zt];
             Le.push(St), St.forecastoverride > ie && ("forecastoverride" in jt || "forecastoverridevalue" in jt) && (ie = St.forecastoverride), St.forecasttotal > ie && ("forecasttotal" in jt || "forecasttotalvalue" in jt) && (ie = St.forecasttotal), St.orderstotal > ie && ("orderstotal" in jt || "orderstotalvalue" in jt) && (ie = St.orderstotal), St.ordersplanned + St.forecastplanned > ie && ("ordersplanned" in jt || "ordersplannedvalue" in jt) && ("forecastplanned" in jt || "forecastplannedvalue" in jt) ? ie = St.ordersplanned + St.forecastplanned : St.ordersplanned > ie && ("ordersplanned" in jt || "ordersplannedvalue" in jt) ? ie = St.ordersplanned : St.forecastplanned > ie && ("forecastplanned" in jt || "forecastplannedvalue" in jt) && (ie = St.forecastplanned), St.backlog > ie && ("backlog" in jt || "backlogvalue" in jt) && (ie = St.backlog);
           }
           Vt.domain([tn, ie]);
           const Ce = Vt(0);
-          we.selectAll("g").data(Le).enter().append("g").attr("transform", (F) => "translate(" + Kt(E[F.bucket].name) + ",0)").each(function(F) {
+          we.selectAll("g").data(Le).enter().append("g").attr(
+            "transform",
+            (F) => "translate(" + Kt(E[F.bucket].name) + ",0)"
+          ).each(function(F) {
             const pt = It.select(this);
-            F.ordersopen > 0 && ("ordersopen" in jt || "ordersopenvalue" in jt) && pt.append("rect").attr("width", Jt / 2).attr("height", Ce - Vt(F.ordersopen)).attr("x", Jt / 2).attr("y", Vt(F.ordersopen)).style("fill", "var(--frepple-color-orders-open, #2B95EC)"), F.ordersplanned > 0 && ("ordersplanned" in jt || "ordersplannedvalue" in jt) && pt.append("rect").attr("width", Jt / 2).attr("y", Vt(F.ordersplanned)).attr("height", Ce - Vt(F.ordersplanned)).style("fill", "var(--frepple-color-orders-planned, #7B5E08)"), F.forecastplanned > 0 && ("forecastplanned" in jt || "forecastplannedvalue" in jt) && pt.append("rect").attr("width", Jt / 2).attr("y", Vt(F.forecastplanned + F.ordersplanned)).attr("height", Vt(F.ordersplanned) - Vt(F.forecastplanned + F.ordersplanned)).style("fill", "var(--frepple-color-forecast-planned, #F6BD0F)"), pt.append("rect").attr("height", be).attr("width", Jt).attr("fill-opacity", 0).on("click", function() {
+            F.ordersopen > 0 && ("ordersopen" in jt || "ordersopenvalue" in jt) && pt.append("rect").attr("width", Jt / 2).attr("height", Ce - Vt(F.ordersopen)).attr("x", Jt / 2).attr("y", Vt(F.ordersopen)).style("fill", "var(--frepple-color-orders-open, #2B95EC)"), F.ordersplanned > 0 && ("ordersplanned" in jt || "ordersplannedvalue" in jt) && pt.append("rect").attr("width", Jt / 2).attr("y", Vt(F.ordersplanned)).attr("height", Ce - Vt(F.ordersplanned)).style("fill", "var(--frepple-color-orders-planned, #7B5E08)"), F.forecastplanned > 0 && ("forecastplanned" in jt || "forecastplannedvalue" in jt) && pt.append("rect").attr("width", Jt / 2).attr("y", Vt(F.forecastplanned + F.ordersplanned)).attr(
+              "height",
+              Vt(F.ordersplanned) - Vt(F.forecastplanned + F.ordersplanned)
+            ).style("fill", "var(--frepple-color-forecast-planned, #F6BD0F)"), pt.append("rect").attr("height", be).attr("width", Jt).attr("fill-opacity", 0).on("click", function() {
               It.event.defaultPrevented || F.orderstotal === 0 || (It.select("#tooltip").style("display", "none"), window.location = `${s}/forecast/demand/?noautofilter&item__name__ico=` + Tn(at.rows[$t].item) + "&location__name__ico=" + Tn(at.rows[$t].location) + "&customer__name__ico=" + Tn(at.rows[$t].customer) + "&o=5a&due__gte=" + E[F.bucket].startdate + "&o=5a&due__lt=" + E[F.bucket].enddate, It.event.stopPropagation());
             }).on("mouseenter", function() {
               let St = '<div style="text-align:center; font-weight:bold">' + E[F.bucket].name + "</div><table>";
@@ -17065,7 +17269,11 @@ const W2 = {
             const Zt = It.svg.line().x((te) => Kt(E[te.bucket].name) + Jt / 2).y((te) => Vt(pt(te)));
             we.append("svg:path").attr("class", "graphline").attr("stroke", St).attr("d", Zt(Le));
           };
-          ("orderstotal" in jt || "orderstotalvalue" in jt) && Bt("orderstotal", (F) => F.orderstotal, "var(--frepple-color-orders-total, #8BBA00)"), ("forecasttotal" in jt || "forecasttotalvalue" in jt || "forecastoverride" in jt || "forecastoverridevalue" in jt) && (Bt(
+          ("orderstotal" in jt || "orderstotalvalue" in jt) && Bt(
+            "orderstotal",
+            (F) => F.orderstotal,
+            "var(--frepple-color-orders-total, #8BBA00)"
+          ), ("forecasttotal" in jt || "forecasttotalvalue" in jt || "forecastoverride" in jt || "forecastoverridevalue" in jt) && (Bt(
             "forecasttotal",
             (F) => F.future == 1 ? F.forecasttotal : 0,
             "var(--frepple-color-forecast, #FF0000)"
@@ -17080,13 +17288,26 @@ const W2 = {
           else {
             we.append("g").attr("class", "y axis").call(D);
             const F = Math.ceil(E.length / Xt * ae * 10) || 1, pt = [];
-            for (const fe in E) fe % F === 0 && pt.push(E[fe].name);
+            for (const fe in E)
+              fe % F === 0 && pt.push(E[fe].name);
             const St = It.svg.axis().scale(Kt).tickValues(pt).orient("bottom");
             we.append("g").attr("class", "x axis").attr("transform", "translate(0," + be + ")").call(St);
             const Zt = we.append("g"), te = [
-              [Fr(u("open orders")), "var(--frepple-color-orders-open, #2B95EC)", "ordersopen"],
-              [Fr(u("total orders")), "var(--frepple-color-orders-total, #8BBA00)", "orderstotal"],
-              [Fr(u("forecast total")), "var(--frepple-color-forecast, #FF0000)", "forecasttotal"],
+              [
+                Fr(u("open orders")),
+                "var(--frepple-color-orders-open, #2B95EC)",
+                "ordersopen"
+              ],
+              [
+                Fr(u("total orders")),
+                "var(--frepple-color-orders-total, #8BBA00)",
+                "orderstotal"
+              ],
+              [
+                Fr(u("forecast total")),
+                "var(--frepple-color-forecast, #FF0000)",
+                "forecasttotal"
+              ],
               [
                 Fr(u("planned orders")),
                 "var(--frepple-color-orders-planned, #7B5E08)",
@@ -17097,8 +17318,16 @@ const W2 = {
                 "var(--frepple-color-forecast-planned, #F6BD0F)",
                 "forecastplanned"
               ],
-              [Fr(u("past forecast")), "var(--frepple-color-forecast-past, #FF7B00)", "forecasttotal"],
-              [Fr(u("backlog")), "var(--frepple-color-backlog, #090808)", "backlog"]
+              [
+                Fr(u("past forecast")),
+                "var(--frepple-color-forecast-past, #FF7B00)",
+                "forecasttotal"
+              ],
+              [
+                Fr(u("backlog")),
+                "var(--frepple-color-backlog, #090808)",
+                "backlog"
+              ]
             ];
             let Ge = 0;
             for (const fe of te)
@@ -17326,7 +17555,9 @@ function G2(r) {
   } catch (p) {
     u = !1, f = p && p.message || String(p);
   }
-  document.dispatchEvent(new CustomEvent("forecast:mounted", { detail: { requestId: s, ok: u, error: f } }));
+  document.dispatchEvent(
+    new CustomEvent("forecast:mounted", { detail: { requestId: s, ok: u, error: f } })
+  );
 }
 function J2(r) {
   const s = (r && r.detail ? r.detail : {}).requestId;
@@ -17336,7 +17567,9 @@ function J2(r) {
   } catch {
     u = !1;
   }
-  document.dispatchEvent(new CustomEvent("forecast:unmounted", { detail: { requestId: s, ok: u } }));
+  document.dispatchEvent(
+    new CustomEvent("forecast:unmounted", { detail: { requestId: s, ok: u } })
+  );
 }
 document.addEventListener("forecast:mount-request", G2);
 document.addEventListener("forecast:unmount-request", J2);
@@ -17354,7 +17587,11 @@ const qh = (r) => (e, s, u) => ({
   meta: { app: "forecast", reportKey: u }
 }), cd = qh(W2), Qa = qh(X2), Q2 = [
   // The forecast report. ForecastPivotView imports the D3 pivot renderer.
-  cd("/forecast/", "forecast-overview", "freppledb.forecast.views.OverviewReport"),
+  cd(
+    "/forecast/",
+    "forecast-overview",
+    "freppledb.forecast.views.OverviewReport"
+  ),
   cd(
     "/forecast/:name(.+)/",
     "forecast-overview-detail",
@@ -17376,23 +17613,41 @@ const qh = (r) => (e, s, u) => ({
     meta: { app: "forecast" }
   },
   // Forecast master data and the demand forecast.
-  Qa("/data/forecast/forecast/", "forecast-list", "freppledb.forecast.views.ForecastList"),
-  Qa("/data/forecast/measure/", "forecast-measure-list", "freppledb.forecast.views.MeasureList"),
-  Qa("/forecast/demand/", "forecast-demand-list", "freppledb.forecast.views.OrderReport"),
+  Qa(
+    "/data/forecast/forecast/",
+    "forecast-list",
+    "freppledb.forecast.views.ForecastList"
+  ),
+  Qa(
+    "/data/forecast/measure/",
+    "forecast-measure-list",
+    "freppledb.forecast.views.MeasureList"
+  ),
+  Qa(
+    "/forecast/demand/",
+    "forecast-demand-list",
+    "freppledb.forecast.views.OrderReport"
+  ),
   // The forecast constraint report inherits output's constraint rows.
   // Output's ProblemReportView installs the probfmt globals it needs.
   {
     path: "/constraintforecast/:name(.+)/",
     name: "forecast-constraint",
     component: I2,
-    meta: { app: "forecast", reportKey: "freppledb.forecast.views.ConstraintReport" }
+    meta: {
+      app: "forecast",
+      reportKey: "freppledb.forecast.views.ConstraintReport"
+    }
   },
   // The pegging tree of a forecast.
   {
     path: "/demandpegging/forecast/:name(.+)/",
     name: "forecast-demandpegging",
     component: K2,
-    meta: { app: "forecast", reportKey: "freppledb.forecast.views.PeggingReport" }
+    meta: {
+      app: "forecast",
+      reportKey: "freppledb.forecast.views.PeggingReport"
+    }
   },
   // The supply path of a forecast. Owned by the input app, which owns the
   // tree renderer; the forecast app reuses the view for its supply path.
@@ -17400,7 +17655,10 @@ const qh = (r) => (e, s, u) => ({
     path: "/supplypath/forecast/:name(.+)/",
     name: "forecast-supplypath",
     component: P2,
-    meta: { app: "forecast", reportKey: "freppledb.forecast.views.UpstreamForecastPath" }
+    meta: {
+      app: "forecast",
+      reportKey: "freppledb.forecast.views.UpstreamForecastPath"
+    }
   }
 ], Z2 = "forecast", tE = 300, xE = { app: Z2, order: tE, routes: Q2 };
 export {

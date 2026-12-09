@@ -2710,7 +2710,10 @@ const $o = {
   }
 }, vr = {
   async getOperationplanDetails(e) {
-    return $o.get("operationplan/?reference=" + encodeURIComponent(e.reference), {});
+    return $o.get(
+      "operationplan/?reference=" + encodeURIComponent(e.reference),
+      {}
+    );
   },
   async getOperationplanDetailsBatch(e) {
     const n = e.map((i) => "reference=" + encodeURIComponent(i)).join("&");
@@ -2735,7 +2738,10 @@ const $o = {
   },
   async getKanbanData(e) {
     const n = new URLSearchParams(e).toString(), i = (location.pathname.startsWith(window.url_prefix) ? location.pathname.substring(window.url_prefix.length) : location.pathname) + "?" + n;
-    return $o.get(i.startsWith("/") ? i.substring(1) : i, {});
+    return $o.get(
+      i.startsWith("/") ? i.substring(1) : i,
+      {}
+    );
   },
   async getCalendarData(e) {
     return $o.get(e, {});
@@ -2885,7 +2891,9 @@ function En(e, n) {
   return document.dispatchEvent(new CustomEvent("preferences:get", { detail: i })), i.value;
 }
 function Sn(e) {
-  document.dispatchEvent(new CustomEvent("preferences:set", { detail: { patch: e } }));
+  document.dispatchEvent(
+    new CustomEvent("preferences:set", { detail: { patch: e } })
+  );
 }
 function Ef(e, n) {
   if (!(!e || typeof e != "object")) {
@@ -2935,7 +2943,9 @@ function Tl(e) {
       operationplans: i(h)
     }) : await vr.postToEngine(i(h)), e.operationplanChanges = {}, window.operationplanChanges = {};
     const b = document.getElementById("app"), v = ((E = e.operationplan) == null ? void 0 : E.reference) || ((C = e.operationplan) == null ? void 0 : C.operationplan__reference);
-    return b && v && b.dispatchEvent(new CustomEvent("saved", { detail: { reference: v } })), !0;
+    return b && v && b.dispatchEvent(
+      new CustomEvent("saved", { detail: { reference: v } })
+    ), !0;
   }
   async function d() {
     const h = n();
@@ -2968,9 +2978,7 @@ function Li(e) {
       case "table":
         if (typeof window.displayongrid == "function") {
           let E = [];
-          if (window.jQuery && (E = (window.jQuery("#grid").jqGrid("getGridParam", "selarrrow") || []).filter(
-            Boolean
-          )), E.length === 0 && (E = e.selectedOperationplans.map(
+          if (window.jQuery && (E = (window.jQuery("#grid").jqGrid("getGridParam", "selarrrow") || []).filter(Boolean)), E.length === 0 && (E = e.selectedOperationplans.map(
             (C) => typeof C == "string" ? C : C.id || C.reference || C.operationplan__reference
           ).filter(Boolean)), E.length === 0) {
             const C = e.operationplan.reference || e.operationplan.id;
@@ -3069,7 +3077,13 @@ const qr = window.moment, Nn = M0("operationplans", {
     exporting: !1,
     exportError: null,
     exportSuccess: null,
-    error: { title: "", showError: !1, message: "", details: "", type: "error" },
+    error: {
+      title: "",
+      showError: !1,
+      message: "",
+      details: "",
+      type: "error"
+    },
     dataRowHeight: En("height", null),
     width: 300,
     detailwidth: 300,
@@ -3122,7 +3136,13 @@ const qr = window.moment, Nn = M0("operationplans", {
       this.grouping = e, Sn({ grouping: e });
     },
     isChanged(e, n = null) {
-      return e ? n ? Object.prototype.hasOwnProperty.call(this.operationplanChanges, e) && Object.prototype.hasOwnProperty.call(this.operationplanChanges[e], n) : Object.keys(this.operationplanChanges).includes(e) : !1;
+      return e ? n ? Object.prototype.hasOwnProperty.call(
+        this.operationplanChanges,
+        e
+      ) && Object.prototype.hasOwnProperty.call(
+        this.operationplanChanges[e],
+        n
+      ) : Object.keys(this.operationplanChanges).includes(e) : !1;
     },
     async loadOperationplans(e = [], n, i) {
       var s, d;
@@ -3213,7 +3233,10 @@ const qr = window.moment, Nn = M0("operationplans", {
     setKanbanStatus(e, n, i, s, d) {
       var m, b;
       if (!this.kanbancolumns.includes(i)) return;
-      (((m = this.operationplan) == null ? void 0 : m.reference) || ((b = this.operationplan) == null ? void 0 : b.operationplan__reference)) === d && (this.operationplan.status = i, Object.prototype.hasOwnProperty.call(this.operationplan, "operationplan__status") && (this.operationplan.operationplan__status = i));
+      (((m = this.operationplan) == null ? void 0 : m.reference) || ((b = this.operationplan) == null ? void 0 : b.operationplan__reference)) === d && (this.operationplan.status = i, Object.prototype.hasOwnProperty.call(
+        this.operationplan,
+        "operationplan__status"
+      ) && (this.operationplan.operationplan__status = i));
     },
     // Move all cards sharing a reference between Kanban columns when the status
     // changes. A status applies to the whole operationplan, so every card of
@@ -3229,7 +3252,10 @@ const qr = window.moment, Nn = M0("operationplans", {
         h(d.rows[E]) && m.unshift(d.rows.splice(E, 1)[0]);
       if (m.length === 0) return;
       for (const E of m)
-        E.status = i, Object.prototype.hasOwnProperty.call(E, "operationplan__status") && (E.operationplan__status = i), E.dirty = !0;
+        E.status = i, Object.prototype.hasOwnProperty.call(
+          E,
+          "operationplan__status"
+        ) && (E.operationplan__status = i), E.dirty = !0;
       this.kanbanoperationplans[i] || (this.kanbanoperationplans[i] = { rows: [], records: 0 });
       const b = this.kanbanoperationplans[i];
       let v = s;
@@ -3307,9 +3333,16 @@ const qr = window.moment, Nn = M0("operationplans", {
     undo(e = !1, n = !0) {
       var d, h;
       const i = ((d = this.operationplan) == null ? void 0 : d.reference) || ((h = this.operationplan) == null ? void 0 : h.operationplan__reference);
-      this.operationplan = new yr(), this.editForm = { setQuantity: null, setStart: "", setEnd: "", setRemark: "" }, this.selectedOperationplans = [], this.selectedStatusCounts = {}, this.operationplanChanges = {}, this.multipleGanttSelectData = null, this.multiSelectOperationplans = {}, window.operationplanChanges = pa(this.operationplanChanges);
+      this.operationplan = new yr(), this.editForm = {
+        setQuantity: null,
+        setStart: "",
+        setEnd: "",
+        setRemark: ""
+      }, this.selectedOperationplans = [], this.selectedStatusCounts = {}, this.operationplanChanges = {}, this.multipleGanttSelectData = null, this.multiSelectOperationplans = {}, window.operationplanChanges = pa(this.operationplanChanges);
       const s = document.getElementById("app");
-      !e && s && i && s.dispatchEvent(new CustomEvent("saved", { detail: { reference: i } })), this.mode === "kanban" && n && this.loadKanbanData();
+      !e && s && i && s.dispatchEvent(
+        new CustomEvent("saved", { detail: { reference: i } })
+      ), this.mode === "kanban" && n && this.loadKanbanData();
     },
     async saveOperationplanChanges() {
       return this._saveComposable || (this._saveComposable = Tl(this)), this._saveComposable.savePendingChanges();
@@ -3379,7 +3412,12 @@ const qr = window.moment, Nn = M0("operationplans", {
       const i = [], s = { colmodel: {} };
       let d;
       n.forEach((b, v) => {
-        Object.prototype.hasOwnProperty.call(b, "summaryType") && (i.push([v, b.name, b.summaryType, b.formatter]), s[b.name] = null, s.colmodel[b.name] = {
+        Object.prototype.hasOwnProperty.call(b, "summaryType") && (i.push([
+          v,
+          b.name,
+          b.summaryType,
+          b.formatter
+        ]), s[b.name] = null, s.colmodel[b.name] = {
           type: b.summaryType,
           label: b.label,
           formatter: b.formatter
@@ -3394,21 +3432,41 @@ const qr = window.moment, Nn = M0("operationplans", {
             ["color", "number", "currency"].indexOf(v[3]) !== -1 && b[v[1]] !== "" ? parseFloat(b[v[1]]) && (s[v[1]] === null ? s[v[1]] = parseFloat(b[v[1]]) : s[v[1]] = Math.max(
               s[v[1]],
               parseFloat(b[v[1]])
-            )) : v[3] === "duration" ? (d = new qr.duration(b[v[1]]).asSeconds(), d._d !== "Invalid Date" && (s[v[1]] === null ? s[v[1]] = d : s[v[1]] = Math.max(s[v[1]], d))) : v[3] === "date" && (h.add(v[1]), d = new qr(b[v[1]], [window.datetimeformat, qr.ISO_8601]), d._d !== "Invalid Date" && (s[v[1]] === null || d.isAfter(s[v[1]])) && (s[v[1]] = d));
+            )) : v[3] === "duration" ? (d = new qr.duration(b[v[1]]).asSeconds(), d._d !== "Invalid Date" && (s[v[1]] === null ? s[v[1]] = d : s[v[1]] = Math.max(
+              s[v[1]],
+              d
+            ))) : v[3] === "date" && (h.add(v[1]), d = new qr(b[v[1]], [
+              window.datetimeformat,
+              qr.ISO_8601
+            ]), d._d !== "Invalid Date" && (s[v[1]] === null || d.isAfter(s[v[1]])) && (s[v[1]] = d));
           else if (v[2] === "min") {
             if (["color", "number"].indexOf(v[3]) !== -1 && b[v[1]] !== "")
-              d = parseFloat(b[v[1]]), isNaN(d) || (s[v[1]] === null ? s[v[1]] = d : s[v[1]] = Math.min(s[v[1]], d));
+              d = parseFloat(b[v[1]]), isNaN(d) || (s[v[1]] === null ? s[v[1]] = d : s[v[1]] = Math.min(
+                s[v[1]],
+                d
+              ));
             else if (v[3] === "duration")
-              d = new qr.duration(b[v[1]]).asSeconds(), d._d !== "Invalid Date" && (s[v[1]] === null ? s[v[1]] = d : s[v[1]] = Math.min(s[v[1]], d));
+              d = new qr.duration(b[v[1]]).asSeconds(), d._d !== "Invalid Date" && (s[v[1]] === null ? s[v[1]] = d : s[v[1]] = Math.min(
+                s[v[1]],
+                d
+              ));
             else if (v[3] === "date") {
               h.add(v[1]);
-              const E = new qr(b[v[1]], [window.datetimeformat, qr.ISO_8601]);
-              E._d !== "Invalid Date" && (s[v[1]] === null ? s[v[1]] = E : s[v[1]] = qr.min(s[v[1]], E));
+              const E = new qr(b[v[1]], [
+                window.datetimeformat,
+                qr.ISO_8601
+              ]);
+              E._d !== "Invalid Date" && (s[v[1]] === null ? s[v[1]] = E : s[v[1]] = qr.min(
+                s[v[1]],
+                E
+              ));
             }
           }
         });
       }), s.start = s.startdate || s.operationplan__startdate, s.end = s.enddate || s.operationplan__enddate, h.forEach((b) => {
-        s[b] != null && typeof s[b].format == "function" && (s[b] = s[b].format("YYYY-MM-DD[T]HH:mm:ss"));
+        s[b] != null && typeof s[b].format == "function" && (s[b] = s[b].format(
+          "YYYY-MM-DD[T]HH:mm:ss"
+        ));
       });
       const m = /* @__PURE__ */ new Map();
       e.forEach((b) => {
@@ -3418,7 +3476,9 @@ const qr = window.moment, Nn = M0("operationplans", {
           if (C)
             if (m.has(C)) {
               const w = m.get(C);
-              (E.alternates || []).forEach((F) => w.alternates.add(F.name));
+              (E.alternates || []).forEach(
+                (F) => w.alternates.add(F.name)
+              );
             } else {
               const w = /* @__PURE__ */ new Set();
               (E.alternates || []).forEach((F) => w.add(F.name)), m.set(C, {
@@ -3443,7 +3503,9 @@ const qr = window.moment, Nn = M0("operationplans", {
     },
     async fetchMultiSelectLoadplans(e) {
       var s;
-      const i = e.map((d) => typeof d == "string" ? d : d.reference || d.operationplan__reference).filter(Boolean).filter((d) => !this.multiSelectLoadplans[d]);
+      const i = e.map(
+        (d) => typeof d == "string" ? d : d.reference || d.operationplan__reference
+      ).filter(Boolean).filter((d) => !this.multiSelectLoadplans[d]);
       if (i.length !== 0)
         try {
           const d = await vr.getOperationplanDetailsBatch(i);
@@ -6638,7 +6700,9 @@ const Dw = { class: "card" }, Mw = { class: "card-title text-capitalize me-auto"
       DO: i("distribution order"),
       STCK: i("stock"),
       DLVR: i("delivery")
-    }, V = jt(() => s.selectedOperationplans.length !== 1), O = {
+    }, V = jt(
+      () => s.selectedOperationplans.length !== 1
+    ), O = {
       proposed: "fa fa-unlock",
       approved: "fa fa-unlock-alt",
       confirmed: "fa fa-lock",
@@ -6758,7 +6822,10 @@ const Dw = { class: "card" }, Mw = { class: "card-title text-capitalize me-auto"
                 y("td", Gw, [
                   Wt(j(x(s).operationplan.item) + " ", 1),
                   y("a", {
-                    href: ee("/detail/input/item/", x(s).operationplan.item),
+                    href: ee(
+                      "/detail/input/item/",
+                      x(s).operationplan.item
+                    ),
                     "data-entity": "input/item",
                     onClick: dt[2] || (dt[2] = Ee(() => {
                     }, ["stop"]))
@@ -6784,7 +6851,10 @@ const Dw = { class: "card" }, Mw = { class: "card-title text-capitalize me-auto"
                 y("td", t1, [
                   Wt(j(x(s).operationplan.supplier) + " ", 1),
                   y("a", {
-                    href: ee("/detail/input/supplier/", x(s).operationplan.supplier),
+                    href: ee(
+                      "/detail/input/supplier/",
+                      x(s).operationplan.supplier
+                    ),
                     "data-entity": "input/supplier",
                     onClick: dt[3] || (dt[3] = Ee(() => {
                     }, ["stop"]))
@@ -6810,7 +6880,10 @@ const Dw = { class: "card" }, Mw = { class: "card-title text-capitalize me-auto"
                 y("td", s1, [
                   Wt(j(x(s).operationplan.location) + " ", 1),
                   y("a", {
-                    href: ee("/detail/input/location/", x(s).operationplan.location),
+                    href: ee(
+                      "/detail/input/location/",
+                      x(s).operationplan.location
+                    ),
                     "data-entity": "input/location",
                     onClick: dt[4] || (dt[4] = Ee(() => {
                     }, ["stop"]))
@@ -6832,7 +6905,10 @@ const Dw = { class: "card" }, Mw = { class: "card-title text-capitalize me-auto"
                 y("td", f1, [
                   Wt(j(x(s).operationplan.origin) + " ", 1),
                   y("a", {
-                    href: ee("/detail/input/location/", x(s).operationplan.origin),
+                    href: ee(
+                      "/detail/input/location/",
+                      x(s).operationplan.origin
+                    ),
                     "data-entity": "input/location",
                     onClick: dt[5] || (dt[5] = Ee(() => {
                     }, ["stop"]))
@@ -6849,7 +6925,10 @@ const Dw = { class: "card" }, Mw = { class: "card-title text-capitalize me-auto"
                 y("td", y1, [
                   Wt(j(x(s).operationplan.destination) + " ", 1),
                   y("a", {
-                    href: ee("/detail/input/location/", x(s).operationplan.destination),
+                    href: ee(
+                      "/detail/input/location/",
+                      x(s).operationplan.destination
+                    ),
                     "data-entity": "input/location",
                     onClick: dt[6] || (dt[6] = Ee(() => {
                     }, ["stop"]))
@@ -6863,10 +6942,14 @@ const Dw = { class: "card" }, Mw = { class: "card-title text-capitalize me-auto"
                   (x(s).operationplan.type === "MO" || x(s).operationplan.type === "WO") && !x(s).operationplan.colmodel ? (T(), A("b", w1, j(x(i)("start date")), 1)) : ut("", !0),
                   x(s).operationplan.type === "PO" && !x(s).operationplan.colmodel ? (T(), A("b", x1, j(x(i)("ordering date")), 1)) : ut("", !0),
                   x(s).operationplan.type === "DO" && !x(s).operationplan.colmodel ? (T(), A("b", k1, j(x(i)("shipping date")), 1)) : ut("", !0),
-                  (xe = x(s).operationplan.colmodel) != null && xe.operationplan__startdate ? (T(), A("b", E1, j(x(i)(x(s).operationplan.colmodel.operationplan__startdate.label)), 1)) : ut("", !0),
+                  (xe = x(s).operationplan.colmodel) != null && xe.operationplan__startdate ? (T(), A("b", E1, j(x(i)(
+                    x(s).operationplan.colmodel.operationplan__startdate.label
+                  )), 1)) : ut("", !0),
                   (Et = x(s).operationplan.colmodel) != null && Et.startdate && !((ce = x(s).operationplan.colmodel) != null && ce.operationplan__startdate) ? (T(), A("b", S1, j(x(i)(x(s).operationplan.colmodel.startdate.label)), 1)) : ut("", !0),
                   (qt = x(s).operationplan.colmodel) != null && qt.startdate && !((fe = x(s).operationplan.colmodel) != null && fe.operationplan__startdate) && ((Re = x(s).operationplan.colmodel) != null && Re.startdate || V.value) ? (T(), A("small", C1, "  (" + j(x(i)((($e = x(s).operationplan.colmodel) == null ? void 0 : $e.startdate.type) || "min")) + ") ", 1)) : ut("", !0),
-                  (Le = x(s).operationplan.colmodel) != null && Le.operationplan__startdate ? (T(), A("small", O1, "  (" + j(x(i)((le = x(s).operationplan.colmodel) == null ? void 0 : le.operationplan__startdate.type)) + ") ", 1)) : ut("", !0)
+                  (Le = x(s).operationplan.colmodel) != null && Le.operationplan__startdate ? (T(), A("small", O1, "  (" + j(x(i)(
+                    (le = x(s).operationplan.colmodel) == null ? void 0 : le.operationplan__startdate.type
+                  )) + ") ", 1)) : ut("", !0)
                 ]),
                 y("td", null, [
                   V.value ? (T(), A("input", {
@@ -6916,7 +6999,9 @@ const Dw = { class: "card" }, Mw = { class: "card-title text-capitalize me-auto"
                   (z = x(s).operationplan.colmodel) != null && z.operationplan__enddate ? (T(), A("b", F1, j(x(i)(x(s).operationplan.colmodel.operationplan__enddate.label)), 1)) : ut("", !0),
                   dt[41] || (dt[41] = Wt("  ", -1)),
                   (ot = x(s).operationplan.colmodel) != null && ot.enddate && !((at = x(s).operationplan.colmodel) != null && at.operationplan__enddate) && ((Ft = x(s).operationplan.colmodel) != null && Ft.enddate || V.value) ? (T(), A("small", q1, "  (" + j(x(i)(((te = x(s).operationplan.colmodel) == null ? void 0 : te.enddate.type) || "max")) + ") ", 1)) : ut("", !0),
-                  (Qt = x(s).operationplan.colmodel) != null && Qt.operationplan__enddate ? (T(), A("small", z1, " (" + j(x(i)((Bt = x(s).operationplan.colmodel) == null ? void 0 : Bt.operationplan__enddate.type)) + ") ", 1)) : ut("", !0)
+                  (Qt = x(s).operationplan.colmodel) != null && Qt.operationplan__enddate ? (T(), A("small", z1, " (" + j(x(i)(
+                    (Bt = x(s).operationplan.colmodel) == null ? void 0 : Bt.operationplan__enddate.type
+                  )) + ") ", 1)) : ut("", !0)
                 ]),
                 y("td", null, [
                   V.value ? (T(), A("input", {
@@ -6954,7 +7039,9 @@ const Dw = { class: "card" }, Mw = { class: "card-title text-capitalize me-auto"
                   y("b", H1, j(x(i)("quantity")), 1),
                   dt[42] || (dt[42] = Wt("  ", -1)),
                   V.value && x(s).operationplan.colmodel && !x(s).operationplan.colmodel.operationplan__quantity ? (T(), A("small", V1, "(" + j(x(i)(x(s).operationplan.colmodel.quantity.type)) + ") ", 1)) : ut("", !0),
-                  V.value && x(s).operationplan.colmodel && x(s).operationplan.colmodel.operationplan__quantity ? (T(), A("small", W1, "(" + j(x(i)(x(s).operationplan.colmodel.operationplan__quantity.type)) + ") ", 1)) : ut("", !0)
+                  V.value && x(s).operationplan.colmodel && x(s).operationplan.colmodel.operationplan__quantity ? (T(), A("small", W1, "(" + j(x(i)(
+                    x(s).operationplan.colmodel.operationplan__quantity.type
+                  )) + ") ", 1)) : ut("", !0)
                 ]),
                 y("td", null, [
                   V.value || x(s).operationplan.type == "STCK" ? (T(), A("span", Y1, j(x(Je)(
@@ -6988,12 +7075,19 @@ const Dw = { class: "card" }, Mw = { class: "card-title text-capitalize me-auto"
                   dt[43] || (dt[43] = Wt("   ", -1)),
                   y("small", null, "(" + j(x(i)(W.type)) + ")", 1)
                 ]),
-                ["number", "color", "currency", "currencyWithBlanks"].includes(W.formatter) ? (T(), A("td", Q1, j(x(Je)(x(s).operationplan[wt])), 1)) : ut("", !0),
+                ["number", "color", "currency", "currencyWithBlanks"].includes(
+                  W.formatter
+                ) ? (T(), A("td", Q1, j(x(Je)(x(s).operationplan[wt])), 1)) : ut("", !0),
                 W.formatter === "date" ? (T(), A("td", J1, j(x(zr)(x(s).operationplan[wt])), 1)) : ut("", !0),
                 W.formatter === "duration" ? (T(), A("td", Z1, j(x(At)(x(s).operationplan[wt])), 1)) : ut("", !0),
-                ["date", "number", "color", "currency", "currencyWithBlanks", "duration"].includes(
-                  W.formatter
-                ) ? ut("", !0) : (T(), A("td", t3, j(x(s).operationplan[wt]), 1))
+                [
+                  "date",
+                  "number",
+                  "color",
+                  "currency",
+                  "currencyWithBlanks",
+                  "duration"
+                ].includes(W.formatter) ? ut("", !0) : (T(), A("td", t3, j(x(s).operationplan[wt]), 1))
               ]))), 128)),
               x(s).operationplan.type !== "STCK" && x(s).selectedOperationplans.length > 0 ? (T(), A("tr", e3, [
                 y("td", null, [
@@ -7004,7 +7098,10 @@ const Dw = { class: "card" }, Mw = { class: "card-title text-capitalize me-auto"
                     (T(), A(me, null, Me(D, (wt) => Oe((T(), A("button", {
                       key: wt,
                       type: "button",
-                      class: Se(["btn btn-sm text-capitalize", Q.value[wt] === X.value ? "btn-secondary" : "btn-primary"]),
+                      class: Se([
+                        "btn btn-sm text-capitalize",
+                        Q.value[wt] === X.value ? "btn-secondary" : "btn-primary"
+                      ]),
                       disabled: x(F).hasOwnProperty("erp_incr_export") || Q.value[wt] === X.value,
                       onClick: (W) => Rt(wt)
                     }, [
@@ -14010,7 +14107,9 @@ const Fn = /* @__PURE__ */ g3(y3), _3 = { id: "card_inventorygraph" }, v3 = { cl
                     return T(), A("td", {
                       key: O,
                       class: "text-center",
-                      style: _r(V.isRed && R === 0 ? "color: red; font-weight: bold;" : "")
+                      style: _r(
+                        V.isRed && R === 0 ? "color: red; font-weight: bold;" : ""
+                      )
                     }, j(C((D = V.values) == null ? void 0 : D[R], R)), 5);
                   }), 128))
                 ])), 64))
@@ -14145,7 +14244,9 @@ const Fn = /* @__PURE__ */ g3(y3), _3 = { id: "card_inventorygraph" }, v3 = { cl
             if (ct)
               if (R.has(ct)) {
                 const J = R.get(ct);
-                J.quantity += X.quantity || 0, J.references.push(X.reference || O), (X.alternates || []).forEach((Rt) => J.alternates.add(Rt.name));
+                J.quantity += X.quantity || 0, J.references.push(X.reference || O), (X.alternates || []).forEach(
+                  (Rt) => J.alternates.add(Rt.name)
+                );
               } else
                 R.set(ct, {
                   resource: X.resource,
@@ -14175,7 +14276,9 @@ const Fn = /* @__PURE__ */ g3(y3), _3 = { id: "card_inventorygraph" }, v3 = { cl
       var Q, X;
       const V = B.resource.name;
       if (R === V) return;
-      const O = v.value.findIndex((ct) => ct.resource.name === V);
+      const O = v.value.findIndex(
+        (ct) => ct.resource.name === V
+      );
       if (O === -1) return;
       const D = v.value[O];
       if (D.resource.name = R, D.alternates && (D.alternates = D.alternates.map((ct) => ct.name === R ? { ...ct, name: V } : ct)), s.mode && (s.mode.startsWith("calendar") || s.mode === "kanban")) {
@@ -14183,7 +14286,11 @@ const Fn = /* @__PURE__ */ g3(y3), _3 = { id: "card_inventorygraph" }, v3 = { cl
         if (ct) {
           const gt = v.value.map((J) => {
             var Rt;
-            return [(Rt = J.resource) == null ? void 0 : Rt.name, J.quantity, ct];
+            return [
+              (Rt = J.resource) == null ? void 0 : Rt.name,
+              J.quantity,
+              ct
+            ];
           });
           i.trackOperationplanChanges(ct, "resource", gt), window.isDataSaved = !1;
         }
@@ -14276,7 +14383,10 @@ const Fn = /* @__PURE__ */ g3(y3), _3 = { id: "card_inventorygraph" }, v3 = { cl
                           class: "dropdown-item text-capitalize",
                           onClick: Ee((J) => {
                             var Rt;
-                            return N(V, (Rt = V.resource) == null ? void 0 : Rt.name);
+                            return N(
+                              V,
+                              (Rt = V.resource) == null ? void 0 : Rt.name
+                            );
                           }, ["prevent"])
                         }, j((ct = V.resource) == null ? void 0 : ct.name), 9, r2)
                       ]),
@@ -14814,7 +14924,9 @@ const Fn = /* @__PURE__ */ g3(y3), _3 = { id: "card_inventorygraph" }, v3 = { cl
           detail: { widget: d.widget[0], state: !h.value }
         })
       );
-    }, b = jt(() => i.operationplan.downstreamoperationplans ? i.operationplan.downstreamoperationplans.filter((C) => C[11] != 2) : []), v = jt(() => window.url_prefix || "");
+    }, b = jt(() => i.operationplan.downstreamoperationplans ? i.operationplan.downstreamoperationplans.filter(
+      (C) => C[11] != 2
+    ) : []), v = jt(() => window.url_prefix || "");
     function E(C, N = null) {
       if (N == null || N === "")
         return `${v.value}${C}`;
@@ -14903,7 +15015,10 @@ const Fn = /* @__PURE__ */ g3(y3), _3 = { id: "card_inventorygraph" }, v3 = { cl
               w[2] === "WO" ? (T(), A("td", zx, [
                 Wt(j(w[1]) + " ", 1),
                 y("a", {
-                  href: E("/data/input/workorder/?noautofilter&parentreference=", w[1])
+                  href: E(
+                    "/data/input/workorder/?noautofilter&parentreference=",
+                    w[1]
+                  )
                 }, [...N[2] || (N[2] = [
                   y("span", { class: "fa fa-caret-right" }, null, -1)
                 ])], 8, jx)
@@ -15011,7 +15126,9 @@ const Fn = /* @__PURE__ */ g3(y3), _3 = { id: "card_inventorygraph" }, v3 = { cl
           detail: { widget: d.widget[0], state: !h.value }
         })
       );
-    }, b = jt(() => i.operationplan.upstreamoperationplans ? i.operationplan.upstreamoperationplans.filter((C) => C[11] !== 2) : []), v = jt(() => window.url_prefix || "");
+    }, b = jt(() => i.operationplan.upstreamoperationplans ? i.operationplan.upstreamoperationplans.filter(
+      (C) => C[11] !== 2
+    ) : []), v = jt(() => window.url_prefix || "");
     function E(C, N = null) {
       if (N == null || N === "")
         return `${v.value}${C}`;
@@ -15103,7 +15220,10 @@ const Fn = /* @__PURE__ */ g3(y3), _3 = { id: "card_inventorygraph" }, v3 = { cl
               w[2] === "WO" ? (T(), A("td", vk, [
                 Wt(j(w[1]) + " ", 1),
                 y("a", {
-                  href: E("/data/input/workorder/?noautofilter&parentreference=", w[1])
+                  href: E(
+                    "/data/input/workorder/?noautofilter&parentreference=",
+                    w[1]
+                  )
                 }, [...N[4] || (N[4] = [
                   y("span", { class: "fa fa-caret-right" }, null, -1)
                 ])], 8, wk)
@@ -16664,7 +16784,22 @@ const cE = fa({
                     ct[gt],
                     "operationplan__status"
                   ) ? "operationplan__status" : "status";
-                  s.trackOperationplanChanges(J, Ut, X), s.setKanbanStatus(Q, O.oldIndex, X, O.newIndex, J), s.moveKanbanCard(J, Q, X, O.newIndex);
+                  s.trackOperationplanChanges(
+                    J,
+                    Ut,
+                    X
+                  ), s.setKanbanStatus(
+                    Q,
+                    O.oldIndex,
+                    X,
+                    O.newIndex,
+                    J
+                  ), s.moveKanbanCard(
+                    J,
+                    Q,
+                    X,
+                    O.newIndex
+                  );
                 } else {
                   const [Ut] = ct.splice(O.oldIndex, 1);
                   ct.splice(O.newIndex, 0, Ut);
@@ -16673,7 +16808,9 @@ const cE = fa({
             });
             n.set(B, V);
           });
-          const F = document.querySelector("#kanban .kanban-columns");
+          const F = document.querySelector(
+            "#kanban .kanban-columns"
+          );
           if (F) {
             const B = n.get(F);
             if (B && typeof B.destroy == "function")
@@ -16706,13 +16843,20 @@ const cE = fa({
         console.error("Failed to load kanban data:", w);
       }
     });
-    const h = jt(() => s.kanbancolumns), m = jt(() => h.value.filter((w) => !b.value.includes(w))), b = ye([]), v = jt(() => {
+    const h = jt(() => s.kanbancolumns), m = jt(() => h.value.filter(
+      (w) => !b.value.includes(w)
+    )), b = ye([]), v = jt(() => {
       const w = {};
       return h.value.forEach((F) => {
         const B = s.kanbanoperationplans[F];
         if (B && B.rows)
           for (const R of B.rows)
-            R.type = R.operationplan__type || R.type || window.default_operationplan_type, R.reference = R.operationplan__reference || R.reference, Object.prototype.hasOwnProperty.call(R, "quantity") && (R.quantity = parseFloat(R.quantity)), Object.prototype.hasOwnProperty.call(R, "operationplan__quantity") && (R.operationplan__quantity = parseFloat(R.operationplan__quantity)), Object.prototype.hasOwnProperty.call(R, "quantity_completed") && (R.quantity_completed = parseFloat(R.quantity_completed)), Object.prototype.hasOwnProperty.call(R, "operationplan__quantity_completed") && (R.operationplan__quantity_completed = parseFloat(R.operationplan__quantity_completed)), Object.prototype.hasOwnProperty.call(R, "operationplan__status") && (R.status = R.operationplan__status), Object.prototype.hasOwnProperty.call(R, "operationplan__origin") && (R.origin = R.operationplan__origin), [R.color, R.inventory_status] = C(R);
+            R.type = R.operationplan__type || R.type || window.default_operationplan_type, R.reference = R.operationplan__reference || R.reference, Object.prototype.hasOwnProperty.call(R, "quantity") && (R.quantity = parseFloat(R.quantity)), Object.prototype.hasOwnProperty.call(R, "operationplan__quantity") && (R.operationplan__quantity = parseFloat(R.operationplan__quantity)), Object.prototype.hasOwnProperty.call(R, "quantity_completed") && (R.quantity_completed = parseFloat(R.quantity_completed)), Object.prototype.hasOwnProperty.call(
+              R,
+              "operationplan__quantity_completed"
+            ) && (R.operationplan__quantity_completed = parseFloat(
+              R.operationplan__quantity_completed
+            )), Object.prototype.hasOwnProperty.call(R, "operationplan__status") && (R.status = R.operationplan__status), Object.prototype.hasOwnProperty.call(R, "operationplan__origin") && (R.origin = R.operationplan__origin), [R.color, R.inventory_status] = C(R);
         w[F] = B;
       }), w;
     });
@@ -16732,7 +16876,8 @@ const cE = fa({
         let B = Math.round(parseInt(w.delay) / 8640) / 10;
         if (isNaN(B) && (B = Math.round(parseInt(w.operationplan__delay) / 8640) / 10), parseInt(w.criticality) === 999 || parseInt(w.operationplan__criticality) === 999)
           return [void 0, ""];
-        if (B < 0) return ["rgba(0,128,0,0.5)", -B + " " + i("days early")];
+        if (B < 0)
+          return ["rgba(0,128,0,0.5)", -B + " " + i("days early")];
         if (B === 0) return ["rgba(0,128,0,0.5)", i("on time")];
         if (B > 0)
           return F > 100 || F < 0 ? ["rgba(255,0,0,0.5)", B + " " + i("days late")] : [
@@ -17095,9 +17240,12 @@ const cE = fa({
         }, U = (Gt) => {
           const Lt = (Gt == null ? void 0 : Gt.detail) || {};
           Lt.selectiondata && z.processAggregatedInfo(Lt.selectiondata, Lt.colModel);
-        }, pt = Rl(({ reference: Gt, field: Lt, value: ae }) => {
-          z.applyGridCellEdit({ reference: Gt, field: Lt, value: ae }), window.isDataSaved = !1;
-        }, 10), It = (Gt) => {
+        }, pt = Rl(
+          ({ reference: Gt, field: Lt, value: ae }) => {
+            z.applyGridCellEdit({ reference: Gt, field: Lt, value: ae }), window.isDataSaved = !1;
+          },
+          10
+        ), It = (Gt) => {
           const Lt = Gt == null ? void 0 : Gt.detail;
           if (Lt && Lt.field && typeof Lt.value < "u")
             try {
@@ -17107,7 +17255,10 @@ const cE = fa({
                 value: Lt.value
               });
             } catch (ae) {
-              console.warn("Failed to apply grid cell edit from displayonpanel event", ae);
+              console.warn(
+                "Failed to apply grid cell edit from displayonpanel event",
+                ae
+              );
             }
         }, ie = (Gt) => {
           const Lt = (Gt == null ? void 0 : Gt.detail) || {};
@@ -17190,7 +17341,10 @@ const cE = fa({
             try {
               ae = Lt ? JSON.parse(Lt) : null;
             } catch (Xe) {
-              console.warn("Failed to parse favorite filter, keeping current filter", Xe);
+              console.warn(
+                "Failed to parse favorite filter, keeping current filter",
+                Xe
+              );
               return;
             }
             window.initialfilter = ae, window.thefilter = ae, typeof z.setCurrentFilter == "function" ? z.setCurrentFilter(ae || "") : z.currentFilter = ae || "", z.mode === "kanban" ? z.loadKanbanData(ae) : z.mode && z.mode.startsWith("calendar") && z.loadCalendarData(ae);
@@ -17219,7 +17373,10 @@ const cE = fa({
           type: "POST",
           contentType: "application/json",
           success: function() {
-            $("#delete_selected, #copy_selected, #edit_selected").prop("disabled", !0), $(".cbox, #cb_grid.cbox").prop("checked", !1), b.value = !1, v.value = [], m.loadKanbanData();
+            $("#delete_selected, #copy_selected, #edit_selected").prop(
+              "disabled",
+              !0
+            ), $(".cbox, #cb_grid.cbox").prop("checked", !1), b.value = !1, v.value = [], m.loadKanbanData();
           },
           error: function(ot) {
             if (ot.status == 401) {
@@ -17241,7 +17398,10 @@ const cE = fa({
           type: "POST",
           contentType: "application/json",
           success: function() {
-            $("#delete_selected, #copy_selected, #edit_selected").prop("disabled", !0), $(".cbox, #cb_grid.cbox").prop("checked", !1), C.value = !1, N.value = [], m.loadKanbanData();
+            $("#delete_selected, #copy_selected, #edit_selected").prop(
+              "disabled",
+              !0
+            ), $(".cbox, #cb_grid.cbox").prop("checked", !1), C.value = !1, N.value = [], m.loadKanbanData();
           },
           error: function(at) {
             if (at.status == 401) {
@@ -17327,10 +17487,12 @@ const cE = fa({
       (z) => {
         if (typeof jQuery < "u" && m.mode === "kanban") {
           const ot = z && z.length > 0;
-          ["#actions1", "#actions2", "#copy_selected", "#delete_selected"].forEach((at) => {
-            const Ft = jQuery(at);
-            Ft.length && Ft.prop("disabled", !ot);
-          });
+          ["#actions1", "#actions2", "#copy_selected", "#delete_selected"].forEach(
+            (at) => {
+              const Ft = jQuery(at);
+              Ft.length && Ft.prop("disabled", !ot);
+            }
+          );
         }
       },
       { deep: !0 }
@@ -17374,7 +17536,9 @@ const cE = fa({
             const $t = typeof Bt == "string" ? Bt : (Bt == null ? void 0 : Bt.reference) || (Bt == null ? void 0 : Bt.opplanerationplan__reference), wt = $t && ((Qt = m.multiSelectLoadplans) == null ? void 0 : Qt[$t]) || (Bt == null ? void 0 : Bt.loadplans);
             if ((wt == null ? void 0 : wt.length) > 0) return !0;
             const W = (Bt == null ? void 0 : Bt.resource) || (Bt == null ? void 0 : Bt.resources);
-            if (Array.isArray(W) && W.some((U) => Array.isArray(U) && U.length >= 2 && String(U[0])))
+            if (Array.isArray(W) && W.some(
+              (U) => Array.isArray(U) && U.length >= 2 && String(U[0])
+            ))
               return !0;
           }
           return !1;
@@ -17397,7 +17561,11 @@ const cE = fa({
       return z === "operationplan" || ot[z] && ot[z]();
     }
     const re = async () => {
-      vt.value = "", await m.erpExport(), m.exportError ? (m.exportError === "No response from server" ? vt.value = s("No response from server") : m.exportError === "No records with status proposed, approved or confirmed" ? vt.value = s("No records with status proposed, approved or confirmed") : m.exportError.startsWith("Server error: ") ? vt.value = s("Server error: ") + m.exportError.split(": ")[1] : m.exportError === "Export failed: Unexpected response format from server" ? vt.value = s("Export failed: Unexpected response format from server") : m.exportError === "Export failed: Unknown error" ? vt.value = s("Export failed: Unknown error") : vt.value = m.exportError, m.exportError = null, J.value = !1, Rt.value = !0) : J.value = !1;
+      vt.value = "", await m.erpExport(), m.exportError ? (m.exportError === "No response from server" ? vt.value = s("No response from server") : m.exportError === "No records with status proposed, approved or confirmed" ? vt.value = s(
+        "No records with status proposed, approved or confirmed"
+      ) : m.exportError.startsWith("Server error: ") ? vt.value = s("Server error: ") + m.exportError.split(": ")[1] : m.exportError === "Export failed: Unexpected response format from server" ? vt.value = s(
+        "Export failed: Unexpected response format from server"
+      ) : m.exportError === "Export failed: Unknown error" ? vt.value = s("Export failed: Unknown error") : vt.value = m.exportError, m.exportError = null, J.value = !1, Rt.value = !0) : J.value = !1;
     };
     function xe(z) {
       const ot = O.value || {};
@@ -17407,7 +17575,10 @@ const cE = fa({
           ...Ft,
           widgets: (Ft.widgets || []).map(([te, Qt]) => [
             te,
-            { ...Qt || {}, collapsed: ot[te] ?? (Qt || {}).collapsed ?? !1 }
+            {
+              ...Qt || {},
+              collapsed: ot[te] ?? (Qt || {}).collapsed ?? !1
+            }
           ])
         }))
       }));
@@ -17535,13 +17706,18 @@ const cE = fa({
           const Ft = m.operationplan;
           if (!Ft || !Ft.reference) return;
           const te = (Ft == null ? void 0 : Ft.status) || (Ft == null ? void 0 : Ft.operationplan__status);
-          ["proposed", "approved", "confirmed"].includes(te) || (vt.value = s("No records with status proposed, approved or confirmed"), m.setExporting(!1));
+          ["proposed", "approved", "confirmed"].includes(te) || (vt.value = s(
+            "No records with status proposed, approved or confirmed"
+          ), m.setExporting(!1));
         }
       },
       onApplyFavoriteWidgets: (z) => Le(z)
     }), be = (z) => {
       const ot = (z == null ? void 0 : z.detail) || {};
-      ot.widget && (O.value = { ...O.value, [ot.widget]: ot.state }, po(() => {
+      ot.widget && (O.value = {
+        ...O.value,
+        [ot.widget]: ot.state
+      }, po(() => {
         Sn({ widgets: Et() });
       }));
     }, _t = (z) => {
@@ -17572,7 +17748,10 @@ const cE = fa({
       const z = document.getElementById("app") || document;
       le.attach(z), h.value = z, z.addEventListener("widget-toggle", be), z.addEventListener("collect-preferences", _t), (ot = En("widgets")) != null && ot.length || Sn({ widgets: D() }), Re();
     }), Up(() => {
-      le.detach(), $e(), h.value && (h.value.removeEventListener("widget-toggle", be), h.value.removeEventListener("collect-preferences", _t));
+      le.detach(), $e(), h.value && (h.value.removeEventListener("widget-toggle", be), h.value.removeEventListener(
+        "collect-preferences",
+        _t
+      ));
     }), (z, ot) => (T(), A("div", BE, [
       Ye(ca, {
         modelValue: gt.value,
@@ -17599,7 +17778,10 @@ const cE = fa({
         modelValue: b.value,
         "onUpdate:modelValue": ot[2] || (ot[2] = (at) => b.value = at),
         title: x(s)("Copy data"),
-        message: x(s)("You are about to duplicate %s objects").replace("%s", v.value.length),
+        message: x(s)("You are about to duplicate %s objects").replace(
+          "%s",
+          v.value.length
+        ),
         details: E.value,
         type: E.value ? "error" : "info"
       }, {
@@ -17621,10 +17803,9 @@ const cE = fa({
         modelValue: C.value,
         "onUpdate:modelValue": ot[4] || (ot[4] = (at) => C.value = at),
         title: x(s)("Delete data"),
-        message: x(s)("You are about to delete %s objects AND ALL RELATED RECORDS!").replace(
-          "%s",
-          N.value.length
-        ),
+        message: x(s)(
+          "You are about to delete %s objects AND ALL RELATED RECORDS!"
+        ).replace("%s", N.value.length),
         details: w.value,
         type: w.value ? "error" : "warning"
       }, {
@@ -17710,7 +17891,13 @@ const cE = fa({
     const n = Nn(), i = jt({
       get: () => !!n.error && n.error.showError,
       set: (s) => {
-        s || (n.error = { showError: !1, message: "", details: "", type: "error", title: "" });
+        s || (n.error = {
+          showError: !1,
+          message: "",
+          details: "",
+          type: "error",
+          title: ""
+        });
       }
     });
     return (s, d) => {
@@ -19362,7 +19549,10 @@ function dS(e) {
 }
 function pS(e) {
   const n = e.getFullYear(), i = e.getMonth(), s = e.getDate();
-  return { start: new Date(n, i, s), end: new Date(n, i, s + 1) };
+  return {
+    start: new Date(n, i, s),
+    end: new Date(n, i, s + 1)
+  };
 }
 function fS(e, n) {
   return e === "calendarmonth" ? cS(n) : e === "calendarweek" ? dS(n) : pS(n);
@@ -19429,7 +19619,8 @@ function wS(e) {
 function Hl(e, n = 6) {
   if (e == null || e === "") return "";
   const i = typeof window < "u" ? window.grid : void 0;
-  if (i && typeof i.formatNumber == "function") return i.formatNumber(e, n);
+  if (i && typeof i.formatNumber == "function")
+    return i.formatNumber(e, n);
   const s = Number(e);
   return Number.isNaN(s) ? String(e) : String(s);
 }
@@ -19534,8 +19725,13 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
   },
   setup(e) {
     const n = e, i = ye(void 0), s = jt(
-      () => Object.prototype.hasOwnProperty.call(n.opplan, "operationplan__" + n.field) ? "operationplan__" + n.field : n.field
-    ), d = jt(() => !!n.opplan.selected), h = jt(() => !!(n.opplan.__dirty && n.opplan.__dirty[s.value])), m = jt(() => n.opplan[s.value]), b = jt(() => n.kind !== "remark" ? !0 : !!(m.value || n.editable && d.value)), v = jt(() => n.kind === "quantity" ? Hl(m.value !== void 0 ? m.value : 0) : n.kind === "datetime" ? wS(m.value) : Sh(m.value));
+      () => Object.prototype.hasOwnProperty.call(
+        n.opplan,
+        "operationplan__" + n.field
+      ) ? "operationplan__" + n.field : n.field
+    ), d = jt(() => !!n.opplan.selected), h = jt(
+      () => !!(n.opplan.__dirty && n.opplan.__dirty[s.value])
+    ), m = jt(() => n.opplan[s.value]), b = jt(() => n.kind !== "remark" ? !0 : !!(m.value || n.editable && d.value)), v = jt(() => n.kind === "quantity" ? Hl(m.value !== void 0 ? m.value : 0) : n.kind === "datetime" ? wS(m.value) : Sh(m.value));
     function E(w) {
       return String(w).padStart(2, "0");
     }
@@ -19643,9 +19839,13 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
     changeCard: { type: Function, required: !0 }
   },
   setup(e) {
-    const n = e, i = ["proposed", "approved", "confirmed", "completed", "closed"], s = jt(() => n.opplan.type || n.opplan.operationplan__type), d = jt(
+    const n = e, i = ["proposed", "approved", "confirmed", "completed", "closed"], s = jt(
+      () => n.opplan.type || n.opplan.operationplan__type
+    ), d = jt(
       () => Object.prototype.hasOwnProperty.call(n.opplan, "operationplan__status")
-    ), h = jt(() => n.editable && !!n.opplan.selected);
+    ), h = jt(
+      () => n.editable && !!n.opplan.selected
+    );
     function m(B) {
       return ve(B);
     }
@@ -19721,7 +19921,11 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
                 "data-bs-toggle": "tooltip",
                 "data-bs-html": "true",
                 title: m(V),
-                onClick: Ee((O) => F("operationplan__status", e.opplan.operationplan__status, V), ["stop"])
+                onClick: Ee((O) => F(
+                  "operationplan__status",
+                  e.opplan.operationplan__status,
+                  V
+                ), ["stop"])
               }, [
                 y("i", {
                   class: Se(E(V))
@@ -19829,7 +20033,11 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
                 type: "button",
                 class: Se(["btn btn-sm btn-primary", { active: e.opplan.operationplan__status === V }]),
                 title: m(V),
-                onClick: Ee((O) => F("operationplan__status", e.opplan.operationplan__status, V), ["stop"])
+                onClick: Ee((O) => F(
+                  "operationplan__status",
+                  e.opplan.operationplan__status,
+                  V
+                ), ["stop"])
               }, [
                 y("i", {
                   class: Se(E(V))
@@ -19938,7 +20146,11 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
                 type: "button",
                 class: Se(["btn btn-sm btn-primary", { active: e.opplan.operationplan__status === V }]),
                 title: m(V),
-                onClick: Ee((O) => F("operationplan__status", e.opplan.operationplan__status, V), ["stop"])
+                onClick: Ee((O) => F(
+                  "operationplan__status",
+                  e.opplan.operationplan__status,
+                  V
+                ), ["stop"])
               }, [
                 y("i", {
                   class: Se(E(V))
@@ -20029,7 +20241,10 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
           y("strong", null, j(e.opplan.item__name) + " @ " + j(e.opplan.location), 1),
           R[33] || (R[33] = Wt("  ", -1)),
           y("a", {
-            href: w("buffer", (e.opplan.item__name || e.opplan.item) + " @ " + e.opplan.location),
+            href: w(
+              "buffer",
+              (e.opplan.item__name || e.opplan.item) + " @ " + e.opplan.location
+            ),
             onClick: R[8] || (R[8] = Ee(() => {
             }, ["stop"]))
           }, [...R[31] || (R[31] = [
@@ -20121,7 +20336,11 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
     height: { type: Number, default: null }
   },
   setup(e) {
-    const n = e, i = jt(() => "calendar" + n.calendarMode), s = ye(!0), d = ye(null), h = ye([]), m = ye(0), b = ye(null), v = ye(ee()), E = ye(!0), C = ye({}), N = jt(() => Object.keys(C.value).length > 0), w = typeof window < "u" && window.preferences || {}, F = ye(w.grouping ?? En("grouping", null) ?? null), B = ye(w.groupingdir || En("groupingdir", "asc") || "asc"), R = ye(
+    const n = e, i = jt(() => "calendar" + n.calendarMode), s = ye(!0), d = ye(null), h = ye([]), m = ye(0), b = ye(null), v = ye(ee()), E = ye(!0), C = ye({}), N = jt(() => Object.keys(C.value).length > 0), w = typeof window < "u" && window.preferences || {}, F = ye(
+      w.grouping ?? En("grouping", null) ?? null
+    ), B = ye(
+      w.groupingdir || En("groupingdir", "asc") || "asc"
+    ), R = ye(
       w.calendarmode || En("calendarmode", null) || n.defaultCalendarmode || "duration"
     ), V = jt(() => ({
       start: ve("View start events"),
@@ -20140,7 +20359,11 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
       }
       return qo(/* @__PURE__ */ new Date());
     }
-    const D = ye(O()), Q = jt(() => fS(i.value, D.value)), X = jt(() => bS(i.value, Q.value)), ct = jt(() => Q.value.start), gt = jt(() => wl(Q.value.start, 7).map((_t) => yS(_t))), J = jt(
+    const D = ye(O()), Q = jt(
+      () => fS(i.value, D.value)
+    ), X = jt(() => bS(i.value, Q.value)), ct = jt(() => Q.value.start), gt = jt(
+      () => wl(Q.value.start, 7).map((_t) => yS(_t))
+    ), J = jt(
       () => wl(Q.value.start, 7).map((_t) => ({
         date: _t,
         key: vl(_t),
@@ -20158,7 +20381,9 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
         te.push({ days: Bt, week: Eh(Bt[3].date) });
       }
       return te;
-    }), vt = jt(() => h.value.filter((_t) => CS(_t, Q.value))), At = jt(() => {
+    }), vt = jt(
+      () => h.value.filter((_t) => CS(_t, Q.value))
+    ), At = jt(() => {
       if (!F.value) return ["dummy"];
       const _t = [];
       for (const z of vt.value) {
@@ -20192,7 +20417,10 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
       const z = typeof window < "u" && window.preferences || {}, ot = typeof window < "u" ? window.jQuery : void 0;
       if (z.details && z.details !== "bottom" && ot) {
         const at = ot("#content-main");
-        return Math.max(150, ot(window).height() - at.offset().top - _t - 40);
+        return Math.max(
+          150,
+          ot(window).height() - at.offset().top - _t - 40
+        );
       } else if (z && z.height)
         return z.height - _t;
       return 220 - _t;
@@ -20203,12 +20431,19 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
     }
     function ge(_t) {
       const z = { ..._t };
-      return z.type = z.operationplan__type || z.type || (typeof window < "u" ? window.default_operationplan_type : void 0), Object.prototype.hasOwnProperty.call(z, "enddate") && (z.enddate = new Date(z.enddate)), Object.prototype.hasOwnProperty.call(z, "operationplan__enddate") && (z.operationplan__enddate = new Date(z.operationplan__enddate), z.enddate = z.operationplan__enddate), Object.prototype.hasOwnProperty.call(z, "startdate") && (z.startdate = new Date(z.startdate)), Object.prototype.hasOwnProperty.call(z, "operationplan__startdate") && (z.operationplan__startdate = new Date(z.operationplan__startdate), z.startdate = z.operationplan__startdate), Object.prototype.hasOwnProperty.call(z, "quantity") && (z.quantity = parseFloat(z.quantity)), Object.prototype.hasOwnProperty.call(z, "operationplan__quantity") && (z.operationplan__quantity = parseFloat(z.operationplan__quantity)), Object.prototype.hasOwnProperty.call(z, "quantity_completed") && (z.quantity_completed = parseFloat(z.quantity_completed)), Object.prototype.hasOwnProperty.call(z, "operationplan__quantity_completed") && (z.operationplan__quantity_completed = parseFloat(z.operationplan__quantity_completed)), Object.prototype.hasOwnProperty.call(z, "operationplan__status") && (z.status = z.operationplan__status), Object.prototype.hasOwnProperty.call(z, "operationplan__origin") && (z.origin = z.operationplan__origin), [z.color, z.inventory_status] = xS(z), z.id === void 0 && z.operationplan__reference !== void 0 && (z.id = z.operationplan__reference), z.reference === void 0 && z.operationplan__reference !== void 0 && (z.reference = z.operationplan__reference), z;
+      return z.type = z.operationplan__type || z.type || (typeof window < "u" ? window.default_operationplan_type : void 0), Object.prototype.hasOwnProperty.call(z, "enddate") && (z.enddate = new Date(z.enddate)), Object.prototype.hasOwnProperty.call(z, "operationplan__enddate") && (z.operationplan__enddate = new Date(z.operationplan__enddate), z.enddate = z.operationplan__enddate), Object.prototype.hasOwnProperty.call(z, "startdate") && (z.startdate = new Date(z.startdate)), Object.prototype.hasOwnProperty.call(z, "operationplan__startdate") && (z.operationplan__startdate = new Date(z.operationplan__startdate), z.startdate = z.operationplan__startdate), Object.prototype.hasOwnProperty.call(z, "quantity") && (z.quantity = parseFloat(z.quantity)), Object.prototype.hasOwnProperty.call(z, "operationplan__quantity") && (z.operationplan__quantity = parseFloat(z.operationplan__quantity)), Object.prototype.hasOwnProperty.call(z, "quantity_completed") && (z.quantity_completed = parseFloat(z.quantity_completed)), Object.prototype.hasOwnProperty.call(
+        z,
+        "operationplan__quantity_completed"
+      ) && (z.operationplan__quantity_completed = parseFloat(
+        z.operationplan__quantity_completed
+      )), Object.prototype.hasOwnProperty.call(z, "operationplan__status") && (z.status = z.operationplan__status), Object.prototype.hasOwnProperty.call(z, "operationplan__origin") && (z.origin = z.operationplan__origin), [z.color, z.inventory_status] = xS(z), z.id === void 0 && z.operationplan__reference !== void 0 && (z.id = z.operationplan__reference), z.reference === void 0 && z.operationplan__reference !== void 0 && (z.reference = z.operationplan__reference), z;
     }
     async function yt() {
       s.value = !0, d.value = null;
       try {
-        const _t = n.search || "", z = new URLSearchParams(_t.startsWith("?") ? _t.slice(1) : _t);
+        const _t = n.search || "", z = new URLSearchParams(
+          _t.startsWith("?") ? _t.slice(1) : _t
+        );
         z.set("format", "calendar"), z.set("calendarstart", qp(Q.value.start)), z.set("calendarend", qp(Q.value.end));
         const ot = typeof window < "u" && window.preferences || {};
         if (!z.has("sidx") && ot.sidx && z.set("sidx", ot.sidx), !z.has("sord") && ot.sord && z.set("sord", ot.sord), !z.has("filters")) {
@@ -20224,7 +20459,11 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
       }
     }
     function Mt(_t) {
-      D.value = uS(i.value, D.value, _t), yt();
+      D.value = uS(
+        i.value,
+        D.value,
+        _t
+      ), yt();
     }
     function re(_t) {
       F.value = _t, Sn({ grouping: _t }), yt();
@@ -20279,9 +20518,15 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
         _t.preventDefault();
         return;
       }
-      _t.dataTransfer.effectAllowed = "move", _t.dataTransfer.setData("dragstart", ot), _t.dataTransfer.setData("dragreference", String(z.id || z.reference));
+      _t.dataTransfer.effectAllowed = "move", _t.dataTransfer.setData("dragstart", ot), _t.dataTransfer.setData(
+        "dragreference",
+        String(z.id || z.reference)
+      );
       const at = _t.target && _t.target.closest ? _t.target.closest("[data-row]") : null;
-      _t.dataTransfer.setData("dragrow", at ? at.getAttribute("data-row") : ""), _t.stopPropagation();
+      _t.dataTransfer.setData(
+        "dragrow",
+        at ? at.getAttribute("data-row") : ""
+      ), _t.stopPropagation();
     }
     function $e(_t, z) {
       if (!n.editable || n.calendarMode === "day") return;
@@ -20298,14 +20543,29 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
         if (($t.id || $t.reference) != Ft) continue;
         const wt = (pt) => Object.prototype.hasOwnProperty.call($t, pt), W = Le($t, ot), U = le($t, ot);
         if (W)
-          wt("operationplan__startdate") ? (qt($t, "operationplan__startdate", $t.operationplan__startdate, at), $t.operationplan__startdate = at, $t.startdate = at, $t.operationplan__enddate < at && ($t.operationplan__enddate = at)) : wt("startdate") && (qt($t, "startdate", $t.startdate, at), $t.startdate = at, $t.enddate < at && ($t.enddate = at));
+          wt("operationplan__startdate") ? (qt(
+            $t,
+            "operationplan__startdate",
+            $t.operationplan__startdate,
+            at
+          ), $t.operationplan__startdate = at, $t.startdate = at, $t.operationplan__enddate < at && ($t.operationplan__enddate = at)) : wt("startdate") && (qt($t, "startdate", $t.startdate, at), $t.startdate = at, $t.enddate < at && ($t.enddate = at));
         else if (U)
-          wt("operationplan__enddate") ? (qt($t, "operationplan__enddate", $t.operationplan__enddate, at), $t.operationplan__enddate = at, $t.enddate = at, $t.operationplan__startdate > at && ($t.operationplan__startdate = at)) : wt("enddate") && (qt($t, "enddate", $t.enddate, at), $t.enddate = at, $t.startdate > at && ($t.startdate = at));
+          wt("operationplan__enddate") ? (qt(
+            $t,
+            "operationplan__enddate",
+            $t.operationplan__enddate,
+            at
+          ), $t.operationplan__enddate = at, $t.enddate = at, $t.operationplan__startdate > at && ($t.operationplan__startdate = at)) : wt("enddate") && (qt($t, "enddate", $t.enddate, at), $t.enddate = at, $t.startdate > at && ($t.startdate = at));
         else {
           const pt = (at - ot) / 864e5;
           if (wt("operationplan__startdate")) {
             const It = new Date($t.operationplan__startdate);
-            It.setDate($t.operationplan__startdate.getDate() + pt), qt($t, "operationplan__startdate", $t.operationplan__startdate, It), $t.operationplan__startdate = It, $t.startdate = It, $t.operationplan__enddate < It && ($t.operationplan__enddate = at);
+            It.setDate($t.operationplan__startdate.getDate() + pt), qt(
+              $t,
+              "operationplan__startdate",
+              $t.operationplan__startdate,
+              It
+            ), $t.operationplan__startdate = It, $t.startdate = It, $t.operationplan__enddate < It && ($t.operationplan__enddate = at);
           } else if (wt("startdate")) {
             const It = new Date($t.startdate);
             It.setDate($t.startdate.getDate() + pt), qt($t, "startdate", $t.startdate, It), $t.startdate = It, $t.enddate < It && ($t.enddate = It);
@@ -20775,7 +21035,13 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
           et = new URLSearchParams(Mt.search || "").get("mode");
         } catch {
         }
-        et && ["table", "kanban", "calendarmonth", "calendarweek", "calendarday"].includes(et) ? Et = et : (Et = yt.preferences && yt.preferences.mode || "table", Et === "gantt" && (Et = "table")), qt = yt.preferences && yt.preferences.calendarmode || Qt.calendarmode || "duration", Re = yt.preferences && yt.preferences.grouping || null, fe = yt.preferences && yt.preferences.groupingdir || "asc", window.mode = Et, ce.value = Et;
+        et && [
+          "table",
+          "kanban",
+          "calendarmonth",
+          "calendarweek",
+          "calendarday"
+        ].includes(et) ? Et = et : (Et = yt.preferences && yt.preferences.mode || "table", Et === "gantt" && (Et = "table")), qt = yt.preferences && yt.preferences.calendarmode || Qt.calendarmode || "duration", Re = yt.preferences && yt.preferences.grouping || null, fe = yt.preferences && yt.preferences.groupingdir || "asc", window.mode = Et, ce.value = Et;
       }
       function W(et, Yt) {
         return !et || !et.trim() ? Yt : new Function("return [" + et + "];")();
@@ -20810,10 +21076,15 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
           }
       }
       function he(et, Yt) {
-        ue("attemptModeChange", { mode: et, modeChangeFunction: Yt });
+        ue("attemptModeChange", {
+          mode: et,
+          modeChangeFunction: Yt
+        });
       }
       function bt(et, Yt) {
-        window.preferences.height = Math.floor(window.jQuery("#content-main").height()), Et = et, window.mode = et, window.preferences.mode = et, ce.value = et, ue("setMode", { mode: et }), It(et), pt(Yt), window.grid.saveColumnConfiguration();
+        window.preferences.height = Math.floor(
+          window.jQuery("#content-main").height()
+        ), Et = et, window.mode = et, window.preferences.mode = et, ce.value = et, ue("setMode", { mode: et }), It(et), pt(Yt), window.grid.saveColumnConfiguration();
       }
       function St() {
         const et = window.jQuery, Yt = et("#grid").jqGrid && et("#grid").jqGrid("getDataIDs") || [], Ot = window.upload.selectedReferences || [];
@@ -20827,7 +21098,9 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
         const de = window.jQuery;
         de("#" + et).removeClass("edited").addClass("edited");
         const Z = Yt.includes("__") ? Yt.substring(Yt.lastIndexOf("__") + 2) : Yt;
-        if (Z === "startdate" || Z === "enddate" || Z === "quantity" || Z === "quantity_completed" || Z === "remark" || Z === "status" && ["proposed", "approved", "confirmed", "completed", "closed"].indexOf(Ot) > -1) {
+        if (Z === "startdate" || Z === "enddate" || Z === "quantity" || Z === "quantity_completed" || Z === "remark" || Z === "status" && ["proposed", "approved", "confirmed", "completed", "closed"].indexOf(
+          Ot
+        ) > -1) {
           let ft = Z;
           const K = de("#grid").jqGrid("getGridParam", "colModel") || [];
           let tt = null;
@@ -20890,7 +21163,11 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
         }
         const Yt = et("#grid").getChangedCells("dirty");
         for (const Ot of Yt) {
-          const de = et("#grid").jqGrid("getCell", Ot.id, "operationplan__reference");
+          const de = et("#grid").jqGrid(
+            "getCell",
+            Ot.id,
+            "operationplan__reference"
+          );
           de && (Ot.operationplan__reference = de);
         }
         return Yt;
@@ -20946,7 +21223,10 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
           resizeStop: () => window.grid.saveColumnConfiguration(),
           autowidth: !0,
           shrinkToFit: !1,
-          height: Qt.height ? Qt.height : Math.max(150, et(window).height() - et("#grid").offset().top - (Qt.heightmargin || 85)),
+          height: Qt.height ? Qt.height : Math.max(
+            150,
+            et(window).height() - et("#grid").offset().top - (Qt.heightmargin || 85)
+          ),
           onSelectRow: function(de, Z) {
             const ft = et("#grid").getRowData(de), K = ft.operationplan__reference ? ft.operationplan__reference : de, Ht = (et("#grid").jqGrid("getGridParam", "selarrrow") || []).filter((oe) => String(oe) !== "cb"), Kt = Ht.map((oe) => {
               const we = et("#grid").getRowData(oe);
@@ -20961,13 +21241,24 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
             }), window.upload.selectedRows = Ht, window.upload.selectedReferences = Kt;
           },
           onSelectAll: function(de, Z) {
-            ue("allSelect", { execute: "displayInfo", status: Z, selectedRows: de }), et("#actions1").prop("disabled", !Z);
+            ue("allSelect", {
+              execute: "displayInfo",
+              status: Z,
+              selectedRows: de
+            }), et("#actions1").prop("disabled", !Z);
             const ft = et("#grid").jqGrid("getGridParam", "selarrrow") || [];
-            window.upload.selectedRows = ft.filter((K) => K.id !== "cb"), window.upload.selectedReferences = window.upload.selectedRows.map((K) => et("#grid").getRowData(K).operationplan__reference || K);
+            window.upload.selectedRows = ft.filter((K) => K.id !== "cb"), window.upload.selectedReferences = window.upload.selectedRows.map(
+              (K) => et("#grid").getRowData(K).operationplan__reference || K
+            );
           },
           afterSaveCell: function(de, Z, ft) {
             const K = et("#grid").getRowData(de), tt = K.operationplan__reference ? K.operationplan__reference : de;
-            ue("displayonpanel", { rowid: de, reference: tt, field: Z, value: ft }), window.isDataSaved = !1;
+            ue("displayonpanel", {
+              rowid: de,
+              reference: tt,
+              field: Z,
+              value: ft
+            }), window.isDataSaved = !1;
           },
           multiboxonly: !1,
           loadComplete: function(de) {
@@ -20983,18 +21274,30 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
         if (de.length > 0) {
           for (const K of de)
             if (Ot.includes(K))
-              for (const tt of Object.keys(window.operationplanChanges[K]))
+              for (const tt of Object.keys(
+                window.operationplanChanges[K]
+              ))
                 try {
                   const Ht = Yt("#grid").jqGrid("getGridParam", "selarrrow") || [];
                   let Kt = K;
                   const oe = Ht.find(
-                    (we) => String(we) === String(K) || Yt("#grid").jqGrid("getCell", we, "operationplan__reference") === K
+                    (we) => String(we) === String(K) || Yt("#grid").jqGrid(
+                      "getCell",
+                      we,
+                      "operationplan__reference"
+                    ) === K
                   );
-                  oe && (Kt = oe), De(Kt, tt, window.operationplanChanges[K][tt]);
+                  oe && (Kt = oe), De(
+                    Kt,
+                    tt,
+                    window.operationplanChanges[K][tt]
+                  );
                 } catch {
                 }
         }
-        Yt("#curerror").html(""), St().forEach((K) => Yt("#grid").jqGrid("setSelection", K, !1));
+        Yt("#curerror").html(""), St().forEach(
+          (K) => Yt("#grid").jqGrid("setSelection", K, !1)
+        );
         const Z = St()[0];
         Z && Yt("#" + Z).length && Yt("#grid").closest(".ui-jqgrid-bdiv").scrollTop(Yt("#" + Z).position().top);
         const ft = St()[0];
@@ -21008,22 +21311,37 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
           });
         } else if (St().length > 1) {
           const K = [];
-          for (const tt of St()) K.push(Yt("#grid").getRowData(tt));
+          for (const tt of St())
+            K.push(Yt("#grid").getRowData(tt));
           ue("processAggregatedInfo", {
             selectiondata: K,
             colModel: Yt("#grid").jqGrid("getGridParam", "colModel")
           });
         } else
-          ue("allSelect", { execute: "displayInfo", status: !1, selectedRows: [] });
+          ue("allSelect", {
+            execute: "displayInfo",
+            status: !1,
+            selectedRows: []
+          });
       }
       function wn() {
         const et = window.jQuery;
-        et("#grid").jqGrid(Vn()), Qt.frozenColumns > 0 && et("#grid").jqGrid("setFrozenColumns"), $t && et("th").bindFirst("click", window.upload.validateSort), yt.filters && window.grid.getFilterGroup(et("#grid"), yt.filters, !0, et("#curfilter")), et("#grid").jqGrid("setGridParam", { singleSelectClickMode: "selectonly" });
+        et("#grid").jqGrid(Vn()), Qt.frozenColumns > 0 && et("#grid").jqGrid("setFrozenColumns"), $t && et("th").bindFirst("click", window.upload.validateSort), yt.filters && window.grid.getFilterGroup(
+          et("#grid"),
+          yt.filters,
+          !0,
+          et("#curfilter")
+        ), et("#grid").jqGrid("setGridParam", { singleSelectClickMode: "selectonly" });
       }
       function Gt() {
-        return window.kanban_card_template ? (window.kanban_card_template_promise = Promise.resolve(window.kanban_card_template), window.kanban_card_template_promise) : (window.kanban_card_template_promise = fetch(`${re.prefix}/input/kanbancard.html/`, {
-          credentials: "same-origin"
-        }).then((et) => et.ok ? et.text() : "").then((et) => {
+        return window.kanban_card_template ? (window.kanban_card_template_promise = Promise.resolve(
+          window.kanban_card_template
+        ), window.kanban_card_template_promise) : (window.kanban_card_template_promise = fetch(
+          `${re.prefix}/input/kanbancard.html/`,
+          {
+            credentials: "same-origin"
+          }
+        ).then((et) => et.ok ? et.text() : "").then((et) => {
           const Yt = et.replace(/\{%\s*verbatim\s*%\}/g, "").replace(/\{%\s*endverbatim\s*%\}/g, "");
           return window.kanban_card_template = Yt, Yt;
         }).catch(() => ""), window.kanban_card_template_promise);
@@ -21035,7 +21353,9 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
         const Yt = ++z;
         wt(), await Gt(), le.value = "loading", be.value = null;
         try {
-          await Promise.all(n(re).map((Ot) => i(Ot.src, Ot.module)));
+          await Promise.all(
+            n(re).map((Ot) => i(Ot.src, Ot.module))
+          );
         } catch (Ot) {
           if (Yt !== z) return;
           le.value = "error", be.value = Ot && Ot.message || String(Ot), Le = !1;
@@ -21043,7 +21363,9 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
         }
         if (Yt === z) {
           try {
-            await kd(vh, wh, { target: document.getElementById("app") });
+            await kd(vh, wh, {
+              target: document.getElementById("app")
+            });
           } catch (Ot) {
             if (Yt !== z) return;
             le.value = "error", be.value = Ot && Ot.message || "Detail panel failed to load", Le = !1;
@@ -21067,7 +21389,11 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
                   const we = Math.max(150, K + (oe.clientY - ft));
                   de.style.height = we + "px", _t.value = we, ke();
                 }, Ht = () => {
-                  Z && (Z = !1, typeof window.preferences < "u" && (window.preferences.height = Math.floor(de.getBoundingClientRect().height)), _t.value = Math.floor(de.getBoundingClientRect().height), window.grid && typeof window.grid.saveColumnConfiguration == "function" && window.grid.saveColumnConfiguration(), window.removeEventListener("pointermove", tt), window.removeEventListener("pointerup", Ht));
+                  Z && (Z = !1, typeof window.preferences < "u" && (window.preferences.height = Math.floor(
+                    de.getBoundingClientRect().height
+                  )), _t.value = Math.floor(
+                    de.getBoundingClientRect().height
+                  ), window.grid && typeof window.grid.saveColumnConfiguration == "function" && window.grid.saveColumnConfiguration(), window.removeEventListener("pointermove", tt), window.removeEventListener("pointerup", Ht));
                 }, Kt = (oe) => {
                   Z = !0, ft = oe.clientY, K = de.getBoundingClientRect().height;
                   try {
@@ -21092,15 +21418,30 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
       }
       function Xe() {
         const et = window.jQuery;
-        et("#gridmode").off("click").on("click", () => he("table", () => bt("table", "gridmode"))), et("#kanbanmode").off("click").on("click", () => he("kanban", () => bt("kanban", "kanbanmode"))), et("#calendarmonth").off("click").on(
+        et("#gridmode").off("click").on(
           "click",
-          () => he("calendarmonth", () => bt("calendarmonth", "calendarmode"))
+          () => he("table", () => bt("table", "gridmode"))
+        ), et("#kanbanmode").off("click").on(
+          "click",
+          () => he("kanban", () => bt("kanban", "kanbanmode"))
+        ), et("#calendarmonth").off("click").on(
+          "click",
+          () => he(
+            "calendarmonth",
+            () => bt("calendarmonth", "calendarmode")
+          )
         ), et("#calendarweek").off("click").on(
           "click",
-          () => he("calendarweek", () => bt("calendarweek", "calendarmode"))
+          () => he(
+            "calendarweek",
+            () => bt("calendarweek", "calendarmode")
+          )
         ), et("#calendarday").off("click").on(
           "click",
-          () => he("calendarday", () => bt("calendarday", "calendarmode"))
+          () => he(
+            "calendarday",
+            () => bt("calendarday", "calendarmode")
+          )
         ), et("#save").off("click").on("click", (Yt) => {
           Yt.stopImmediatePropagation(), Et === "kanban" ? ue("triggerSave", { execute: "triggerSave" }) : ae(Et) ? iS() && (et("#save i").removeClass("d-none").addClass("d-inline"), window.saveData(aS(), () => {
             Fp(), et("#save i").addClass("d-none"), et("#save, #undo").addClass("btn-primary").removeClass("btn-danger").prop("disabled", !0), window.dispatchEvent(new CustomEvent("spa-board-reload"));
@@ -21113,7 +21454,10 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
           ue("triggerUndo", { execute: "undo" }), window.upload.undo();
         }), et("#actionsul li a, button#actions1").off("click").on("click", function(Yt) {
           let Ot = et(this).attr("name") || et(this).prop("name");
-          Ot || (Ot = et(this).parent().attr("name") || et(this).parent().prop("name")), !Ot && et("#actions").length && (Ot = et("#actions").val()), (Et === "kanban" || String(Et).startsWith("calendar")) && Ot === "erp_incr_export" ? ue("triggerERPExport", { mode: Et }) : Ot && (ue("refreshStatus", { execute: "refreshStatus", status: Ot }), Et === "table" && (et("#actions1 span").text(et(this).text()), et("#actions").val(Ot), window.grid.runAction(Ot))), Yt.stopImmediatePropagation(), Yt.preventDefault();
+          Ot || (Ot = et(this).parent().attr("name") || et(this).parent().prop("name")), !Ot && et("#actions").length && (Ot = et("#actions").val()), (Et === "kanban" || String(Et).startsWith("calendar")) && Ot === "erp_incr_export" ? ue("triggerERPExport", { mode: Et }) : Ot && (ue("refreshStatus", {
+            execute: "refreshStatus",
+            status: Ot
+          }), Et === "table" && (et("#actions1 span").text(et(this).text()), et("#actions").val(Ot), window.grid.runAction(Ot))), Yt.stopImmediatePropagation(), Yt.preventDefault();
         }), et("#zoomin").on("click", () => window.zoom && window.zoom(0.5)), et("#zoomout").on("click", () => window.zoom && window.zoom(2));
       }
       function mn() {
@@ -21157,12 +21501,16 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
         contentHeight: _t
       };
     }
-    const d = e, h = N0(), m = Pi(), b = ye(0), v = jt(() => d.meta.report || {}), E = jt(() => d.meta.permissions || {}), C = jt(() => d.meta.actions || []), N = jt(() => !!(v.value.editable && E.value.haschangeperm)), w = jt(() => h.path), F = s({
+    const d = e, h = N0(), m = Pi(), b = ye(0), v = jt(() => d.meta.report || {}), E = jt(() => d.meta.permissions || {}), C = jt(() => d.meta.actions || []), N = jt(
+      () => !!(v.value.editable && E.value.haschangeperm)
+    ), w = jt(() => h.path), F = s({
       meta: d.meta,
       origin: { path: d.origin, prefix: "", search: d.search },
       store: m,
       t: ve
-    }), B = F.contentHeight, R = F.mode, V = F.widgetStatus, O = jt(() => String(R.value).startsWith("calendar")), D = jt(() => R.value === "calendarweek" ? "week" : R.value === "calendarday" ? "day" : "month");
+    }), B = F.contentHeight, R = F.mode, V = F.widgetStatus, O = jt(
+      () => String(R.value).startsWith("calendar")
+    ), D = jt(() => R.value === "calendarweek" ? "week" : R.value === "calendarday" ? "day" : "month");
     Kn(
       () => Object.keys(Uo.dirty).length,
       (yt) => {
@@ -21533,9 +21881,7 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
 }, tD = {
   __name: "OperationPlanReportView",
   setup(e) {
-    const { meta: n, loading: i, error: s, isNotFound: d, reload: h, origin: m, search: b } = Gl([
-      "operationplan"
-    ]);
+    const { meta: n, loading: i, error: s, isNotFound: d, reload: h, origin: m, search: b } = Gl(["operationplan"]);
     return (v, E) => (T(), A("div", null, [
       x(i) ? (T(), A("div", JO, [...E[1] || (E[1] = [
         y("div", {
@@ -21581,14 +21927,19 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
         const pt = U === "focus" ? le : be;
         if (pt) {
           if (pt.nodeType === 1) {
-            if ((It = pt.matches) != null && It.call(pt, "#focusgraph,#contextgraph,[data-d3-focus],[data-d3-context]"))
+            if ((It = pt.matches) != null && It.call(
+              pt,
+              "#focusgraph,#contextgraph,[data-d3-focus],[data-d3-context]"
+            ))
               return pt;
             const Ce = U === "focus" ? "#focusgraph,[data-d3-focus]" : "#contextgraph,[data-d3-context]", he = (ie = pt.querySelector) == null ? void 0 : ie.call(pt, Ce);
             return he || pt;
           }
           if (typeof pt == "object" && ((ue = pt.el) == null ? void 0 : ue.nodeType) === 1) return pt.el;
         }
-        return typeof document < "u" ? document.getElementById(U === "focus" ? "focusgraph" : "contextgraph") : null;
+        return typeof document < "u" ? document.getElementById(
+          U === "focus" ? "focusgraph" : "contextgraph"
+        ) : null;
       }
       const z = () => _t("context"), ot = () => _t("focus"), at = (U) => U ? U.clientWidth : 0, Ft = (U) => U ? U.clientHeight : 0, te = (U) => {
         U && (U.innerHTML = "");
@@ -21656,18 +22007,17 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
             }
           const ae = typeof window < "u" && window.gettext || ((Yt) => Yt), Xe = typeof window < "u" ? window.datetimeformat : void 0, mn = typeof window < "u" ? window.moment : null, Ge = (Yt) => mn ? mn(Yt).format(Xe) : String(Yt), et = typeof window < "u" && window.interpolate || ((Yt, Ot) => Ot.reduce((de, Z) => de.replace("%s", Z), Yt));
           Lt[4] ? Ce && Ce.showTooltip(
-            et(ae("Between %s<br>and %s<br>the entry %s<br>sets value %s"), [
-              Ge(Lt[0]),
-              Ge(Lt[1]),
-              Lt[4],
-              Lt[5]
-            ])
+            et(
+              ae(
+                "Between %s<br>and %s<br>the entry %s<br>sets value %s"
+              ),
+              [Ge(Lt[0]), Ge(Lt[1]), Lt[4], Lt[5]]
+            )
           ) : Ce && Ce.showTooltip(
-            et(ae("Between %s<br>and %s<br>the default value %s is set"), [
-              Ge(Lt[0]),
-              Ge(Lt[1]),
-              Lt[5]
-            ])
+            et(
+              ae("Between %s<br>and %s<br>the default value %s is set"),
+              [Ge(Lt[0]), Ge(Lt[1]), Lt[5]]
+            )
           );
         }).on("mouseleave", () => Ce && Ce.hideTooltip()).on("mousemove", () => Ce && Ce.moveTooltip());
         const Qn = pt.svg.axis().scale(De).orient("left").ticks(4).tickFormat(pt.format("s"));
@@ -21684,7 +22034,11 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
         });
         bt.append("g").attr("class", "x axis").attr("transform", "translate(0," + (ue - 30) + ")").call(Gt), fe = pt.behavior.zoom().x(St).on("zoom", function() {
           const Lt = $e.getTime() - Re.getTime(), ae = Lt / pt.event.scale - Lt, Xe = 0;
-          yt = new Date(Re.getTime() - ae / 2 + Xe), Mt = new Date($e.getTime() + ae / 2 + Xe), yt < dt && (yt = new Date(dt.getTime())), Mt > ge && (Mt = new Date(ge.getTime())), qt.extent([yt, Mt]), Bt(), $t(), wt();
+          yt = new Date(
+            Re.getTime() - ae / 2 + Xe
+          ), Mt = new Date(
+            $e.getTime() + ae / 2 + Xe
+          ), yt < dt && (yt = new Date(dt.getTime())), Mt > ge && (Mt = new Date(ge.getTime())), qt.extent([yt, Mt]), Bt(), $t(), wt();
         }).on("zoomstart", function() {
           Re = new Date(yt.getTime()), $e = new Date(Mt.getTime());
         }), bt.call(fe);
@@ -21743,7 +22097,17 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
         }
       };
     }
-    const i = e, s = Pi(), d = ye(null), h = ye(null), m = ye(null), b = jt(() => !!(i.meta.permissions && i.meta.permissions.hasaddperm)), v = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"], E = ye(v.map(() => !0)), C = ye(""), N = ye(""), w = ye(""), F = ye("00:00:00"), B = ye("23:59:59");
+    const i = e, s = Pi(), d = ye(null), h = ye(null), m = ye(null), b = jt(
+      () => !!(i.meta.permissions && i.meta.permissions.hasaddperm)
+    ), v = [
+      "monday",
+      "tuesday",
+      "wednesday",
+      "thursday",
+      "friday",
+      "saturday",
+      "sunday"
+    ], E = ye(v.map(() => !0)), C = ye(""), N = ye(""), w = ye(""), F = ye("00:00:00"), B = ye("23:59:59");
     function R(vt, At) {
       if (!vt) return At;
       const Ut = new Date(typeof vt == "string" ? vt.replace(" ", "T") : vt);
@@ -21773,7 +22137,10 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
         d3: vt,
         graph: At
       }),
-      mountArgs: () => ({ focus: h.value, context: m.value }),
+      mountArgs: () => ({
+        focus: h.value,
+        context: m.value
+      }),
       prepare: (vt) => {
         const At = D();
         vt.init(At.events, At.horizonStart, At.horizonEnd);
@@ -21922,7 +22289,7 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
                 }, null, 8, mD), [
                   [O0, E.value[ee]]
                 ]),
-                y("div", gD, " " + j(x(We)(x(ve)(Ut))) + " ", 1)
+                y("div", gD, "  " + j(x(We)(x(ve)(Ut))) + "  ", 1)
               ])), 64))
             ]),
             y("div", bD, [
@@ -21965,9 +22332,7 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
 }, SD = {
   __name: "CalendarDetailReportView",
   setup(e) {
-    const { meta: n, loading: i, error: s, isNotFound: d, reload: h, origin: m, search: b } = Gl([
-      "calendardetail"
-    ]);
+    const { meta: n, loading: i, error: s, isNotFound: d, reload: h, origin: m, search: b } = Gl(["calendardetail"]);
     return (v, E) => (T(), A("div", null, [
       x(i) ? (T(), A("div", kD, [...E[1] || (E[1] = [
         y("div", {
@@ -22041,7 +22406,11 @@ const DS = ["value"], MS = ["value"], RS = ["value"], TS = ["value"], LS = { key
           ref: n,
           "data-d3-path": "",
           id: "svggraph",
-          style: _r({ clear: "both", height: d.value + "px", overflow: "hidden" })
+          style: _r({
+            clear: "both",
+            height: d.value + "px",
+            overflow: "hidden"
+          })
         }, null, 4),
         y("div", CD, [
           y("span", {
@@ -22078,7 +22447,11 @@ const MD = {
 }, TD = {
   __name: "PathReportView",
   setup(e) {
-    function n({ prefix: E = "", t: C = (w) => w, d3: N = null } = {}) {
+    function n({
+      prefix: E = "",
+      t: C = (w) => w,
+      d3: N = null
+    } = {}) {
       let w = [], F = [], B = {}, R = {}, V = {}, O = {}, D = 0, Q = 0, X = 150, ct = null, gt = null, J = null, Rt = null, vt = null, At = null, Ut = null, ee = null, ne = { translate: [0, 0], scale: 1 }, dt = null, ge = null, yt = null, Mt = null, re = !1;
       const xe = {}, Et = {}, ce = {};
       let qt = null;
@@ -22192,7 +22565,8 @@ g.path-node-highlight {
         return typeof document > "u" ? null : document.getElementById("buffer-tooltip");
       }
       function z(Z) {
-        if (!Z || !Z.operation || typeof document > "u") return "";
+        if (!Z || !Z.operation || typeof document > "u")
+          return "";
         const ft = document.createElement("div");
         return ft.innerHTML = Z.operation, (ft.textContent || "").trim();
       }
@@ -22261,7 +22635,10 @@ g.path-node-highlight {
         J && J.each(function(K) {
           if (!K || !(K.id === Z.id || K.operationNames && K.operationNames.indexOf(ft) >= 0)) return;
           const Ht = N.select(this);
-          this.style.setProperty("--node-translate", Ht.attr("transform") || "translate(0,0)"), Ht.classed("path-node-highlight", !0);
+          this.style.setProperty(
+            "--node-translate",
+            Ht.attr("transform") || "translate(0,0)"
+          ), Ht.classed("path-node-highlight", !0);
         });
       }
       function W() {
@@ -22481,10 +22858,21 @@ g.path-node-highlight {
           for (const Kt in Ht) Z[Kt] = !0;
           for (const Kt in Ht) {
             const oe = Ne(parseInt(Kt), !0);
-            for (const we in oe) Ht[we] || (tt[we] = !0);
+            for (const we in oe)
+              Ht[we] || (tt[we] = !0);
           }
-          tt = on(tt, !0), tt = Gt(tt, Z), tt = wn(tt, Z), tt = Jn(tt, Z);
-          for (const Kt in tt) Z[Kt] || (ce[Kt] = !1);
+          tt = on(tt, !0), tt = Gt(
+            tt,
+            Z
+          ), tt = wn(
+            tt,
+            Z
+          ), tt = Jn(
+            tt,
+            Z
+          );
+          for (const Kt in tt)
+            Z[Kt] || (ce[Kt] = !1);
         }
         if (K !== null) {
           let tt = {};
@@ -22496,24 +22884,46 @@ g.path-node-highlight {
           }
           for (const oe in Ht) {
             const we = Ne(parseInt(oe), !1);
-            for (const Qe in we) Ht[Qe] || (tt[Qe] = !0);
+            for (const Qe in we)
+              Ht[Qe] || (tt[Qe] = !0);
           }
-          tt = on(tt, !1), tt = Vn(tt, Kt), tt = Qn(
+          tt = on(
+            tt,
+            !1
+          ), tt = Vn(
             tt,
             Kt
-          ), tt = Gt(tt, Z), tt = wn(tt, Z), tt = Jn(tt, Z);
-          for (const oe in tt) Z[oe] || (ce[oe] = !1);
+          ), tt = Qn(
+            tt,
+            Kt
+          ), tt = Gt(
+            tt,
+            Z
+          ), tt = wn(
+            tt,
+            Z
+          ), tt = Jn(
+            tt,
+            Z
+          );
+          for (const oe in tt)
+            Z[oe] || (ce[oe] = !1);
         }
         J && J.style("display", (tt) => ce[tt.id] ? null : "none"), Rt && Rt.style(
           "display",
           (tt) => ce[tt.source.id] && ce[tt.target.id] ? null : "none"
         ), vt && (vt.style("display", (tt) => {
           for (const Ht in xe)
-            if (xe[Ht] && tt.level > parseFloat(Ht)) return "none";
+            if (xe[Ht] && tt.level > parseFloat(Ht))
+              return "none";
           for (const Ht in Et)
-            if (Et[Ht] && tt.level < parseFloat(Ht)) return "none";
+            if (Et[Ht] && tt.level < parseFloat(Ht))
+              return "none";
           return null;
-        }), vt.selectAll("line.level-upstream-vertical").style("display", (tt) => tt.show_upstream && !xe[tt.level] ? null : "none"), vt.selectAll("line.level-downstream-vertical").style(
+        }), vt.selectAll("line.level-upstream-vertical").style(
+          "display",
+          (tt) => tt.show_upstream && !xe[tt.level] ? null : "none"
+        ), vt.selectAll("line.level-downstream-vertical").style(
           "display",
           (tt) => tt.show_downstream && !Et[tt.level] ? null : "none"
         )), Yt();
@@ -22579,7 +22989,10 @@ g.path-node-highlight {
         }
         isFinite(Z) || (Z = 60);
         const ft = Z - 40;
-        vt.attr("transform", (K) => "translate(" + K.x + " " + ft + ")");
+        vt.attr(
+          "transform",
+          (K) => "translate(" + K.x + " " + ft + ")"
+        );
       }
       function Ot(Z) {
         const ft = N, K = Re();
@@ -22612,8 +23025,10 @@ g.path-node-highlight {
               name: Te,
               operationNames: [Te],
               item: Nt.item || Te,
-              tooltip: Nt.type === "purchase" ? [Te.replace(" from ", ` from:
-`) + " (" + (Nt.priority || 1) + ")"] : [Te],
+              tooltip: Nt.type === "purchase" ? [
+                Te.replace(" from ", ` from:
+`) + " (" + (Nt.priority || 1) + ")"
+              ] : [Te],
               weight: 1,
               type: Dn,
               parent: sr,
@@ -22658,7 +23073,11 @@ g.path-node-highlight {
                 halfH: 14,
                 y: 900 + Ht,
                 charge: -200
-              }) - 1), F.push({ source: w[an], target: w[R[Fe]], type: "load" }));
+              }) - 1), F.push({
+                source: w[an],
+                target: w[R[Fe]],
+                type: "load"
+              }));
             }
           if (Array.isArray(Nt.buffers))
             for (const Ue of Nt.buffers) {
@@ -22667,7 +23086,15 @@ g.path-node-highlight {
               const Wn = Ue[1] > 0, Wo = Ue[2] === "infinite", fr = Wn ? Ke - 0.5 : Ke + 0.5;
               if (fr < D && (D = fr), fr > Q && (Q = fr), Fe in V) {
                 const vo = w[V[Fe]];
-                vo.level < fr && (vo.level = fr), Wo && (vo.infinite = !0), Wn ? F.push({ source: w[an], target: w[V[Fe]], type: "flow" }) : F.push({ source: w[V[Fe]], target: w[an], type: "flow" });
+                vo.level < fr && (vo.level = fr), Wo && (vo.infinite = !0), Wn ? F.push({
+                  source: w[an],
+                  target: w[V[Fe]],
+                  type: "flow"
+                }) : F.push({
+                  source: w[V[Fe]],
+                  target: w[an],
+                  type: "flow"
+                });
               } else
                 Ht += 1, V[Fe] = w.push({
                   id: Ht,
@@ -22683,7 +23110,15 @@ g.path-node-highlight {
                   halfH: 10,
                   y: 1050,
                   charge: -200
-                }) - 1, Wn ? F.push({ source: w[an], target: w[V[Fe]], type: "flow" }) : F.push({ source: w[V[Fe]], target: w[an], type: "flow" });
+                }) - 1, Wn ? F.push({
+                  source: w[an],
+                  target: w[V[Fe]],
+                  type: "flow"
+                }) : F.push({
+                  source: w[V[Fe]],
+                  target: w[an],
+                  type: "flow"
+                });
             }
         }
         if (!w.length) return;
@@ -22693,7 +23128,8 @@ g.path-node-highlight {
           for (const Nt of F) {
             if (Nt.type !== "flow" && Nt.type !== "depends") continue;
             const Te = Nt.source, Ke = Nt.target;
-            if (Nt.type === "depends" && Te.parent >= 0 && Te.parent === Ke.parent) continue;
+            if (Nt.type === "depends" && Te.parent >= 0 && Te.parent === Ke.parent)
+              continue;
             let sr = Te.level;
             Te.parent >= 0 && w[Te.parent] && (sr = Math.max(sr, w[Te.parent].level));
             let Dn = Ke.level;
@@ -22706,7 +23142,8 @@ g.path-node-highlight {
         const Qe = {};
         for (const Nt of w) Qe[Nt.level] = !0;
         const cn = Object.keys(Qe).map(parseFloat).sort((Nt, Te) => Nt - Te), Cn = {};
-        for (let Nt = 0; Nt < cn.length; Nt++) Cn[cn[Nt]] = Nt * 0.5;
+        for (let Nt = 0; Nt < cn.length; Nt++)
+          Cn[cn[Nt]] = Nt * 0.5;
         for (const Nt of w) Nt.level = Cn[Nt.level];
         const je = {};
         for (const Nt in O) {
@@ -22736,7 +23173,9 @@ g.path-node-highlight {
         }).on("mouseout", function() {
           const Nt = N.event;
           Nt && Nt.relatedTarget && this.contains(Nt.relatedTarget) || Bt();
-        }).call(At.drag), J.filter((Nt) => Nt.type === "resource").append("ellipse").attr("class", "bg-ellipse resource").attr("rx", 34).attr("ry", 14).style("fill", (Nt) => Le(Nt.type)), J.filter((Nt) => Nt.type === "buffer").append("rect").attr("class", "bg-rect").attr("x", -30).attr("y", -10).attr("width", 60).attr("height", 20).attr("rx", 3).style("fill", (Nt) => Le(Nt.type)), J.filter((Nt) => Nt.type !== "resource" && Nt.type !== "buffer").append("rect").attr("class", "bg-rect").attr("x", -52).attr("y", -13).attr("width", 104).attr("height", 26).attr("rx", 13).style("fill", (Nt) => Le(Nt.type)), J.append("text").attr("class", "id").attr("text-anchor", "middle").attr("dy", ".35em").style("fill", "#fff").style("font-size", "11px").text((Nt) => Nt.name && Nt.name.length > 16 ? Nt.name.slice(0, 15) + "…" : Nt.name), At.on("tick", Ge), de(), Ut = ft.behavior.zoom().scaleExtent([0.2, 4]).on("zoom", () => {
+        }).call(At.drag), J.filter((Nt) => Nt.type === "resource").append("ellipse").attr("class", "bg-ellipse resource").attr("rx", 34).attr("ry", 14).style("fill", (Nt) => Le(Nt.type)), J.filter((Nt) => Nt.type === "buffer").append("rect").attr("class", "bg-rect").attr("x", -30).attr("y", -10).attr("width", 60).attr("height", 20).attr("rx", 3).style("fill", (Nt) => Le(Nt.type)), J.filter((Nt) => Nt.type !== "resource" && Nt.type !== "buffer").append("rect").attr("class", "bg-rect").attr("x", -52).attr("y", -13).attr("width", 104).attr("height", 26).attr("rx", 13).style("fill", (Nt) => Le(Nt.type)), J.append("text").attr("class", "id").attr("text-anchor", "middle").attr("dy", ".35em").style("fill", "#fff").style("font-size", "11px").text(
+          (Nt) => Nt.name && Nt.name.length > 16 ? Nt.name.slice(0, 15) + "…" : Nt.name
+        ), At.on("tick", Ge), de(), Ut = ft.behavior.zoom().scaleExtent([0.2, 4]).on("zoom", () => {
           ne = {
             translate: [ft.event.translate[0], ft.event.translate[1]],
             scale: ft.event.scale
@@ -22758,7 +23197,19 @@ g.path-node-highlight {
             show_upstream: tt < ft.length - 1,
             show_downstream: tt > 0
           });
-        ee = ct.append("svg:g"), vt = ee.selectAll("g.level-control").data(K).enter().append("svg:g").attr("class", "level-control").attr("transform", (tt) => "translate(" + tt.x + " " + tt.y + ")"), vt.append("svg:circle").attr("class", "collapse-control level-upstream").attr("cx", -12).attr("cy", 0).attr("r", 9).style("display", (tt) => tt.show_upstream ? null : "none").style("fill", "#f1f5f9").style("stroke", "#94a3b8").style("stroke-width", "1.5").on("click", (tt) => Xe(tt, "upstream")).append("svg:title").text(C("Collapse/expand upstream")), vt.append("svg:line").attr("class", "collapse-control collapse-control-icon level-upstream-horizontal").attr("x1", -16).attr("y1", 0).attr("x2", -8).attr("y2", 0).style("display", (tt) => tt.show_upstream ? null : "none").on("click", (tt) => Xe(tt, "upstream")), vt.append("svg:line").attr("class", "collapse-control collapse-control-icon level-upstream-vertical").attr("x1", -12).attr("y1", -4).attr("x2", -12).attr("y2", 4).style("display", (tt) => tt.show_upstream ? null : "none").on("click", (tt) => Xe(tt, "upstream")), vt.append("svg:circle").attr("class", "collapse-control level-downstream").attr("cx", 12).attr("cy", 0).attr("r", 9).style("display", (tt) => tt.show_downstream ? null : "none").style("fill", "#f1f5f9").style("stroke", "#94a3b8").style("stroke-width", "1.5").on("click", (tt) => Xe(tt, "downstream")).append("svg:title").text(C("Collapse/expand downstream")), vt.append("svg:line").attr("class", "collapse-control collapse-control-icon level-downstream-horizontal").attr("x1", 8).attr("y1", 0).attr("x2", 16).attr("y2", 0).style("display", (tt) => tt.show_downstream ? null : "none").on("click", (tt) => Xe(tt, "downstream")), vt.append("svg:line").attr("class", "collapse-control collapse-control-icon level-downstream-vertical").attr("x1", 12).attr("y1", -4).attr("x2", 12).attr("y2", 4).style("display", (tt) => tt.show_downstream ? null : "none").on("click", (tt) => Xe(tt, "downstream")), Yt();
+        ee = ct.append("svg:g"), vt = ee.selectAll("g.level-control").data(K).enter().append("svg:g").attr("class", "level-control").attr("transform", (tt) => "translate(" + tt.x + " " + tt.y + ")"), vt.append("svg:circle").attr("class", "collapse-control level-upstream").attr("cx", -12).attr("cy", 0).attr("r", 9).style("display", (tt) => tt.show_upstream ? null : "none").style("fill", "#f1f5f9").style("stroke", "#94a3b8").style("stroke-width", "1.5").on("click", (tt) => Xe(tt, "upstream")).append("svg:title").text(C("Collapse/expand upstream")), vt.append("svg:line").attr(
+          "class",
+          "collapse-control collapse-control-icon level-upstream-horizontal"
+        ).attr("x1", -16).attr("y1", 0).attr("x2", -8).attr("y2", 0).style("display", (tt) => tt.show_upstream ? null : "none").on("click", (tt) => Xe(tt, "upstream")), vt.append("svg:line").attr(
+          "class",
+          "collapse-control collapse-control-icon level-upstream-vertical"
+        ).attr("x1", -12).attr("y1", -4).attr("x2", -12).attr("y2", 4).style("display", (tt) => tt.show_upstream ? null : "none").on("click", (tt) => Xe(tt, "upstream")), vt.append("svg:circle").attr("class", "collapse-control level-downstream").attr("cx", 12).attr("cy", 0).attr("r", 9).style("display", (tt) => tt.show_downstream ? null : "none").style("fill", "#f1f5f9").style("stroke", "#94a3b8").style("stroke-width", "1.5").on("click", (tt) => Xe(tt, "downstream")).append("svg:title").text(C("Collapse/expand downstream")), vt.append("svg:line").attr(
+          "class",
+          "collapse-control collapse-control-icon level-downstream-horizontal"
+        ).attr("x1", 8).attr("y1", 0).attr("x2", 16).attr("y2", 0).style("display", (tt) => tt.show_downstream ? null : "none").on("click", (tt) => Xe(tt, "downstream")), vt.append("svg:line").attr(
+          "class",
+          "collapse-control collapse-control-icon level-downstream-vertical"
+        ).attr("x1", 12).attr("y1", -4).attr("x2", 12).attr("y2", 4).style("display", (tt) => tt.show_downstream ? null : "none").on("click", (tt) => Xe(tt, "downstream")), Yt();
       }
       return {
         id: "path",
@@ -22822,7 +23273,8 @@ g.path-node-highlight {
 function LD(e) {
   const n = window.gettext ? window.gettext("days") : "days";
   let i = 0, s = 0, d, h = [], m = [];
-  if (e === void 0 || e === "" || e === null) return "";
+  if (e === void 0 || e === "" || e === null)
+    return "";
   if (typeof e == "number")
     s = e, d = Math.sign(s);
   else
@@ -22942,7 +23394,9 @@ function zD(e) {
   } catch (m) {
     d = !1, h = m && m.message || String(m);
   }
-  document.dispatchEvent(new CustomEvent(wh, { detail: { requestId: i, ok: d, error: h } }));
+  document.dispatchEvent(
+    new CustomEvent(wh, { detail: { requestId: i, ok: d, error: h } })
+  );
 }
 function jD(e) {
   const i = (e && e.detail ? e.detail : {}).requestId;
@@ -22952,7 +23406,9 @@ function jD(e) {
   } catch {
     s = !1;
   }
-  document.dispatchEvent(new CustomEvent(kh, { detail: { requestId: i, ok: s } }));
+  document.dispatchEvent(
+    new CustomEvent(kh, { detail: { requestId: i, ok: s } })
+  );
 }
 document.addEventListener(vh, zD);
 document.addEventListener(xh, jD);
@@ -22975,7 +23431,11 @@ const es = (e) => (n, i, s) => ({
   meta: { app: "input", reportKey: i }
 }), Dr = es(TD), BD = [
   // Master data grids.
-  bn("/data/input/buffer/", "input-buffer-list", "freppledb.input.views.inventory.BufferList"),
+  bn(
+    "/data/input/buffer/",
+    "input-buffer-list",
+    "freppledb.input.views.inventory.BufferList"
+  ),
   bn(
     "/data/input/calendar/",
     "input-calendar-list",
@@ -22986,14 +23446,26 @@ const es = (e) => (n, i, s) => ({
     "input-calendarbucket-list",
     "freppledb.input.views.manufacturing.CalendarBucketList"
   ),
-  bn("/data/input/customer/", "input-customer-list", "freppledb.input.views.sales.CustomerList"),
+  bn(
+    "/data/input/customer/",
+    "input-customer-list",
+    "freppledb.input.views.sales.CustomerList"
+  ),
   El(
     "/data/input/deliveryorder/",
     "input-deliveryorder-list",
     "freppledb.input.views.sales.DeliveryOrderList"
   ),
-  UD("/data/input/demand/", "input-demand-list", "freppledb.input.views.sales.DemandList"),
-  bn("/data/input/item/", "input-item-list", "freppledb.input.views.sales.ItemList"),
+  UD(
+    "/data/input/demand/",
+    "input-demand-list",
+    "freppledb.input.views.sales.DemandList"
+  ),
+  bn(
+    "/data/input/item/",
+    "input-item-list",
+    "freppledb.input.views.sales.ItemList"
+  ),
   bn(
     "/data/input/itemdistribution/",
     "input-itemdistribution-list",
@@ -23004,7 +23476,11 @@ const es = (e) => (n, i, s) => ({
     "input-itemsupplier-list",
     "freppledb.input.views.purchasing.ItemSupplierList"
   ),
-  bn("/data/input/location/", "input-location-list", "freppledb.input.views.sales.LocationList"),
+  bn(
+    "/data/input/location/",
+    "input-location-list",
+    "freppledb.input.views.sales.LocationList"
+  ),
   bn(
     "/data/input/operation/",
     "input-operation-list",
@@ -23040,7 +23516,11 @@ const es = (e) => (n, i, s) => ({
     "input-setuprule-list",
     "freppledb.input.views.capacity.SetupRuleList"
   ),
-  bn("/data/input/skill/", "input-skill-list", "freppledb.input.views.capacity.SkillList"),
+  bn(
+    "/data/input/skill/",
+    "input-skill-list",
+    "freppledb.input.views.capacity.SkillList"
+  ),
   bn(
     "/data/input/supplier/",
     "input-supplier-list",
@@ -23231,7 +23711,10 @@ const es = (e) => (n, i, s) => ({
     path: "/data/input/calendardetail/:name(.+)/",
     name: "input-calendardetail",
     component: SD,
-    meta: { app: "input", reportKey: "freppledb.input.views.manufacturing.CalendarDetail" }
+    meta: {
+      app: "input",
+      reportKey: "freppledb.input.views.manufacturing.CalendarDetail"
+    }
   },
   // Supply path (upstream) and where-used (downstream) trees.
   // PathReportView imports the D3 path renderer.

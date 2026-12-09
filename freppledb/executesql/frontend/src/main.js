@@ -27,7 +27,11 @@ export const routes = [
     path: '/executesql/',
     name: 'executesql',
     component: ExecuteSqlView,
-    meta: { app: 'executesql' },
+    // The backend dispatch (executesql/views.py) only serves superusers:
+    // the global route guard keeps everyone else on permission-denied,
+    // like the legacy 403 page. Non-superusers never even register this
+    // route (requiresSuperuser above), this is defense in depth.
+    meta: { app: 'executesql', requiresSuperuser: true },
   },
 ];
 export const app = 'executesql';

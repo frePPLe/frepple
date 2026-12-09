@@ -27,124 +27,140 @@
     help-url="user-interface/report-manager.html"
   />
   <div>
-    <div class="row form-group mb-0">
-      <div class="col-md-5">
-        <button
-          class="btn me-1"
-          :class="dirty ? 'btn-danger' : 'btn-primary'"
-          @click="save"
-        >
-          {{ capfirst(t('save')) }}
-        </button>
-        <button class="btn btn-primary" @click="formatSql">
-          {{ capfirst(t('format SQL query')) }}
-        </button>
-        <button
-          v-if="report && report.id"
-          class="btn btn-primary"
-          @click="remove"
-        >
-          {{ capfirst(t('Delete')) }}
-        </button>
-      </div>
-    </div>
-
-    <div v-if="message" class="row">
+    <div v-if="loadFailed" class="row">
       <div class="col mt-2">
-        <div class="alert alert-danger">{{ message }}</div>
+        <div class="alert alert-danger">
+          {{ capfirst(t('Permission denied')) }}
+        </div>
       </div>
     </div>
-
-    <div id="editreport">
-      <div class="row pt-2 pb-2">
-        <div class="col-form-label col-md-2 text-end">
-          <label class="fw-bold" for="id_name"
-            >{{ capfirst(t('name')) }}:</label
+    <template v-else>
+      <div class="row form-group mb-0">
+        <div class="col-md-5">
+          <button
+            v-if="canEdit"
+            class="btn me-1"
+            :class="dirty ? 'btn-danger' : 'btn-primary'"
+            @click="save"
           >
-        </div>
-        <div class="controls col-md-10">
-          <input
-            id="id_name"
-            v-model="name"
-            type="text"
-            class="form-control vTextField"
-            maxlength="300"
-            :placeholder="capfirst(t('name'))"
-          />
-        </div>
-      </div>
-
-      <div class="row pt-2 pb-2">
-        <div class="col-form-label col-md-2 text-end">
-          <label for="id_description">{{ capfirst(t('description')) }}:</label>
-        </div>
-        <div class="controls col-md-10">
-          <input
-            id="id_description"
-            v-model="description"
-            type="text"
-            class="form-control vTextField"
-            maxlength="500"
-            :placeholder="capfirst(t('description'))"
-          />
+            {{ capfirst(t('save')) }}
+          </button>
+          <button v-if="canEdit" class="btn btn-primary" @click="formatSql">
+            {{ capfirst(t('format SQL query')) }}
+          </button>
+          <button
+            v-if="canEdit && report && report.id"
+            class="btn btn-primary"
+            @click="remove"
+          >
+            {{ capfirst(t('Delete')) }}
+          </button>
         </div>
       </div>
 
-      <div class="row pt-2 pb-2">
-        <div class="form-check-label col-md-2 text-end">
-          <label for="id_public">{{ capfirst(t('public')) }}:</label>
-        </div>
-        <div class="controls col-md-10">
-          <input
-            id="id_public"
-            v-model="isPublic"
-            class="form-check-input"
-            type="checkbox"
-            style="transform: scale(1.5)"
-          />
-          <span v-if="isPublic && report && report.user">
-            &nbsp;&nbsp;&nbsp;{{ t('owned by') }} {{ report.user.username }}
-          </span>
+      <div v-if="message" class="row">
+        <div class="col mt-2">
+          <div class="alert alert-danger">{{ message }}</div>
         </div>
       </div>
 
-      <div class="row text-center">
-        <div class="col-md-12">
-          <table style="table-layout: fixed; width: 100%">
-            <tr>
-              <td style="padding-right: 5px">
-                <h5 class="text-start">{{ capfirst(t('SQL query')) }}</h5>
-                <textarea
-                  ref="statements"
-                  v-model="sql"
-                  rows="10"
-                  class="form-control w-100 font-monospace"
-                  style="
-                    height: 200px;
-                    resize: none;
-                    font-size: 1.25em;
-                    font-family: courier;
-                  "
-                ></textarea>
-              </td>
-              <td style="width: 28em; padding-left: 5px; padding-right: 10px">
-                <h5>{{ capfirst(t('schema')) }}</h5>
-                <div
-                  ref="schema"
-                  style="overflow-y: scroll; height: 200px"
-                  v-html="schemaHtml"
-                  @click="handleSchemaClick"
-                ></div>
-              </td>
-            </tr>
-          </table>
+      <div id="editreport">
+        <div class="row pt-2 pb-2">
+          <div class="col-form-label col-md-2 text-end">
+            <label class="fw-bold" for="id_name"
+              >{{ capfirst(t('name')) }}:</label
+            >
+          </div>
+          <div class="controls col-md-10">
+            <input
+              id="id_name"
+              v-model="name"
+              type="text"
+              class="form-control vTextField"
+              maxlength="300"
+              :placeholder="capfirst(t('name'))"
+              :readonly="!canEdit"
+            />
+          </div>
+        </div>
+
+        <div class="row pt-2 pb-2">
+          <div class="col-form-label col-md-2 text-end">
+            <label for="id_description"
+              >{{ capfirst(t('description')) }}:</label
+            >
+          </div>
+          <div class="controls col-md-10">
+            <input
+              id="id_description"
+              v-model="description"
+              type="text"
+              class="form-control vTextField"
+              maxlength="500"
+              :placeholder="capfirst(t('description'))"
+              :readonly="!canEdit"
+            />
+          </div>
+        </div>
+
+        <div class="row pt-2 pb-2">
+          <div class="form-check-label col-md-2 text-end">
+            <label for="id_public">{{ capfirst(t('public')) }}:</label>
+          </div>
+          <div class="controls col-md-10">
+            <input
+              id="id_public"
+              v-model="isPublic"
+              class="form-check-input"
+              type="checkbox"
+              style="transform: scale(1.5)"
+              :disabled="!canEdit"
+            />
+            <span v-if="isPublic && report && report.user">
+              &nbsp;&nbsp;&nbsp;{{ t('owned by') }} {{ report.user.username }}
+            </span>
+          </div>
+        </div>
+
+        <div class="row text-center">
+          <div class="col-md-12">
+            <table style="table-layout: fixed; width: 100%">
+              <tr>
+                <td style="padding-right: 5px">
+                  <h5 class="text-start">{{ capfirst(t('SQL query')) }}</h5>
+                  <textarea
+                    ref="statements"
+                    v-model="sql"
+                    rows="10"
+                    class="form-control w-100 font-monospace"
+                    style="
+                      height: 200px;
+                      resize: none;
+                      font-size: 1.25em;
+                      font-family: courier;
+                    "
+                    :readonly="!canEdit"
+                  ></textarea>
+                </td>
+                <td style="width: 28em; padding-left: 5px; padding-right: 10px">
+                  <h5>{{ capfirst(t('schema')) }}</h5>
+                  <div
+                    ref="schema"
+                    style="overflow-y: scroll; height: 200px"
+                    v-html="schemaHtml"
+                    @click="handleSchemaClick"
+                  ></div>
+                </td>
+              </tr>
+            </table>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div v-if="previewMeta" class="mt-3">
-      <frepple-grid :meta="previewMeta" :origin="previewOrigin" />
-    </div>
+      <div v-if="previewMeta" class="mt-3">
+        <frepple-grid :meta="previewMeta" :origin="previewOrigin" />
+      </div>
+    </template>
   </div>
 </template>
 
@@ -165,6 +181,15 @@ const name = ref('');
 const description = ref('');
 const isPublic = ref(false);
 const sql = ref('');
+// Server-computed edit right (reportmanager/views.py: add_sqlreport or
+// change_sqlreport). Save/Delete/format buttons are hidden without it and
+// the fields render read-only, like the legacy permission checks. The POST
+// endpoint stays enforced server-side.
+const canEdit = ref(false);
+// A failed load means the backend refused the report (no view/add
+// permission or a private report of another user): show the in-shell
+// permission-denied message instead of an empty form, like the legacy 403.
+const loadFailed = ref(false);
 const schemaHtml = ref('');
 const message = ref('');
 const dirty = ref(false);
@@ -185,6 +210,7 @@ function formBody(fields) {
 async function loadReport() {
   message.value = '';
   dirty.value = false;
+  loadFailed.value = false;
   applying = true;
   try {
     const url = reportId.value
@@ -192,12 +218,15 @@ async function loadReport() {
       : '/spa/api/reportmanager/';
     const data = await apiGet(url, store);
     report.value = data.report;
+    canEdit.value = !!data.can_edit;
     name.value = (data.report && data.report.name) || '';
     description.value = (data.report && data.report.description) || '';
     isPublic.value = !!(data.report && data.report.public);
     sql.value = (data.report && data.report.sql) || '';
   } catch {
     report.value = null;
+    canEdit.value = false;
+    loadFailed.value = true;
   }
   applying = false;
   dirty.value = false;
@@ -235,6 +264,7 @@ async function loadPreview() {
 }
 
 async function handleSchemaClick(event) {
+  if (!canEdit.value) return;
   const header = event.target.closest('.schema-header');
   if (header) {
     // Clicked on a table name
@@ -276,6 +306,7 @@ async function handleSchemaClick(event) {
 }
 
 async function save() {
+  if (!canEdit.value) return;
   const fields = {
     sql: sql.value,
     save: 'true',
@@ -309,6 +340,7 @@ async function save() {
 }
 
 async function formatSql() {
+  if (!canEdit.value) return;
   try {
     const data = await apiFetch(
       '/reportmanager/',
@@ -327,6 +359,7 @@ async function formatSql() {
 }
 
 async function remove() {
+  if (!canEdit.value) return;
   try {
     const data = await apiFetch(
       '/reportmanager/',
@@ -346,7 +379,7 @@ async function remove() {
 }
 
 watch([sql, name, description, isPublic], () => {
-  if (!applying) dirty.value = true;
+  if (!applying && canEdit.value) dirty.value = true;
 });
 
 onMounted(loadReport);

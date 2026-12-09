@@ -26,7 +26,7 @@
     :title="t('Execute SQL')"
     help-url="user-interface/executesql.html"
   />
-  <div>
+  <div v-if="isSuperuser">
     <div class="row mb-3 form-group">
       <div class="col">
         <button class="btn btn-primary me-1" :disabled="running" @click="run">
@@ -77,13 +77,15 @@
             <thead>
               <tr>
                 <th>#</th>
-                <th v-for="(c, i) in columns" :key="i">{{ c }}</th>
+                <th v-for="(col, i) in columns" :key="i">{{ col }}</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="(row, r) in data" :key="r">
                 <td>{{ r + 1 }}</td>
-                <td v-for="(c, i) in columns" :key="i">{{ row[String(i)] }}</td>
+                <td v-for="(col, i) in columns" :key="i">
+                  {{ row[String(i)] }}
+                </td>
               </tr>
             </tbody>
           </table>
@@ -91,16 +93,24 @@
       </div>
     </div>
   </div>
+  <div v-else class="alert alert-danger mt-4" role="alert">
+    <h2>{{ capfirst(t('Permission denied')) }}</h2>
+  </div>
 </template>
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useSpaStore } from '@spa';
+import { usePermissions } from '@spa';
 import { apiFetch, apiGet } from '@spa';
 import { t, capfirst } from '@spa';
 import { TitleRow } from '@spa';
 
 const store = useSpaStore();
+// Superuser-only screen (executesql/views.py::has_permission): the launch
+// UI is hidden from everyone else, like the legacy 403 page. The POST
+// endpoint stays enforced server-side.
+const { isSuperuser } = usePermissions();
 const sql = ref('');
 const height = ref(null);
 const columns = ref([]);
@@ -165,7 +175,7 @@ function render(result) {
 }
 
 async function run() {
-  if (running.value) return;
+  if (running.value || !isSuperuser.value) return;
   running.value = true;
   controller = new AbortController();
   try {
@@ -210,11 +220,7 @@ function startResize(e) {
 
 function handleResizeMove(e) {
   if (!isResizing.value) return;
-  const newHeight = Math.max(
-    100,
-    resizeStartHeight + (e.clientY - resizeStartY),
-  );
-  height.value = newHeight;
+  height.value = Math.max(100, resizeStartHeight + (e.clientY - resizeStartY));
 }
 
 function handleResizeEnd() {

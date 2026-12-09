@@ -54,18 +54,6 @@ export function normalizePermission(perm) {
   return value;
 }
 
-/**
- * Pure list check, usable without a store (unit tests, non-setup code).
- * `isSuperuser` short-circuits to true, mirroring Django's has_perm().
- */
-export function hasPermissionInList(permList, perm, isSuperuser = false) {
-  if (isSuperuser) return true;
-  const normalized = normalizePermission(perm);
-  if (!normalized) return false;
-  if (!Array.isArray(permList) || permList.length === 0) return false;
-  return permList.includes(normalized);
-}
-
 export function usePermissions(store = null) {
   const spaStore = store || useSpaStore();
 

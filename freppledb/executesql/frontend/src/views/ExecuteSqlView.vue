@@ -38,7 +38,7 @@
       </div>
     </div>
 
-    <div class="row mb-3 formgroup">
+    <div class="row formgroup">
       <div class="col">
         <textarea
           ref="statements"
@@ -69,6 +69,7 @@
         >
           {{ message }}
         </div>
+        <!-- TODO replace with jqgrid component. -->
         <div
           v-if="columns.length"
           style="padding-right: 10px; width: 100%; overflow-x: auto"
@@ -77,15 +78,13 @@
             <thead>
               <tr>
                 <th>#</th>
-                <th v-for="(col, i) in columns" :key="i">{{ col }}</th>
+                <th v-for="(c, i) in columns" :key="i">{{ c }}</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="(row, r) in data" :key="r">
                 <td>{{ r + 1 }}</td>
-                <td v-for="(col, i) in columns" :key="i">
-                  {{ row[String(i)] }}
-                </td>
+                <td v-for="(c, i) in columns" :key="i">{{ row[String(i)] }}</td>
               </tr>
             </tbody>
           </table>
@@ -102,7 +101,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useSpaStore } from '@spa';
 import { usePermissions } from '@spa';
-import { apiFetch, apiGet } from '@spa';
+import { apiPost, apiGet } from '@spa';
 import { t, capfirst } from '@spa';
 import { TitleRow } from '@spa';
 
@@ -148,10 +147,9 @@ function scheduleSave() {
   saveTimeout = setTimeout(() => {
     const value = { sql: sql.value };
     if (height.value) value.height = height.value;
-    apiFetch(
+    apiPost(
       '/settings/',
       {
-        method: 'POST',
         body: JSON.stringify({ 'executesql.executesql': value }),
       },
       store,
@@ -179,9 +177,9 @@ async function run() {
   running.value = true;
   controller = new AbortController();
   try {
-    const result = await apiFetch(
+    const result = await apiPost(
       '/executesql/',
-      { method: 'POST', body: sql.value, signal: controller.signal },
+      { body: sql.value, signal: controller.signal },
       store,
     );
     render(typeof result === 'string' ? JSON.parse(result) : result);
@@ -220,7 +218,11 @@ function startResize(e) {
 
 function handleResizeMove(e) {
   if (!isResizing.value) return;
-  height.value = Math.max(100, resizeStartHeight + (e.clientY - resizeStartY));
+  const newHeight = Math.max(
+    100,
+    resizeStartHeight + (e.clientY - resizeStartY),
+  );
+  height.value = newHeight;
 }
 
 function handleResizeEnd() {

@@ -35,7 +35,9 @@
     UI customization uses slots
     (e.g. <template #toolicons-extra>), exactly like Django blocks.
   -->
-  <pivot-report-view help-url="user-interface/plan-analysis/forecast-report.html">
+  <pivot-report-view
+    help-url="user-interface/plan-analysis/forecast-report.html"
+  >
     <template #toolicons="scope"
       ><slot name="toolicons" v-bind="scope"
     /></template>

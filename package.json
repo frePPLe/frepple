@@ -11,22 +11,16 @@
     "preinstall": "npx only-allow pnpm",
     "test": "echo \"Error: no test specified\" && exit 1",
     "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "test:prefsvc": "node freppledb/common/tests/js/preference-services.test.mjs",
     "lint:classic": "eslint --config freppledb/common/static/eslint.config.js freppledb/common/static/common/src freppledb/input/static/operationplandetail/src",
-    "format": "prettier --write ."
-  },
-  "lint-staged": {
-    "**/*.{js,ts,tsx}": [
-      "eslint --fix"
-    ],
-    "**/*": "prettier --write --ignore-unknown"
+    "format": "prettier --write \"**/*.{js,jsx,mjs,cjs,ts,tsx,vue,css,scss}\"",
+    "format:check": "prettier --check \"**/*.{js,jsx,mjs,cjs,ts,tsx,vue,css,scss}\""
   },
   "engines": {
     "node": ">=18.19.1"
   },
   "devDependencies": {
-    "@commitlint/cli": "^19.8.1",
-    "@commitlint/config-conventional": "^19.8.1",
     "@eslint/js": "^9.39.5",
     "@intlify/unplugin-vue-i18n": "^11.2.8",
     "bootstrap": "^5.3.8",
@@ -47,8 +41,6 @@
     "grunt-contrib-watch": "^1.1.0",
     "grunt-sass": "^3.1.0",
     "grunt-shell": "^4.0.0",
-    "husky": "^9.1.7",
-    "lint-staged": "^15.5.2",
     "po2json": "^0.4.5",
     "prettier": "^3.9.9",
     "sass": "1.77.6",

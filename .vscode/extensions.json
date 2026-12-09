@@ -7,6 +7,10 @@
     // Python
     "ms-python.vscode-pylance",
     "ms-python.black-formatter",
+    // JavaScript / Vue
+    "esbenp.prettier-vscode",
+    "dbaeumer.vscode-eslint",
+    "Vue.volar",
     // Remote development
     // "ms-vscode-remote.remote-ssh",
     // "ms-vscode-remote.remote-wsl"
@@ -17,5 +21,5 @@
     "editorconfig.editorconfig",
     // CSV editing
     "mechatroner.rainbow-csv"
-  ],
+  ]
 }

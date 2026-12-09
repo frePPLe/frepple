@@ -1,3 +1,32 @@
+# Dependencies and build output
+node_modules/
+.pnpm-store/
+**/dist/
+**/dist-ssr/
+**/coverage/
+**/build/
+**/build-*/
+**/venv/
+**/.venv/
+**/__pycache__/
+
+# Generated static bundles, legacy assets and third-party code
+**/static/
+**/vendor-*/
+**/*.min.js
+**/*.min.js.map
+**/*.min.css
+**/*.debug.js
+**/*.debug.js.map
+
+# Out of scope: end-to-end test scripts and generated doc assets
+/e2e/
+/doc/_templates/
+
+# Logs and local artifacts
+*.log
+/logs/
+
 # Runtime HTML template with non-standard markup that Prettier cannot parse.
 # It is imported raw by KanbanCard.vue and compiled at runtime; do not format.
 freppledb/input/frontend/src/components/kanbanCardTemplate.html

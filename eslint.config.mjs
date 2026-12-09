@@ -39,6 +39,7 @@ export default defineConfig([
     '**/coverage/**',
     '**/node_modules/**',
     '**/venv/**',
+    '**/.venv/**',
     '**/build/**',
     '**/__pycache__/**',
     '**/static/**',

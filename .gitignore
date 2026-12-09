@@ -44,7 +44,9 @@ venv
 !.vscode/extensions.json
 
 # Other editors
-.idea
+.idea/*
+!.idea/prettier.xml
+!.idea/codeStyles/
 
 # Packaging
 *.deb

@@ -2,6 +2,7 @@ root = true
 
 [*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,vue}]
 indent_size = 2
+max_line_length = 80
 
 [*.py]
 indent_size = 4

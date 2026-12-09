@@ -13,6 +13,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.2.4",
+    "prettier": "^3.9.9",
     "vite": "^6.4.5"
   }
 }

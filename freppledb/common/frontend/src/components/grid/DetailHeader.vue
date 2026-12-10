@@ -83,7 +83,7 @@
             :href="tab.url"
             :target="isSpaTab(tab) ? undefined : '_self'"
             @click="onTabClick($event, tab)"
-            >{{ tab.label }}</a
+            >{{ capfirst(tab.label) }}</a
           >
         </li>
       </ul>

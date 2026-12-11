@@ -28,6 +28,7 @@ import OrderSummaryReportView from './views/OrderSummaryReportView.vue';
 import ResourceReportView from './views/ResourceReportView.vue';
 import ProblemReportView from './views/ProblemReportView.vue';
 import PeggingReportView from './views/PeggingReportView.vue';
+import { t } from '@spa';
 
 /*
  * Route table of the output app.
@@ -45,7 +46,10 @@ import PeggingReportView from './views/PeggingReportView.vue';
  */
 
 // (path, name, reportKey, staticProps?) => route. staticProps is plain
-// data (e.g. { kind: 'purchase' }), never a function.
+// data (e.g. { kind: 'purchase' } or frontend-owned header content such
+// as { title, postTitle, helpUrl }), never a function. Static props let
+// one view serve multiple reports with different headers; dynamic titles
+// keep falling back to backend meta.
 const report =
   (component, app = 'output') =>
   (path, name, reportKey, props) => ({
@@ -70,6 +74,10 @@ export const routes = [
     '/buffer/',
     'output-buffer-list',
     'freppledb.output.views.buffer.OverviewReport',
+    {
+      title: t('Inventory report'),
+      helpUrl: 'user-interface/plan-analysis/inventory-report.html',
+    },
   ),
   pivotBuffer(
     '/buffer/:name(.+)/',
@@ -87,17 +95,30 @@ export const routes = [
     '/demand/',
     'output-demand-list',
     'freppledb.output.views.demand.OverviewReport',
+    {
+      title: t('Demand report'),
+      postTitle: t('plan'),
+      helpUrl: 'user-interface/plan-analysis/demand-report.html',
+    },
   ),
   pivotOrderSummary(
     '/distribution/',
     'output-distribution-list',
     'freppledb.output.views.operation.DistributionReport',
-    { kind: 'distribution' },
+    {
+      kind: 'distribution',
+      title: t('Distribution order summary'),
+      helpUrl: 'user-interface/plan-analysis/distribution-order-summary.html',
+    },
   ),
   pivotOperation(
     '/operation/',
     'output-operation-list',
     'freppledb.output.views.operation.OverviewReport',
+    {
+      title: t('Manufacturing order summary'),
+      helpUrl: 'user-interface/plan-analysis/manufacturing-order-summary.html',
+    },
   ),
   pivotOperation(
     '/operation/:name(.+)/',
@@ -108,7 +129,11 @@ export const routes = [
     '/purchase/',
     'output-purchase-list',
     'freppledb.output.views.operation.PurchaseReport',
-    { kind: 'purchase' },
+    {
+      kind: 'purchase',
+      title: t('Purchase order summary'),
+      helpUrl: 'user-interface/plan-analysis/purchase-order-summary.html',
+    },
   ),
 
   // The resource report.
@@ -116,6 +141,10 @@ export const routes = [
     '/resource/',
     'output-resource',
     'freppledb.output.views.resource.OverviewReport',
+    {
+      title: t('Resource report'),
+      helpUrl: 'user-interface/plan-analysis/resource-report.html',
+    },
   ),
   pivotResource(
     '/resource/:name(.+)/',
@@ -129,11 +158,19 @@ export const routes = [
     '/problem/',
     'output-problem-list',
     'freppledb.output.views.problem.Report',
+    {
+      title: t('Problem report'),
+      helpUrl: 'user-interface/plan-analysis/problem-report.html',
+    },
   ),
   gridProblem(
     '/constraint/',
     'output-constraint-list',
     'freppledb.output.views.constraint.BaseReport',
+    {
+      title: t('Constraint report'),
+      helpUrl: 'user-interface/plan-analysis/constraint-report.html',
+    },
   ),
   gridProblem(
     '/constraintbuffer/:name(.+)/',

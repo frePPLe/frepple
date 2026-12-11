@@ -30,7 +30,12 @@
 <template>
   <div ref="rootEl">
     <!-- Report title + tools + object tabs (shared detail header) -->
-    <DetailHeader :meta="meta">
+    <DetailHeader
+      :meta="meta"
+      :title="title"
+      :post-title="postTitle"
+      :help-url="helpUrl"
+    >
       <template #filter
         ><span id="filterform" v-if="report.filterable && !single">
           <span id="curfilter"></span>
@@ -261,6 +266,11 @@ const props = defineProps({
   meta: { type: Object, required: true },
   origin: { type: String, required: true },
   search: { type: String, default: '' },
+  // Frontend-owned header overrides (static per-view content). Null falls
+  // back to the backend meta values.
+  title: { type: String, default: null },
+  postTitle: { type: String, default: null },
+  helpUrl: { type: String, default: null },
 });
 
 const store = useSpaStore();

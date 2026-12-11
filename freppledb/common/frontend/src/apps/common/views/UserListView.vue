@@ -21,15 +21,20 @@
   WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
 -->
 
-<!-- Forwards GridReportView/FreppleGrid slots with scope: `save_undo_buttons`, `toolicons`, `toolicons-extra`, `after_table`. Override with <template #name="scope"> in the parent. -->
+<!-- Forwards GridReportView/FreppleGrid slots with scope: `save_undo_buttons`, `toolicons`, `toolicons-extra`, `after_table`, `empty-message`. Override with <template #name="scope"> in the parent. -->
 <template>
   <!--
     User list screen: /data/common/user/.
     Owned by the common app: the cell formatters are defined here (used
-    only by this view). UI customization uses slots
+    only by this view), and the static header content (title, help
+    url) lives here too — not in backend meta.
+    UI customization uses slots
     (e.g. <template #toolicons-extra>), exactly like Django blocks.
   -->
-  <grid-report-view>
+  <grid-report-view
+    :title="t('users')"
+    help-url="user-interface/getting-around/user-permissions-and-roles.html"
+  >
     <template #save_undo_buttons="scope"
       ><slot name="save_undo_buttons" v-bind="scope"
     /></template>
@@ -47,7 +52,7 @@
 
 <script setup>
 import { provide } from 'vue';
-import { GridReportView, FormatterCreatorKey, useSpaStore } from '@spa';
+import { GridReportView, FormatterCreatorKey, useSpaStore, t } from '@spa';
 import { escapeHtml } from '@common/utils.js';
 
 const store = useSpaStore();

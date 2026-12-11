@@ -28,12 +28,20 @@
   - `toolicons-extra`: Additional toolbar buttons rendered after the standard set.
   - `before-table`: Extra content rendered above the grid (e.g. calendar-detail graphs, add forms). Note the kebab-case name (after_table below uses snake_case).
   - `after_table`: Extra content rendered below the grid.
+  - `empty-message`: Content of the empty-state message (shown when the grid
+    has no records and no active filter). Falls back to backend meta until
+    the view migrates.
   Slot props: none are bound today; views forward `scope` empty for future use.
 -->
 <template>
   <div ref="rootEl">
     <!-- Report title + tools + object tabs (shared detail header) -->
-    <DetailHeader :meta="meta">
+    <DetailHeader
+      :meta="meta"
+      :title="title"
+      :post-title="postTitle"
+      :help-url="helpUrl"
+    >
       <template #filter
         >&nbsp;<span id="filterform" v-if="report.filterable">
           <span id="curfilter"></span>
@@ -305,6 +313,16 @@
           style="background-color: white"
         ></table>
         <div id="gridpager"></div>
+        <div
+          v-if="$slots['empty-message'] || meta.message_when_empty"
+          v-show="emptyVisible"
+          id="grid_empty_message"
+          style="text-align: center; margin-top: 5em"
+        >
+          <slot name="empty-message"
+            ><span v-html="meta.message_when_empty"></span
+          ></slot>
+        </div>
       </div>
     </div>
     <!-- Content below the table (Django block after_table) -->
@@ -356,6 +374,11 @@ const props = defineProps({
   // Optional callback invoked after a successful grid save (frepple.js
   // upload.save accepts an ok_callback).
   saveCallback: { type: Function, default: null },
+  // Frontend-owned header overrides (static per-view content). Null falls
+  // back to the backend meta values.
+  title: { type: String, default: null },
+  postTitle: { type: String, default: null },
+  helpUrl: { type: String, default: null },
 });
 
 const emit = defineEmits(['row-selected', 'grid-ready', 'grid-data']);
@@ -411,6 +434,7 @@ let resizeStartY = 0;
 let resizeStartHeight = 0;
 let resizeContentMain = null;
 const treeRenderer = ref(null);
+const emptyVisible = ref(false);
 const showTreeZoom = computed(
   () => !!(treeRenderer.value && treeRenderer.value.zoom),
 );
@@ -635,18 +659,19 @@ function displayGrid() {
       } catch {
         /* ignore */
       }
-      if (props.meta.message_when_empty) {
-        $('#grid_empty_message').remove();
-        if (
-          data.records === 0 &&
-          $(this).getGridParam('postData').filters === undefined
-        ) {
-          $(this)
-            .parent()
-            .append(
-              `<div id="grid_empty_message" style="text-align:center; margin-top:5em">${props.meta.message_when_empty}</div>`,
-            );
-        }
+      // Empty-state message (mirrors the legacy message_when_empty
+      // condition: no records and no active filter). The content is
+      // frontend-owned via the `empty-message` slot, with backend meta
+      // as the deprecated fallback.
+      emptyVisible.value =
+        data.records === 0 &&
+        $(this).getGridParam('postData').filters === undefined;
+      try {
+        const box = document.getElementById('grid_empty_message');
+        if (box && box.parentElement !== $(this).parent()[0])
+          $(this).parent().append(box);
+      } catch {
+        /* ignore */
       }
       $('#curerror').html('');
       // The tree renderer scopes to the template ref mounted in onMounted().
@@ -1012,6 +1037,12 @@ onBeforeUnmount(() => {
     onWindowResize = null;
   }
   try {
+    // Move the empty-state message back to its Vue-rendered home before
+    // jqGrid destroys its wrapper (which would otherwise take the
+    // Vue-managed node with it and break unmount).
+    const box = document.getElementById('grid_empty_message');
+    const home = document.getElementById('content-main');
+    if (box && home && box.parentElement !== home) home.appendChild(box);
     if ($('#grid').data('jqGrid')) $('#grid').jqGrid('GridDestroy');
   } catch {
     /* ignore */

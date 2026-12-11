@@ -22,10 +22,7 @@
 -->
 
 <template>
-  <TitleRow
-    :title="t('Add custom report')"
-    help-url="user-interface/report-manager.html"
-  />
+  <TitleRow :title="titleText" help-url="user-interface/report-manager.html" />
   <div>
     <div v-if="loadFailed" class="row">
       <div class="col mt-2">
@@ -55,6 +52,14 @@
           >
             {{ capfirst(t('Delete')) }}
           </button>
+          <button
+            v-if="reportId"
+            class="btn btn-primary"
+            @click="showEditor = !showEditor"
+            :title="capfirst(t('edit'))"
+          >
+            <span class="fa fa-pencil"></span>
+          </button>
         </div>
       </div>
 
@@ -64,7 +69,7 @@
         </div>
       </div>
 
-      <div id="editreport">
+      <div id="editreport" v-show="showEditor">
         <div class="row pt-2 pb-2">
           <div class="col-form-label col-md-2 text-end">
             <label class="fw-bold" for="id_name"
@@ -116,7 +121,7 @@
               style="transform: scale(1.5)"
               :disabled="!canEdit"
             />
-            <span v-if="isPublic && report && report.user">
+            <span v-if="showOwner">
               &nbsp;&nbsp;&nbsp;{{ t('owned by') }} {{ report.user.username }}
             </span>
           </div>
@@ -135,7 +140,7 @@
                     class="form-control w-100 font-monospace"
                     style="
                       height: 200px;
-                      resize: none;
+                      resize: vertical;
                       font-size: 1.25em;
                       font-family: courier;
                     "
@@ -165,7 +170,14 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useSpaStore } from '@spa';
 import { apiPost, apiGet, fetchReportPreferences } from '@spa';
@@ -196,6 +208,21 @@ const dirty = ref(false);
 const previewMeta = ref(null);
 const statements = ref(null);
 const schema = ref(null);
+// Legacy reportmanager.html hid the editor when opening an existing report;
+// the pencil button toggles it back. New reports start with it open.
+const showEditor = ref(true);
+const titleText = computed(() =>
+  report.value && report.value.name
+    ? report.value.name
+    : t('Add custom report'),
+);
+// Legacy showed "owned by" only when someone else owns the public report.
+const showOwner = computed(() => {
+  if (!isPublic.value || !report.value || !report.value.user) return false;
+  const owner = report.value.user.username;
+  const viewer = store.user && store.user.username;
+  return !!owner && owner !== viewer;
+});
 let applying = false;
 
 const reportId = computed(() => route.params.id || '');
@@ -228,6 +255,8 @@ async function loadReport() {
     canEdit.value = false;
     loadFailed.value = true;
   }
+  // Legacy hid the editor for existing reports (pencil toggles it).
+  showEditor.value = !reportId.value;
   applying = false;
   dirty.value = false;
   await Promise.all([loadSchema(), loadPreview()]);
@@ -379,5 +408,19 @@ watch([sql, name, description, isPublic], () => {
   if (!applying && canEdit.value) dirty.value = true;
 });
 
-onMounted(loadReport);
+// Legacy warned about unsaved changes via beforeunload.
+function handleBeforeUnload(event) {
+  if (dirty.value) event.preventDefault();
+}
+
+watch(reportId, loadReport);
+
+onMounted(() => {
+  window.addEventListener('beforeunload', handleBeforeUnload);
+  loadReport();
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('beforeunload', handleBeforeUnload);
+});
 </script>

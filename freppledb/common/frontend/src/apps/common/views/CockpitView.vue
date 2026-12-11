@@ -96,7 +96,7 @@
                         class="fa fa-caret-right"
                       ></span
                     ></a>
-                    <span v-else class="cursor-default">{{
+                    <span v-else style="cursor: default">{{
                       w.title.toUpperCase()
                     }}</span>
                     <a
@@ -736,9 +736,3 @@ onUnmounted(() => {
   stopAll();
 });
 </script>
-
-<style scoped>
-.cursor-default {
-  cursor: default;
-}
-</style>

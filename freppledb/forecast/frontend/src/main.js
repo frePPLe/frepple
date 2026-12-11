@@ -28,14 +28,13 @@ import { i18n } from '@/i18n/i18n.js';
 import { tooltip } from '@common/directives/tooltip.js';
 
 /*
- * The forecast editor is mounted in two places: by the classic server
- * rendered page (forecast.html, which has the #app node in its document) and
- * by the SPA shell (freppledb/forecast/frontend/src/views/ForecastEditorView.vue).
+ * The forecast editor is mounted by the SPA shell
+ * (freppledb/forecast/frontend/src/views/ForecastEditorView.vue).
  *
  * The SPA contract is request/response CustomEvents, because the bundle is
  * loaded only once while the #app node is recreated on every visit:
  * mount/unmount and reply with the requestId. Nothing is published on
- * window. The classic page simply mounts on DOM ready, as before.
+ * window.
  */
 
 let vueApp = null;

@@ -30,7 +30,7 @@
     reports share the renderer with a different kind, passed as a plain
     static route prop (data, not a factory).
   -->
-  <pivot-report-view>
+  <pivot-report-view :title="title" :post-title="postTitle" :help-url="helpUrl">
     <template #toolicons="scope"
       ><slot name="toolicons" v-bind="scope"
     /></template>
@@ -43,6 +43,16 @@
 <script setup>
 import { provide } from 'vue';
 import { PivotReportView, PivotRendererKey } from '@spa';
+
+// Frontend-owned header overrides (static per-view content); null falls
+// back to backend meta. Values arrive as route props (see main.js),
+// which lets one view serve multiple reports with different headers.
+const props = defineProps({
+  title: { type: String, default: null },
+  postTitle: { type: String, default: null },
+  helpUrl: { type: String, default: null },
+  kind: { type: String, default: 'purchase' },
+});
 import { measureWidth } from '@spa/d3/scoped.js';
 import {
   cap,
@@ -388,10 +398,6 @@ function createOrderSummaryRenderer({
 
   return { init, setMode, crosses, mount, update, destroy };
 }
-
-const props = defineProps({
-  kind: { type: String, default: 'purchase' },
-});
 
 provide(PivotRendererKey, (options) =>
   createOrderSummaryRenderer({ ...options, kind: props.kind }),

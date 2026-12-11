@@ -162,35 +162,3 @@ const handleBackdropClick = (event) => {
     </Transition>
   </div>
 </template>
-
-<style scoped>
-.modal-fade-enter-active,
-.modal-fade-leave-active {
-  transition: opacity 0.3s linear;
-}
-
-.modal-fade-enter-from,
-.modal-fade-leave-to {
-  opacity: 0;
-}
-
-.modal-fade-enter-active .modal-dialog,
-.modal-fade-leave-active .modal-dialog {
-  transition: transform 0.3s ease-out;
-}
-
-.modal-fade-enter-from .modal-dialog,
-.modal-fade-leave-to .modal-dialog {
-  transform: translateY(-50px);
-}
-
-.modal-backdrop-fade-enter-active,
-.modal-backdrop-fade-leave-active {
-  transition: opacity 0.15s linear;
-}
-
-.modal-backdrop-fade-enter-from,
-.modal-backdrop-fade-leave-to {
-  opacity: 0;
-}
-</style>

@@ -50,15 +50,19 @@ import {
 
 /*
  * The forecast editor is the Vue app of freppledb/forecast/frontend, mounted
- * inside the SPA shell. The shell publishes the context the classic page
- * (freppledb/forecast/templates/forecast.html) renders inline, and mounts the
+ * inside the SPA shell. The shell publishes the editor context and mounts the
  * widget with the request/response events of its main.js.
  */
 
 // The key the classic page stores the editor preferences under.
+// The key the classic page stored the editor preferences under.
 const PREFERENCES_KEY = 'freppledb.forecast.planning';
-const EDITOR_SCRIPT = '/static/forecast/main.js';
-const EDITOR_CSS = '/static/forecast/main.css';
+// The editor widget lives in this app's own SPA bundle (loaded once per
+// URL by the module loader, so mounting twice can never redeclare its
+// top-level bindings). The shell router import and this script tag share
+// the same module record: no double registration, no double mount.
+const EDITOR_SCRIPT = '/static/forecast/spa/main.js';
+const EDITOR_CSS = '/static/forecast/editor.css';
 
 const route = useRoute();
 const store = useSpaStore();

@@ -26,6 +26,8 @@
     :meta="meta"
     :origin="origin"
     :search="search"
+    :post-title="t('detail')"
+    help-url="user-interface/plan-analysis/calendar-detail.html"
     :save-callback="refreshAll"
     @grid-ready="onGridReady"
     @row-selected="onRowSelected"

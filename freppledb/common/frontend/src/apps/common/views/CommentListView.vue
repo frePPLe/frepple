@@ -21,17 +21,22 @@
   WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
 -->
 
-<!-- Forwards GridReportView/FreppleGrid slots with scope: `save_undo_buttons`, `toolicons`, `toolicons-extra`, `after_table`. Override with <template #name="scope"> in the parent. -->
+<!-- Forwards GridReportView/FreppleGrid slots with scope: `save_undo_buttons`, `toolicons`, `toolicons-extra`, `after_table`, `empty-message`. Override with <template #name="scope"> in the parent. -->
 <template>
   <!--
     Comment list screen: /data/common/comment/.
     Owned by the common app: the attachment formatter is defined here
     (used only by this view); the shared object formatter comes from the
-    common formatters module (also used by the follower list).
+    common formatters module (also used by the follower list), and the
+    static header content (title, help url) lives here too — not in
+    backend meta.
     UI customization uses slots (e.g. <template #toolicons-extra>),
     exactly like Django blocks.
   -->
-  <grid-report-view>
+  <grid-report-view
+    :title="t('messages')"
+    help-url="user-interface/getting-around/messages.html"
+  >
     <template #save_undo_buttons="scope"
       ><slot name="save_undo_buttons" v-bind="scope"
     /></template>
@@ -49,7 +54,7 @@
 
 <script setup>
 import { provide } from 'vue';
-import { GridReportView, FormatterCreatorKey } from '@spa';
+import { GridReportView, FormatterCreatorKey, t } from '@spa';
 import { createObjectGlobals } from '../formatters.js';
 import { escapeHtml } from '@common/utils.js';
 

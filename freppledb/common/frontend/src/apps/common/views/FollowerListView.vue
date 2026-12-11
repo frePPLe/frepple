@@ -21,16 +21,39 @@
   WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
 -->
 
-<!-- Forwards GridReportView/FreppleGrid slots with scope: `save_undo_buttons`, `toolicons`, `toolicons-extra`, `after_table`. Override with <template #name="scope"> in the parent. -->
+<!-- Forwards GridReportView/FreppleGrid slots with scope: `save_undo_buttons`, `toolicons`, `toolicons-extra`, `after_table`, `empty-message`. Override with <template #name="scope"> in the parent. -->
 <template>
   <!--
     Follower list screen: /data/common/follower/.
     Owned by the common app: the shared object formatter comes from the
-    common formatters module (also used by the comment list).
+    common formatters module (also used by the comment list), and the
+    static header content (title, empty-state message) lives here too —
+    not in backend meta.
     UI customization uses slots (e.g. <template #toolicons-extra>),
     exactly like Django blocks.
   -->
-  <grid-report-view>
+  <grid-report-view :title="t('following')">
+    <template #empty-message>
+      <h3>{{ t('You are not following any objects yet') }}</h3>
+      <br />
+      {{
+        t(
+          'All reports where you edit or review an object have a follow button in the upper right corner.',
+        )
+      }}<br />
+      <br />
+      {{
+        t(
+          'You will get messages in your inbox when there is any activity on objects you follow.',
+        )
+      }}<br />
+      <br />
+      <img
+        style="border-radius: 10px; max-width: 180px"
+        :src="'/static/img/inbox_and_following.png'"
+      />
+      <br />
+    </template>
     <template #save_undo_buttons="scope"
       ><slot name="save_undo_buttons" v-bind="scope"
     /></template>
@@ -48,7 +71,7 @@
 
 <script setup>
 import { provide } from 'vue';
-import { GridReportView, FormatterCreatorKey } from '@spa';
+import { GridReportView, FormatterCreatorKey, t } from '@spa';
 import { createObjectGlobals } from '../formatters.js';
 
 provide(FormatterCreatorKey, createObjectGlobals);

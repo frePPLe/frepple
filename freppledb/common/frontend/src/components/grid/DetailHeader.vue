@@ -99,19 +99,26 @@ import { capfirst, t } from '../../i18n';
 
 const props = defineProps({
   meta: { type: Object, required: true },
+  // Frontend-owned overrides (static per-view content lives in the view,
+  // not in backend meta). Null falls back to the meta value so unmigrated
+  // reports keep working during the migration.
+  title: { type: String, default: null },
+  postTitle: { type: String, default: null },
+  helpUrl: { type: String, default: null },
 });
 
 const router = useRouter();
 const store = useSpaStore();
 
 // Mirrors admin/base.html: "{{title}}: {{post_title}}" (both capfirst).
+// Frontend-owned props win over backend meta when provided.
 const title = computed(() => {
-  const t = capfirst(props.meta.title || '');
-  const p = capfirst(props.meta.post_title || '');
+  const t = capfirst(props.title ?? props.meta.title ?? '');
+  const p = capfirst(props.postTitle ?? props.meta.post_title ?? '');
   if (t && p) return `${t}: ${p}`;
   return p || t || '';
 });
-const help_url = computed(() => props.meta.help_url);
+const help_url = computed(() => props.helpUrl ?? props.meta.help_url);
 const tabs = computed(() => props.meta.tabs || []);
 const single = computed(
   () => Array.isArray(props.meta.args) && props.meta.args.length > 0,

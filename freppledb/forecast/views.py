@@ -41,7 +41,6 @@ from django.http import (
     HttpResponseServerError,
     JsonResponse,
 )
-from django.shortcuts import render
 from django.utils.encoding import force_str
 from django.utils.safestring import mark_safe
 from django.utils.text import capfirst, format_lazy
@@ -2597,20 +2596,12 @@ class ForecastEditor:
                     "proxied": ctx.get("proxied"),
                 }
             )
-        # A plain browser navigation serves the in-shell editor; any other
-        # format or ajax request keeps the report machinery.
-        if (
-            not request.GET.get("format")
-            and request.headers.get("x-requested-with") != "XMLHttpRequest"
-        ):
-            from freppledb.common.spa_views import shell_view
+        # A plain browser navigation serves the in-shell editor; the SPA
+        # owns every other interaction through ?format=json above.
+        # (The classic forecast.html page is retired.)
+        from freppledb.common.spa_views import shell_view
 
-            return shell_view(request)
-        return render(
-            request,
-            "forecast.html",
-            context=ctx,
-        )
+        return shell_view(request)
 
 # Native SPA renderer owned by the forecast app (the routes are the registry;
 # see freppledb/forecast/frontend/src/main.js factory props).

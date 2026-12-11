@@ -42,6 +42,9 @@
       :meta="meta"
       :origin="origin"
       :search="search"
+      :title="title"
+      :post-title="postTitle"
+      :help-url="helpUrl"
     >
       <template #toolicons="scope"
         ><slot name="toolicons" v-bind="scope"
@@ -60,6 +63,13 @@ import { useReportScreen } from '../composables/useReportScreen';
 import { t } from '../i18n';
 
 // Cross-tabulation reports, rendered with the D3 chart renderers.
+// Frontend-owned header overrides (static per-view content); null falls
+// back to backend meta so unmigrated reports keep working.
+defineProps({
+  title: { type: String, default: null },
+  postTitle: { type: String, default: null },
+  helpUrl: { type: String, default: null },
+});
 const { meta, loading, error, isNotFound, reload, origin, search } =
   useReportScreen(['pivot']);
 </script>

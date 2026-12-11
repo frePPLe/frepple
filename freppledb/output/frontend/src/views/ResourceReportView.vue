@@ -28,7 +28,7 @@
     Owned by the output app: the D3 renderer is imported here, so the
     route table only names this view.
   -->
-  <pivot-report-view>
+  <pivot-report-view :title="title" :post-title="postTitle" :help-url="helpUrl">
     <template #toolicons="scope"
       ><slot name="toolicons" v-bind="scope"
     /></template>
@@ -41,6 +41,15 @@
 <script setup>
 import { provide } from 'vue';
 import { PivotReportView, PivotRendererKey } from '@spa';
+
+// Frontend-owned header overrides (static per-view content); null falls
+// back to backend meta. Values arrive as route props (see main.js),
+// which lets one view serve multiple reports with different headers.
+defineProps({
+  title: { type: String, default: null },
+  postTitle: { type: String, default: null },
+  helpUrl: { type: String, default: null },
+});
 import {
   resolveSingleElement,
   resolveTargets,

@@ -1092,11 +1092,20 @@ class GridReport(View):
         message_html = None
         if cls.message_when_empty:
             try:
+                from django.template import RequestContext
                 from django.template.loader import render_to_string
 
-                message_html = render_to_string(
-                    cls.message_when_empty, context, request=request
-                )
+                if hasattr(cls.message_when_empty, "render"):
+                    # Inline Template instance (as used by all reports):
+                    # render_to_string only accepts template names, so render
+                    # it directly, like the legacy {% include %} tag does.
+                    message_html = cls.message_when_empty.render(
+                        RequestContext(request, context)
+                    )
+                else:
+                    message_html = render_to_string(
+                        cls.message_when_empty, context, request=request
+                    )
             except Exception:
                 message_html = None
 

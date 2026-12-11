@@ -14,3 +14,10 @@
 #workarea {
   margin-top: 0.5rem;
 }
+
+/* The grid reset-filter icon stays visible even with no active filter
+   (deviation from legacy, which hides it). frepple.js keeps managing
+   the d-none class; this rule only neutralizes the hiding. */
+#resetfilter.d-none {
+  display: inline-block !important;
+}

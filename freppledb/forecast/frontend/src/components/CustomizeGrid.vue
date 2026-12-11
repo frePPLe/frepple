@@ -286,7 +286,3 @@ defineExpose({
   showModal,
 });
 </script>
-
-<style scoped>
-/* No styles needed since we're using the existing modal system */
-</style>

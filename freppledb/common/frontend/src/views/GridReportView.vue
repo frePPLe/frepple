@@ -21,7 +21,7 @@
   WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
 -->
 
-<!-- Forwards GridReportView/FreppleGrid slots with scope: `save_undo_buttons`, `toolicons`, `toolicons-extra`, `after_table`. Override with <template #name="scope"> in the parent. -->
+<!-- Forwards GridReportView/FreppleGrid slots with scope: `save_undo_buttons`, `toolicons`, `toolicons-extra`, `after_table`, `empty-message`. Override with <template #name="scope"> in the parent. -->
 <template>
   <div>
     <div v-if="loading" class="text-center mt-5">
@@ -42,6 +42,9 @@
       :meta="meta"
       :origin="origin"
       :search="search"
+      :title="title"
+      :post-title="postTitle"
+      :help-url="helpUrl"
     >
       <template #save_undo_buttons="scope"
         ><slot name="save_undo_buttons" v-bind="scope"
@@ -55,6 +58,9 @@
       <template #after_table="scope"
         ><slot name="after_table" v-bind="scope"
       /></template>
+      <template #empty-message="scope"
+        ><slot name="empty-message" v-bind="scope"
+      /></template>
     </frepple-grid>
   </div>
 </template>
@@ -64,6 +70,14 @@ import FreppleGrid from '../components/grid/FreppleGrid.vue';
 import NotFound from './NotFound.vue';
 import { useReportScreen } from '../composables/useReportScreen';
 import { t } from '../i18n';
+
+// Frontend-owned header overrides (static per-view content); null falls
+// back to backend meta so unmigrated reports keep working.
+defineProps({
+  title: { type: String, default: null },
+  postTitle: { type: String, default: null },
+  helpUrl: { type: String, default: null },
+});
 
 // Grid reports, including the tree variants (pegging).
 const { meta, loading, error, isNotFound, reload, origin, search } =

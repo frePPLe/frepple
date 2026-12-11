@@ -26,10 +26,16 @@
   <!--
     Forecast pivot screens: /forecast/, /forecast/:name/.
     Owned by the forecast app: the D3 renderer is imported here, so the
-    route table only names this view. UI customization uses slots
+    route table only names this view. Only the help url is static on both
+    routes; the title and post title stay on backend meta because the
+    detail route overrides them dynamically ("Forecast <name>", "plan").
+    NOTE: pivot-report-view does not forward title/postTitle/helpUrl props
+    yet (unlike grid-report-view) — the help-url below is inert until the
+    wrapper gets the same defineProps + forwarding treatment.
+    UI customization uses slots
     (e.g. <template #toolicons-extra>), exactly like Django blocks.
   -->
-  <pivot-report-view>
+  <pivot-report-view help-url="user-interface/plan-analysis/forecast-report.html">
     <template #toolicons="scope"
       ><slot name="toolicons" v-bind="scope"
     /></template>

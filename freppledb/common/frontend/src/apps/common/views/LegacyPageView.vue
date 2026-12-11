@@ -115,16 +115,3 @@ function onLoad() {
   }
 }
 </script>
-
-<style scoped>
-.legacy-page-wrapper {
-  width: 100%;
-  min-height: calc(100vh - 140px);
-}
-.legacy-page-frame {
-  width: 100%;
-  min-height: calc(100vh - 140px);
-  border: 0;
-  display: block;
-}
-</style>

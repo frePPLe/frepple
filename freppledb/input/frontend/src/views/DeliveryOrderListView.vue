@@ -27,10 +27,13 @@
     Delivery order list screens: /data/input/deliveryorder/, ... .
     Owned by the input app: the cell formatters are imported here (engine
     interop lives in the input-owned charts module) and the grid installs
-    them as globals. UI customization uses slots
+    them as globals. The help url is static and lives here; the title and
+    post_title stay on backend meta because the item/consumed drilldowns
+    report dynamic titles (see DeliveryOrderList.extra_context).
+    UI customization uses slots
     (e.g. <template #toolicons-extra>), exactly like Django blocks.
   -->
-  <grid-report-view>
+  <grid-report-view help-url="model-reference/delivery-orders.html">
     <template #save_undo_buttons="scope"
       ><slot name="save_undo_buttons" v-bind="scope"
     /></template>

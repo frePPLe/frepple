@@ -22,7 +22,15 @@
 -->
 
 <template>
-  <frepple-grid :meta="meta" :origin="origin" :search="search">
+  <!-- The help url is uniform across all supply-path/where-used reports and
+    lives here; the title and post_title stay on backend meta because they
+    are dynamic (object type + name, upstream vs downstream). -->
+  <frepple-grid
+    :meta="meta"
+    :origin="origin"
+    :search="search"
+    help-url="user-interface/plan-analysis/supply-path-where-used.html"
+  >
     <template #before-table>
       <!-- Force-graph host: owned by Vue via template ref. The path renderer
            scopes to this element (mountRoot) instead of getElementById. -->

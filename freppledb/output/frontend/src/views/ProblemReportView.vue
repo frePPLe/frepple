@@ -30,7 +30,7 @@
     them as globals. UI customization uses slots
     (e.g. <template #toolicons-extra>), exactly like Django blocks.
   -->
-  <grid-report-view>
+  <grid-report-view :title="title" :post-title="postTitle" :help-url="helpUrl">
     <template #save_undo_buttons="scope"
       ><slot name="save_undo_buttons" v-bind="scope"
     /></template>
@@ -43,12 +43,24 @@
     <template #after_table="scope"
       ><slot name="after_table" v-bind="scope"
     /></template>
+    <template #empty-message="scope"
+      ><slot name="empty-message" v-bind="scope"
+    /></template>
   </grid-report-view>
 </template>
 
 <script setup>
 import { provide } from 'vue';
 import { GridReportView, FormatterCreatorKey } from '@spa';
+
+// Frontend-owned header overrides (static per-view content); null falls
+// back to backend meta. Values arrive as route props (see main.js),
+// which lets one view serve multiple reports with different headers.
+defineProps({
+  title: { type: String, default: null },
+  postTitle: { type: String, default: null },
+  helpUrl: { type: String, default: null },
+});
 import { adminEscape, escapeHtml } from '@common/utils.js';
 
 function createProblemFormatters({ prefix = '' } = {}) {

@@ -436,6 +436,10 @@ function displayGrid() {
     url: dataUrl(),
     datatype: 'json',
     jsonReader: { repeatitems: false },
+    beforeProcessing() {
+      if (renderer)
+        renderer.init(window.cross, window.cross_idx, window.timebuckets);
+    },
     loadBeforeSend: function (xhr) {
       // Tell the backend which menu version we have, so it can push a
       // fresh menu together with the data when we are stale.

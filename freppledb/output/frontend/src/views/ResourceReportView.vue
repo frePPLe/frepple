@@ -109,7 +109,10 @@ function createResourceRenderer({
           break;
         case 4:
           if (cellvalue[4] > 95)
-            result += '<span class="highutil">' + cellvalue[4] + '%</span><br>';
+            result +=
+              '<span style="color:red; font-weight:bold">' +
+              cellvalue[4] +
+              '%</span><br>';
           else result += cellvalue[4] + '%<br>';
           break;
         default:
@@ -452,10 +455,3 @@ function createResourceRenderer({
 
 provide(PivotRendererKey, createResourceRenderer);
 </script>
-
-<style>
-.highutil {
-  color: red;
-  font-weight: bold;
-}
-</style>

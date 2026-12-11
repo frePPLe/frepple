@@ -1174,7 +1174,7 @@ const Lt = {
               } else n += "0<br>";
               break;
             case 4:
-              c[4] > 95 ? n += '<span class="highutil">' + c[4] + "%</span><br>" : n += c[4] + "%<br>";
+              c[4] > 95 ? n += '<span style="color:red; font-weight:bold">' + c[4] + "%</span><br>" : n += c[4] + "%<br>";
               break;
             default:
               n += P(c[o[l]]) + "<br>";

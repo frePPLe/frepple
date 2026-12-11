@@ -223,36 +223,38 @@ div.sphinxsidebar ul ul ul {
 }
 
 .document img {
-  padding: 5px;
   margin: 5px;
   border: 1px solid #86989B;
+  border-radius: 8px;
 }
 
 div.admonition,
 div.warning {
   margin: 1em 0 1em 0;
   border: 1px solid #86989B;
+  border-radius: 8px;
   background-color: #f7f7f7;
-  padding: 0 0 1em 0;
+  padding: 0 1em 1em;
 }
 
 div.admonition p,
 div.warning p {
-  margin: 0.5em 1em 0.5em 1em;
+  margin: 0.5em 0;
   padding: 0;
 }
 
 div.admonition pre,
 div.warning pre {
-  margin: 0.4em 1em 0.4em 1em;
+  margin: 0.4em 0;
 }
 
 div.admonition p.admonition-title,
 div.warning p.admonition-title {
-  margin: 0;
-  padding: 0.1em 0 0.1em 0.5em;
+  margin: 0 -1em;
+  padding: 0.5em 1em;
   color: white;
   border-bottom: 1px solid #86989B;
+  border-radius: 7px 7px 0 0;
   font-weight: bold;
   background-color: #AFC1C4;
 }
@@ -372,4 +374,9 @@ code.samp span.pre {
 
 .sphinx-tab img {
   margin-bottom: 24 px;
+}
+
+#popup a.close-modal {
+  top: 20px;
+  right: 20px;
 }

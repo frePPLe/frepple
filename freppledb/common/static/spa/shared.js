@@ -7367,7 +7367,7 @@ const Lf = { class: "row mt-3" }, Pf = { class: "col" }, qf = { style: { positio
                   href: qt.url,
                   target: yt(qt) ? void 0 : "_self",
                   onClick: (It) => Ft(It, qt)
-                }, Xt(qt.label), 11, Hf)
+                }, Xt($(gt)(qt.label)), 11, Hf)
               ]))), 128))
             ])
           ])
@@ -7821,11 +7821,11 @@ const Lf = { class: "row mt-3" }, Pf = { class: "col" }, qf = { style: { positio
                 ])
               ]),
               zt((Q(), K("div", Zf, [
-                X("div", null, [
+                X("div", { class: "ms-1" }, [
                   X("i", {
                     id: "resetfilter",
                     onClick: je,
-                    class: "fa fa-times fs-6"
+                    class: "fa fa-times fs-6 d-none"
                   })
                 ])
               ])), [
@@ -8447,11 +8447,11 @@ const Lf = { class: "row mt-3" }, Pf = { class: "col" }, qf = { style: { positio
                 ])
               ]),
               zt((Q(), K("div", wh, [
-                X("div", null, [
+                X("div", { class: "ms-1" }, [
                   X("i", {
                     id: "resetfilter",
                     onClick: Wt,
-                    class: "fa fa-times fs-6"
+                    class: "fa fa-times fs-6 d-none"
                   })
                 ])
               ])), [

@@ -72,11 +72,11 @@
             data-bs-offset="0,5"
             v-tooltip="capfirst(t('clear filters'))"
           >
-            <div>
+            <div class="ms-1">
               <i
                 id="resetfilter"
                 @click="resetFilter"
-                class="fa fa-times fs-6"
+                class="fa fa-times fs-6 d-none"
               ></i>
             </div>
           </div>

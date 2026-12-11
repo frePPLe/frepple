@@ -625,18 +625,22 @@ void SolverCreate::solve(const Operation* oper, void* v) {
            << "' is asked: " << data->state->q_qty << "  "
            << data->state->q_date << '\n';
 
+  auto b = data->state->curBuffer;
+  if (!b && data->state->prevBuffer) {
+    b = data->state->prevBuffer;
+    data->state->prevBuffer = nullptr;
+  }
   if (data->getBatchGrouping() &&
       (oper->getBatchWindow() > Duration(0L) ||
        data->state->q_date < Plan::instance().getCurrent()) &&
-      data->state->curBuffer &&
+      b &&
       (!oper->getOwner() || !oper->getOwner()->hasType<OperationRouting>())) {
-    auto requirement_in_window =
-        min(-data->state->curBuffer->getOnHand(
-                data->state->q_date,
-                max(data->state->q_date, Plan::instance().getCurrent()) +
-                    oper->getBatchWindow(),
-                true, true),
-            oper->getSizeMaximum());
+    auto requirement_in_window = min(
+        -b->getOnHand(data->state->q_date,
+                      max(data->state->q_date, Plan::instance().getCurrent()) +
+                          oper->getBatchWindow(),
+                      true, true),
+        oper->getSizeMaximum());
     if (requirement_in_window > data->state->q_qty) {
       data->state->q_qty = requirement_in_window;
       if (getLogLevel() > 1)
@@ -1501,6 +1505,8 @@ void SolverCreate::solve(const OperationAlternate* oper, void* v) {
       data->state->curDemand = nullptr;
       data->state->curOwnerOpplan = a->getOperationPlan();
       owner_opplan = data->state->curOwnerOpplan;
+      // Because suboperation may need it for the batch grouping
+      data->state->prevBuffer = data->state->curBuffer;
       data->state->curBuffer =
           nullptr;  // Because we already took care of it... @todo not correct
                     // if the suboperation is again a owning operation
@@ -1614,6 +1620,7 @@ void SolverCreate::solve(const OperationAlternate* oper, void* v) {
         data->state->a_penalty = beforePenalty;
       }
 
+      // TODO Not needed any longer with v10
       // Now solve for loads and flows of the top operationplan.
       // Only now we know how long that top-operation lasts in total.
       if (data->state->a_qty > ROUNDING_ERROR) {

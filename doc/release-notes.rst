@@ -60,7 +60,9 @@ Some configuration files and settings also have changed.  Read the section
 
 - | Bug fix: Using the solver feature to move approved supply early could result in
     unnecessary lateness if some operation material offsets are present.
-    
+
+- | Bug fix: Batch window wasn't working when the replenishing operation has date effectivity or alternates.
+
 .. rubric:: Data integration
 
 - | December 31st 2030 was a magical date in Frepple that represents the infinite future.

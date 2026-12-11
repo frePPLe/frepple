@@ -807,6 +807,7 @@ class SolverCreate : public Solver {
 
     /* Points to the current buffer. */
     Buffer* curBuffer = nullptr;
+    Buffer* prevBuffer = nullptr;
 
     /* A flag to force the resource solver to move the operationplan to
      * a later date where it is feasible.

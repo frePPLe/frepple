@@ -58,9 +58,7 @@ def _user_payload(request):
     except Exception:
         avatar = ""
     try:
-        permissions = (
-            sorted(u.get_all_permissions()) if u.is_authenticated else []
-        )
+        permissions = sorted(u.get_all_permissions()) if u.is_authenticated else []
     except Exception:
         permissions = []
     return {
@@ -162,10 +160,14 @@ def _horizon_payload(request):
         "user": {
             "horizonbuckets": getattr(u, "horizonbuckets", None),
             "horizonstart": (
-                u.horizonstart.isoformat() if getattr(u, "horizonstart", None) else None
+                u.horizonstart.date().isoformat()
+                if getattr(u, "horizonstart", None)
+                else None
             ),
             "horizonend": (
-                u.horizonend.isoformat() if getattr(u, "horizonend", None) else None
+                u.horizonend.date().isoformat()
+                if getattr(u, "horizonend", None)
+                else None
             ),
             "horizontype": bool(getattr(u, "horizontype", False)),
             "horizonbefore": getattr(u, "horizonbefore", None),
@@ -182,12 +184,20 @@ def _preferences_payload(request):
     u = request.user
     prefs = {}
     for p in UserPreference.objects.using(db).filter(user__isnull=True):
-        prefs[p.property] = dict(p.value) if isinstance(p.value, dict) else (p.value or {})
+        prefs[p.property] = (
+            dict(p.value) if isinstance(p.value, dict) else (p.value or {})
+        )
     for p in UserPreference.objects.using(db).filter(user=u):
-        if p.property in prefs and isinstance(prefs[p.property], dict) and isinstance(p.value, dict):
+        if (
+            p.property in prefs
+            and isinstance(prefs[p.property], dict)
+            and isinstance(p.value, dict)
+        ):
             prefs[p.property].update(p.value)
         else:
-            prefs[p.property] = dict(p.value) if isinstance(p.value, dict) else (p.value or {})
+            prefs[p.property] = (
+                dict(p.value) if isinstance(p.value, dict) else (p.value or {})
+            )
     return prefs
 
 
@@ -239,7 +249,12 @@ def bootstrap_view(request):
             "menu_version": get_menu_version(db),
             "prefix": getattr(request, "prefix", "") or "",
             "database": db,
-            "webservice": {"proxied": True, "port": None, "token": None, "database": db},
+            "webservice": {
+                "proxied": True,
+                "port": None,
+                "token": None,
+                "database": db,
+            },
             "horizon": {"buckets": [], "user": {}},
             "unread_messages": 0,
             "messages": _flash_messages(request),
@@ -383,8 +398,7 @@ def cockpit_view(request):
             for r in rows
         ],
         "hidden": [
-            {"name": k, "title": str(getattr(v, "title", k))}
-            for k, v in hidden.items()
+            {"name": k, "title": str(getattr(v, "title", k))} for k, v in hidden.items()
         ],
         "currency": settings.CURRENCY,
     }
@@ -473,10 +487,14 @@ def inbox_view(request):
                 "url": url,
                 "comment": c.comment if c else "",
                 "attachment_url": (
-                    attachment.url if attachment and getattr(attachment, "name", "") else None
+                    attachment.url
+                    if attachment and getattr(attachment, "name", "")
+                    else None
                 ),
                 "attachment_name": (
-                    attachment.name if attachment and getattr(attachment, "name", "") else None
+                    attachment.name
+                    if attachment and getattr(attachment, "name", "")
+                    else None
                 ),
                 "username": user.username if user else "",
                 "full_name": user.get_full_name() if user else "",
@@ -492,12 +510,12 @@ def inbox_view(request):
         "num_pages": paginator.num_pages,
         "has_previous": page.has_previous(),
         "has_next": page.has_next(),
-        "previous_page_number": page.previous_page_number()
-        if page.has_previous()
-        else 1,
-        "next_page_number": page.next_page_number()
-        if page.has_next()
-        else paginator.num_pages,
+        "previous_page_number": (
+            page.previous_page_number() if page.has_previous() else 1
+        ),
+        "next_page_number": (
+            page.next_page_number() if page.has_next() else paginator.num_pages
+        ),
         "page_range": list(paginator.page_range),
         "messages": messages_payload,
     }
@@ -587,7 +605,10 @@ def preferences_view(request):
     if is_multipart:
         data = dict(request.POST)
         # Flatten single-value lists for convenience.
-        data = {k: (v[0] if isinstance(v, list) and len(v) == 1 else v) for k, v in data.items()}
+        data = {
+            k: (v[0] if isinstance(v, list) and len(v) == 1 else v)
+            for k, v in data.items()
+        }
         files = request.FILES
     else:
         try:
@@ -653,9 +674,7 @@ def preferences_view(request):
                 .exists()
             )
         elif action == "user":
-            valid = (
-                User.objects.using(DEFAULT_DB_ALIAS).filter(username=arg).exists()
-            )
+            valid = User.objects.using(DEFAULT_DB_ALIAS).filter(username=arg).exists()
         if not valid:
             errors["personalization"] = "invalid personalization argument"
         else:
@@ -678,7 +697,9 @@ def preferences_view(request):
 
     # Password change is a separate concern with its own validation, but it
     # shares the same endpoint so the screen stays a single form.
-    password_fields = {"cur_password", "new_password1", "new_password2"} & set(data.keys())
+    password_fields = {"cur_password", "new_password1", "new_password2"} & set(
+        data.keys()
+    )
     if password_fields:
         cur = data.get("cur_password") or ""
         new1 = data.get("new_password1") or ""
@@ -692,7 +713,9 @@ def preferences_view(request):
         else:
             try:
                 validate_password(
-                    new1, user, get_password_validators(settings.AUTH_PASSWORD_VALIDATORS)
+                    new1,
+                    user,
+                    get_password_validators(settings.AUTH_PASSWORD_VALIDATORS),
                 )
                 user.set_password(new1)
                 changed.append("password")

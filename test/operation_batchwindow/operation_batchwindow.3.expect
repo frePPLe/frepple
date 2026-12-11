@@ -204,6 +204,24 @@ BUFFER	7. item @ factory	2021-03-19T00:00:00	-6	0
 BUFFER	7. item @ factory	2021-03-26T00:00:00	12	12
 BUFFER	7. item @ factory	2021-03-26T00:00:00	-6	6
 BUFFER	7. item @ factory	2021-04-07T00:00:00	-6	0
+BUFFER	8. item @ factory	2021-01-01T00:00:00	29	29
+BUFFER	8. item @ factory	2021-01-01T00:00:00	-6	23
+BUFFER	8. item @ factory	2021-01-08T00:00:00	-6	17
+BUFFER	8. item @ factory	2021-01-15T00:00:00	-6	11
+BUFFER	8. item @ factory	2021-01-20T00:00:00	1	12
+BUFFER	8. item @ factory	2021-01-22T00:00:00	-6	6
+BUFFER	8. item @ factory	2021-01-29T00:00:00	-6	0
+BUFFER	8. item @ factory	2021-02-05T00:00:00	30	30
+BUFFER	8. item @ factory	2021-02-05T00:00:00	-6	24
+BUFFER	8. item @ factory	2021-02-12T00:00:00	-6	18
+BUFFER	8. item @ factory	2021-02-19T00:00:00	-6	12
+BUFFER	8. item @ factory	2021-02-26T00:00:00	-6	6
+BUFFER	8. item @ factory	2021-03-05T00:00:00	-6	0
+BUFFER	8. item @ factory	2021-03-12T00:00:00	24	24
+BUFFER	8. item @ factory	2021-03-12T00:00:00	-6	18
+BUFFER	8. item @ factory	2021-03-19T00:00:00	-6	12
+BUFFER	8. item @ factory	2021-03-26T00:00:00	-6	6
+BUFFER	8. item @ factory	2021-04-07T00:00:00	-6	0
 DEMAND	0. order 1	2021-01-01T00:00:00	6
 DEMAND	0. order 10	2021-03-05T00:00:00	6
 DEMAND	0. order 11	2021-03-12T00:00:00	6
@@ -316,6 +334,20 @@ DEMAND	7. order 6	2021-02-05T00:00:00	6
 DEMAND	7. order 7	2021-02-12T00:00:00	6
 DEMAND	7. order 8	2021-02-19T00:00:00	6
 DEMAND	7. order 9	2021-02-26T00:00:00	6
+DEMAND	8. order 1	2021-01-01T00:00:00	6
+DEMAND	8. order 10	2021-03-05T00:00:00	6
+DEMAND	8. order 11	2021-03-12T00:00:00	6
+DEMAND	8. order 12	2021-03-19T00:00:00	6
+DEMAND	8. order 13	2021-03-26T00:00:00	6
+DEMAND	8. order 14	2021-04-07T00:00:00	6
+DEMAND	8. order 2	2021-01-08T00:00:00	6
+DEMAND	8. order 3	2021-01-15T00:00:00	6
+DEMAND	8. order 4	2021-01-22T00:00:00	6
+DEMAND	8. order 5	2021-01-29T00:00:00	6
+DEMAND	8. order 6	2021-02-05T00:00:00	6
+DEMAND	8. order 7	2021-02-12T00:00:00	6
+DEMAND	8. order 8	2021-02-19T00:00:00	6
+DEMAND	8. order 9	2021-02-26T00:00:00	6
 OPERATION	6. operation	2020-12-31T00:00:00	2021-01-01T00:00:00	6
 OPERATION	6. operation	2021-01-07T00:00:00	2021-01-08T00:00:00	6
 OPERATION	6. operation	2021-01-14T00:00:00	2021-01-15T00:00:00	6
@@ -377,6 +409,10 @@ OPERATION	Purchase 6. component @ factory from 6. supplier	2021-03-04T00:00:00	2
 OPERATION	Purchase 7. component @ factory from 7. supplier	2020-12-24T00:00:00	2020-12-31T00:00:00	40
 OPERATION	Purchase 7. component @ factory from 7. supplier	2021-02-04T00:00:00	2021-02-11T00:00:00	35
 OPERATION	Purchase 7. component @ factory from 7. supplier	2021-03-18T00:00:00	2021-03-25T00:00:00	10
+OPERATION	Purchase 8. item @ factory from 8. supplier valid from 2010-01-01T00:00:00	2020-12-25T00:00:00	2021-01-01T00:00:00	29
+OPERATION	Purchase 8. item @ factory from 8. supplier valid from 2010-01-01T00:00:00	2021-01-13T00:00:00	2021-01-20T00:00:00	1	confirmed
+OPERATION	Purchase 8. item @ factory from 8. supplier valid from 2010-01-01T00:00:00	2021-01-29T00:00:00	2021-02-05T00:00:00	30
+OPERATION	Purchase 8. item @ factory from 8. supplier valid from 2010-01-01T00:00:00	2021-03-05T00:00:00	2021-03-12T00:00:00	24
 OPERATION	Ship 4. item from warehouse to factory	2020-12-29T00:00:00	2021-01-01T00:00:00	16
 OPERATION	Ship 4. item from warehouse to factory	2021-01-17T00:00:00	2021-01-20T00:00:00	2	confirmed
 OPERATION	Ship 4. item from warehouse to factory	2021-01-19T00:00:00	2021-01-22T00:00:00	16

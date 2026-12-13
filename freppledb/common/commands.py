@@ -536,8 +536,11 @@ class PlanTaskRegistry:
                 sys.exit(2)
         cls.arguments = {"database": database, "export": export, "cluster": cluster}
         cls.arguments.update(kwargs)
-        cls.reg.timestamp = datetime.now().replace(microsecond=0)
-        cls.reg.run(**cls.arguments)
+        try:
+            cls.reg.timestamp = datetime.now().replace(microsecond=0)
+            cls.reg.run(**cls.arguments)
+        finally:
+            cls.arguments.clear()
         if export:
             logger.info("Finished export at %s" % datetime.now().strftime("%H:%M:%S"))
         else:

@@ -48,20 +48,13 @@ def savePlan(
     database,
     cluster,
 ):
-    related_opplans_objects = []
-    for r in related_opplans:
-        try:
-                related_opplans_objects.append(frepple.operationplan(reference=r, action="C"))
-        except Exception as e:
-            # Operationplan already deleted
-            pass
     try:
         PlanTaskRegistry.run(
             export=1,
             cluster=cluster,
             database=database,
             deleted_opplans=deleted_opplans,
-            opplans=related_opplans_objects,
+            opplans=related_opplans,
             resources=related_resources,
             buffers=related_buffers,
             demands=related_demands,
@@ -72,6 +65,9 @@ def savePlan(
     except Exception as e:
         print("Error saving plan:", e)
         raise e
+    finally:
+        # Clear operationplan references
+        deleted_opplans = related_opplans = None
 
 
 def collectRelated(
@@ -86,11 +82,11 @@ def collectRelated(
     for d in opplan.flowplans:
         related_buffers.add(d.buffer)
         for flpln in d.buffer.flowplans:
-            if flpln.operationplan.reference not in related_opplans:
-                related_opplans.add(flpln.operationplan.reference)
+            if flpln.operationplan not in related_opplans:
+                related_opplans.add(flpln.operationplan)
     for c in opplan.operationplans:
-        if c.reference not in related_opplans:
-            related_opplans.add(c.reference)
+        if c not in related_opplans:
+            related_opplans.add(c)
             collectRelated(
                 c,
                 related_opplans,
@@ -101,8 +97,8 @@ def collectRelated(
     if opplan.demand:
         related_demands.add(opplan.demand)
     if opplan.owner:
-        if opplan.owner.reference not in related_opplans:
-            related_opplans.add(opplan.owner.reference)
+        if opplan.owner not in related_opplans:
+            related_opplans.add(opplan.owner)
             collectRelated(
                 opplan.owner,
                 related_opplans,
@@ -111,8 +107,8 @@ def collectRelated(
                 related_demands,
             )
     for i in opplan.blockedby:
-        if i.first.reference not in related_opplans:
-            related_opplans.add(i.first.reference)
+        if i.first not in related_opplans:
+            related_opplans.add(i.first)
             collectRelated(
                 i.first,
                 related_opplans,
@@ -121,8 +117,8 @@ def collectRelated(
                 related_demands,
             )
     for i in opplan.blocking:
-        if i.second.reference not in related_opplans:
-            related_opplans.add(i.second.reference)
+        if i.second not in related_opplans:
+            related_opplans.add(i.second)
             collectRelated(
                 i.second,
                 related_opplans,

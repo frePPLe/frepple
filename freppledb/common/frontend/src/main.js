@@ -31,7 +31,6 @@ import { onJsonResponse } from './api/client';
 import { installRequestRewriter } from './interceptRequests';
 import { tooltip } from '@common/directives/tooltip.js';
 import { t, capfirst } from './i18n';
-import './assets/spa.css';
 
 installRequestRewriter();
 

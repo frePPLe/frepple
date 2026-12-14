@@ -23,12 +23,12 @@
  *                                                                         *
  ***************************************************************************/
 
+#include "forecast/forecast.h"
 #include "frepple/cache.h"
 #include "frepple/database.h"
 #include "frepple/json.h"
 #include "frepple/model.h"
 #include "frepple/solver.h"
-#include "forecast/forecast.h"
 
 namespace frepple {
 
@@ -50,11 +50,11 @@ void initializeFrepple() {
     PythonInterpreter::registerGlobalMethod(
         "readJSONdata", readJSONdata, METH_VARARGS,
         "Processes a JSON string passed as argument.");
-    PythonInterpreter::registerGlobalMethod(
-        "readJSONfile", readJSONfile, METH_VARARGS, "Read a JSON file.");
-    PythonInterpreter::registerGlobalMethod(
-        "saveJSONfile", saveJSONfile, METH_VARARGS,
-        "Save the model to a JSON file.");
+    PythonInterpreter::registerGlobalMethod("readJSONfile", readJSONfile,
+                                            METH_VARARGS, "Read a JSON file.");
+    PythonInterpreter::registerGlobalMethod("saveJSONfile", saveJSONfile,
+                                            METH_VARARGS,
+                                            "Save the model to a JSON file.");
     PythonInterpreter::registerGlobalMethod(
         "runDatabaseThread", runDatabaseThread, METH_VARARGS,
         "Start a thread to persist data in a PostgreSQL database.");
@@ -89,8 +89,7 @@ void initializeFrepple() {
     Measures::ordersopen = new ForecastMeasureAggregated("ordersopen", 0);
     Measures::forecastplanned =
         new ForecastMeasureAggregatedPlanned("forecastplanned", 0);
-    Measures::ordersplanned =
-        new ForecastMeasureAggregatedPlanned("ordersplanned", 0);
+    Measures::ordersplanned = new ForecastMeasureAggregated("ordersplanned", 0);
     auto tmp = new ForecastMeasureLocal("outlier", 0);
     tmp->setStored(false);
     Measures::outlier = tmp;

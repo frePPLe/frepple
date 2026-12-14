@@ -22,10 +22,9 @@ jobs:
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Pushing to the public repository
         if: github.repository != 'frePPLe/frepple'
-        # https://stackoverflow.com/questions/64270867/auth-error-trying-to-copy-a-repo-with-github-actions
         run: |
           git remote add github-public https://token:${{ secrets.COMMUNITY_GITHUB_TOKEN }}@github.com/frePPLe/frepple.git
-          git config -l | grep 'http\..*\.extraheader' | cut -d= -f1 | xargs -L1 git config --unset-all
           git push --set-upstream github-public master

@@ -4,7 +4,7 @@ Release notes
 10.0.0 (Upcoming major release)
 ===============================
 
-This release is scheduled for the end of 2026.
+This release is scheduled for the end of January 2027.
 You can already check out a `preview <https://demo-preview.frepple.com>`_.
 
 For end user the upgrade to v10 will not be any different than

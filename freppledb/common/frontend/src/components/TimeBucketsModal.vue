@@ -158,7 +158,7 @@
       </div>
     </template>
     <template #actions>
-      <button type="button" class="btn btn-secondary" @click="close">
+      <button type="button" class="btn btn-gray" @click="close">
         {{ capfirst(t('Cancel')) }}
       </button>
       <button type="button" class="btn btn-primary" @click="ok">

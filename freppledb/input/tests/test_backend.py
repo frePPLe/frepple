@@ -34,6 +34,7 @@ from django.conf import settings
 from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from django.core import management
+from django.db import connections, DEFAULT_DB_ALIAS
 from django.http.response import StreamingHttpResponse
 from django.test import TestCase, TransactionTestCase
 from django.utils import translation
@@ -1013,7 +1014,8 @@ class ManufacturingDemoTest(TransactionTestCase):
         from freppledb.input.models import OperationPlan
 
         # Run frePPLe on the test database.
-        ForecastPlan.objects.all().delete()
+        with connections[DEFAULT_DB_ALIAS].cursor() as cursor:
+            cursor.execute("truncate table forecastplan")
         OperationPlan.objects.filter(status="proposed").delete()
         management.call_command(
             "runplan",

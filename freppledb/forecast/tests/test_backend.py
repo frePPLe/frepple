@@ -29,9 +29,8 @@ import unittest
 
 from django.conf import settings
 from django.core import management
-from django.db import transaction
+from django.db import transaction, DEFAULT_DB_ALIAS, connections
 from django.test import TransactionTestCase
-from django.db import DEFAULT_DB_ALIAS, connections
 
 from freppledb.common.models import Parameter, User, Notification
 from freppledb.common.tests import checkResponse
@@ -57,7 +56,8 @@ class ForecastEdit(TransactionTestCase):
 
     def test_input_edit(self):
         # Generate the forecast
-        ForecastPlan.objects.all().delete()
+        with connections[DEFAULT_DB_ALIAS].cursor() as cursor:
+            cursor.execute("truncate table forecastplan")
         self.assertEqual(ForecastPlan.objects.all().count(), 0)
         management.call_command("runplan", env="fcst")
         recs = ForecastPlan.objects.all().count()

@@ -73,7 +73,9 @@ class freppleAdminSite(AdminSite):
 
     def each_context(self, request):
         context = super().each_context(request)
-        context["is_embedded"] = getattr(request, "is_embedded", False) or self._is_embedded_request(request)
+        context["is_embedded"] = getattr(
+            request, "is_embedded", False
+        ) or self._is_embedded_request(request)
         return context
 
     def admin_view(self, view, cacheable=False):
@@ -88,11 +90,17 @@ class freppleAdminSite(AdminSite):
                     return shell_view(request)
                 # Let Django admin enforce auth/permissions and redirect to login.
             response = inner(request, *args, **kwargs)
-            if getattr(request, "is_embedded", False) and isinstance(response, HttpResponse):
+            if getattr(request, "is_embedded", False) and isinstance(
+                response, HttpResponse
+            ):
                 # Allow same-origin embedding inside the SPA shell.
                 response["X-Frame-Options"] = "SAMEORIGIN"
                 csp = response.get("Content-Security-Policy")
-                if csp and "frame-ancestors" in csp and "frame-ancestors 'self'" not in csp:
+                if (
+                    csp
+                    and "frame-ancestors" in csp
+                    and "frame-ancestors 'self'" not in csp
+                ):
                     # Keep existing CSP; don't loosen broadly. SPA shell is same-origin.
                     pass
                 response.xframe_options_exempt = False

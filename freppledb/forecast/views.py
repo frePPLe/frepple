@@ -2603,6 +2603,7 @@ class ForecastEditor:
 
         return shell_view(request)
 
+
 # Native SPA renderer owned by the forecast app (the routes are the registry;
 # see freppledb/forecast/frontend/src/main.js factory props).
 GridReport.register_spa_renderer("pivot", "forecast")

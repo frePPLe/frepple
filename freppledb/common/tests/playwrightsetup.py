@@ -132,9 +132,8 @@ class PlaywrightTest(StaticLiveServerTestCase):
     def tearDown(self):
         console_error = None
         if self._console_errors:
-            console_error = (
-                "Browser console reported errors:\n  - "
-                + "\n  - ".join(self._console_errors)
+            console_error = "Browser console reported errors:\n  - " + "\n  - ".join(
+                self._console_errors
             )
         try:
             # Stop the page before the test database is flushed: lingering

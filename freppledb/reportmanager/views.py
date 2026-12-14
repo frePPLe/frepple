@@ -698,9 +698,10 @@ class ReportManager(GridReport):
 
         # A plain browser navigation serves the in-shell editor; data
         # requests (?format=...) and ajax keep going to the report machinery.
-        if not request.GET.get("format") and request.headers.get(
-            "x-requested-with"
-        ) != "XMLHttpRequest":
+        if (
+            not request.GET.get("format")
+            and request.headers.get("x-requested-with") != "XMLHttpRequest"
+        ):
             from freppledb.common.spa_views import shell_view
 
             return shell_view(request)
@@ -854,6 +855,7 @@ class ReportManager(GridReport):
 
         else:
             return HttpResponseNotAllowed("Unknown post request")
+
 
 # Native SPA renderer owned by the reportmanager app (the routes are the
 # registry; see freppledb/reportmanager/frontend/src/main.js factory props).

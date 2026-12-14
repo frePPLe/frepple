@@ -92,9 +92,9 @@ class VueSpaShellTest(VueSpaBaseTest):
         self.spa.boot("/")
         messages = self.page.locator("#nav-menu-end .navbar-item").first
         messages.hover()
-        expect(
-            self.page.locator(".tooltip.show .tooltip-inner").first
-        ).to_be_visible(timeout=10000)
+        expect(self.page.locator(".tooltip.show .tooltip-inner").first).to_be_visible(
+            timeout=10000
+        )
 
     def test_bootstrap_contract(self):
         resp = self.page.request.get(f"{self.live_server_url}/spa/api/bootstrap/")
@@ -165,15 +165,13 @@ class VueSpaShellTest(VueSpaBaseTest):
         from freppledb.execute.models import Task
 
         self.spa.boot("/")
-        before = self.page.evaluate(
-            """() => {
+        before = self.page.evaluate("""() => {
                 const el = document.getElementById('spa-app');
                 const pinia = el && el.__vue_app__
                     && el.__vue_app__.config.globalProperties.$pinia;
                 const spa = pinia && pinia.state.value.spa;
                 return (spa && spa.menuVersion) || 0;
-            }"""
-        )
+            }""")
         # A finished runplan is exactly what the engine leaves behind; it is
         # committed to the shared test database, so the live server sees it
         # through the version endpoint with no stubbing involved.
@@ -375,9 +373,7 @@ class VueSpaInboxTest(VueSpaBaseTest):
         self.page.locator("#content-main").wait_for(state="attached", timeout=20000)
         self.assertIn("/inbox/", self.page.url)
         # The All/Unread filter is always shown.
-        self.assertEqual(
-            self.page.locator("button:has-text('Unread')").count(), 1
-        )
+        self.assertEqual(self.page.locator("button:has-text('Unread')").count(), 1)
 
 
 class VueSpaReportManagerTest(VueSpaBaseTest):
@@ -819,16 +815,12 @@ class VueSpaGridTest(VueSpaBaseTest):
         self.spa.wait_for_grid()
         self.page.locator("#toolicons #customize").hover()
         expect(
-            self.page.locator(
-                ".tooltip.show .tooltip-inner", has_text="Customize"
-            )
+            self.page.locator(".tooltip.show .tooltip-inner", has_text="Customize")
         ).to_be_visible(timeout=10000)
         # Save starts disabled, so its tooltip lives on the wrapper span.
         self.page.locator("#save_undo span.d-inline-block").first.hover()
         expect(
-            self.page.locator(
-                ".tooltip.show .tooltip-inner", has_text="Save changes"
-            )
+            self.page.locator(".tooltip.show .tooltip-inner", has_text="Save changes")
         ).to_be_visible(timeout=10000)
 
     def test_custom_template_report_renders_natively(self):
@@ -952,9 +944,7 @@ class VueSpaForecastEditorTest(VueSpaBaseTest):
         # leaked a helper named "d3") to the forecast editor.
         self.spa.boot("/data/input/manufacturingorder/")
         self.spa.wait_for_grid_init()
-        self.assertEqual(
-            self.page.evaluate("() => typeof window.d3"), "undefined"
-        )
+        self.assertEqual(self.page.evaluate("() => typeof window.d3"), "undefined")
         # Navigate in the shell (no page reload) to the forecast editor.
         group = self.spa.menu_groups.first
         group.locator("a.nav-link").click()
@@ -964,9 +954,7 @@ class VueSpaForecastEditorTest(VueSpaBaseTest):
         item.click()
         expect(self.page.locator("#forecasttable")).to_be_visible(timeout=30000)
         self.assertIn("/forecast/editor/", self.page.url)
-        self.assertEqual(
-            self.page.evaluate("() => typeof window.d3"), "undefined"
-        )
+        self.assertEqual(self.page.evaluate("() => typeof window.d3"), "undefined")
 
 
 class VueSpaPivotTest(VueSpaBaseTest):
@@ -1051,15 +1039,15 @@ class VueSpaPathTest(VueSpaBaseTest):
         self.assertIn("/supplypath/item/", self.page.url)
         # When the item has a supply path, the force graph must be drawn.
         if self.page.locator("#grid tr.jqgrow").count() > 0:
-            self.page.locator("#svggraph svg").first.wait_for(state="attached", timeout=20000)
+            self.page.locator("#svggraph svg").first.wait_for(
+                state="attached", timeout=20000
+            )
 
     def test_supplypath_level_collapse_controls(self):
         from urllib.parse import quote
         from freppledb.input.models import Item
 
-        names = list(
-            Item.objects.using("default").values_list("name", flat=True)[:40]
-        )
+        names = list(Item.objects.using("default").values_list("name", flat=True)[:40])
         if not names:
             self.skipTest("no item in the fixture")
 
@@ -1098,7 +1086,6 @@ class VueSpaPathTest(VueSpaBaseTest):
 
         if not exercised:
             self.skipTest("no item with a multi-level supply path in the fixture")
-
 
     def _boot_first_path_with_graph(
         self, require_controls=False, require_operation=False
@@ -1142,12 +1129,8 @@ class VueSpaPathTest(VueSpaBaseTest):
         self.assertTrue(view_box, "the supply path graph needs a viewBox")
         self.assertEqual(len(view_box.split()), 4)
         # The +/- strokes of the collapse buttons are drawn.
-        self.assertGreater(
-            self.page.locator(".level-upstream-horizontal").count(), 0
-        )
-        self.assertGreater(
-            self.page.locator(".level-downstream-horizontal").count(), 0
-        )
+        self.assertGreater(self.page.locator(".level-upstream-horizontal").count(), 0)
+        self.assertGreater(self.page.locator(".level-downstream-horizontal").count(), 0)
         # All visible collapse controls fit inside the graph host.
         host = self.page.locator("#svggraph").bounding_box()
         controls = self.page.locator(".level-upstream, .level-downstream")
@@ -1161,9 +1144,7 @@ class VueSpaPathTest(VueSpaBaseTest):
                 continue
             visible += 1
             self.assertGreaterEqual(box["x"], host["x"] - 1)
-            self.assertLessEqual(
-                box["x"] + box["width"], host["x"] + host["width"] + 1
-            )
+            self.assertLessEqual(box["x"] + box["width"], host["x"] + host["width"] + 1)
             self.assertGreaterEqual(box["y"], host["y"] - 1)
             self.assertLessEqual(
                 box["y"] + box["height"], host["y"] + host["height"] + 1
@@ -1217,8 +1198,7 @@ class VueSpaPathTest(VueSpaBaseTest):
 
     def test_supplypath_row_hover_highlights_node(self):
         self._boot_first_path_with_graph()
-        indexes = self.page.evaluate(
-            """() => {
+        indexes = self.page.evaluate("""() => {
                 const jq = window.jQuery;
                 const grid = jq ? jq('#grid') : null;
                 if (!grid || !grid.length) return [];
@@ -1235,8 +1215,7 @@ class VueSpaPathTest(VueSpaBaseTest):
                         result.push(i);
                 }
                 return result.slice(0, 12);
-            }"""
-        )
+            }""")
         if not indexes:
             self.skipTest("no operation row in the supply path grid")
         rows = self.page.locator("#grid tr.jqgrow")
@@ -1278,8 +1257,12 @@ class VueSpaCalendarDetailTest(VueSpaBaseTest):
 
         self.spa.boot(f"/data/input/calendardetail/{name}/")
         # The D3 context and focus charts must render.
-        self.page.locator("#contextgraph svg").first.wait_for(state="attached", timeout=20000)
-        self.page.locator("#focusgraph svg").first.wait_for(state="attached", timeout=20000)
+        self.page.locator("#contextgraph svg").first.wait_for(
+            state="attached", timeout=20000
+        )
+        self.page.locator("#focusgraph svg").first.wait_for(
+            state="attached", timeout=20000
+        )
         self.assertIn("/data/input/calendardetail/", self.page.url)
 
     def test_calendardetail_add_refreshes_without_reload(self):
@@ -1291,7 +1274,9 @@ class VueSpaCalendarDetailTest(VueSpaBaseTest):
             self.skipTest("no calendar in the fixture")
         name = quote(raw)
         self.spa.boot(f"/data/input/calendardetail/{name}/")
-        self.page.locator("#contextgraph svg").first.wait_for(state="attached", timeout=20000)
+        self.page.locator("#contextgraph svg").first.wait_for(
+            state="attached", timeout=20000
+        )
         url_before = self.page.url
         self.page.fill("#add_value", "1")
         self.page.click("#add_button")

@@ -146,7 +146,7 @@ def createSolvers(loglevel=2, database=DEFAULT_DB_ALIAS):
             == "true"
         ),
         iterationmax=int(Parameter.getValue("plan.iterationmax", database, "0")),
-        commands = frepple.settings.commands
+        commands=frepple.settings.commands,
     )
     supplyplanningtask = PlanTaskRegistry.getTask(sequence=200)
     if supplyplanningtask:

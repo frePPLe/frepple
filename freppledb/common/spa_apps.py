@@ -33,9 +33,7 @@ def _entry_exists(label):
             from pathlib import Path
 
             for base in Path(__file__).resolve().parents[2:3]:
-                candidate = (
-                    base / ("freppledb/%s/frontend/src/main.js" % label)
-                )
+                candidate = base / ("freppledb/%s/frontend/src/main.js" % label)
                 if candidate.exists():
                     return True
         except Exception:

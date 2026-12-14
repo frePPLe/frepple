@@ -354,8 +354,7 @@ print("\nDeleting a calendar")
 frepple.calendar(name="Cal3", action="R")
 
 # Load some XML data
-frepple.readXMLdata(
-    """<?xml version="1.0" encoding="UTF-8" ?>
+frepple.readXMLdata("""<?xml version="1.0" encoding="UTF-8" ?>
 <plan xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <resources>
     <resource name="Resource">
@@ -394,8 +393,7 @@ frepple.readXMLdata(
     </flow>
   </flows>
 </plan>
-"""
-)
+""")
 
 ###
 print("\nCreating operationplans")

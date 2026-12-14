@@ -1582,7 +1582,9 @@ def _wizard_load_payload(request, mode=None):
         "with_inventory_module": with_ip_module,
         "currentstep": int(request.GET.get("currentstep", 0)),
         "title": str(title),
-        "bucketnames": list(Bucket.objects.order_by("-level").values_list("name", flat=True)),
+        "bucketnames": list(
+            Bucket.objects.order_by("-level").values_list("name", flat=True)
+        ),
         "currency": settings.CURRENCY,
     }
     if steps:
@@ -1609,7 +1611,9 @@ def _wizard_load_payload(request, mode=None):
             }
         )
         if with_fcst_module:
-            payload.update({"noForecastPlan": not ForecastPlan.objects.using(db).exists()})
+            payload.update(
+                {"noForecastPlan": not ForecastPlan.objects.using(db).exists()}
+            )
     return payload, None
 
 

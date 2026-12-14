@@ -59,7 +59,6 @@ import glob
 import shutil
 from subprocess import Popen, STDOUT, PIPE
 
-
 debug = False
 fix = False
 
@@ -70,8 +69,7 @@ testdir = os.path.abspath(os.path.dirname(sys.argv[0]))
 
 def usage():
     # Print help information and exit
-    print(
-        """
+    print("""
         Usage to run all tests:
           ./runtest.py [options]
 
@@ -87,8 +85,7 @@ def usage():
           -f  --fix:'
              Copy output back to the expect files.
              Handy for a bulk acceptance of massive test result changes.
-        """
-    )
+        """)
 
 
 def runTestSuite():

@@ -147,8 +147,7 @@ def _populated_tables(request):
         return cached
 
     with connections[db].cursor() as cursor:
-        cursor.execute(
-            """
+        cursor.execute("""
             select tablename from (
               select c.relname as tablename,
                 query_to_xml(
@@ -162,8 +161,7 @@ def _populated_tables(request):
                 and pg_get_userbyid(c.relowner) = current_user
               ) s
             where xml_count is document;
-            """
-        )
+            """)
         present = set(i[0] for i in cursor)
     cache.set(cache_key, present, 300)
     return present

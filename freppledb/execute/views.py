@@ -1091,7 +1091,11 @@ class FileManager:
             )
 
         # Optionally generate export files before downloading from the export folder.
-        if "generate" in request.GET and foldercode == "1" and request.user.is_superuser:
+        if (
+            "generate" in request.GET
+            and foldercode == "1"
+            and request.user.is_superuser
+        ):
             try:
                 kwargs = {
                     "database": request.database,
@@ -1814,6 +1818,7 @@ def exports(request):
     except Exception as e:
         logger.error("Error updating export: %s" % e)
         return HttpResponseServerError("Error updating export")
+
 
 # Native SPA renderer owned by the execute app (the routes are the registry;
 # the execute screen passes its formatter factory directly).

@@ -77,9 +77,7 @@ class BasePage:
         # reload, and populates the menu from the bootstrap API. Wait for at
         # least one menu group to be rendered before returning.
         self.wait(60).until(
-            EC.presence_of_element_located(
-                (By.CSS_SELECTOR, "#nav-menu li.nav-item")
-            )
+            EC.presence_of_element_located((By.CSS_SELECTOR, "#nav-menu li.nav-item"))
         )
 
     def wait(self, timing):

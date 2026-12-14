@@ -573,7 +573,7 @@ class OperationPlanResource(AuditModel, OperationPlanRelatedMixin):
         return "%s %s %s" % (
             self.resource,
             self.operationplan.startdate,
-            self.operationplan.enddate
+            self.operationplan.enddate,
         )
 
     class Meta:

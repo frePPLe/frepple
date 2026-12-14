@@ -902,9 +902,7 @@ class GridReport(View):
                     "history": 1 if b.get("history") else 0,
                     "header": "%s - %s"
                     % (
-                        dj_date_format(
-                            b["startdate"], "DATE_FORMAT", use_l10n=False
-                        ),
+                        dj_date_format(b["startdate"], "DATE_FORMAT", use_l10n=False),
                         dj_date_format(b["enddate"], "DATE_FORMAT", use_l10n=False),
                     ),
                 }
@@ -951,9 +949,7 @@ class GridReport(View):
                         parts = str(model).split(".")
                     if len(parts) != 2:
                         return []
-                    ct = ContentType.objects.get(
-                        app_label=parts[0], model=parts[1]
-                    )
+                    ct = ContentType.objects.get(app_label=parts[0], model=parts[1])
             admn = data_site._registry.get(ct.model_class())
             if admn is None:
                 return []
@@ -1036,9 +1032,7 @@ class GridReport(View):
                         parts = str(model).split(".")
                     if len(parts) != 2:
                         return None
-                    ct = ContentType.objects.get(
-                        app_label=parts[0], model=parts[1]
-                    )
+                    ct = ContentType.objects.get(app_label=parts[0], model=parts[1])
             follower = NotificationFactory.getFollower(
                 object_pk=pk,
                 content_type=ct,
@@ -1085,9 +1079,7 @@ class GridReport(View):
             "mode",
             "actions",
         }
-        extra = {
-            k: cls._json_safe(v) for k, v in context.items() if k not in known
-        }
+        extra = {k: cls._json_safe(v) for k, v in context.items() if k not in known}
 
         message_html = None
         if cls.message_when_empty:
@@ -1356,7 +1348,10 @@ class GridReport(View):
                 and (
                     request.user.has_perm(
                         "%s.%s"
-                        % (cls.model._meta.app_label, get_permission_codename("add", cls.model._meta))
+                        % (
+                            cls.model._meta.app_label,
+                            get_permission_codename("add", cls.model._meta),
+                        )
                     )
                     or "add" not in cls.model._meta.default_permissions
                 )
@@ -1367,7 +1362,10 @@ class GridReport(View):
                 and (
                     request.user.has_perm(
                         "%s.%s"
-                        % (cls.model._meta.app_label, get_permission_codename("change", cls.model._meta))
+                        % (
+                            cls.model._meta.app_label,
+                            get_permission_codename("change", cls.model._meta),
+                        )
                     )
                     or "change" not in cls.model._meta.default_permissions
                 )
@@ -1378,7 +1376,10 @@ class GridReport(View):
                 and (
                     request.user.has_perm(
                         "%s.%s"
-                        % (cls.model._meta.app_label, get_permission_codename("delete", cls.model._meta))
+                        % (
+                            cls.model._meta.app_label,
+                            get_permission_codename("delete", cls.model._meta),
+                        )
                     )
                     or "delete" not in cls.model._meta.default_permissions
                 )
@@ -2501,7 +2502,9 @@ class GridReport(View):
                 context[k] = v
             if fmt == "meta":
                 # JSON metadata consumed by the SPA <FreppleGrid> wrapper.
-                response = JsonResponse(cls._meta_payload(request, context, args, kwargs))
+                response = JsonResponse(
+                    cls._meta_payload(request, context, args, kwargs)
+                )
                 response["Cache-Control"] = "no-cache, no-store"
                 return response
             if fmt != "json":
@@ -2509,11 +2512,7 @@ class GridReport(View):
                 # (HTML) navigation serves the SPA shell at the same URL. The
                 # predicate mirrors the SPA dispatch. Non-native screens and
                 # popups keep the server-rendered page.
-                if (
-                    request.method == "GET"
-                    and not is_popup
-                    and cls.is_spa_native(mode)
-                ):
+                if request.method == "GET" and not is_popup and cls.is_spa_native(mode):
                     from freppledb.common.spamenus import get_menu_version
 
                     db = getattr(request, "database", DEFAULT_DB_ALIAS)
@@ -2524,7 +2523,9 @@ class GridReport(View):
                             prefs = context.get("preferences")
                         if prefs is None:
                             reportkey_cur = context.get("reportkey") or reportkey
-                            prefs = request.user.getPreference(reportkey_cur, database=request.database)
+                            prefs = request.user.getPreference(
+                                reportkey_cur, database=request.database
+                            )
                         bootstrap = {
                             "meta": cls._meta_payload(request, context, args, kwargs),
                             "preferences": prefs or {},

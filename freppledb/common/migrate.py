@@ -71,9 +71,7 @@ class AttributeMigration(migrations.Migration):
 
 
 class AttributeAddField(migrations.AddField):
-    def __init__(
-        self, app_name, model_name, name, field, preserve_default=True
-    ):
+    def __init__(self, app_name, model_name, name, field, preserve_default=True):
         self.app_name = app_name
         super().__init__(model_name, name, field, preserve_default)
 
@@ -100,15 +98,17 @@ class AttributeAddField(migrations.AddField):
         reduced = super().reduce(operation, self.app_name)
         if isinstance(reduced, list):
             return [
-                AttributeAddField(
-                    app_name=self.app_name,
-                    model_name=op.model_name,
-                    name=op.name,
-                    field=op.field,
-                    preserve_default=op.preserve_default,
+                (
+                    AttributeAddField(
+                        app_name=self.app_name,
+                        model_name=op.model_name,
+                        name=op.name,
+                        field=op.field,
+                        preserve_default=op.preserve_default,
+                    )
+                    if isinstance(op, migrations.AddField)
+                    else op
                 )
-                if isinstance(op, migrations.AddField)
-                else op
                 for op in reduced
             ]
         return reduced

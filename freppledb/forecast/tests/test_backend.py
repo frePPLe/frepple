@@ -652,13 +652,18 @@ class HierarchyTest(TransactionTestCase):
         # find the log file
         task = Task.objects.all().order_by("-id")[0]
         logfile = os.path.join(settings.FREPPLE_LOGDIR, task.logfile)
+        for i in Task.objects.all():
+            print("found", i.logfile, i.id)
+        print("------", task.id, task.logfile)
 
         # And make sure no correction is made to the hierarchy
         with open(logfile, "r") as f:
             content = f.read()
+            print("---", content)
             self.assertTrue(
                 "Corrected 0 parent forecast buckets" in content
-                and "reads and 0 writes" in content
+                and "reads and 0 writes" in content,
+                "Still made corrections to the aggregated forecasts",
             )
 
 

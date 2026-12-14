@@ -464,7 +464,10 @@ class PreferencesForm(forms.Form):
 @login_required
 @csrf_protect
 def preferences(request):
-    if request.method == "GET" and request.headers.get("X-Requested-With") != "XMLHttpRequest":
+    if (
+        request.method == "GET"
+        and request.headers.get("X-Requested-With") != "XMLHttpRequest"
+    ):
         # The SPA renders this screen natively at the same URL.
         return shell_view(request)
     if request.method == "POST":
@@ -720,12 +723,16 @@ def login(request, extra_context=None):
             )
         if sc:
             # Automatically switch to a non-default scenario
-            response = HttpResponseRedirect(f"/{sc}/" if sc != DEFAULT_DB_ALIAS else "/")
+            response = HttpResponseRedirect(
+                f"/{sc}/" if sc != DEFAULT_DB_ALIAS else "/"
+            )
     if is_xhr:
         if isinstance(response, HttpResponseRedirect):
             return JsonResponse({"ok": True, "redirect": response.url})
         # Try to extract form errors from rendered login page? Best-effort.
-        return JsonResponse({"ok": False, "errors": ["Invalid username or password"]}, status=400)
+        return JsonResponse(
+            {"ok": False, "errors": ["Invalid username or password"]}, status=400
+        )
     return response
 
 
@@ -787,7 +794,6 @@ class UserList(GridReport):
         GridFieldDateTime("date_joined", title=_("date joined"), editable=False),
         GridFieldDateTime("last_login", title=_("last login"), editable=False),
     )
-
 
 
 class GroupList(GridReport):
@@ -1409,9 +1415,9 @@ class APIKeyList(GridReport):
         ),
     )
 
+
 # SPA views
 from freppledb.common.spa_views import *  # noqa
-
 
 # Native SPA renderers owned by the common app (the routes are the registry;
 # see freppledb/common/frontend/src/apps/common/formatters.js).

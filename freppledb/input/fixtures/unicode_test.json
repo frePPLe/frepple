@@ -1,33 +1,217 @@
 [
-{"pk": "\u2190\u2191\u2192\u2193\u2194\u2195", "model": "input.customer", "fields": {"description": "Arrows"}},
-{"pk": "< > \" ' & ` # = ;", "model": "input.operation", "fields": {"type": "fixed_time", "location": "\u20ac \u00a5 $ \u00a3"}},
-{"pk": "\u20ac \u00a5 $ \u00a3", "model": "input.location", "fields": {"description": "currencies"}},
-{"pk": "\"< / > \"", "model": "input.resource", "fields": {"location": "\u20ac \u00a5 $ \u00a3", "type": "default"}},
-{"pk": 1, "model": "input.operationresource", "fields": {"operation": "< > \" ' & ` # = ;", "quantity": "1", "resource": "\"< / > \""}},
-{"pk": "A\u00c2 a\u00e2 C\u0108 c\u0109 E\u00ca e\u00ea G\u011c g\u011d H\u0124 h\u0125 I\u00ce i\u00ee J\u0134 j\u0135 O\u00d4 o\u00f4 S\u015c s\u015d U\u00db u\u00fb ", "model": "input.item", "fields": {"description": "Letters with circumflex"}},
-{"pk": "A\u00c1 a\u00e1 C\u0106 c\u0107 E\u00c9 e\u00e9 I\u00cd i\u00ed L\u0139 l\u013a N\u0143 n\u0144 O\u00d3 o\u00f3 R\u0154 r\u0155 S\u015a s\u015b U\u00da u\u00fa ", "model": "input.item", "fields": {"description": "Letters with acute "}},
-{"pk": "A\u00c0 a\u00e0 E\u00c8 e\u00e8 I\u00cc i\u00ec O\u00d2 o\u00f2 U\u00d9 u\u00f9 ", "model": "input.item", "fields": {"description": "Letters with grave "}},
-{"pk": "A\u00c4 a\u00e4 E\u00cb e\u00eb I\u00cf i\u00ef O\u00d6 o\u00f6 U\u00dc u\u00fc Y\u0178 y\u00ff ", "model": "input.item", "fields": {"description": "Letters with diaeresis (umlaut)"}},
-{"pk": "A\u0104 a\u0105 E\u0118 e\u0119 I\u012e i\u012f U\u0172 u\u0173  ", "model": "input.item", "fields": {"description": "Letters with ogonek "}},
-{"pk": "A\u0102 a\u0103 G\u011e g\u011f U\u016c u\u016d ", "model": "input.item", "fields": {"description": "Letters with breve "}},
-{"pk": "A\u00c3 a\u00e3 N\u00d1 n\u00f1 O\u00d5 o\u00f5 ", "model": "input.item", "fields": {"description": "Letters with tilde "}},
-{"pk": "A\u00c5 a\u00e5 U\u016e u\u016f ", "model": "input.item", "fields": {"description": "Letters with ring above  "}},
-{"pk": "AE\u00c6 ae\u00e6 OE\u0152 oe\u0153 ", "model": "input.item", "fields": {"description": "Ligatures"}},
-{"pk": "C\u010c c\u010d D\u010e E\u011a e\u011b N\u0147 n\u0148 R\u0158 r\u0159 S\u0160 s\u0161 T\u0164 Z\u017d z\u017e ", "model": "input.item", "fields": {"description": "Letters with caron (hacek) "}},
-{"pk": "C\u010a c\u010b E\u0116 e\u0117 G\u0120 g\u0121 I\u0130 i\u0131 Z\u017b z\u017c ", "model": "input.item", "fields": {"description": "Letters with\/without dot above"}},
-{"pk": "C\u00c7 c\u00e7 G\u0122 g\u0123 K\u0136 k\u0137 L\u013b l\u013c N\u0145 n\u0146 R\u0156 r\u0157 S\u015e s\u015f T\u0162 t\u0163 ", "model": "input.item", "fields": {"description": "Letters with cedilla (comma) "}},
-{"pk": "d\u010f L\u013d l\u013e t\u0165 ", "model": "input.item", "fields": {"description": "Letters with apostrophe (hacek)"}},
-{"pk": "D\u00d0 d\u00f0 TH\u00de th\u00fe", "model": "input.item", "fields": {"description": "Eth & Thorn "}},
-{"pk": "D\u0110 d\u0111 H\u0126 h\u0127 L\u0141 l\u0142 O\u00d8 o\u00f8 ", "model": "input.item", "fields": {"description": "Letters with stroke "}},
-{"pk": "O\u0150 o\u0151 U\u0170 u\u0171 ", "model": "input.item", "fields": {"description": "Letters with double acute "}},
-{"pk": "\u00df \u017f", "model": "input.item", "fields": {"description": "German sharp s & long s"}},
-{"pk": "\u00ac\u00af\u00b0\u00b1\u00b5\u00b7\u00f7\u2030\u2126\u00d7\u0192\u2020\u2021\u2026\u220f\u2211\u221a\u221e\u2229\u222b\u2264", "model": "input.demand", "fields": {"customer": "\u2190\u2191\u2192\u2193\u2194\u2195", "description": "Mathematical symbols", "due": "2014-07-01 00:00:00", "priority": 2, "location": "\u20ac \u00a5 $ \u00a3", "item": "\u00df \u017f", "quantity": "1", "operation": "< > \" ' & ` # = ;"}},
-{"pk": 1, "model": "input.buffer", "fields": {"description": "Greek", "item": "\u00df \u017f", "location": "\u20ac \u00a5 $ \u00a3", "onhand": "0", "type": ""}},
-{"pk": 2, "model": "input.buffer", "fields": {"description": "Russian", "item": "A\u00c0 a\u00e0 E\u00c8 e\u00e8 I\u00cc i\u00ec O\u00d2 o\u00f2 U\u00d9 u\u00f9 ", "location": "\u20ac \u00a5 $ \u00a3", "onhand": "0", "type": ""}},
-{"pk": 3, "model": "input.buffer", "fields": {"description": "Hebrew", "item": "A\u0102 a\u0103 G\u011e g\u011f U\u016c u\u016d ", "location": "\u20ac \u00a5 $ \u00a3", "onhand": "0", "type": ""}},
-{"pk": 4, "model": "input.buffer", "fields": {"description": "Arabic", "item": "C\u010c c\u010d D\u010e E\u011a e\u011b N\u0147 n\u0148 R\u0158 r\u0159 S\u0160 s\u0161 T\u0164 Z\u017d z\u017e ", "location": "\u20ac \u00a5 $ \u00a3", "onhand": "0", "type": ""}},
-{"pk": 5, "model": "input.buffer", "fields": {"description": "Gujarati", "item": "C\u00c7 c\u00e7 G\u0122 g\u0123 K\u0136 k\u0137 L\u013b l\u013c N\u0145 n\u0146 R\u0156 r\u0157 S\u015e s\u015f T\u0162 t\u0163 ", "location": "\u20ac \u00a5 $ \u00a3", "onhand": "0", "type": ""}},
-{"pk": 6, "model": "input.buffer", "fields": {"description": "Thai", "item": "AE\u00c6 ae\u00e6 OE\u0152 oe\u0153 ", "location": "\u20ac \u00a5 $ \u00a3", "onhand": "0", "type": ""}},
-{"pk": 7, "model": "input.buffer", "fields": {"description": "Simplified chinese", "item": "O\u0150 o\u0151 U\u0170 u\u0171 ", "location": "\u20ac \u00a5 $ \u00a3", "onhand": "0", "type": "infinite"}},
-{"pk": 1, "model": "input.operationmaterial", "fields": {"operation": "< > \" ' & ` # = ;", "type": "", "item": "AE\u00c6 ae\u00e6 OE\u0152 oe\u0153 ", "quantity": "-1"}}
+  {
+    "pk": "\u2190\u2191\u2192\u2193\u2194\u2195",
+    "model": "input.customer",
+    "fields": { "description": "Arrows" }
+  },
+  {
+    "pk": "< > \" ' & ` # = ;",
+    "model": "input.operation",
+    "fields": { "type": "fixed_time", "location": "\u20ac \u00a5 $ \u00a3" }
+  },
+  {
+    "pk": "\u20ac \u00a5 $ \u00a3",
+    "model": "input.location",
+    "fields": { "description": "currencies" }
+  },
+  {
+    "pk": "\"< / > \"",
+    "model": "input.resource",
+    "fields": { "location": "\u20ac \u00a5 $ \u00a3", "type": "default" }
+  },
+  {
+    "pk": 1,
+    "model": "input.operationresource",
+    "fields": {
+      "operation": "< > \" ' & ` # = ;",
+      "quantity": "1",
+      "resource": "\"< / > \""
+    }
+  },
+  {
+    "pk": "A\u00c2 a\u00e2 C\u0108 c\u0109 E\u00ca e\u00ea G\u011c g\u011d H\u0124 h\u0125 I\u00ce i\u00ee J\u0134 j\u0135 O\u00d4 o\u00f4 S\u015c s\u015d U\u00db u\u00fb ",
+    "model": "input.item",
+    "fields": { "description": "Letters with circumflex" }
+  },
+  {
+    "pk": "A\u00c1 a\u00e1 C\u0106 c\u0107 E\u00c9 e\u00e9 I\u00cd i\u00ed L\u0139 l\u013a N\u0143 n\u0144 O\u00d3 o\u00f3 R\u0154 r\u0155 S\u015a s\u015b U\u00da u\u00fa ",
+    "model": "input.item",
+    "fields": { "description": "Letters with acute " }
+  },
+  {
+    "pk": "A\u00c0 a\u00e0 E\u00c8 e\u00e8 I\u00cc i\u00ec O\u00d2 o\u00f2 U\u00d9 u\u00f9 ",
+    "model": "input.item",
+    "fields": { "description": "Letters with grave " }
+  },
+  {
+    "pk": "A\u00c4 a\u00e4 E\u00cb e\u00eb I\u00cf i\u00ef O\u00d6 o\u00f6 U\u00dc u\u00fc Y\u0178 y\u00ff ",
+    "model": "input.item",
+    "fields": { "description": "Letters with diaeresis (umlaut)" }
+  },
+  {
+    "pk": "A\u0104 a\u0105 E\u0118 e\u0119 I\u012e i\u012f U\u0172 u\u0173  ",
+    "model": "input.item",
+    "fields": { "description": "Letters with ogonek " }
+  },
+  {
+    "pk": "A\u0102 a\u0103 G\u011e g\u011f U\u016c u\u016d ",
+    "model": "input.item",
+    "fields": { "description": "Letters with breve " }
+  },
+  {
+    "pk": "A\u00c3 a\u00e3 N\u00d1 n\u00f1 O\u00d5 o\u00f5 ",
+    "model": "input.item",
+    "fields": { "description": "Letters with tilde " }
+  },
+  {
+    "pk": "A\u00c5 a\u00e5 U\u016e u\u016f ",
+    "model": "input.item",
+    "fields": { "description": "Letters with ring above  " }
+  },
+  {
+    "pk": "AE\u00c6 ae\u00e6 OE\u0152 oe\u0153 ",
+    "model": "input.item",
+    "fields": { "description": "Ligatures" }
+  },
+  {
+    "pk": "C\u010c c\u010d D\u010e E\u011a e\u011b N\u0147 n\u0148 R\u0158 r\u0159 S\u0160 s\u0161 T\u0164 Z\u017d z\u017e ",
+    "model": "input.item",
+    "fields": { "description": "Letters with caron (hacek) " }
+  },
+  {
+    "pk": "C\u010a c\u010b E\u0116 e\u0117 G\u0120 g\u0121 I\u0130 i\u0131 Z\u017b z\u017c ",
+    "model": "input.item",
+    "fields": { "description": "Letters with\/without dot above" }
+  },
+  {
+    "pk": "C\u00c7 c\u00e7 G\u0122 g\u0123 K\u0136 k\u0137 L\u013b l\u013c N\u0145 n\u0146 R\u0156 r\u0157 S\u015e s\u015f T\u0162 t\u0163 ",
+    "model": "input.item",
+    "fields": { "description": "Letters with cedilla (comma) " }
+  },
+  {
+    "pk": "d\u010f L\u013d l\u013e t\u0165 ",
+    "model": "input.item",
+    "fields": { "description": "Letters with apostrophe (hacek)" }
+  },
+  {
+    "pk": "D\u00d0 d\u00f0 TH\u00de th\u00fe",
+    "model": "input.item",
+    "fields": { "description": "Eth & Thorn " }
+  },
+  {
+    "pk": "D\u0110 d\u0111 H\u0126 h\u0127 L\u0141 l\u0142 O\u00d8 o\u00f8 ",
+    "model": "input.item",
+    "fields": { "description": "Letters with stroke " }
+  },
+  {
+    "pk": "O\u0150 o\u0151 U\u0170 u\u0171 ",
+    "model": "input.item",
+    "fields": { "description": "Letters with double acute " }
+  },
+  {
+    "pk": "\u00df \u017f",
+    "model": "input.item",
+    "fields": { "description": "German sharp s & long s" }
+  },
+  {
+    "pk": "\u00ac\u00af\u00b0\u00b1\u00b5\u00b7\u00f7\u2030\u2126\u00d7\u0192\u2020\u2021\u2026\u220f\u2211\u221a\u221e\u2229\u222b\u2264",
+    "model": "input.demand",
+    "fields": {
+      "customer": "\u2190\u2191\u2192\u2193\u2194\u2195",
+      "description": "Mathematical symbols",
+      "due": "2014-07-01 00:00:00",
+      "priority": 2,
+      "location": "\u20ac \u00a5 $ \u00a3",
+      "item": "\u00df \u017f",
+      "quantity": "1",
+      "operation": "< > \" ' & ` # = ;"
+    }
+  },
+  {
+    "pk": 1,
+    "model": "input.buffer",
+    "fields": {
+      "description": "Greek",
+      "item": "\u00df \u017f",
+      "location": "\u20ac \u00a5 $ \u00a3",
+      "onhand": "0",
+      "type": ""
+    }
+  },
+  {
+    "pk": 2,
+    "model": "input.buffer",
+    "fields": {
+      "description": "Russian",
+      "item": "A\u00c0 a\u00e0 E\u00c8 e\u00e8 I\u00cc i\u00ec O\u00d2 o\u00f2 U\u00d9 u\u00f9 ",
+      "location": "\u20ac \u00a5 $ \u00a3",
+      "onhand": "0",
+      "type": ""
+    }
+  },
+  {
+    "pk": 3,
+    "model": "input.buffer",
+    "fields": {
+      "description": "Hebrew",
+      "item": "A\u0102 a\u0103 G\u011e g\u011f U\u016c u\u016d ",
+      "location": "\u20ac \u00a5 $ \u00a3",
+      "onhand": "0",
+      "type": ""
+    }
+  },
+  {
+    "pk": 4,
+    "model": "input.buffer",
+    "fields": {
+      "description": "Arabic",
+      "item": "C\u010c c\u010d D\u010e E\u011a e\u011b N\u0147 n\u0148 R\u0158 r\u0159 S\u0160 s\u0161 T\u0164 Z\u017d z\u017e ",
+      "location": "\u20ac \u00a5 $ \u00a3",
+      "onhand": "0",
+      "type": ""
+    }
+  },
+  {
+    "pk": 5,
+    "model": "input.buffer",
+    "fields": {
+      "description": "Gujarati",
+      "item": "C\u00c7 c\u00e7 G\u0122 g\u0123 K\u0136 k\u0137 L\u013b l\u013c N\u0145 n\u0146 R\u0156 r\u0157 S\u015e s\u015f T\u0162 t\u0163 ",
+      "location": "\u20ac \u00a5 $ \u00a3",
+      "onhand": "0",
+      "type": ""
+    }
+  },
+  {
+    "pk": 6,
+    "model": "input.buffer",
+    "fields": {
+      "description": "Thai",
+      "item": "AE\u00c6 ae\u00e6 OE\u0152 oe\u0153 ",
+      "location": "\u20ac \u00a5 $ \u00a3",
+      "onhand": "0",
+      "type": ""
+    }
+  },
+  {
+    "pk": 7,
+    "model": "input.buffer",
+    "fields": {
+      "description": "Simplified chinese",
+      "item": "O\u0150 o\u0151 U\u0170 u\u0171 ",
+      "location": "\u20ac \u00a5 $ \u00a3",
+      "onhand": "0",
+      "type": "infinite"
+    }
+  },
+  {
+    "pk": 1,
+    "model": "input.operationmaterial",
+    "fields": {
+      "operation": "< > \" ' & ` # = ;",
+      "type": "",
+      "item": "AE\u00c6 ae\u00e6 OE\u0152 oe\u0153 ",
+      "quantity": "-1"
+    }
+  }
 ]

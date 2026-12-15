@@ -25,18 +25,7 @@
   <div>
     <div class="row mt-3">
       <div class="col">
-        <h1>
-          {{ capfirst(t('My preferences')) }}
-          <span v-if="saving" class="badge bg-primary ms-2">{{
-            t('Saving…')
-          }}</span>
-          <span v-if="saveError" class="badge bg-danger ms-2">{{
-            t('Save failed')
-          }}</span>
-          <span v-else-if="savedTick > 0" class="badge bg-success ms-2">{{
-            t('Saved')
-          }}</span>
-        </h1>
+        <h1>{{ capfirst(t('My preferences')) }}</h1>
       </div>
       <div class="col-auto">
         <h1>

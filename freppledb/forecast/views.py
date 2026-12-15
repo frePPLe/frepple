@@ -1542,8 +1542,6 @@ class PeggingReport(pegging.ReportByDemand):
 
 
 class ForecastEditor:
-    help_url = "user-interface/plan-analysis/forecast-editor.html"
-
     @staticmethod
     def getMeasure(request):
         measurename = request.GET.get("measure", None)

@@ -22,6 +22,11 @@
 -->
 
 <template>
+  <!-- Title needs to include the item name => move to the router -->
+  <TitleRow
+    :title="t('Forecast editor')"
+    help-url="user-interface/plan-analysis/forecast-editor.html"
+  />
   <div>
     <div v-if="loading" class="text-center mt-5">
       <div class="spinner-border" role="status" aria-hidden="true"></div>
@@ -45,6 +50,7 @@ import {
   publishPreferences,
   callWidget,
   t,
+  TitleRow,
   useSpaStore,
 } from '@spa';
 

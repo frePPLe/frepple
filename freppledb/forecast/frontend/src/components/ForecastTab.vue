@@ -33,10 +33,10 @@ import ForecastTable from '@/components/ForecastTable.vue';
     <ForecastGraph />
     <ForecastTable />
     <div class="row mb-3" data-ng-show="showtab=='forecast'">
-      <div class="col-lg-8 col-md-12 mb-3" style="max-width: 900px">
+      <div class="col-12 col-lg-auto mb-3">
         <ForecastEditFormCard />
       </div>
-      <div class="col-md-4 col-md-12 mb-3" style="max-width: 540px">
+      <div class="col-12 col-lg-auto mb-3">
         <ForecastParametersCard />
       </div>
     </div>

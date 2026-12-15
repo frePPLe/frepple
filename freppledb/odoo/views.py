@@ -34,7 +34,12 @@ from xml.sax.saxutils import quoteattr
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.db import connections, transaction
-from django.http import HttpResponse, HttpResponseServerError, HttpResponseNotAllowed
+from django.http import (
+    HttpResponse,
+    HttpResponseServerError,
+    HttpResponseNotAllowed,
+    JsonResponse,
+)
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.csrf import csrf_protect, csrf_exempt
 
@@ -53,6 +58,30 @@ from freppledb.execute.management.commands.runworker import launchWorker
 import logging
 
 logger = logging.getLogger(__name__)
+
+
+@login_required
+def Context(request):
+    return JsonResponse(
+        {
+            db: {
+                p.name: p.value
+                for p in (
+                    Parameter.objects.using(db)
+                    .filter(
+                        name__in=[
+                            "odoo.company",
+                            "odoo.db",
+                            "odoo.url",
+                            "odoo.singlecompany",
+                        ]
+                    )
+                    .only("name", "value")
+                )
+            }
+            for db in request.user.databases
+        }
+    )
 
 
 @login_required

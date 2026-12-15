@@ -34,4 +34,5 @@ if mode == "webserver":
     urlpatterns = [
         path("erp/upload/", views.Upload, name="erp_upload"),
         path("odoo/submit/", views.SubmittedFromOdoo, name="odoo_submitted"),
+        path("odoo/context/", views.Context, name="odoo_context"),
     ]

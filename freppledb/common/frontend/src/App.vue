@@ -42,7 +42,17 @@
       ></div>
     </div>
 
-    <nav-bar v-if="!isPublicRoute"></nav-bar>
+    <nav-bar v-if="!isPublicRoute">
+      <template v-if="store.navbarSlots.branding" #branding>
+        <component :is="store.navbarSlots.branding" />
+      </template>
+      <template v-if="store.navbarSlots.extra_user_context" #extra_user_context>
+        <component :is="store.navbarSlots.extra_user_context" />
+      </template>
+      <template v-if="store.navbarSlots.license" #license>
+        <component :is="store.navbarSlots.license" />
+      </template>
+    </nav-bar>
     <breadcrumbs-bar v-if="!isPublicRoute"></breadcrumbs-bar>
 
     <div class="container-fluid" id="workarea">

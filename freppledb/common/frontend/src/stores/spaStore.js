@@ -62,6 +62,11 @@ export const useSpaStore = defineStore('spa', {
     loaded: false,
     loading: false,
     error: null,
+    navbarSlots: {
+      branding: null,
+      extra_user_context: null,
+      license: null
+    },
   }),
 
   getters: {

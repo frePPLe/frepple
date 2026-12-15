@@ -106,7 +106,12 @@ const Ln = df("spa", {
     breadcrumbs: bf(),
     loaded: !1,
     loading: !1,
-    error: null
+    error: null,
+    navbarSlots: {
+      branding: null,
+      extra_user_context: null,
+      license: null
+    }
   }),
   getters: {
     themes: (w) => w.ui.themes || [],

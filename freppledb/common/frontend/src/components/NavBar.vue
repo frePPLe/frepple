@@ -30,23 +30,25 @@
     >
       <div class="container-fluid">
         <!-- Branding -->
-        <a :href="base + '/'" class="navbar-brand">
-          <img
-            class="img-fluid"
-            style="
-              max-height: 3rem;
-              height: auto;
-              width: auto;
-              max-width: 12rem;
-            "
-            :src="
-              theme === 'dark'
-                ? '/static/img/frepple.dark.svg'
-                : '/static/img/frepple.svg'
-            "
-            :alt="'frePPLe ' + version"
-          />
-        </a>
+        <slot name="branding">
+          <a :href="base + '/'" class="navbar-brand">
+            <img
+              class="img-fluid"
+              style="
+                max-height: 3rem;
+                height: auto;
+                width: auto;
+                max-width: 12rem;
+              "
+              :src="
+                theme === 'dark'
+                  ? '/static/img/frepple.dark.svg'
+                  : '/static/img/frepple.svg'
+              "
+              :alt="'frePPLe ' + version"
+            />
+          </a>
+        </slot>
 
         <!-- Mobile toggler -->
         <button
@@ -234,6 +236,7 @@
             class="collapse navbar-collapse"
           >
             <ul class="nav navbar-nav ms-auto">
+              <slot name="extra_user_context"></slot>
               <li
                 class="navbar-item"
                 data-bs-html="true"
@@ -261,6 +264,7 @@
                   &nbsp;&nbsp;
                 </a>
               </li>
+              <slot name="license"></slot>
               <li class="navbar-item dropdown">
                 <a
                   href="#"

@@ -270,10 +270,10 @@ function createDemandRenderer({
                   txt += '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>';
                 txt += '</table>';
               }
-              graph && graph.showTooltip(txt);
+              graph && graph.showTooltip(txt, d3.event);
             })
-            .on('mouseleave', () => graph && graph.hideTooltip())
-            .on('mousemove', () => graph && graph.moveTooltip());
+            .on('mouseleave', () => graph && graph.hideTooltip(d3.event))
+            .on('mousemove', () => graph && graph.moveTooltip(d3.event));
         });
 
       if (2 in fields) {
@@ -600,10 +600,10 @@ function createDemandForecastRenderer({
                   txt += '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>';
                 txt += '</table>';
               }
-              graph && graph.showTooltip(txt);
+              graph && graph.showTooltip(txt, d3.event);
             })
-            .on('mouseleave', () => graph && graph.hideTooltip())
-            .on('mousemove', () => graph && graph.moveTooltip());
+            .on('mouseleave', () => graph && graph.hideTooltip(d3.event))
+            .on('mousemove', () => graph && graph.moveTooltip(d3.event));
         });
 
       if (6 in fields || 4 in fields || 5 in fields) {

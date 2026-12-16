@@ -128,16 +128,16 @@ const formatNumber = (value) => {
   return value?.toLocaleString() || '';
 };
 
-const showTooltip = (content) => {
-  tooltip.showTooltip(content);
+const showTooltip = (content, ev) => {
+  tooltip.showTooltip(content, ev || d3.event);
 };
 
-const hideTooltip = () => {
-  tooltip.hideTooltip();
+const hideTooltip = (ev) => {
+  tooltip.hideTooltip(ev || d3.event);
 };
 
-const moveTooltip = () => {
-  tooltip.moveTooltip();
+const moveTooltip = (ev) => {
+  tooltip.moveTooltip(ev || d3.event);
 };
 
 // Main render function
@@ -280,10 +280,14 @@ const render = () => {
                  <tr><td>${ttt('past forecast')}</td><td style="text-align:right">${formatNumber(d.forecasttotal || 0)}</td></tr>
                </table>`;
 
-          showTooltip(tooltipContent);
+          showTooltip(tooltipContent, d3.event);
         })
-        .on('mouseleave', hideTooltip)
-        .on('mousemove', moveTooltip);
+        .on('mouseleave', function () {
+          hideTooltip(d3.event);
+        })
+        .on('mousemove', function () {
+          moveTooltip(d3.event);
+        });
     });
 
   // Create D3 lines - orders

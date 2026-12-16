@@ -3690,7 +3690,7 @@ var graph = {
     }
   },
 
-  showTooltip: function (txt) {
+  showTooltip: function (txt, ev) {
     // Find or create the tooltip div
     var tt = d3.select("#tooltip");
     if (tt.empty())
@@ -3704,33 +3704,36 @@ var graph = {
     // Update content and display
     tt.html('' + txt)
       .style('display', 'block');
-    graph.moveTooltip();
+    graph.moveTooltip(ev);
   },
 
-  hideTooltip: function () {
+  hideTooltip: function (ev) {
     d3.select("#tooltip").style('display', 'none');
-    d3.event.stopPropagation();
+    var e = ev || d3.event;
+    if (e && e.stopPropagation) e.stopPropagation();
   },
 
-  moveTooltip: function () {
-    var xpos = d3.event.pageX + 5;
-    var ypos = d3.event.pageY - 28;
+  moveTooltip: function (ev) {
+    var e = ev || d3.event || window.event;
+    if (!e) return;
+    var xpos = e.pageX + 5;
+    var ypos = e.pageY - 28;
     var xlimit = $(window).width() - $("#tooltip").width() - 20;
     var ylimit = $(window).height() - $("#tooltip").height() - 20;
     if (xpos > xlimit) {
       // Display tooltip under the mouse
       xpos = xlimit;
-      ypos = d3.event.pageY + 5;
+      ypos = e.pageY + 5;
     }
     if (ypos > ylimit)
       // Display tooltip above the mouse
-      ypos = d3.event.pageY - $("#tooltip").height() - 25;
+      ypos = e.pageY - $("#tooltip").height() - 25;
     d3.select("#tooltip")
       .style({
         'left': xpos + "px",
         'top': ypos + "px"
       });
-    d3.event.stopPropagation();
+    if (e.stopPropagation) e.stopPropagation();
   },
 
   miniAxis: function (s) {

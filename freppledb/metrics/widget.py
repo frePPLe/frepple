@@ -227,12 +227,13 @@ class DeliveryPerformanceWidget(Widget):
                             minimumFractionDigits: 0,
                             maximumFractionDigits: 2  // Round to 2 places if decimals exist
                           })
-                        + currency[1] : "")
+                        + currency[1] : ""),
+                        d3.event
                         );
                     $("#tooltip").css('background-color','black').css('color','white');
                 })
-                .on("mousemove", graph.moveTooltip)
-                .on("mouseout", graph.hideTooltip);
+                .on("mousemove", function() { graph.moveTooltip(d3.event); })
+                .on("mouseout", function() { graph.hideTooltip(d3.event); });
             svg.selectAll('text')
                 .data(pie(delivery_data))
                 .enter()

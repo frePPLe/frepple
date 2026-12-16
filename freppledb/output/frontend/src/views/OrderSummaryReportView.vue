@@ -350,10 +350,11 @@ function createOrderSummaryRenderer({
                       '</td><td style="text-align:center">' +
                       fmt(d.total_x) +
                       '</td></tr></table>',
+                    d3.event,
                   );
               })
-              .on('mouseleave', () => graph && graph.hideTooltip())
-              .on('mousemove', () => graph && graph.moveTooltip());
+              .on('mouseleave', () => graph && graph.hideTooltip(d3.event))
+              .on('mousemove', () => graph && graph.moveTooltip(d3.event));
           });
 
         if (5 in fields) {

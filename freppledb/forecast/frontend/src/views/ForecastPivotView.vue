@@ -498,10 +498,10 @@ function createForecastRenderer({
                 }
               }
               result += '</table>';
-              graph && graph.showTooltip(result);
+              graph && graph.showTooltip(result, d3.event);
             })
-            .on('mouseleave', () => graph && graph.hideTooltip())
-            .on('mousemove', () => graph && graph.moveTooltip());
+            .on('mouseleave', () => graph && graph.hideTooltip(d3.event))
+            .on('mousemove', () => graph && graph.moveTooltip(d3.event));
         });
 
       const line = (key, field, color) => {

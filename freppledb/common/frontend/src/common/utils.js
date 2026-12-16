@@ -237,7 +237,7 @@ function createGraphTooltipHelper(d3Instance) {
   }
 
   return {
-    showTooltip: function (txt) {
+    showTooltip: function (txt, ev) {
       let tt = d3Instance.select('#tooltip');
       if (tt.empty()) {
         tt = d3Instance
@@ -249,31 +249,54 @@ function createGraphTooltipHelper(d3Instance) {
           .style('position', 'absolute');
       }
       tt.html('' + txt).style('display', 'block');
-      this.moveTooltip();
+      this.moveTooltip(ev);
     },
 
-    hideTooltip: function () {
+    hideTooltip: function (ev) {
       d3Instance.select('#tooltip').style('display', 'none');
-      d3Instance.event.stopPropagation();
+      const e = ev || d3Instance.event;
+      if (e && typeof e.stopPropagation === 'function') {
+        try {
+          e.stopPropagation();
+        } catch {
+          /* ignore */
+        }
+      }
     },
 
-    moveTooltip: function () {
-      const xpos = d3Instance.event.pageX + 5;
-      let ypos = d3Instance.event.pageY - 28;
+    moveTooltip: function (ev) {
+      // D3 v3 keeps the current event on the dispatching copy's `d3.event`.
+      // Accept it explicitly so callers using a different d3 copy still work.
+      const e =
+        ev ||
+        d3Instance.event ||
+        (typeof window !== 'undefined' ? window.event : null);
+      if (!e) return;
+      const pageX = e.pageX != null ? e.pageX : 0;
+      const pageY = e.pageY != null ? e.pageY : 0;
+      const xpos = pageX + 5;
+      let ypos = pageY - 28;
       const tooltipEl = d3Instance.select('#tooltip');
+      if (tooltipEl.empty() || !tooltipEl.node()) return;
       const xlimit = window.innerWidth - tooltipEl.node().offsetWidth - 20;
       const ylimit = window.innerHeight - tooltipEl.node().offsetHeight - 20;
 
       if (xpos > xlimit) {
-        ypos = d3Instance.event.pageY + 5;
+        ypos = pageY + 5;
       }
       if (ypos > ylimit) {
-        ypos = d3Instance.event.pageY - tooltipEl.node().offsetHeight - 25;
+        ypos = pageY - tooltipEl.node().offsetHeight - 25;
       }
       // D3 v3: single-property style() calls (no .style(object) overload).
       tooltipEl.style('left', xpos + 'px');
       tooltipEl.style('top', ypos + 'px');
-      d3Instance.event.stopPropagation();
+      if (typeof e.stopPropagation === 'function') {
+        try {
+          e.stopPropagation();
+        } catch {
+          /* ignore */
+        }
+      }
     },
   };
 }

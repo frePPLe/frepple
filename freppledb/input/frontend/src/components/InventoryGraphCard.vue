@@ -273,7 +273,7 @@ function drawGraph() {
             (d.produced_total === 0 && d.consumed_total === 0)
           )
             return;
-          tooltip.hideTooltip();
+          tooltip.hideTooltip(d3.event);
           window.location = `${urlPrefix.value}/data/input/operationplanmaterial/buffer/${adminEscape(d.buffer)}/?noautofilter&flowdate__gte=${d.startdate}&flowdate__lt=${d.enddate}`;
           d3.event.stopPropagation();
         })
@@ -292,13 +292,13 @@ function drawGraph() {
               <tr><td class="text-capitalize pe-3">${ttt('safety stock')}</td><td class="text-end">${numberFormat(d.safetystock)}</td></tr>
             </table>
           `;
-          tooltip.showTooltip(tiptext);
+          tooltip.showTooltip(tiptext, d3.event);
         })
         .on('mouseleave', () => {
-          tooltip.hideTooltip();
+          tooltip.hideTooltip(d3.event);
         })
         .on('mousemove', () => {
-          tooltip.moveTooltip();
+          tooltip.moveTooltip(d3.event);
         });
     });
 

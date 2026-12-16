@@ -85,16 +85,23 @@ export const graph = {
               ' - ' +
               timebuckets[bucket].enddate +
               '&nbsp;';
-            graph.showTooltip(tiptext.replaceAll(' 00:00:00', ''));
+            graph.showTooltip(
+              tiptext.replaceAll(' 00:00:00', ''),
+              d3.event,
+            );
           })
-          .on('mouseleave', graph.hideTooltip)
-          .on('mousemove', graph.moveTooltip);
+          .on('mouseleave', function () {
+            graph.hideTooltip(d3.event);
+          })
+          .on('mousemove', function () {
+            graph.moveTooltip(d3.event);
+          });
         wt = w + t.node().getComputedTextLength() + 12;
       }
     }
   },
 
-  showTooltip(txt) {
+  showTooltip(txt, ev) {
     let tt = d3.select('#tooltip');
     if (tt.empty())
       tt = d3
@@ -105,28 +112,53 @@ export const graph = {
         .attr('class', 'card p-2')
         .style('position', 'absolute');
     tt.html('' + txt).style('display', 'block');
-    graph.moveTooltip();
+    graph.moveTooltip(ev);
   },
 
-  hideTooltip() {
+  hideTooltip(ev) {
     d3.select('#tooltip').style('display', 'none');
-    if (d3.event) d3.event.stopPropagation();
+    const e = ev || d3.event;
+    if (e && typeof e.stopPropagation === 'function') {
+      try {
+        e.stopPropagation();
+      } catch {
+        /* ignore */
+      }
+    }
   },
 
-  moveTooltip() {
+  moveTooltip(ev) {
     const $ = jq();
     if (!$) return;
-    let xpos = d3.event.pageX + 5;
-    let ypos = d3.event.pageY - 28;
+    // D3 v3 keeps the current event on the dispatching copy's `d3.event`.
+    // The cockpit executes widget scripts with the main-bundle d3 while this
+    // helper lives in the shared bundle, so the event must be passed
+    // explicitly; the global is only a fallback for single-copy pages.
+    const e =
+      ev || d3.event || (typeof window !== 'undefined' ? window.event : null);
+    if (!e) return;
+    const pageX = e.pageX != null ? e.pageX : 0;
+    const pageY = e.pageY != null ? e.pageY : 0;
+    let xpos = pageX + 5;
+    let ypos = pageY - 28;
     const xlimit = $(window).width() - $('#tooltip').width() - 20;
     const ylimit = $(window).height() - $('#tooltip').height() - 20;
     if (xpos > xlimit) {
       xpos = xlimit;
-      ypos = d3.event.pageY + 5;
+      ypos = pageY + 5;
     }
-    if (ypos > ylimit) ypos = d3.event.pageY - $('#tooltip').height() - 25;
-    d3.select('#tooltip').style({ left: xpos + 'px', top: ypos + 'px' });
-    if (d3.event) d3.event.stopPropagation();
+    if (ypos > ylimit) ypos = pageY - $('#tooltip').height() - 25;
+    // D3 v3: single-property style() calls (no .style(object) overload).
+    d3.select('#tooltip')
+      .style('left', xpos + 'px')
+      .style('top', ypos + 'px');
+    if (typeof e.stopPropagation === 'function') {
+      try {
+        e.stopPropagation();
+      } catch {
+        /* ignore */
+      }
+    }
   },
 
   miniAxis(s) {

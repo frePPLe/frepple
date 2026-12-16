@@ -511,10 +511,10 @@ function createBufferRenderer({
             })
             .on('mouseenter', function (dd) {
               const tip = tooltipHtml(dd, timebuckets[dd.bucket]);
-              if (graph && graph.showTooltip) graph.showTooltip(tip);
+              if (graph && graph.showTooltip) graph.showTooltip(tip, d3.event);
             })
-            .on('mouseleave', () => graph && graph.hideTooltip())
-            .on('mousemove', () => graph && graph.moveTooltip());
+            .on('mouseleave', () => graph && graph.hideTooltip(d3.event))
+            .on('mousemove', () => graph && graph.moveTooltip(d3.event));
         });
 
       addLine(

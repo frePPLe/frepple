@@ -110,12 +110,13 @@ class ArchivedDemandWidget(Widget):
           + currency[0] + d[2] + currency[1] + "open<br>"
           + d[1] + " units open<br>"
           + currency[0] + d[4] + currency[1] + " overdue<br>"
-          + d[3] + " units overdue"
+          + d[3] + " units overdue",
+          d3.event
         );
         $("#tooltip").css('background-color','black').css('color','white');
       })
-      .on("mousemove", graph.moveTooltip)
-      .on("mouseout", graph.hideTooltip);
+      .on("mousemove", function() { graph.moveTooltip(d3.event); })
+      .on("mouseout", function() { graph.hideTooltip(d3.event); });
 
     // Draw x-axis
     var xAxis = d3.svg.axis().scale(x)
@@ -278,12 +279,13 @@ class ArchivedPurchaseOrderWidget(Widget):
           + currency[0] + d[2] + currency[1] + "open<br>"
           + d[1] + " units open<br>"
           + currency[0] + d[4] + currency[1] + " overdue<br>"
-          + d[3] + " units overdue"
+          + d[3] + " units overdue",
+          d3.event
         );
         $("#tooltip").css('background-color','black').css('color','white');
       })
-      .on("mousemove", graph.moveTooltip)
-      .on("mouseout", graph.hideTooltip);
+      .on("mousemove", function() { graph.moveTooltip(d3.event); })
+      .on("mouseout", function() { graph.hideTooltip(d3.event); });
 
     // Draw x-axis
     var xAxis = d3.svg.axis().scale(x)

@@ -399,10 +399,11 @@ function createOperationRenderer({
                     '</td><td style="text-align:center">' +
                     fmt(d.total_production) +
                     '</td></tr></table>',
+                  d3.event,
                 );
             })
-            .on('mouseleave', () => graph && graph.hideTooltip())
-            .on('mousemove', () => graph && graph.moveTooltip());
+            .on('mouseleave', () => graph && graph.hideTooltip(d3.event))
+            .on('mousemove', () => graph && graph.moveTooltip(d3.event));
         });
 
       const yAxis = d3.svg

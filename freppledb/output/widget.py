@@ -182,11 +182,11 @@ class ManufacturingOrderWidget(Widget):
         .attr("width", x.rangeBand())
         .attr('fill', '#828915')
         .on("mouseover", function(d) {
-            graph.showTooltip(d[0] + '<br>'+ numberWithCommas(d[1]) + " MOs / " + numberWithCommas(d[2]) + ' %s / ' + currency[0] + ' ' + numberWithCommas(d[3]) + currency[1] );
+            graph.showTooltip(d[0] + '<br>'+ numberWithCommas(d[1]) + " MOs / " + numberWithCommas(d[2]) + ' %s / ' + currency[0] + ' ' + numberWithCommas(d[3]) + currency[1], d3.event );
             $("#tooltip").css('background-color','black').css('color','white');
             })
-        .on("mousemove", graph.moveTooltip)
-        .on("mouseout", graph.hideTooltip)
+        .on("mousemove", function() { graph.moveTooltip(d3.event); })
+        .on("mouseout", function() { graph.hideTooltip(d3.event); })
         .on("click", function(d) {
                 if (d3.event.defaultPrevented || y_value(d[3]) == 0)
                     return;
@@ -509,11 +509,11 @@ class DistributionOrderWidget(Widget):
         .attr("width", x.rangeBand())
         .attr('fill', '#828915')
         .on("mouseover", function(d) {
-            graph.showTooltip(d[0] + '<br>'+ numberWithCommas(d[1]) + " DOs / " + numberWithCommas(d[2]) + ' %s / ' + currency[0] + ' ' + numberWithCommas(d[3]) + currency[1] );
+            graph.showTooltip(d[0] + '<br>'+ numberWithCommas(d[1]) + " DOs / " + numberWithCommas(d[2]) + ' %s / ' + currency[0] + ' ' + numberWithCommas(d[3]) + currency[1], d3.event );
             $("#tooltip").css('background-color','black').css('color','white');
             })
-        .on("mousemove", graph.moveTooltip)
-        .on("mouseout", graph.hideTooltip)
+        .on("mousemove", function() { graph.moveTooltip(d3.event); })
+        .on("mouseout", function() { graph.hideTooltip(d3.event); })
         .on("click", function(d) {
                 if (d3.event.defaultPrevented || y_value(d[3]) == 0)
                     return;
@@ -836,11 +836,11 @@ class PurchaseOrderWidget(Widget):
         .attr("width", x.rangeBand())
         .attr('fill', '#828915')
         .on("mouseover", function(d) {
-            graph.showTooltip(d[0] + '<br>'+ numberWithCommas(d[1]) + " POs / " + numberWithCommas(d[2]) + ' %s / ' + currency[0] + ' ' + numberWithCommas(d[3]) + currency[1] );
+            graph.showTooltip(d[0] + '<br>'+ numberWithCommas(d[1]) + " POs / " + numberWithCommas(d[2]) + ' %s / ' + currency[0] + ' ' + numberWithCommas(d[3]) + currency[1], d3.event );
             $("#tooltip").css('background-color','black').css('color','white');
             })
-        .on("mousemove", graph.moveTooltip)
-        .on("mouseout", graph.hideTooltip)
+        .on("mousemove", function() { graph.moveTooltip(d3.event); })
+        .on("mouseout", function() { graph.hideTooltip(d3.event); })
         .on("click", function(d) {
                 if (d3.event.defaultPrevented || y_value(d[3]) == 0)
                     return;
@@ -1851,11 +1851,11 @@ class InventoryEvolutionWidget(Widget):
         const formattedUnits = Number(d[1]).toLocaleString();
         const formattedAmount = Number(d[2]).toLocaleString();
         graph.showTooltip(d[0] + "<br>" + currency[0]
-          + formattedAmount + currency[1] + "<br>" + formattedUnits + " units");
+          + formattedAmount + currency[1] + "<br>" + formattedUnits + " units", d3.event);
         $("#tooltip").css('background-color','black').css('color','white');
       })
-      .on("mousemove", graph.moveTooltip)
-      .on("mouseout", graph.hideTooltip);
+      .on("mousemove", function() { graph.moveTooltip(d3.event); })
+      .on("mouseout", function() { graph.hideTooltip(d3.event); });
 
     // Draw x-axis
     var xAxis = d3.svg.axis().scale(x)

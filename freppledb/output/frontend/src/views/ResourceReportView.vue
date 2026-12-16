@@ -341,10 +341,11 @@ function createResourceRenderer({
                     '</td><td style="text-align:center">' +
                     fmt(dd.load_confirmed) +
                     '</td></tr></table>',
+                  d3.event,
                 );
             })
-            .on('mouseleave', () => graph && graph.hideTooltip())
-            .on('mousemove', () => graph && graph.moveTooltip());
+            .on('mouseleave', () => graph && graph.hideTooltip(d3.event))
+            .on('mousemove', () => graph && graph.moveTooltip(d3.event));
         });
 
       if (0 in fields) {

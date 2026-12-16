@@ -227,11 +227,11 @@ class ForecastWidget(Widget):
                           })
             + " "
             + (d3.select("#fcst_selectButton").textContent == "value" ? currency[1]:"units")
-            + " open sales orders");
+            + " open sales orders", d3.event);
           $("#tooltip").css('background-color','black').css('color','white');
           })
-        .on("mousemove", graph.moveTooltip)
-        .on("mouseout", graph.hideTooltip);
+        .on("mousemove", function() { graph.moveTooltip(d3.event); })
+        .on("mouseout", function() { graph.hideTooltip(d3.event); });
 
       // Draw the forecast line
       var line = d3.svg.line()
@@ -392,11 +392,11 @@ class ForecastAccuracyWidget(Widget):
       .attr("width", x.rangeBand())
       .attr("fill-opacity", 0)
       .on("mouseover", function(d) {
-        graph.showTooltip(d[0] + " " + d[1] + "%");
+        graph.showTooltip(d[0] + " " + d[1] + "%", d3.event);
         $("#tooltip").css('background-color','black').css('color','white');
       })
-      .on("mousemove", graph.moveTooltip)
-      .on("mouseout", graph.hideTooltip);
+      .on("mousemove", function() { graph.moveTooltip(d3.event); })
+      .on("mouseout", function() { graph.hideTooltip(d3.event); });
 
     // Draw x-axis
     var xAxis = d3.svg.axis().scale(x)

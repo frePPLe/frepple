@@ -430,6 +430,7 @@ function createCalendarDetailRenderer({
                 ),
                 [fmtDate(ev[0]), fmtDate(ev[1]), ev[4], ev[5]],
               ),
+              d.event,
             );
         else
           graph &&
@@ -438,10 +439,11 @@ function createCalendarDetailRenderer({
                 gettext('Between %s<br>and %s<br>the default value %s is set'),
                 [fmtDate(ev[0]), fmtDate(ev[1]), ev[5]],
               ),
+              d.event,
             );
       })
-      .on('mouseleave', () => graph && graph.hideTooltip())
-      .on('mousemove', () => graph && graph.moveTooltip());
+      .on('mouseleave', () => graph && graph.hideTooltip(d.event))
+      .on('mousemove', () => graph && graph.moveTooltip(d.event));
 
     const yAxis = d.svg
       .axis()

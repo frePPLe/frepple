@@ -68,7 +68,14 @@
  */
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useSpaStore, useReportMeta, capfirst, t } from '@spa';
+import {
+  useSpaStore,
+  useReportMeta,
+  capfirst,
+  t,
+  setDocumentTitle,
+  setExactTitle,
+} from '@spa';
 
 const route = useRoute();
 const router = useRouter();
@@ -152,7 +159,10 @@ function settle() {
     // A report without a native tab route: embed the classic page.
     settledFor = route.fullPath;
     embedSrc.value = embeddedSrc(route.fullPath);
-    if (title.value) store.pushCrumb(title.value, route.fullPath);
+    if (title.value) {
+      store.pushCrumb(title.value, route.fullPath);
+      setDocumentTitle(title.value, store);
+    }
   } else if (htmlFallback.value) {
     // Admin tabs (edit/messages): embed the classic page in this SPA page.
     settledFor = route.fullPath;
@@ -230,6 +240,8 @@ function onLoad() {
     if (docTitle) {
       embedTitle.value = docTitle;
       store.pushCrumb(docTitle, route.fullPath);
+      // The embedded classic page already renders "Title - Branding".
+      setExactTitle(docTitle, store);
     }
   } catch {
     // Cross-origin or inaccessible frame; ignore.

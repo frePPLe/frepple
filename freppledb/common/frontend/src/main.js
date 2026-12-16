@@ -21,7 +21,7 @@
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
  */
 
-import { createApp } from 'vue';
+import { createApp, watch } from 'vue';
 import { createPinia } from 'pinia';
 
 import App from './App.vue';
@@ -30,7 +30,8 @@ import { useSpaStore } from './stores/spaStore';
 import { onJsonResponse } from './api/client';
 import { installRequestRewriter } from './interceptRequests';
 import { tooltip } from '@common/directives/tooltip.js';
-import { t, capfirst } from './i18n';
+import { t, capfirst, i18nVersion } from './i18n';
+import { setDocumentTitle } from './title';
 
 installRequestRewriter();
 
@@ -79,20 +80,72 @@ async function start() {
 
   createSpaRouter(spa)
     .then((router) => {
+      // Resolve the synchronous (static) title for a route, mirroring the
+      // legacy "<title> - branding" format. Returns undefined when the
+      // title is only known asynchronously (report/detail/legacy pages).
+      // Cockpit/home and public routes are branding-only, like the legacy
+      // index.html override.
+      function staticTitleFor(to) {
+        if (!to) return null;
+        if (to.meta?.public) return null;
+        if (to.name === 'cockpit' || to.path === '/') return null;
+        if (to.meta?.crumb) return t(to.meta.crumb);
+        return undefined;
+      }
+
+      // Apply the title for routes whose title is known synchronously.
+      // Must only run after the navigation is confirmed (afterEach): any
+      // write before pushState would rewrite the previous history entry's
+      // label to the new page's title (or branding), which is exactly the
+      // "every Back entry reads frePPLe" symptom. Async pages deliberately
+      // do nothing here; their meta/iframe watcher sets the title once it
+      // arrives, while the new entry is current.
+      function applyStaticTitle(to) {
+        const title = staticTitleFor(to);
+        if (title === undefined) return;
+        setDocumentTitle(title, spa);
+      }
       // Keep the breadcrumb trail in sync with navigation, matching the legacy
       // server-rendered crumbs tag: dedup by title, move to end, cap at MAX_CRUMBS,
       // never add home, and never clear the trail when visiting home.
       router.afterEach((to) => {
-        if (to.meta?.public || to.meta?.reportKey) return;
-        if (to.name === 'cockpit' || to.path === '/') return;
+        if (to.meta?.public || to.name === 'cockpit' || to.path === '/') {
+          setDocumentTitle(null, spa);
+          return;
+        }
+        if (to.meta?.reportKey) return;
         if (to.meta?.crumb) {
-          spa.pushCrumb(capfirst(t(to.meta.crumb)), to.fullPath);
+          const raw = t(to.meta.crumb);
+          spa.pushCrumb(capfirst(raw), to.fullPath);
+          setDocumentTitle(raw, spa);
+        }
+      });
+      // Static titles are translated: re-apply after a language change
+      // (reloadCatalog bumps i18nVersion and re-renders labels in place).
+      // This runs against the current entry, so it is history-safe.
+      watch(i18nVersion, () => {
+        try {
+          const current = router.currentRoute?.value;
+          if (!current) return;
+          applyStaticTitle(current);
+        } catch {
+          /* ignore: title is best-effort */
         }
       });
       app.use(router);
       router
         .isReady()
-        .then(() => app.mount('#spa-app'))
+        .then(() => {
+          // Cover the initial load in case afterEach did not run for it:
+          // static titles apply immediately, async ones resolve through
+          // the report/iframe watchers (including the embedded bootstrap).
+          try {
+            applyStaticTitle(router.currentRoute?.value);
+          } catch {
+            /* ignore: title is best-effort */
+          }
+          return app.mount('#spa-app');
+        })
         .catch((e) => console.error('router ready failed', e));
     })
     .catch((e) => console.error('createSpaRouter failed', e));

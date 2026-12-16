@@ -39,8 +39,10 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
+import { useSpaStore, setExactTitle } from '@spa';
 
 const route = useRoute();
+const store = useSpaStore();
 const frame = ref(null);
 const loading = ref(true);
 
@@ -56,6 +58,9 @@ watch(
   () => route.fullPath,
   () => {
     loading.value = true;
+    // Deliberately no title reset here: the async iframe title arrives in
+    // onLoad while the new entry is current. Resetting now would only flash
+    // branding into the new entry if the user leaves before the load.
   },
 );
 
@@ -64,6 +69,12 @@ function onLoad() {
   try {
     const doc = frame.value?.contentDocument;
     if (!doc) return;
+    const docTitle = (doc.title || '').trim();
+    if (docTitle) {
+      store.pushCrumb(docTitle, route.fullPath);
+      // The classic page already renders "Title - Branding".
+      setExactTitle(docTitle, store);
+    }
     // Keep embedded navigation inside the iframe. Links/forms may lose query
     // flags. Detail tab-bar links are the exception: they must navigate the
     // outer SPA shell (target _top), not the iframe, so report tabs open

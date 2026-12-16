@@ -2543,6 +2543,7 @@ class GridReport(View):
                             "shell_base": f"{getattr(request, 'prefix', '') or ''}",
                             "debug": bool(settings.DEBUG),
                             "version": __version__,
+                            "branding": settings.BRANDING,
                             "menu_version": get_menu_version(db),
                             "report_bootstrap_json": report_bootstrap_json,
                         },

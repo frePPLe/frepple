@@ -101,6 +101,8 @@ export const useSpaStore = defineStore('spa', {
       if (typeof w.menu_version !== 'undefined')
         this.menuVersion = w.menu_version;
       if (w.version) this.ui = { ...this.ui, version: w.version };
+      if (typeof w.branding === 'string' && w.branding)
+        this.ui = { ...this.ui, branding: w.branding };
     },
 
     apply(data) {

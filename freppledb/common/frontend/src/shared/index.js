@@ -24,6 +24,7 @@
 export * from '../stores/spaStore.js';
 export * from '../api/client.js';
 export * from '../i18n.js';
+export * from '../title.js';
 export * from '../theme.js';
 export { default as graph } from '../d3/graph.js';
 export * from '../composables/useD3Chart.js';

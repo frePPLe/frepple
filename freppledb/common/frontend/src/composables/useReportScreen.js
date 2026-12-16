@@ -39,6 +39,7 @@
 import { computed, ref, shallowRef, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useSpaStore } from '../stores/spaStore';
+import { setDocumentTitle } from '../title';
 import {
   useReportMeta,
   getEmbeddedBootstrap,
@@ -148,11 +149,20 @@ export function useReportScreen(expectedTypes) {
   );
 
   // The title of the report is only known once the metadata is loaded.
+  // Immediate: on a fresh mount with a warm store cache, fetchMeta resolves
+  // synchronously during setup (before this watcher is registered), so
+  // without immediate the null->meta transition is missed entirely: no crumb
+  // push, no document.title, and the history entry keeps the previous page's
+  // title. The guard no-ops on the initial null for cold/async loads.
   watch(
     () => reportMeta.value,
     (value) => {
-      if (value && value.title) store.pushCrumb(value.title, route.fullPath);
+      if (value && value.title) {
+        store.pushCrumb(value.title, route.fullPath);
+        setDocumentTitle(value.title, store);
+      }
     },
+    { immediate: true },
   );
 
   return { meta, loading, error, isNotFound, reload, origin, search, route };

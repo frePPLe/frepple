@@ -45,6 +45,7 @@
         window.__SPA__ = {
             base: "{{ shell_base|escapejs }}",
             version: "{{ version|escapejs }}",
+            branding: "{{ branding|escapejs }}",
             menu_version: {{ menu_version|default:0 }},
             debug: {{ debug|yesno:"true,false" }},
         };

@@ -32,7 +32,7 @@
     (e.g. <template #toolicons-extra>), exactly like Django blocks.
   -->
   <grid-report-view
-    :title="t('my reports')"
+    :title="ttt('my reports')"
     help-url="user-interface/report-manager.html"
   >
     <template #save_undo_buttons="scope"
@@ -49,27 +49,27 @@
     /></template>
     <template #empty-message>
       <h3>
-        {{ t("You didn't find the exact report you need? Do not despair!") }}
+        {{ ttt("You didn't find the exact report you need? Do not despair!") }}
       </h3>
       <br />
-      {{ t('You can add custom reports by writing a SQL query.') }}<br />
+      {{ ttt('You can add custom reports by writing a SQL query.') }}<br />
       <br />
-      {{ t('Your custom report will show up in the navigation menu.') }}<br />
+      {{ ttt('Your custom report will show up in the navigation menu.') }}<br />
       {{
-        t(
+        ttt(
           'It will have the same filter, sort and export functionalities as all other reports.',
         )
       }}<br />
       {{
-        t(
+        ttt(
           'You can choose to keep the report private or share it with other users.',
         )
       }}<br />
       <br /><br />
       <router-link
         class="btn btn-primary"
-        to="/data/reportmanager/sqlreport/add/"
-        >{{ t('Add custom report') }}</router-link
+        :to="routeUrl('/data/reportmanager/sqlreport/add/', store.prefix)"
+        >{{ ttt('Add custom report') }}</router-link
       >
       <br />
     </template>
@@ -78,7 +78,13 @@
 
 <script setup>
 import { provide } from 'vue';
-import { GridReportView, FormatterCreatorKey, useSpaStore, t } from '@spa';
+import {
+  GridReportView,
+  FormatterCreatorKey,
+  useSpaStore,
+  t as ttt,
+} from '@spa';
+import { routeUrl } from '@spa/router/routeTitle.js';
 
 const store = useSpaStore();
 const prefix = store.prefix || '';

@@ -90,7 +90,7 @@
           <div class="mb-3 text-center">
             <a
               :href="prefix + '/reset_password/'"
-              @click.prevent="$router.push('/reset_password/')"
+              @click.prevent="$router.push(routeUrl('/reset_password/', store.prefix))"
               ><u>Forgot your password?</u></a
             >
           </div>
@@ -124,6 +124,7 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import { useSpaStore } from '@spa';
+import { routeUrl } from '@spa/router/routeTitle.js';
 
 const store = useSpaStore();
 const prefix = store.prefix || '';

@@ -29,12 +29,12 @@
     </div>
     <not-found v-else-if="isNotFound" />
     <div v-else-if="error" class="alert alert-danger m-3" role="alert">
-      {{ t('Failed to load this report.') }}
+      {{ ttt('Failed to load this report.') }}
       <a
         href=""
         class="text-decoration-underline ms-2"
         @click.prevent="reload"
-        >{{ t('Retry') }}</a
+        >{{ ttt('Retry') }}</a
       >
     </div>
     <frepple-pivot-grid
@@ -42,7 +42,7 @@
       :meta="meta"
       :origin="origin"
       :search="search"
-      :title="title"
+      :title="effectiveTitle"
       :post-title="postTitle"
       :help-url="helpUrl"
     >
@@ -57,19 +57,32 @@
 </template>
 
 <script setup>
+import { computed } from 'vue';
 import FrepplePivotGrid from '../components/grid/FrepplePivotGrid.vue';
 import NotFound from './NotFound.vue';
 import { useReportScreen } from '../composables/useReportScreen';
-import { t } from '../i18n';
+import { t as ttt } from '../i18n';
 
 // Cross-tabulation reports, rendered with the D3 chart renderers.
 // Frontend-owned header overrides (static per-view content); null falls
-// back to backend meta so unmigrated reports keep working.
-defineProps({
+// back to the route title function, then to backend meta so unmigrated
+// reports keep working.
+const props = defineProps({
   title: { type: String, default: null },
   postTitle: { type: String, default: null },
   helpUrl: { type: String, default: null },
 });
-const { meta, loading, error, isNotFound, reload, origin, search } =
-  useReportScreen(['pivot']);
+const {
+  meta,
+  loading,
+  error,
+  isNotFound,
+  reload,
+  origin,
+  search,
+  title: routeTitle,
+} = useReportScreen(['pivot']);
+// Route title function wins (header/crumb/tab stay consistent); otherwise
+// keep the legacy props.title override.
+const effectiveTitle = computed(() => routeTitle.value ?? props.title ?? null);
 </script>

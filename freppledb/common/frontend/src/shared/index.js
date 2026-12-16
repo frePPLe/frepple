@@ -32,6 +32,7 @@ export * from '../composables/useReportMeta.js';
 export * from '../composables/useReportScreen.js';
 export * from '../composables/usePermissions.js';
 export * from '../composables/reportProviders.js';
+export * from '../router/routeTitle.js';
 export * from '../d3/client.js';
 export * from '../d3/scoped.js';
 export * from '../common/preferences.js';

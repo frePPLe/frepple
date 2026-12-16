@@ -25,12 +25,12 @@ import { createApp, watch } from 'vue';
 import { createPinia } from 'pinia';
 
 import App from './App.vue';
-import { createSpaRouter } from './router';
+import { createSpaRouter, installScenarioPopstateSync } from './router';
 import { useSpaStore } from './stores/spaStore';
 import { onJsonResponse } from './api/client';
 import { installRequestRewriter } from './interceptRequests';
 import { tooltip } from '@common/directives/tooltip.js';
-import { t, capfirst, i18nVersion } from './i18n';
+import { t as ttt, capfirst, i18nVersion } from './i18n';
 import { setDocumentTitle } from './title';
 
 installRequestRewriter();
@@ -65,7 +65,7 @@ async function start() {
       if (host)
         host.innerHTML =
           '<div class="alert alert-danger m-3">' +
-          t('This report failed to load.') +
+          ttt('This report failed to load.') +
           '</div>';
       return;
     }
@@ -80,6 +80,8 @@ async function start() {
 
   createSpaRouter(spa)
     .then((router) => {
+      installScenarioPopstateSync(spa);
+
       // Resolve the synchronous (static) title for a route, mirroring the
       // legacy "<title> - branding" format. Returns undefined when the
       // title is only known asynchronously (report/detail/legacy pages).
@@ -88,8 +90,13 @@ async function start() {
       function staticTitleFor(to) {
         if (!to) return null;
         if (to.meta?.public) return null;
-        if (to.name === 'cockpit' || to.path === '/') return null;
-        if (to.meta?.crumb) return t(to.meta.crumb);
+        if (
+          to.name === 'cockpit' ||
+          to.path === '/' ||
+          (spa.prefix && to.path === `${spa.prefix}/`)
+        )
+          return null;
+        if (to.meta?.crumb) return ttt(to.meta.crumb);
         return undefined;
       }
 
@@ -108,14 +115,20 @@ async function start() {
       // Keep the breadcrumb trail in sync with navigation, matching the legacy
       // server-rendered crumbs tag: dedup by title, move to end, cap at MAX_CRUMBS,
       // never add home, and never clear the trail when visiting home.
+      const homePath = () => `${spa.prefix || ''}/`;
       router.afterEach((to) => {
-        if (to.meta?.public || to.name === 'cockpit' || to.path === '/') {
+        if (
+          to.meta?.public ||
+          to.name === 'cockpit' ||
+          to.path === '/' ||
+          to.path === homePath()
+        ) {
           setDocumentTitle(null, spa);
           return;
         }
         if (to.meta?.reportKey) return;
         if (to.meta?.crumb) {
-          const raw = t(to.meta.crumb);
+          const raw = ttt(to.meta.crumb);
           spa.pushCrumb(capfirst(raw), to.fullPath);
           setDocumentTitle(raw, spa);
         }

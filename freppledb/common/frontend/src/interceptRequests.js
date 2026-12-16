@@ -36,15 +36,22 @@ const BASE =
     ? window.__SPA__.base
     : '';
 // Scenario prefix ("" or "/<db>") so the rewritten URL stays in-scenario.
-const PREFIX = (() => {
+// The store keeps this current across in-place scenario switches.
+let livePrefix = null;
+export function setLivePrefix(prefix) {
+  livePrefix = prefix || '';
+}
+
+function bootPrefix() {
   const b = BASE.endsWith('/') && BASE.length > 1 ? BASE.slice(0, -1) : BASE;
   return b === '/' ? '' : b;
-})();
+}
 
 function backendUrlFor(url) {
   try {
     const u = new URL(url, window.location.href);
     if (u.origin !== window.location.origin) return null;
+    const PREFIX = livePrefix !== null ? livePrefix : bootPrefix();
     const spaBase = PREFIX + '/spa';
     if (u.pathname === spaBase) return PREFIX + '/' + u.search + u.hash;
     if (u.pathname.startsWith(spaBase + '/')) {

@@ -68,13 +68,20 @@ function notifyJsonResponse(payload, store) {
  * Fetch a backend path (absolute, starting with "/") honoring the current
  * scenario prefix held by the bootstrap store.
  *
+ * The prefix is applied idempotently: route paths are registered with the
+ * scenario prefix baked in, so callers may pass either a scenario-agnostic
+ * path ("/data/...") or an already-prefixed one ("/scenario1/data/...").
+ *
  * @param {string} path e.g. "/spa/api/bootstrap/" or "/data/input/item/?format=meta"
  * @param {RequestInit} options
  * @param {{prefix?: string}|null} store
  */
 export async function apiFetch(path, options = {}, store = null) {
   const prefix = (store && store.prefix) || '';
-  const url = prefix + path;
+  const url =
+    prefix && !(path === prefix || path.startsWith(prefix + '/'))
+      ? prefix + (path.startsWith('/') ? path : '/' + path)
+      : path;
   const method = (options.method || 'GET').toUpperCase();
   const headers = {
     'X-Requested-With': 'XMLHttpRequest',

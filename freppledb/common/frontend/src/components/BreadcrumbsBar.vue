@@ -32,7 +32,7 @@
           <ol class="breadcrumb mb-0" id="breadcrumbs">
             <li id="cockpitcrumb" class="breadcrumb-item">
               <a :href="base + '/'" @click.prevent="go('/')">{{
-                capfirst(t('home'))
+                capfirst(ttt('home'))
               }}</a>
             </li>
             <li
@@ -48,7 +48,7 @@
             >
               <a
                 v-if="idx < breadcrumbs.length - 1"
-                :href="base + normalize(crumb.url)"
+                :href="crumb.url"
                 @click.prevent="go(crumb.url)"
                 >{{ crumb.title }}</a
               >
@@ -107,7 +107,9 @@ import { computed, onMounted, nextTick } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useRouter } from 'vue-router';
 import { useSpaStore } from '../stores/spaStore';
-import { t, capfirst } from '../i18n';
+import { routeUrl } from '@spa/router/routeTitle.js';
+import { switchScenarioAndNavigate } from '../router/scenario.js';
+import { t as ttt, capfirst } from '../i18n';
 
 const store = useSpaStore();
 const router = useRouter();
@@ -115,7 +117,7 @@ const { breadcrumbs, scenarios, currentScenario, base, prefix } =
   storeToRefs(store);
 
 const scenarioTooltip = computed(() =>
-  t(
+  ttt(
     "Select a what-if scenario.<br>Click <a class='text-decoration-underline' href='/execute/#scenario_copy'>here</a> to manage scenarios.",
   ),
 );
@@ -125,30 +127,29 @@ function normalize(url) {
   return url.startsWith('/') ? url : '/' + url;
 }
 
-/** Strip the scenario prefix to get a router path. */
-function spaPath(url) {
-  let path = normalize(url);
-  if (
-    prefix.value &&
-    (path === prefix.value || path.startsWith(prefix.value + '/'))
-  ) {
-    path = path.slice(prefix.value.length) || '/';
-  }
-  // Backward compat for old /spa/* bookmarks.
-  if (path === '/spa' || path.startsWith('/spa/')) {
-    path = path.slice('/spa'.length) || '/';
-  }
-  return path;
-}
-
+/**
+ * Navigate to a stored shell URL. Trails are stored with the scenario
+ * prefix baked in (route fullPaths), so they push as-is; bare paths
+ * (e.g. the cockpit link) gain the current prefix.
+ */
 function go(shellPath) {
-  router.push(spaPath(shellPath));
+  let url = normalize(shellPath);
+  if (url === '/spa' || url.startsWith('/spa/')) {
+    url = routeUrl(url.slice('/spa'.length) || '/', store.prefix);
+  } else {
+    const p = prefix.value || '';
+    if (p && url !== p && !url.startsWith(p + '/')) {
+      url = routeUrl(url, store.prefix);
+    }
+  }
+  router.push(url);
 }
 
 function selectDatabase(dbName) {
   if (!dbName || dbName === currentScenario.value.name) return;
-  const targetPrefix = dbName === 'default' ? '' : `/${dbName}`;
-  window.location.href = `${targetPrefix}/`;
+  // In-place scenario switch (no page reload): restores the scenario's
+  // breadcrumb trail (or its cockpit page) once its data is applied.
+  switchScenarioAndNavigate(router, store, dbName);
 }
 
 function openHelp(url) {

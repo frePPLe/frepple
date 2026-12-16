@@ -61,15 +61,19 @@
         class="alert alert-danger m-3"
         role="alert"
       >
-        {{ t('Failed to load application state.') }}
+        {{ ttt('Failed to load application state.') }}
         <a
           href=""
           class="text-decoration-underline ms-2"
           @click.prevent="reload"
-          >{{ t('Retry') }}</a
+          >{{ ttt('Retry') }}</a
         >
       </div>
-      <router-view></router-view>
+      <!-- Keyed by scenario so an in-place scenario switch tears every
+        screen down and remounts it with the new scenario's data,
+        exactly like a page reload would. Path/query changes reuse
+        components exactly as before. -->
+      <router-view :key="store.database"></router-view>
     </div>
 
     <time-buckets-modal v-if="!isPublicRoute"></time-buckets-modal>
@@ -84,7 +88,7 @@ import NavBar from './components/NavBar.vue';
 import BreadcrumbsBar from './components/BreadcrumbsBar.vue';
 import TimeBucketsModal from './components/TimeBucketsModal.vue';
 import { useSpaStore } from './stores/spaStore';
-import { t } from './i18n';
+import { t as ttt } from './i18n';
 
 const store = useSpaStore();
 const route = useRoute();

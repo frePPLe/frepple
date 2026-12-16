@@ -27,12 +27,12 @@
       <div class="spinner-border" role="status" aria-hidden="true"></div>
     </div>
     <div v-else-if="error" class="alert alert-danger m-3" role="alert">
-      {{ t('Failed to load this page.') }}
+      {{ ttt('Failed to load this page.') }}
       <a
         href=""
         class="text-decoration-underline ms-2"
         @click.prevent="reload"
-        >{{ t('Retry') }}</a
+        >{{ ttt('Retry') }}</a
       >
     </div>
     <div v-else-if="embedSrc">
@@ -40,6 +40,15 @@
         <div class="col">
           <h1>{{ title }}</h1>
         </div>
+      </div>
+      <div v-if="frameFailed" class="alert alert-danger m-3" role="alert">
+        {{ ttt('This page failed to load.') }}
+        <a
+          href=""
+          class="text-decoration-underline ms-2"
+          @click.prevent="retryFrame"
+          >{{ ttt('Retry') }}</a
+        >
       </div>
       <div class="legacy-page-wrapper">
         <iframe
@@ -72,10 +81,16 @@ import {
   useSpaStore,
   useReportMeta,
   capfirst,
-  t,
+  t as ttt,
   setDocumentTitle,
   setExactTitle,
 } from '@spa';
+import { routeUrl } from '@spa/router/routeTitle.js';
+import {
+  isLoginDocument,
+  isPermissionDeniedDocument,
+  isShellDocument,
+} from './useLegacyFrame.js';
 
 const route = useRoute();
 const router = useRouter();
@@ -90,6 +105,9 @@ const { meta, loading, error, htmlFallback, reload } = useReportMeta(
 const embedSrc = ref('');
 const embedTitle = ref('');
 const frame = ref(null);
+// Shell-in-shell retries: one recovery reload, then an error box.
+const shellReloads = ref(0);
+const frameFailed = ref(false);
 let settledFor = '';
 
 const title = computed(() => {
@@ -117,14 +135,15 @@ function embeddedSrc(path) {
 function spaTarget(url) {
   if (!url) return null;
   try {
-    const prefix = store.prefix || '';
     let path = url;
     const q = path.indexOf('?');
     const query = q >= 0 ? path.slice(q) : '';
     path = q >= 0 ? path.slice(0, q) : path;
-    if (prefix && (path === prefix || path.startsWith(prefix + '/'))) {
-      path = path.slice(prefix.length) || '/';
-    }
+    // Tab urls carry the scenario prefix the routes are registered with.
+    // Other-scenario urls fall through to a full-page load.
+    const prefix = store.prefix || '';
+    if (prefix && !(path === prefix || path.startsWith(prefix + '/')))
+      return null;
     if (!path.startsWith('/')) path = '/' + path;
     const resolved = router.resolve(path);
     if (!resolved || !resolved.matched || !resolved.matched.length) return null;
@@ -177,13 +196,41 @@ watch(
     settledFor = '';
     embedSrc.value = '';
     embedTitle.value = '';
+    shellReloads.value = 0;
+    frameFailed.value = false;
   },
 );
+
+function retryFrame() {
+  frameFailed.value = false;
+  shellReloads.value = 0;
+  if (frame.value) frame.value.src = embedSrc.value;
+}
 
 function onLoad() {
   try {
     const doc = frame.value?.contentDocument;
     if (!doc) return;
+    if (isShellDocument(doc)) {
+      // Flags were lost and Django served the shell inside the frame.
+      // Reload once with flags instead of nesting shells; a repeated
+      // shell response shows an error instead of looping without bound.
+      if (shellReloads.value < 1) {
+        shellReloads.value += 1;
+        if (frame.value) frame.value.src = embedSrc.value;
+      } else {
+        frameFailed.value = true;
+      }
+      return;
+    }
+    if (isLoginDocument(doc)) {
+      router.replace(routeUrl('/data/login/', store.prefix));
+      return;
+    }
+    if (isPermissionDeniedDocument(doc)) {
+      router.replace(routeUrl('/permission-denied/', store.prefix));
+      return;
+    }
     // Keep embedded navigation inside the iframe (same as LegacyPageView).
     // Detail tab-bar links are the exception: they must navigate the outer
     // SPA shell, not the iframe. Report tabs open their native SPA route
@@ -206,7 +253,7 @@ function onLoad() {
           clean.searchParams.delete('_embedded');
           const target = spaTarget(clean.pathname + clean.search);
           if (target) {
-            a.setAttribute('href', (store.prefix || '') + target);
+            a.setAttribute('href', target);
           } else {
             a.setAttribute('href', clean.pathname + clean.search + clean.hash);
           }
@@ -237,6 +284,8 @@ function onLoad() {
       }
     });
     const docTitle = (doc.title || '').trim();
+    shellReloads.value = 0;
+    frameFailed.value = false;
     if (docTitle) {
       embedTitle.value = docTitle;
       store.pushCrumb(docTitle, route.fullPath);

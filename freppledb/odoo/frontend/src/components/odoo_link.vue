@@ -22,39 +22,27 @@
 -->
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
-import { apiGet, useSpaStore, t, interpolate } from '@spa';
+import { computed } from 'vue';
+import { useSpaStore, t as ttt, interpolate } from '@spa';
 import { escapeHtml } from '@common/utils.js';
 
+// Per-scenario Odoo context is prefetched into the Pinia store with the
+// bootstrap/scenarios payloads (see freppledb/odoo/spa.py), so the navbar
+// icon is correct immediately at boot and swaps in place on scenario
+// switches without its own fetch.
 const store = useSpaStore();
-const contexts = ref(null);
-const loading = ref(true);
-const loadError = ref(null);
-const odooContext = computed(() => contexts.value?.[store.database]);
+const odooContext = computed(() => store.appContext?.odoo || null);
 const configured = computed(
   () => !!(odooContext.value?.['odoo.db'] && odooContext.value?.['odoo.url']),
 );
-const tooltip = computed(() => {
-  if (loading.value) return t('Loading Odoo connection...');
-  if (loadError.value) return t('Failed to load Odoo connection.');
-  return configured.value
-    ? interpolate(t('Odoo connection<br>for company %s<br>to database %s'), [
+const tooltip = computed(() =>
+  configured.value
+    ? interpolate(ttt('Odoo connection<br>for company %s<br>to database %s'), [
         escapeHtml(odooContext.value['odoo.company']),
         escapeHtml(odooContext.value['odoo.db']),
       ])
-    : t('No odoo connection configured yet');
-});
-
-onMounted(async () => {
-  try {
-    contexts.value = await apiGet('/odoo/context/', store);
-  } catch (error) {
-    loadError.value = error;
-    console.error('Failed to load Odoo context', error);
-  } finally {
-    loading.value = false;
-  }
-});
+    : ttt('No odoo connection configured yet'),
+);
 </script>
 
 <template>
@@ -89,7 +77,6 @@ onMounted(async () => {
       </defs>
     </svg>
     <a
-      v-if="!loading && !loadError"
       class="nav-link"
       :href="
         configured
@@ -118,18 +105,6 @@ onMounted(async () => {
         "
       ></span>
     </a>
-    <span v-else class="nav-link" role="status" :aria-label="tooltip">
-      <i
-        :class="
-          loading
-            ? 'fa fa-spinner fa-spin'
-            : 'fa fa-exclamation-triangle text-warning'
-        "
-        aria-hidden="true"
-      ></i>
-    </span>
-    <template v-if="!loading && !loadError && !configured"
-      >&nbsp;&nbsp;</template
-    >
+    <template v-if="!configured">&nbsp;&nbsp;</template>
   </li>
 </template>

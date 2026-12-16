@@ -326,12 +326,12 @@ class VueSpaExecuteSqlTest(VueSpaBaseTest):
 class VueSpaDetailTest(VueSpaBaseTest):
     """Phase 9 - object detail pages.
 
-    The detail tabs resolve to Django admin forms, so these screens are not
-    part of the SPA: they have no route and are opened on the server, where
-    Django renders the admin form.
+    Admin tabs have no native SPA renderer: the shell boots at the /detail/
+    URL and DetailView embeds the classic page in an iframe, so navigation
+    never leaves the shell and never 404s.
     """
 
-    def test_item_detail_is_server_rendered(self):
+    def test_item_detail_is_embedded_in_shell(self):
         from urllib.parse import quote
         from freppledb.input.models import Item
 
@@ -339,11 +339,14 @@ class VueSpaDetailTest(VueSpaBaseTest):
         if not raw:
             self.skipTest("no item in the fixture")
         name = quote(raw)
-        # The detail page is not an SPA route: the server renders the admin
-        # form directly, without the shell.
-        self.page.goto(f"{self.live_server_url}/detail/input/item/{name}/")
-        self.page.locator("form").first.wait_for(state="attached", timeout=20000)
-        self.assertEqual(self.page.locator("#spa-app").count(), 0)
+        # The shell boots at the detail URL; admin content is embedded.
+        self.spa.boot(f"/detail/input/item/{name}/")
+        expect(self.page.locator("iframe.legacy-page-frame")).to_be_attached(
+            timeout=20000
+        )
+        embedded = self.page.frame_locator("iframe.legacy-page-frame")
+        embedded.locator("form").first.wait_for(state="attached", timeout=20000)
+        self.assertEqual(self.page.locator("#spa-app").count(), 1)
 
 
 class VueSpaNotFoundTest(VueSpaBaseTest):
@@ -357,12 +360,18 @@ class VueSpaNotFoundTest(VueSpaBaseTest):
         self.assertIn("/this-url-does-not-exist/", self.page.url)
         self.assertNotIn("_server=1", self.page.url)
 
-    def test_admin_form_is_server_rendered(self):
-        # The add form of an item is a server screen, it has no SPA route:
-        # Django renders the form directly, without the shell.
-        self.page.goto(f"{self.live_server_url}/data/input/item/add/")
-        self.page.locator("form").first.wait_for(state="attached", timeout=20000)
-        self.assertEqual(self.page.locator("#spa-app").count(), 0)
+    def test_admin_form_is_embedded_in_shell(self):
+        # The add form of an item is a legacy admin screen: the shell boots
+        # at the /data/ URL and LegacyPageView embeds the Django form in an
+        # iframe with ?_server=1&_embedded=1, preserving Django behavior.
+        self.spa.boot("/data/input/item/add/")
+        frame = self.page.locator("iframe.legacy-page-frame")
+        expect(frame).to_be_attached(timeout=20000)
+        embedded = self.page.frame_locator("iframe.legacy-page-frame")
+        embedded.locator("form").first.wait_for(state="attached", timeout=20000)
+        self.assertEqual(self.page.locator("#spa-app").count(), 1)
+        self.assertIn("/data/input/item/add/", self.page.url)
+        self.assertNotIn("_server=1", self.page.url)
 
 
 class VueSpaInboxTest(VueSpaBaseTest):

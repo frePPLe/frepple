@@ -62,25 +62,10 @@ logger = logging.getLogger(__name__)
 
 @login_required
 def Context(request):
+    from .spa import context_for_database
+
     return JsonResponse(
-        {
-            db: {
-                p.name: p.value
-                for p in (
-                    Parameter.objects.using(db)
-                    .filter(
-                        name__in=[
-                            "odoo.company",
-                            "odoo.db",
-                            "odoo.url",
-                            "odoo.singlecompany",
-                        ]
-                    )
-                    .only("name", "value")
-                )
-            }
-            for db in request.user.databases
-        }
+        {db: context_for_database(db) for db in request.user.databases}
     )
 
 

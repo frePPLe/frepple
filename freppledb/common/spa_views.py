@@ -35,6 +35,9 @@ from django.shortcuts import render
 from django.utils.translation import gettext_lazy as _
 
 import json
+import logging
+
+logger = logging.getLogger(__name__)
 
 from freppledb import __version__, edition
 from freppledb.common.dashboard import Dashboard
@@ -45,7 +48,7 @@ from freppledb.common.spamenus import (
     get_menu_version,
     menu_sync_payload,
 )
-from freppledb.common.spa_apps import get_spa_apps
+from freppledb.common.spa_apps import get_app_context, get_spa_apps
 from freppledb.webservice.utils import getWebServiceContext
 
 
@@ -260,6 +263,7 @@ def bootstrap_view(request):
             "messages": _flash_messages(request),
             "preferences": {},
             "spa_apps": [],
+            "app_context": {},
             "public": True,
         }
         response = JsonResponse(payload)
@@ -294,6 +298,7 @@ def bootstrap_view(request):
         "messages": _flash_messages(request),
         "preferences": _preferences_payload(request),
         "spa_apps": get_spa_apps(request),
+        "app_context": get_app_context(request),
         "public": False,
     }
     response = JsonResponse(payload)
@@ -748,6 +753,114 @@ def preferences_view(request):
     # The shell applies theme/language/pagesize/avatar from this document
     # without reloading the page.
     return JsonResponse(payload)
+
+
+@login_required
+def scenarios_view(request):
+    """Per-scenario shell data for every scenario accessible to the user.
+
+    The SPA fetches this once at boot so switching scenario is an in-place
+    transition without a full page reload: permissions, preferences, menu,
+    apps, per-app context, horizon and webservice context are all
+    restored from this cache.
+
+    Only scenarios the user may access are included. Permissions are
+    scenario-specific: each scenario database carries its own user, group
+    and permission rows, and ``get_all_permissions()`` caches
+    database-agnostically, so the perm caches are busted for every
+    scenario iteration. Anything less would leak one scenario's
+    permissions into another.
+    """
+    from freppledb.common.utils import get_databases
+
+    orig_db = getattr(request, "database", DEFAULT_DB_ALIAS)
+    u = request.user
+    try:
+        allowed = [sc.name for sc in u.scenarios.all()]
+    except Exception:
+        logger.exception(
+            "scenarios_view: failed to list scenarios for user %s",
+            getattr(u, "pk", None),
+        )
+        allowed = []
+    try:
+        known = set(get_databases().keys())
+        allowed = [name for name in allowed if name in known]
+    except Exception:
+        logger.warning("scenarios_view: failed to list databases", exc_info=True)
+
+    out = {}
+    try:
+        for name in allowed:
+            try:
+                u.switchDatabase(name)
+            except Exception:
+                logger.warning(
+                    "scenarios_view: switching user %s to scenario %s failed",
+                    getattr(u, "pk", None),
+                    name,
+                    exc_info=True,
+                )
+                continue
+            # Bust the database-agnostic permission caches before
+            # collecting this scenario's rights.
+            for attr in [a for a in vars(u) if "perm_cache" in a]:
+                try:
+                    delattr(u, attr)
+                except Exception:
+                    pass
+            request.database = name
+            try:
+                theme = getattr(u, "theme", settings.DEFAULT_THEME)
+                try:
+                    theme = (getattr(u, "scenario_themes", None) or {}).get(
+                        name, theme
+                    )
+                except Exception:
+                    pass
+                if not theme or theme not in settings.THEMES:
+                    theme = settings.DEFAULT_THEME
+                out[name] = {
+                    "database": name,
+                    "prefix": "" if name == DEFAULT_DB_ALIAS else "/%s" % name,
+                    "user": _user_payload(request),
+                    "preferences": _preferences_payload(request),
+                    "horizon": _horizon_payload(request),
+                    "menu": build_menu_data(request),
+                    "menu_version": get_menu_version(name),
+                    "spa_apps": get_spa_apps(request),
+                    "app_context": get_app_context(request),
+                    "webservice": _webservice_payload(request),
+                    "theme": theme,
+                }
+            except Exception:
+                logger.exception(
+                    "scenarios_view: failed to build shell payload for scenario %s",
+                    name,
+                )
+                continue
+    finally:
+        request.database = orig_db
+        try:
+            u.switchDatabase(orig_db)
+        except Exception:
+            logger.warning(
+                "scenarios_view: failed to restore user %s to database %s",
+                getattr(u, "pk", None),
+                orig_db,
+                exc_info=True,
+            )
+        for attr in [a for a in vars(u) if "perm_cache" in a]:
+            try:
+                delattr(u, attr)
+            except Exception:
+                logger.warning(
+                    "scenarios_view: failed to clear permission cache %s",
+                    attr,
+                    exc_info=True,
+                )
+
+    return JsonResponse({"scenarios": out})
 
 
 @staff_member_required

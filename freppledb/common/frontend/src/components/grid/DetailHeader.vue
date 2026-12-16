@@ -48,11 +48,11 @@
           data-bs-placement="left"
           v-tooltip="
             capfirst(
-              t('Get a notification in your inbox when there is activity'),
+              ttt('Get a notification in your inbox when there is activity'),
             )
           "
         >
-          {{ following ? capfirst(t('Following')) : capfirst(t('Follow')) }}
+          {{ following ? capfirst(ttt('Following')) : capfirst(ttt('Follow')) }}
         </button>
       </h1>
       <h1 v-if="help_url">
@@ -62,7 +62,7 @@
           target="_blank"
           data-bs-placement="top"
           data-bs-offset="0,7"
-          v-tooltip="capfirst(t('help'))"
+          v-tooltip="capfirst(ttt('help'))"
         >
           <span class="fa fa-question"></span>
         </a>
@@ -93,9 +93,10 @@
 
 <script setup>
 import { computed } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useSpaStore } from '../../stores/spaStore';
-import { capfirst, t } from '../../i18n';
+import { capfirst, t as ttt } from '../../i18n';
+import { resolveRouteTitle } from '../../router/routeTitle';
 
 const props = defineProps({
   meta: { type: Object, required: true },
@@ -108,12 +109,19 @@ const props = defineProps({
 });
 
 const router = useRouter();
+const route = useRoute();
 const store = useSpaStore();
 
+// Route-level title function (alongside reportKey) wins so the header
+// matches the breadcrumb and tab title; then frontend-owned props;
+// then backend meta.
+const routeTitle = computed(() =>
+  resolveRouteTitle(route, props.meta ? props.meta.title : null, store),
+);
 // Mirrors admin/base.html: "{{title}}: {{post_title}}" (both capfirst).
 // Frontend-owned props win over backend meta when provided.
 const title = computed(() => {
-  const t = capfirst(props.title ?? props.meta.title ?? '');
+  const t = capfirst(routeTitle.value ?? props.title ?? props.meta.title ?? '');
   const p = capfirst(props.postTitle ?? props.meta.post_title ?? '');
   if (t && p) return `${t}: ${p}`;
   return p || t || '';
@@ -145,18 +153,19 @@ function isSpaTab(tab) {
 function stripToSpaPath(url) {
   if (!url) return null;
   try {
-    const prefix = store.prefix || '';
     let path = url;
     // Tab urls are built as prefix + reverse(view); drop query for resolve.
     const q = path.indexOf('?');
     const query = q >= 0 ? path.slice(q) : '';
     path = q >= 0 ? path.slice(0, q) : path;
-    if (prefix && path.startsWith(prefix))
-      path = path.slice(prefix.length) || '/';
+    // Routes are registered with the scenario prefix baked in: only
+    // same-scenario urls resolve in-shell. The catch-all route matches
+    // every path: it means "not found", so fall back to a full-page load
+    // for those (mirrors NavBar.hasSpaRoute).
+    const prefix = store.prefix || '';
+    if (prefix && !(path === prefix || path.startsWith(prefix + '/')))
+      return null;
     if (!path.startsWith('/')) path = '/' + path;
-    // Only handle same-scenario urls of this shell. The catch-all route
-    // matches every path: it means "not found", so fall back to a
-    // full-page load for those (mirrors NavBar.hasSpaRoute).
     const resolved = router.resolve(path);
     if (!resolved || !resolved.matched || !resolved.matched.length) return null;
     if (resolved.name === 'not-found') return null;

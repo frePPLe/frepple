@@ -6,7 +6,13 @@
 # ``static/<label>/spa/main.js``. No per-app registry, no spa.py.
 #
 
+import importlib
+import logging
+
 from django.conf import settings
+
+
+logger = logging.getLogger(__name__)
 
 
 def _static_url():
@@ -91,3 +97,47 @@ def get_spa_apps(request=None):
             pass
     apps.sort(key=lambda a: a["label"])
     return apps
+
+
+def get_app_context(request):
+    """Per-scenario context contributed by each installed app.
+
+    Convention: an app opts in by shipping ``freppledb.<label>.spa`` with
+    a ``get_context(request)`` function returning a JSON-serializable dict
+    for the scenario ``request.database`` points at. Results are keyed by
+    app label (e.g. ``{"odoo": {...}}``) and bundled into the bootstrap
+    and per-scenario payloads, so the shell prefetches them once at boot.
+    A failing app is skipped so it can never break the shell payload.
+    """
+    installed = set(getattr(settings, "INSTALLED_APPS", []))
+    out = {}
+    for django_app in sorted(installed):
+        if not django_app.startswith("freppledb."):
+            continue
+        label = django_app.rsplit(".", 1)[-1]
+        if label == "common":
+            continue
+        try:
+            mod = importlib.import_module("%s.spa" % django_app)
+        except ImportError:
+            continue
+        except Exception:
+            logger.warning(
+                "get_app_context: failed to import %s.spa", django_app,
+                exc_info=True,
+            )
+            continue
+        get_context = getattr(mod, "get_context", None)
+        if not callable(get_context):
+            continue
+        try:
+            ctx = get_context(request)
+        except Exception:
+            logger.warning(
+                "get_app_context: %s.spa.get_context failed", django_app,
+                exc_info=True,
+            )
+            continue
+        if isinstance(ctx, dict):
+            out[label] = ctx
+    return out

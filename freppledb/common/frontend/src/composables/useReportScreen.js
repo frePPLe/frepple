@@ -40,6 +40,8 @@ import { computed, ref, shallowRef, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useSpaStore } from '../stores/spaStore';
 import { setDocumentTitle } from '../title';
+import { i18nVersion } from '../i18n';
+import { resolveRouteTitle } from '../router/routeTitle';
 import {
   useReportMeta,
   getEmbeddedBootstrap,
@@ -128,7 +130,10 @@ export function useReportScreen(expectedTypes) {
 
   watch(pathRef, fetchPreferences, { immediate: true });
 
-  const origin = computed(() => store.prefix + route.path);
+  // Route paths are registered with the scenario prefix baked in, so
+  // route.path already is the absolute backend path (origin) for data
+  // and meta requests; apiFetch must not prepend the prefix a second time.
+  const origin = computed(() => route.path);
   const search = computed(() => route.fullPath.slice(route.path.length));
 
   // The metadata with the preferences of the user merged in, the shape the
@@ -148,22 +153,57 @@ export function useReportScreen(expectedTypes) {
       (!!meta.value && !expectedTypes.includes(meta.value.report_type)),
   );
 
-  // The title of the report is only known once the metadata is loaded.
-  // Immediate: on a fresh mount with a warm store cache, fetchMeta resolves
-  // synchronously during setup (before this watcher is registered), so
-  // without immediate the null->meta transition is missed entirely: no crumb
-  // push, no document.title, and the history entry keeps the previous page's
-  // title. The guard no-ops on the initial null for cold/async loads.
+  // Route-level title (alongside reportKey): a function receiving the
+  // static literal declared in the route. It wins over backend meta so the
+  // header, breadcrumb and tab title stay consistent. Null when the route
+  // declares no title: callers fall back to backend meta.
+  const routeTitle = computed(() => {
+    // Re-resolve after a language change so ttt() calls inside the route
+    // title function re-render in place.
+    void i18nVersion.value;
+    return resolveRouteTitle(
+      route,
+      reportMeta.value ? reportMeta.value.title : null,
+      store,
+    );
+  });
+  const displayTitle = computed(
+    () =>
+      routeTitle.value ??
+      (reportMeta.value ? reportMeta.value.title : null) ??
+      null,
+  );
+  const hasRouteTitle = computed(() => routeTitle.value != null);
+
+  // The title of the report is only known once the metadata is loaded,
+  // unless the route declares its own title function (resolvable from
+  // params/query alone). Immediate: on a fresh mount with a warm store
+  // cache, fetchMeta resolves synchronously during setup (before this
+  // watcher is registered), so without immediate the null->meta transition
+  // is missed entirely: no crumb push, no document.title, and the history
+  // entry keeps the previous page's title. The guard no-ops on the initial
+  // null for cold/async loads.
   watch(
-    () => reportMeta.value,
-    (value) => {
-      if (value && value.title) {
-        store.pushCrumb(value.title, route.fullPath);
-        setDocumentTitle(value.title, store);
+    [displayTitle, () => route.fullPath],
+    ([title]) => {
+      if (title) {
+        store.pushCrumb(title, route.fullPath);
+        setDocumentTitle(title, store);
       }
     },
     { immediate: true },
   );
 
-  return { meta, loading, error, isNotFound, reload, origin, search, route };
+  return {
+    meta,
+    loading,
+    error,
+    isNotFound,
+    reload,
+    origin,
+    search,
+    route,
+    title: displayTitle,
+    hasRouteTitle,
+  };
 }

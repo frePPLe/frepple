@@ -683,10 +683,19 @@ def userSettings(request):
 
 def login(request, extra_context=None):
     is_xhr = request.headers.get("x-requested-with") == "XMLHttpRequest"
-    if request.method == "GET" and not is_xhr:
+    is_embedded = (
+        request.GET.get("_embedded") == "1"
+        or request.headers.get("Sec-Fetch-Dest") == "iframe"
+    )
+    if request.method == "GET" and not is_xhr and not is_embedded:
         from freppledb.common.spa_views import public_shell_view
 
         return public_shell_view(request)
+    if is_embedded:
+        # Classic login form inside the SPA iframe: mark embedded so the
+        # template hides the nav, and let LegacyPageView break out to the
+        # outer SPA login route on load.
+        request.is_embedded = True
     if request.method == "GET" and is_xhr:
         recommend_reset = False
         try:

@@ -58,7 +58,7 @@
           data-bs-target="#nav-menu"
           aria-controls="nav-menu"
           aria-expanded="false"
-          :aria-label="t('Toggle navigation')"
+          :aria-label="ttt('Toggle navigation')"
         >
           <span class="navbar-toggler-icon"></span>
         </button>
@@ -127,7 +127,7 @@
                 <input
                   class="form-control typeahead search-input"
                   type="text"
-                  :placeholder="'\uf002 ' + t('Search')"
+                  :placeholder="'\uf002 ' + ttt('Search')"
                 />
               </div>
             </form>
@@ -224,7 +224,7 @@
               <input
                 class="form-control typeahead search-input"
                 type="text"
-                :placeholder="'\uf002 ' + t('Search')"
+                :placeholder="'\uf002 ' + ttt('Search')"
               />
             </div>
           </form>
@@ -244,8 +244,8 @@
                 style="position: relative"
                 v-tooltip="
                   unread > 0
-                    ? interpolate(t('%s unread messages'), [unread])
-                    : t('No unread messages')
+                    ? interpolate(ttt('%s unread messages'), [unread])
+                    : ttt('No unread messages')
                 "
                 data-bs-offset="0,7"
               >
@@ -295,7 +295,7 @@
                       class="dropdown-item"
                       :href="preferencesHref"
                       @click.prevent="goPreferences"
-                      >{{ capfirst(t('preferences')) }}</a
+                      >{{ capfirst(ttt('preferences')) }}</a
                     >
                   </li>
                   <li>
@@ -306,7 +306,7 @@
                         :value="csrfToken"
                       />
                       <button type="submit" class="dropdown-item">
-                        {{ capfirst(t('Log out')) }}
+                        {{ capfirst(ttt('Log out')) }}
                       </button>
                     </form>
                   </li>
@@ -321,12 +321,14 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useRouter } from 'vue-router';
 import { useSpaStore } from '../stores/spaStore';
 import { getCsrfToken } from '../api/client';
-import { t, interpolate, capfirst } from '../i18n';
+import { t as ttt, interpolate, capfirst } from '../i18n';
+import { routeUrl } from '@spa/router/routeTitle.js';
+import { switchScenarioAndNavigate } from '../router/scenario.js';
 
 const store = useSpaStore();
 const router = useRouter();
@@ -346,7 +348,7 @@ const isStaff = computed(() => store.isStaff);
 const csrfToken = ref(getCsrfToken());
 
 const scenarioTooltip = computed(() =>
-  t(
+  ttt(
     "Select a what-if scenario.<br>Click <a class='text-decoration-underline' href='/execute/#scenario_copy'>here</a> to manage scenarios.",
   ),
 );
@@ -358,9 +360,10 @@ function goPreferences() {
   // changing preferences never triggers a full page reload. Fall back to a
   // plain navigation if the route is unknown (e.g. stale route table).
   try {
-    const resolved = router.resolve('/preferences/');
+    const target = routeUrl('/preferences/', store.prefix);
+    const resolved = router.resolve(target);
     if (resolved.matched.length > 0 && resolved.name !== 'not-found') {
-      router.push('/preferences/');
+      router.push(target);
       return;
     }
   } catch {
@@ -379,25 +382,10 @@ function itemHref(item) {
   if (item[1] && item[1].javascript) return 'javascript:void(0);';
   const backend = backendUrlFor(item);
   if (!backend) return '#';
-  // Hover/middle-click should resolve to the in-shell URL.
-  if (item[1].window || /^(https?:)?\/\//.test(backend)) return backend;
-  const path = spaPath(backend);
-  const b = base.value === '/' ? '' : base.value || '';
-  return hasSpaRoute(path) ? b + path : backend;
-}
-
-/** Strip the scenario prefix from an absolute backend path. */
-function spaPath(backendUrl) {
-  const p = prefix.value;
-  let path = backendUrl;
-  if (p && (backendUrl === p || backendUrl.startsWith(p + '/'))) {
-    path = backendUrl.slice(p.length) || '/';
-  }
-  // Backward compat for old /spa/* bookmarks.
-  if (path === '/spa' || path.startsWith('/spa/')) {
-    path = path.slice('/spa'.length) || '/';
-  }
-  return path;
+  // Hover/middle-click should resolve to the in-shell URL, like menuGo.
+  // The backend URL already carries the scenario prefix the routes are
+  // registered with.
+  return backend;
 }
 
 /**
@@ -405,11 +393,12 @@ function spaPath(backendUrl) {
  *
  * Only the URLs that have a route in the SPA stay in the shell. Everything
  * else (admin forms, the forecast editor, the API browser, ...) is opened
- * on the server, where Django renders it.
+ * on the server, where Django renders it. Paths carry the scenario prefix
+ * the routes are registered with.
  */
-function hasSpaRoute(path) {
+function hasSpaRoute(backendPath) {
   try {
-    const resolved = router.resolve(path);
+    const resolved = router.resolve(backendPath);
     // The catch-all route matches every path: it means "not found".
     return resolved.matched.length > 0 && resolved.name !== 'not-found';
   } catch {
@@ -439,15 +428,16 @@ function menuGo(item) {
     window.open(url, '_blank', 'noopener');
     return;
   }
-  const path = spaPath(url);
-  if (hasSpaRoute(path)) router.push(path);
+  if (hasSpaRoute(url)) router.push(url);
   else window.location.href = url;
 }
 
 function selectDatabase(dbName) {
   if (!dbName || dbName === currentScenario.value.name) return;
-  const targetPrefix = dbName === 'default' ? '' : `/${dbName}`;
-  window.location.href = `${targetPrefix}/`;
+  // In-place scenario switch (no page reload): the store swaps in the
+  // prefetched per-scenario data, routes re-register under the new
+  // prefix, and we land on the scenario's last breadcrumb or cockpit.
+  switchScenarioAndNavigate(router, store, dbName);
 }
 
 function openHelp(url) {
@@ -460,7 +450,14 @@ function initSearchTypeahead() {
   const source = new window.Bloodhound({
     datumTokenizer: window.Bloodhound.tokenizers.obj.whitespace('value'),
     queryTokenizer: window.Bloodhound.tokenizers.whitespace,
-    remote: { url: prefix.value + '/search/?term=%QUERY', wildcard: '%QUERY' },
+    remote: {
+      url: '/search/',
+      // Resolve the scenario prefix at query time: the NavBar lives
+      // outside the keyed router-view, so a prefix baked in at mount
+      // would keep querying the previous scenario after a switch.
+      replace: (_url, query) =>
+        `${prefix.value}/search/?term=${encodeURIComponent(query)}`,
+    },
   });
   $('.search-input').typeahead(
     { minLength: 2 },
@@ -506,4 +503,20 @@ onMounted(() => {
   if (typeof window.breadcrumbs_reflow === 'function')
     window.breadcrumbs_reflow();
 });
+
+// Reset the typeahead widget on scenario change: in-flight suggestions and
+// the Bloodhound instance belong to the previous scenario's database.
+watch(
+  () => store.database,
+  () => {
+    const $ = window.jQuery;
+    if (!$ || typeof $.fn.typeahead !== 'function') return;
+    try {
+      $('.search-input').typeahead('destroy');
+    } catch {
+      /* already torn down */
+    }
+    initSearchTypeahead();
+  },
+);
 </script>

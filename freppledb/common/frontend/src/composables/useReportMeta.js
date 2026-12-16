@@ -72,14 +72,15 @@ export function useReportMeta(store, pathRef) {
   // apply an outdated response after a newer one.
   let requestId = 0;
 
-  // The key is prefix + full route path (including query): parameters
-  // such as ?mode= or ?buckets= change the metadata (colmodel, buckets,
-  // renderer mode), so a path-only key would serve stale meta after e.g.
-  // a mode switch. Data responses write back under the same key
-  // (props.origin + props.search), so queried meta never poisons the bare
-  // route's cache entry.
+  // The key is the full route path (including query): route paths are
+  // registered with the scenario prefix baked in, so the key is already
+  // scenario-specific. Parameters such as ?mode= or ?buckets= change the
+  // metadata (colmodel, buckets, renderer mode), so a path-only key would
+  // serve stale meta after e.g. a mode switch. Data responses write back
+  // under the same key (props.origin + props.search), so queried meta
+  // never poisons the bare route's cache entry.
   function cacheKey(p) {
-    return (store.prefix || '') + (p || '');
+    return p || '';
   }
 
   async function fetchMeta() {

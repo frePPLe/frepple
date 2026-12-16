@@ -24,6 +24,7 @@
 import { defineStore } from 'pinia';
 import { apiFetch, apiPost } from '../api/client';
 import { applyTheme } from '../theme';
+import { setLivePrefix } from '../interceptRequests';
 
 /** Max breadcrumb trail length, matching MAX_CRUMBS in common/templatetags.py. */
 const MAX_CRUMBS = 10;
@@ -57,15 +58,25 @@ export const useSpaStore = defineStore('spa', {
     messages: [],
     preferences: {},
     spaApps: [],
+    // Per-app per-scenario context (e.g. { odoo: {...} }), keyed by app
+    // label. Prefetched with bootstrap/scenarios so app widgets never
+    // fetch per-scenario context themselves.
+    appContext: {},
     reportMeta: {},
     breadcrumbs: initialBreadcrumbs(),
+    // Per-scenario shell data (see /spa/api/scenarios/), prefetched once
+    // at boot so switching scenario never needs a page reload.
+    scenarioData: {},
+    // Breadcrumb trail per scenario database. The live `breadcrumbs`
+    // array always mirrors the current scenario's trail.
+    breadcrumbsByScenario: {},
     loaded: false,
     loading: false,
     error: null,
     navbarSlots: {
       branding: null,
       extra_user_context: null,
-      license: null
+      license: null,
     },
   }),
 
@@ -119,7 +130,27 @@ export const useSpaStore = defineStore('spa', {
       this.messages = data.messages || [];
       this.preferences = data.preferences || this.preferences || {};
       this.spaApps = data.spa_apps || data.spaApps || this.spaApps || [];
+      this.appContext =
+        data.app_context || data.appContext || this.appContext || {};
       applyTheme(this.ui.theme);
+      // The live trail belongs to this scenario from here on.
+      this.breadcrumbsByScenario = {
+        ...(this.breadcrumbsByScenario || {}),
+        [this.database]: this.breadcrumbs,
+      };
+      try {
+        setLivePrefix(this.prefix);
+      } catch {
+        /* request rewriter is optional */
+      }
+      try {
+        // Legacy frepple.js widgets read the scenario prefix from this
+        // global (published by shell.html at boot). Keep it on the
+        // current scenario so in-place switches post to the right one.
+        window.url_prefix = this.prefix || '';
+      } catch {
+        /* non-browser context */
+      }
     },
 
     async load() {
@@ -129,6 +160,16 @@ export const useSpaStore = defineStore('spa', {
         const data = await apiFetch('/spa/api/bootstrap/', {}, this);
         this.apply(data);
         this.loaded = true;
+        // Prefetch every scenario's shell data (permissions, preferences,
+        // menu, apps, ...) so switching scenario never needs a reload.
+        // Best-effort: the current scenario already works without it.
+        if (this.isAuthenticated) {
+          try {
+            await this.loadScenarios();
+          } catch {
+            /* ignore: in-place switching just stays unavailable */
+          }
+        }
         return data;
       } catch (error) {
         if (error && error.status === 401) {
@@ -151,6 +192,7 @@ export const useSpaStore = defineStore('spa', {
             messages: [],
             preferences: {},
             spa_apps: [],
+            app_context: {},
             public: true,
           });
           this.loaded = true;
@@ -175,6 +217,9 @@ export const useSpaStore = defineStore('spa', {
         this.unreadMessages = data.unread_messages ?? this.unreadMessages;
         if (data.spa_apps || data.spaApps) {
           this.spaApps = data.spa_apps || data.spaApps;
+        }
+        if (data.app_context || data.appContext) {
+          this.appContext = data.app_context || data.appContext;
         }
         return data;
       } catch (error) {
@@ -228,6 +273,7 @@ export const useSpaStore = defineStore('spa', {
 
     pushCrumb(title, url) {
       if (!title) return;
+      if (!this._crumbBelongsHere(url)) return;
       const normalized = title.charAt(0).toUpperCase() + title.slice(1);
       const crumbs = this.breadcrumbs.slice();
       const idx = crumbs.findIndex(
@@ -241,10 +287,118 @@ export const useSpaStore = defineStore('spa', {
         while (crumbs.length > MAX_CRUMBS) crumbs.shift();
       }
       this.breadcrumbs = crumbs;
+      this.breadcrumbsByScenario = {
+        ...(this.breadcrumbsByScenario || {}),
+        [this.database]: crumbs,
+      };
     },
 
     setBreadcrumbs(crumbs) {
-      this.breadcrumbs = Array.isArray(crumbs) ? crumbs : [];
+      const kept = Array.isArray(crumbs)
+        ? crumbs.filter((c) => c && this._crumbBelongsHere(c.url))
+        : [];
+      this.breadcrumbs = kept;
+      this.breadcrumbsByScenario = {
+        ...(this.breadcrumbsByScenario || {}),
+        [this.database]: this.breadcrumbs,
+      };
+    },
+
+    /**
+     * A crumb only belongs to the current scenario's trail when its URL
+     * carries the current scenario prefix. This drops stale pushes from a
+     * screen that is tearing down: after an in-place scenario switch the
+     * outgoing screen remounts once under the new database and its
+     * asynchronous metadata resolves with the previous path still in
+     * the address bar. Without this guard that path would pollute the
+     * new scenario's trail (and a later restore would navigate to a
+     * URL that does not exist in that scenario).
+     */
+    _crumbBelongsHere(url) {
+      if (typeof url !== 'string' || !url.startsWith('/')) return false;
+      const p = this.prefix || '';
+      if (p) return url === p || url.startsWith(p + '/');
+      const names = ((this.scenario && this.scenario.available) || []).map(
+        (s) => s && s.name,
+      );
+      return !names.some(
+        (n) =>
+          n && n !== 'default' && (url === `/${n}` || url.startsWith(`/${n}/`)),
+      );
+    },
+
+    /**
+     * Fetch every accessible scenario's shell data (permissions,
+     * preferences, menu, apps, app context, horizon, webservice
+     * context) once, so switching scenario is an in-place transition
+     * without a reload.
+     */
+    async loadScenarios() {
+      if (!this.isAuthenticated) return null;
+      const data = await apiFetch('/spa/api/scenarios/', {}, this);
+      this.scenarioData = (data && data.scenarios) || {};
+      return this.scenarioData;
+    },
+
+    /**
+     * Swap the whole shell state to another scenario, using the
+     * prefetched data. Returns the navigation target: the scenario's
+     * last breadcrumb, or its cockpit page when it has no trail yet.
+     * Returns null when the switch is impossible (unknown scenario).
+     */
+    async switchScenario(dbName) {
+      if (!dbName || dbName === this.database) return null;
+      const entry = (this.scenarioData || {})[dbName];
+      if (!entry) return null;
+      // Persist the live trail (normally already written through).
+      this.breadcrumbsByScenario = {
+        ...(this.breadcrumbsByScenario || {}),
+        [this.database]: [...this.breadcrumbs],
+      };
+      this.prefix = entry.prefix || '';
+      // `base` feeds brand/back/menu links; keep it on the new scenario.
+      this.base = entry.prefix || '';
+      try {
+        setLivePrefix(this.prefix);
+      } catch {
+        /* request rewriter is optional */
+      }
+      try {
+        // See apply(): legacy widgets post to window.url_prefix.
+        window.url_prefix = this.prefix || '';
+      } catch {
+        /* non-browser context */
+      }
+      this.database = entry.database || dbName;
+      this.user = entry.user || this.user;
+      this.preferences = entry.preferences || {};
+      this.horizon = entry.horizon || this.horizon;
+      this.menu = entry.menu || [];
+      this.menuVersion = entry.menu_version || 0;
+      this.spaApps = entry.spa_apps || [];
+      this.appContext = entry.app_context || entry.appContext || {};
+      this.webservice = entry.webservice || this.webservice;
+      if (entry.theme) this.setTheme(entry.theme);
+      const available = (this.scenario && this.scenario.available) || [];
+      this.scenario = {
+        ...(this.scenario || {}),
+        current: available.find((s) => s.name === dbName) || {
+          name: dbName,
+          tag: dbName,
+        },
+      };
+      // Per-report metadata (including per-report permissions) belongs
+      // to the previous scenario: drop it so screens refetch format=meta.
+      this.reportMeta = {};
+      const trail = [...((this.breadcrumbsByScenario || {})[dbName] || [])];
+      this.breadcrumbs = trail;
+      try {
+        await this.refreshUnread();
+      } catch {
+        /* badge is best-effort */
+      }
+      const last = trail.length ? trail[trail.length - 1] : null;
+      return { target: (last && last.url) || `${this.prefix || ''}/` || '/' };
     },
 
     showTimeBuckets() {

@@ -27,7 +27,7 @@
     <div v-if="loadFailed" class="row">
       <div class="col mt-2">
         <div class="alert alert-danger">
-          {{ capfirst(t('Permission denied')) }}
+          {{ capfirst(ttt('Permission denied')) }}
         </div>
       </div>
     </div>
@@ -40,23 +40,23 @@
             :class="dirty ? 'btn-danger' : 'btn-primary'"
             @click="save"
           >
-            {{ capfirst(t('save')) }}
+            {{ capfirst(ttt('save')) }}
           </button>
           <button v-if="canEdit" class="btn btn-primary" @click="formatSql">
-            {{ capfirst(t('format SQL query')) }}
+            {{ capfirst(ttt('format SQL query')) }}
           </button>
           <button
             v-if="canEdit && report && report.id"
             class="btn btn-primary"
             @click="remove"
           >
-            {{ capfirst(t('Delete')) }}
+            {{ capfirst(ttt('Delete')) }}
           </button>
           <button
             v-if="reportId"
             class="btn btn-primary"
             @click="showEditor = !showEditor"
-            :title="capfirst(t('edit'))"
+            :title="capfirst(ttt('edit'))"
           >
             <span class="fa fa-pencil"></span>
           </button>
@@ -73,7 +73,7 @@
         <div class="row pt-2 pb-2">
           <div class="col-form-label col-md-2 text-end">
             <label class="fw-bold" for="id_name"
-              >{{ capfirst(t('name')) }}:</label
+              >{{ capfirst(ttt('name')) }}:</label
             >
           </div>
           <div class="controls col-md-10">
@@ -83,7 +83,7 @@
               type="text"
               class="form-control vTextField"
               maxlength="300"
-              :placeholder="capfirst(t('name'))"
+              :placeholder="capfirst(ttt('name'))"
               :readonly="!canEdit"
             />
           </div>
@@ -92,7 +92,7 @@
         <div class="row pt-2 pb-2">
           <div class="col-form-label col-md-2 text-end">
             <label for="id_description"
-              >{{ capfirst(t('description')) }}:</label
+              >{{ capfirst(ttt('description')) }}:</label
             >
           </div>
           <div class="controls col-md-10">
@@ -102,7 +102,7 @@
               type="text"
               class="form-control vTextField"
               maxlength="500"
-              :placeholder="capfirst(t('description'))"
+              :placeholder="capfirst(ttt('description'))"
               :readonly="!canEdit"
             />
           </div>
@@ -110,7 +110,7 @@
 
         <div class="row pt-2 pb-2">
           <div class="form-check-label col-md-2 text-end">
-            <label for="id_public">{{ capfirst(t('public')) }}:</label>
+            <label for="id_public">{{ capfirst(ttt('public')) }}:</label>
           </div>
           <div class="controls col-md-10">
             <input
@@ -122,7 +122,7 @@
               :disabled="!canEdit"
             />
             <span v-if="showOwner">
-              &nbsp;&nbsp;&nbsp;{{ t('owned by') }} {{ report.user.username }}
+              &nbsp;&nbsp;&nbsp;{{ ttt('owned by') }} {{ report.user.username }}
             </span>
           </div>
         </div>
@@ -132,7 +132,7 @@
             <table style="table-layout: fixed; width: 100%">
               <tr>
                 <td style="padding-right: 5px">
-                  <h5 class="text-start">{{ capfirst(t('SQL query')) }}</h5>
+                  <h5 class="text-start">{{ capfirst(ttt('SQL query')) }}</h5>
                   <textarea
                     ref="statements"
                     v-model="sql"
@@ -148,7 +148,7 @@
                   ></textarea>
                 </td>
                 <td style="width: 28em; padding-left: 5px; padding-right: 10px">
-                  <h5>{{ capfirst(t('schema')) }}</h5>
+                  <h5>{{ capfirst(ttt('schema')) }}</h5>
                   <div
                     ref="schema"
                     style="overflow-y: scroll; height: 200px"
@@ -180,9 +180,10 @@ import {
 } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useSpaStore } from '@spa';
+import { routeUrl } from '@spa/router/routeTitle.js';
 import { apiPost, apiGet, fetchReportPreferences } from '@spa';
 import { FreppleGrid, TitleRow } from '@spa';
-import { t, capfirst } from '@spa';
+import { t as ttt, capfirst } from '@spa';
 
 const route = useRoute();
 const router = useRouter();
@@ -214,7 +215,7 @@ const showEditor = ref(true);
 const titleText = computed(() =>
   report.value && report.value.name
     ? report.value.name
-    : t('Add custom report'),
+    : ttt('Add custom report'),
 );
 // Legacy showed "owned by" only when someone else owns the public report.
 const showOwner = computed(() => {
@@ -356,14 +357,14 @@ async function save() {
     const result = typeof data === 'string' ? JSON.parse(data) : data;
     if (result.status === 'ok') {
       dirty.value = false;
-      router.push('/reportmanager/' + result.id + '/');
+      router.push(routeUrl('/reportmanager/' + result.id + '/', store.prefix));
       await loadReport();
     } else {
       message.value =
-        capfirst(t('Saving the report failed')) + ' : ' + result.status;
+        capfirst(ttt('Saving the report failed')) + ' : ' + result.status;
     }
   } catch {
-    message.value = capfirst(t('Saving the report failed'));
+    message.value = capfirst(ttt('Saving the report failed'));
   }
 }
 
@@ -397,10 +398,10 @@ async function remove() {
       store,
     );
     if (data === 'ok' || data === '"ok"')
-      router.push('/data/reportmanager/sqlreport/');
-    else message.value = capfirst(t('Deleting the report failed'));
+      router.push(routeUrl('/data/reportmanager/sqlreport/', store.prefix));
+    else message.value = capfirst(ttt('Deleting the report failed'));
   } catch {
-    message.value = capfirst(t('Deleting the report failed'));
+    message.value = capfirst(ttt('Deleting the report failed'));
   }
 }
 

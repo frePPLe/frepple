@@ -36,7 +36,7 @@
           <a
             href="/static/doc/user-interface/getting-around/apps.html"
             target="_blank"
-            v-tooltip="capfirst(t('help'))"
+            v-tooltip="capfirst(ttt('help'))"
           >
             <span class="fa fa-question"></span>
           </a>
@@ -46,10 +46,11 @@
 
     <div class="row mb-2">
       <div class="col">
-        {{ t('From this screen you can install and uninstall extension apps.')
+        {{
+          ttt('From this screen you can install and uninstall extension apps.')
         }}<br />
         {{
-          t(
+          ttt(
             'Extensions can be provided by the frepple team, the frepple user community or developed by yourself.',
           )
         }}
@@ -66,7 +67,7 @@
 
     <div class="row mb-2">
       <div class="col">
-        <h1>{{ capfirst(t('installed apps')) }}</h1>
+        <h1>{{ capfirst(ttt('installed apps')) }}</h1>
       </div>
     </div>
     <div
@@ -86,7 +87,7 @@
 
     <div class="row mb-2">
       <div class="col">
-        <h1>{{ capfirst(t('optional extra apps')) }}</h1>
+        <h1>{{ capfirst(ttt('optional extra apps')) }}</h1>
       </div>
     </div>
     <div
@@ -110,8 +111,9 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useSpaStore } from '@spa';
+import { routeUrl } from '@spa/router/routeTitle.js';
 import { apiFetch, apiGet } from '@spa';
-import { t, capfirst } from '@spa';
+import { t as ttt, capfirst } from '@spa';
 import AppCard from '../../../components/AppCard.vue';
 import { loadAppRoutes } from '../../../router/apps.js';
 
@@ -278,11 +280,11 @@ async function updateApp(app, action) {
       } else {
         removeAppRoutes(label);
         if (route.meta && route.meta.app === label) {
-          await router.replace('/apps/');
+          await router.replace(routeUrl('/apps/', store.prefix));
         }
       }
     } else if (!wantInstalled && route.meta && route.meta.app === label) {
-      await router.replace('/apps/');
+      await router.replace(routeUrl('/apps/', store.prefix));
     }
   } catch (e) {
     // Never regress confirmed UI state here: re-fetching can hit a worker

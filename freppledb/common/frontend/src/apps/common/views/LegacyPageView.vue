@@ -26,6 +26,15 @@
     <div v-if="loading" class="legacy-page-loading text-center text-muted py-4">
       <i class="fa fa-spinner fa-spin me-2"></i>Loading...
     </div>
+    <div v-else-if="frameFailed" class="alert alert-danger m-3" role="alert">
+      {{ ttt('This page failed to load.') }}
+      <a
+        href=""
+        class="text-decoration-underline ms-2"
+        @click.prevent="retryFrame"
+        >{{ ttt('Retry') }}</a
+      >
+    </div>
     <iframe
       ref="frame"
       :src="iframeSrc"
@@ -38,13 +47,19 @@
 
 <script setup>
 import { computed, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
-import { useSpaStore, setExactTitle } from '@spa';
+import { useRoute, useRouter } from 'vue-router';
+import { useSpaStore, setExactTitle, t as ttt } from '@spa';
+import { routeUrl } from '@spa/router/routeTitle.js';
+import { handleLegacyFrameLoad } from './useLegacyFrame.js';
 
 const route = useRoute();
+const router = useRouter();
 const store = useSpaStore();
 const frame = ref(null);
 const loading = ref(true);
+// Shell-in-shell retries: one recovery reload, then an error box.
+const shellReloads = ref(0);
+const frameFailed = ref(false);
 
 const iframeSrc = computed(() => {
   const q = new URLSearchParams(route.query);
@@ -58,69 +73,56 @@ watch(
   () => route.fullPath,
   () => {
     loading.value = true;
+    shellReloads.value = 0;
+    frameFailed.value = false;
     // Deliberately no title reset here: the async iframe title arrives in
     // onLoad while the new entry is current. Resetting now would only flash
     // branding into the new entry if the user leaves before the load.
   },
 );
 
+function retryFrame() {
+  frameFailed.value = false;
+  shellReloads.value = 0;
+  loading.value = true;
+  if (frame.value) frame.value.src = iframeSrc.value;
+}
+
 function onLoad() {
   loading.value = false;
   try {
     const doc = frame.value?.contentDocument;
     if (!doc) return;
+    const outcome = handleLegacyFrameLoad(doc, {
+      reloadIframe: () => {
+        if (frame.value) frame.value.src = iframeSrc.value;
+      },
+      canReload: shellReloads.value < 1,
+    });
+    if (outcome === 'reloaded') {
+      shellReloads.value += 1;
+      return;
+    }
+    if (outcome === 'shell-loop') {
+      frameFailed.value = true;
+      return;
+    }
+    if (outcome === 'outer-login') {
+      router.replace(routeUrl('/data/login/', store.prefix));
+      return;
+    }
+    if (outcome === 'outer-denied') {
+      router.replace(routeUrl('/permission-denied/', store.prefix));
+      return;
+    }
+    shellReloads.value = 0;
+    frameFailed.value = false;
     const docTitle = (doc.title || '').trim();
     if (docTitle) {
       store.pushCrumb(docTitle, route.fullPath);
       // The classic page already renders "Title - Branding".
       setExactTitle(docTitle, store);
     }
-    // Keep embedded navigation inside the iframe. Links/forms may lose query
-    // flags. Detail tab-bar links are the exception: they must navigate the
-    // outer SPA shell (target _top), not the iframe, so report tabs open
-    // their native SPA route instead of a classic page inside the frame.
-    doc.querySelectorAll('a[href]').forEach((a) => {
-      const href = a.getAttribute('href');
-      if (
-        !href ||
-        href.startsWith('#') ||
-        href.startsWith('javascript:') ||
-        href.startsWith('mailto:')
-      )
-        return;
-      try {
-        const url = new URL(href, doc.baseURI);
-        if (url.origin !== window.location.origin) return;
-        if (a.closest('#tabs')) {
-          url.searchParams.delete('_server');
-          url.searchParams.delete('_embedded');
-          a.setAttribute('href', url.pathname + url.search + url.hash);
-          a.setAttribute('target', '_top');
-          return;
-        }
-        if (!url.searchParams.has('_embedded'))
-          url.searchParams.set('_embedded', '1');
-        if (!url.searchParams.has('_server'))
-          url.searchParams.set('_server', '1');
-        a.setAttribute('href', url.pathname + url.search + url.hash);
-      } catch {
-        /* ignore */
-      }
-    });
-    doc.querySelectorAll('form').forEach((form) => {
-      try {
-        const action = form.getAttribute('action') || doc.location.pathname;
-        const url = new URL(action, doc.baseURI);
-        if (url.origin !== window.location.origin) return;
-        if (!url.searchParams.has('_embedded'))
-          url.searchParams.set('_embedded', '1');
-        if (!url.searchParams.has('_server'))
-          url.searchParams.set('_server', '1');
-        form.setAttribute('action', url.pathname + url.search + url.hash);
-      } catch {
-        /* ignore */
-      }
-    });
   } catch {
     // Cross-origin or inaccessible frame; ignore.
   }

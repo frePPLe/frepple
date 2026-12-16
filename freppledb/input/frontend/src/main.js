@@ -123,6 +123,7 @@ import PathReportView from './views/PathReportView.vue';
 import DemandListView from './views/DemandListView.vue';
 import DeliveryOrderListView from './views/DeliveryOrderListView.vue';
 import InputGridReportView from './views/InputGridReportView.vue';
+import { defineRouteTitle, t as ttt } from '@spa';
 
 /*
  * Route table of the input app.
@@ -138,11 +139,13 @@ import InputGridReportView from './views/InputGridReportView.vue';
 // Plain routes: each names the view for its report (path, name, view,
 // report key). Family views import their own renderers; plain grids use
 // the app-owned InputGridReportView seam over the generic grid.
-const report = (component) => (path, name, reportKey) => ({
+// The optional 4th argument carries route-level extras such as the title
+// function (alongside reportKey).
+const report = (component) => (path, name, reportKey, metaExt) => ({
   path,
   name,
   component,
-  meta: { app: 'input', reportKey },
+  meta: { app: 'input', reportKey, ...(metaExt || {}) },
 });
 const grid = report(InputGridReportView);
 const demandGrid = report(DemandListView);
@@ -447,6 +450,11 @@ export const routes = [
     meta: {
       app: 'input',
       reportKey: 'freppledb.input.views.manufacturing.CalendarDetail',
+      // Legacy generic: "<title> for <entity>".
+      title: defineRouteTitle('calendar', (s, { params }) => {
+        const name = params && params.name ? String(params.name) : '';
+        return name ? `${ttt(s)} for ${name}` : ttt(s);
+      }),
     },
   },
 
@@ -456,26 +464,56 @@ export const routes = [
     '/supplypath/buffer/:name(.+)/',
     'input-supplypath-buffer',
     'freppledb.input.views.utils.UpstreamBufferPath',
+    {
+      title: defineRouteTitle('buffer', (s, { params }) => {
+        const name = params && params.name ? String(params.name) : '';
+        return name ? `${ttt(s)} ${name}` : ttt(s);
+      }),
+    },
   ),
   tree(
     '/supplypath/demand/:name(.+)/',
     'input-supplypath-demand',
     'freppledb.input.views.utils.UpstreamDemandPath',
+    {
+      title: defineRouteTitle('demand', (s, { params }) => {
+        const name = params && params.name ? String(params.name) : '';
+        return name ? `${ttt(s)} ${name}` : ttt(s);
+      }),
+    },
   ),
   tree(
     '/supplypath/item/:name(.+)/',
     'input-supplypath-item',
     'freppledb.input.views.utils.UpstreamItemPath',
+    {
+      title: defineRouteTitle('item', (s, { params }) => {
+        const name = params && params.name ? String(params.name) : '';
+        return name ? `${ttt(s)} ${name}` : ttt(s);
+      }),
+    },
   ),
   tree(
     '/supplypath/operation/:name(.+)/',
     'input-supplypath-operation',
     'freppledb.input.views.utils.UpstreamOperationPath',
+    {
+      title: defineRouteTitle('operation', (s, { params }) => {
+        const name = params && params.name ? String(params.name) : '';
+        return name ? `${ttt(s)} ${name}` : ttt(s);
+      }),
+    },
   ),
   tree(
     '/supplypath/resource/:name(.+)/',
     'input-supplypath-resource',
     'freppledb.input.views.utils.UpstreamResourcePath',
+    {
+      title: defineRouteTitle('resource', (s, { params }) => {
+        const name = params && params.name ? String(params.name) : '';
+        return name ? `${ttt(s)} ${name}` : ttt(s);
+      }),
+    },
   ),
   tree(
     '/whereused/buffer/:name(.+)/',

@@ -22,30 +22,17 @@
 -->
 
 <template>
-  <div class="row mt-3">
-    <div class="col">
-      <h1>{{ capfirst(t('My preferences')) }}</h1>
-    </div>
-    <div class="col-auto">
-      <h1>
-        <a
-          href="/static/doc/user-interface/getting-around/user-preferences.html"
-          target="_blank"
-          v-tooltip="capfirst(t('help'))"
-        >
-          <span class="fa fa-question"></span>
-        </a>
-      </h1>
-    </div>
-  </div>
-
+  <TitleRow
+    :title="ttt('My preferences')"
+    help-url="user-interface/getting-around/user-preferences.html"
+  />
   <div v-if="loading" class="text-center mt-5">
     <div class="spinner-border" role="status" aria-hidden="true"></div>
   </div>
   <div v-else-if="loadError" class="alert alert-danger" role="alert">
-    {{ t('Failed to load preferences.') }}
+    {{ ttt('Failed to load preferences.') }}
     <a href="" class="text-decoration-underline ms-2" @click.prevent="load">{{
-      t('Retry')
+      ttt('Retry')
     }}</a>
   </div>
   <div v-else id="content-main">
@@ -55,29 +42,62 @@
 
     <div v-if="languages.length > 1" class="row pb-3">
       <div class="col-3" style="max-width: 200px; text-align: right">
-        <label class="col-form-label" for="language-select">{{
-          capfirst(t('language'))
-        }}</label>
+        <label
+          v-tooltip="
+            t(
+              'Language for the user interface<br>By default the language setting of your browser is used.',
+            )
+          "
+          id="language-label"
+          class="col-form-label"
+          for="language-select"
+          data-bs-html="true"
+          data-bs-placement="right"
+        >
+          {{ capfirst(ttt('language')) }}
+          <span class="fa fa-question-circle"></span>
+        </label>
       </div>
       <div class="col-9" style="max-width: 260px">
-        <select
-          id="language-select"
-          v-model="form.language"
-          class="form-control"
-          @change="saveField('language')"
-        >
-          <option v-for="l in languages" :key="l.code" :value="l.code">
-            {{ l.name }}
-          </option>
-        </select>
+        <div class="dropdown">
+          <button
+            id="language-select"
+            class="form-control dropdown-toggle"
+            type="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            aria-labelledby="language-label language-select"
+          >
+            {{ languages.find((l) => l.code === form.language)?.name || '' }}
+          </button>
+          <ul class="dropdown-menu w-100">
+            <li v-for="l in languages" :key="l.code">
+              <button
+                type="button"
+                class="dropdown-item"
+                :class="{ active: l.code === form.language }"
+                :aria-current="l.code === form.language ? 'true' : undefined"
+                @click="selectField('language', l.code)"
+              >
+                {{ l.name }}
+              </button>
+            </li>
+          </ul>
+        </div>
       </div>
     </div>
 
     <div class="row pb-3">
       <div class="col-3" style="max-width: 200px; text-align: right">
-        <label class="col-form-label" for="pagesize-input">{{
-          capfirst(t('page size'))
-        }}</label>
+        <label
+          v-tooltip="ttt('Number of records per page')"
+          class="col-form-label"
+          for="pagesize-input"
+          data-bs-placement="right"
+        >
+          {{ capfirst(ttt('page size')) }}
+          <span class="fa fa-question-circle"></span>
+        </label>
       </div>
       <div class="col-9" style="max-width: 260px">
         <input
@@ -97,52 +117,113 @@
 
     <div v-if="themes.length > 1" class="row pb-3 align-items-center">
       <div class="col-3" style="max-width: 200px; text-align: right">
-        <label class="col-form-label" for="theme-select">{{
-          capfirst(t('theme'))
-        }}</label>
+        <label
+          v-tooltip="
+            ttt(
+              'Choose a styling theme.<br>Note that this setting can be overridden per scenario.',
+            )
+          "
+          id="theme-label"
+          class="col-form-label"
+          for="theme-select"
+          data-bs-html="true"
+          data-bs-placement="right"
+        >
+          {{ capfirst(ttt('theme')) }}
+          <span class="fa fa-question-circle"></span>
+        </label>
       </div>
       <div class="col-9" style="max-width: 260px">
-        <select
-          id="theme-select"
-          v-model="form.theme"
-          class="form-control"
-          @change="saveField('theme')"
-        >
-          <option v-for="th in themes" :key="th" :value="th">{{ th }}</option>
-        </select>
+        <div class="dropdown">
+          <button
+            id="theme-select"
+            class="form-control dropdown-toggle"
+            type="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            aria-labelledby="theme-label theme-select"
+          >
+            {{ themes.includes(form.theme) ? form.theme : '' }}
+          </button>
+          <ul class="dropdown-menu w-100">
+            <li v-for="th in themes" :key="th">
+              <button
+                type="button"
+                class="dropdown-item"
+                :class="{ active: th === form.theme }"
+                :aria-current="th === form.theme ? 'true' : undefined"
+                @click="selectField('theme', th)"
+              >
+                {{ th }}
+              </button>
+            </li>
+          </ul>
+        </div>
       </div>
       <div v-if="themeOverridden" class="col-3 col">
         <div>
-          {{ t('This choice has been overridden in this scenario.') }}
+          {{ ttt('This choice has been overridden in this scenario.') }}
         </div>
       </div>
     </div>
 
     <div v-if="scenarios.length > 1" class="row pb-3">
       <div class="col-3" style="max-width: 200px; text-align: right">
-        <label class="col-form-label" for="scenario-select">{{
-          capfirst(t('default scenario'))
-        }}</label>
+        <label
+          v-tooltip="
+            ttt('After login you will be directed to the selected scenario')
+          "
+          id="scenario-label"
+          class="col-form-label"
+          for="scenario-select"
+          data-bs-placement="right"
+        >
+          {{ capfirst(ttt('default scenario')) }}
+          <span class="fa fa-question-circle"></span>
+        </label>
       </div>
       <div class="col-9" style="max-width: 260px">
-        <select
-          id="scenario-select"
-          v-model="form.default_scenario"
-          class="form-control"
-          @change="saveField('default_scenario')"
-        >
-          <option v-for="sc in scenarios" :key="sc.name" :value="sc.name">
-            {{ sc.description || sc.name }}
-          </option>
-        </select>
+        <div class="dropdown">
+          <button
+            id="scenario-select"
+            class="form-control dropdown-toggle"
+            type="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            aria-labelledby="scenario-label scenario-select"
+          >
+            {{ selectedScenario?.description || selectedScenario?.name || '' }}
+          </button>
+          <ul class="dropdown-menu w-100">
+            <li v-for="sc in scenarios" :key="sc.name">
+              <button
+                type="button"
+                class="dropdown-item"
+                :class="{ active: sc.name === form.default_scenario }"
+                :aria-current="
+                  sc.name === form.default_scenario ? 'true' : undefined
+                "
+                @click="selectField('default_scenario', sc.name)"
+              >
+                {{ sc.description || sc.name }}
+              </button>
+            </li>
+          </ul>
+        </div>
       </div>
     </div>
 
     <div class="row pb-3">
       <div class="col-3" style="max-width: 200px; text-align: right">
-        <label class="col-form-label" for="avatar-input">{{
-          capfirst(t('avatar'))
-        }}</label>
+        <label
+          v-tooltip="ttt('Give your user name a face')"
+          class="col-form-label"
+          for="avatar-input"
+          data-bs-placement="right"
+        >
+          {{ capfirst(ttt('avatar')) }}
+          <span class="fa fa-question-circle"></span>
+        </label>
       </div>
       <div class="col-9" style="max-width: 260px">
         <div class="text-center">
@@ -177,9 +258,20 @@
 
     <div class="row pb-3">
       <div class="col-3" style="max-width: 200px; text-align: right">
-        <label class="col-form-label" for="cur-password">{{
-          capfirst(t('Change password'))
-        }}</label>
+        <label
+          v-tooltip="
+            ttt(
+              'Change your password.<br>You can also do this on the login page.',
+            )
+          "
+          class="col-form-label"
+          for="cur-password"
+          data-bs-html="true"
+          data-bs-placement="right"
+        >
+          {{ capfirst(ttt('Change password')) }}
+          <span class="fa fa-question-circle"></span>
+        </label>
       </div>
       <div class="col-9" style="max-width: 260px">
         <input
@@ -188,7 +280,7 @@
           class="form-control"
           type="password"
           autocomplete="off"
-          :placeholder="t('Old password')"
+          :placeholder="ttt('Old password')"
           style="margin-bottom: 10px"
         />
         <input
@@ -196,7 +288,7 @@
           class="form-control"
           type="password"
           autocomplete="off"
-          :placeholder="t('New password')"
+          :placeholder="ttt('New password')"
           style="margin-bottom: 10px"
         />
         <input
@@ -204,7 +296,7 @@
           class="form-control"
           type="password"
           autocomplete="off"
-          :placeholder="t('New password confirmation')"
+          :placeholder="ttt('New password confirmation')"
           style="margin-bottom: 10px"
         />
         <button
@@ -213,43 +305,102 @@
           :disabled="passwordSaving"
           @click="savePassword"
         >
-          {{ passwordSaving ? t('Saving…') : t('Save password') }}
+          {{ passwordSaving ? ttt('Saving…') : ttt('Save password') }}
         </button>
         <div v-if="passwordError" class="text-danger small mt-1">
           {{ passwordError }}
         </div>
         <div v-if="passwordOk" class="text-success small mt-1">
-          {{ t('Successfully updated your password') }}
+          {{ ttt('Successfully updated your password') }}
         </div>
       </div>
     </div>
 
     <div class="row pb-3">
       <div class="col-3" style="max-width: 200px; text-align: right">
-        <label class="col-form-label" for="personalization-select">{{
-          capfirst(t('reset personalizations'))
-        }}</label>
+        <label
+          v-tooltip="
+            ttt(
+              'The layout of each screen can be personalized using the <span class=\'fa fa-wrench\'></span> icon.<br>Here you can (re-)initiliaize your personalizations.',
+            )
+          "
+          id="personalization-label"
+          class="col-form-label"
+          for="personalization-select"
+          data-bs-html="true"
+          data-bs-placement="right"
+        >
+          {{ capfirst(t('reset personalizations')) }}
+          <span class="fa fa-question-circle"></span>
+        </label>
       </div>
       <div class="col-9" style="max-width: 400px">
-        <select
-          id="personalization-select"
-          v-model="personalization"
-          class="form-control"
-          @change="savePersonalization"
-        >
-          <option value="nochange">{{ t('no change') }}</option>
-          <option value="resetall">{{ t('reset all') }}</option>
-          <option
-            v-for="sc in otherScenarios"
-            :key="sc.name"
-            :value="'scenario-' + sc.name"
+        <div class="dropdown">
+          <button
+            id="personalization-select"
+            class="form-control dropdown-toggle"
+            type="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            aria-labelledby="personalization-label personalization-select"
           >
-            {{ t('copy from scenario') }} {{ sc.description || sc.name }}
-          </option>
-          <option v-for="u in copyUsers" :key="u" :value="'user-' + u">
-            {{ t('copy from user') }} {{ u }}
-          </option>
-        </select>
+            {{ personalizationLabel }}
+          </button>
+          <ul class="dropdown-menu w-100">
+            <li>
+              <button
+                type="button"
+                class="dropdown-item"
+                :class="{ active: personalization === 'nochange' }"
+                :aria-current="
+                  personalization === 'nochange' ? 'true' : undefined
+                "
+                @click="selectPersonalization('nochange')"
+              >
+                {{ ttt('no change') }}
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                class="dropdown-item"
+                :class="{ active: personalization === 'resetall' }"
+                :aria-current="
+                  personalization === 'resetall' ? 'true' : undefined
+                "
+                @click="selectPersonalization('resetall')"
+              >
+                {{ ttt('reset all') }}
+              </button>
+            </li>
+            <li v-for="sc in otherScenarios" :key="'scenario-' + sc.name">
+              <button
+                type="button"
+                class="dropdown-item"
+                :class="{ active: personalization === 'scenario-' + sc.name }"
+                :aria-current="
+                  personalization === 'scenario-' + sc.name ? 'true' : undefined
+                "
+                @click="selectPersonalization('scenario-' + sc.name)"
+              >
+                {{ t('copy from scenario') }} {{ sc.description || sc.name }}
+              </button>
+            </li>
+            <li v-for="u in copyUsers" :key="'user-' + u">
+              <button
+                type="button"
+                class="dropdown-item"
+                :class="{ active: personalization === 'user-' + u }"
+                :aria-current="
+                  personalization === 'user-' + u ? 'true' : undefined
+                "
+                @click="selectPersonalization('user-' + u)"
+              >
+                {{ t('copy from user') }} {{ u }}
+              </button>
+            </li>
+          </ul>
+        </div>
       </div>
     </div>
   </div>
@@ -259,7 +410,8 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { useSpaStore } from '@spa';
 import { apiFetch, apiGet, apiPost } from '@spa';
-import { t, capfirst, reloadCatalog } from '@spa';
+import { t, t as ttt, capfirst, reloadCatalog } from '@spa';
+import TitleRow from '../../../components/TitleRow.vue';
 
 const store = useSpaStore();
 
@@ -288,6 +440,22 @@ const personalization = ref('nochange');
 const otherScenarios = computed(() =>
   scenarios.value.filter((sc) => sc.name !== store.database),
 );
+const selectedScenario = computed(() =>
+  scenarios.value.find((sc) => sc.name === form.value.default_scenario),
+);
+const personalizationLabel = computed(() => {
+  if (personalization.value === 'nochange') return ttt('no change');
+  if (personalization.value === 'resetall') return ttt('reset all');
+  const scenario = otherScenarios.value.find(
+    (sc) => `scenario-${sc.name}` === personalization.value,
+  );
+  if (scenario)
+    return `${t('copy from scenario')} ${scenario.description || scenario.name}`;
+  const user = copyUsers.value.find(
+    (u) => `user-${u}` === personalization.value,
+  );
+  return user ? `${t('copy from user')} ${user}` : '';
+});
 
 const password = ref({
   cur_password: '',
@@ -374,6 +542,12 @@ function applyUserToStore(data) {
     store.ui = { ...store.ui, language: u.language };
 }
 
+function selectField(field, value) {
+  if (form.value[field] === value) return;
+  form.value[field] = value;
+  saveField(field);
+}
+
 async function saveField(field) {
   saving.value = true;
   saveError.value = false;
@@ -452,6 +626,12 @@ async function uploadAvatar(event) {
     saving.value = false;
     event.target.value = '';
   }
+}
+
+function selectPersonalization(value) {
+  if (personalization.value === value) return;
+  personalization.value = value;
+  savePersonalization();
 }
 
 async function savePersonalization() {

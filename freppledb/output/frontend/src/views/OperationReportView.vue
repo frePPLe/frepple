@@ -88,8 +88,10 @@ function createOperationRenderer({
     for (const i of crossIdx) fields[i] = 0;
   }
 
-  const moUrl = (op, extra) =>
-    `${prefix}/data/input/manufacturingorder/?noautofilter&operation__name=${esc(op)}${extra}`;
+  const moUrl = (op, owner, extra) => {
+    const orderType = owner ? 'workorder' : 'manufacturingorder';
+    return `${prefix}/data/input/${orderType}/?noautofilter&operation__name=${esc(op)}${extra}`;
+  };
 
   function crosses(cellvalue, options, rowdata) {
     let result = '';
@@ -108,6 +110,7 @@ function createOperationRenderer({
               caret(
                 moUrl(
                   op,
+                  rowdata.owner,
                   `&startdate__gte=${sd}&startdate__lt=${ed}&status=proposed`,
                 ),
               );
@@ -117,7 +120,13 @@ function createOperationRenderer({
           if (cellvalue[1] != 0.0)
             result +=
               fmt(cellvalue[1]) +
-              caret(moUrl(op, `&startdate__gte=${sd}&startdate__lt=${ed}`));
+              caret(
+                moUrl(
+                  op,
+                  rowdata.owner,
+                  `&startdate__gte=${sd}&startdate__lt=${ed}`,
+                ),
+              );
           else result += '0';
           break;
         case 2:
@@ -127,6 +136,7 @@ function createOperationRenderer({
               caret(
                 moUrl(
                   op,
+                  rowdata.owner,
                   `&enddate__gte=${sd}&enddate__lt=${ed}&status=proposed`,
                 ),
               );
@@ -136,7 +146,13 @@ function createOperationRenderer({
           if (cellvalue[3] != 0.0)
             result +=
               fmt(cellvalue[3]) +
-              caret(moUrl(op, `&enddate__gte=${sd}&enddate__lt=${ed}`));
+              caret(
+                moUrl(
+                  op,
+                  rowdata.owner,
+                  `&enddate__gte=${sd}&enddate__lt=${ed}`,
+                ),
+              );
           else result += '0';
           break;
         case 4:
@@ -146,6 +162,7 @@ function createOperationRenderer({
               caret(
                 moUrl(
                   op,
+                  rowdata.owner,
                   `&startdate__${dateLt}${ed}&enddate__${dateGt}${sd}&status=proposed`,
                 ),
               );
@@ -156,7 +173,11 @@ function createOperationRenderer({
             result +=
               fmt(cellvalue[5]) +
               caret(
-                moUrl(op, `&startdate__${dateLt}${ed}&enddate__${dateGt}${sd}`),
+                moUrl(
+                  op,
+                  rowdata.owner,
+                  `&startdate__${dateLt}${ed}&enddate__${dateGt}${sd}`,
+                ),
               );
           else result += '0';
           break;
@@ -220,6 +241,7 @@ function createOperationRenderer({
         const tmp = jsondata.rows[index][timebuckets[bckt].name];
         data.push({
           operation: jsondata.rows[index].operation,
+          owner: jsondata.rows[index].owner,
           bucket: bckt,
           proposed_start: tmp[0],
           total_start: tmp[1],
@@ -281,7 +303,11 @@ function createOperationRenderer({
               function () {
                 if (d3.event.defaultPrevented || d.total_start == 0) return;
                 d3.select('#tooltip').style('display', 'none');
-                window.location = `${prefix}/data/input/manufacturingorder/?noautofilter&operation__name=${esc(op)}&startdate__lt=${b.enddate}&startdate__gte=${b.startdate}`;
+                window.location = moUrl(
+                  op,
+                  d.owner,
+                  `&startdate__lt=${b.enddate}&startdate__gte=${b.startdate}`,
+                );
                 d3.event.stopPropagation();
               },
             );
@@ -296,7 +322,11 @@ function createOperationRenderer({
               function () {
                 if (d3.event.defaultPrevented || d.total_start == 0) return;
                 d3.select('#tooltip').style('display', 'none');
-                window.location = `${prefix}/data/input/manufacturingorder/?noautofilter&operation__name=${esc(op)}&startdate__lt=${b.enddate}&startdate__gte=${b.startdate}`;
+                window.location = moUrl(
+                  op,
+                  d.owner,
+                  `&startdate__lt=${b.enddate}&startdate__gte=${b.startdate}`,
+                );
                 d3.event.stopPropagation();
               },
             ).attr('height', saved - newtop);
@@ -307,7 +337,11 @@ function createOperationRenderer({
             bar(barnum[1], '#0C3B00', function () {
               if (d3.event.defaultPrevented || d.total_production == 0) return;
               d3.select('#tooltip').style('display', 'none');
-              window.location = `${prefix}/data/input/manufacturingorder/?noautofilter&operation__name=${esc(op)}&startdate__${dateStyleWithHours ? 'lte=' : 'lt='}${b.enddate}&enddate__${dateStyleWithHours ? 'gt=' : 'gte='}${b.startdate}`;
+              window.location = moUrl(
+                op,
+                d.owner,
+                `&startdate__${dateStyleWithHours ? 'lte=' : 'lt='}${b.enddate}&enddate__${dateStyleWithHours ? 'gt=' : 'gte='}${b.startdate}`,
+              );
               d3.event.stopPropagation();
             });
           }
@@ -322,7 +356,11 @@ function createOperationRenderer({
                 if (d3.event.defaultPrevented || d.total_production == 0)
                   return;
                 d3.select('#tooltip').style('display', 'none');
-                window.location = `${prefix}/data/input/manufacturingorder/?noautofilter&operation__name=${esc(op)}&startdate__lt=${b.enddate}&enddate__gt=${b.startdate}`;
+                window.location = moUrl(
+                  op,
+                  d.owner,
+                  `&startdate__lt=${b.enddate}&enddate__gt=${b.startdate}`,
+                );
                 d3.event.stopPropagation();
               },
             ).attr('height', saved - newtop);
@@ -336,7 +374,11 @@ function createOperationRenderer({
               function () {
                 if (d3.event.defaultPrevented || d.total_end == 0) return;
                 d3.select('#tooltip').style('display', 'none');
-                window.location = `${prefix}/data/input/manufacturingorder/?noautofilter&operation__name=${esc(op)}&enddate__lte=${b.enddate}&enddate__gt=${b.startdate}`;
+                window.location = moUrl(
+                  op,
+                  d.owner,
+                  `&enddate__lte=${b.enddate}&enddate__gt=${b.startdate}`,
+                );
                 d3.event.stopPropagation();
               },
             );
@@ -351,7 +393,11 @@ function createOperationRenderer({
               function () {
                 if (d3.event.defaultPrevented || d.total_end == 0) return;
                 d3.select('#tooltip').style('display', 'none');
-                window.location = `${prefix}/data/input/manufacturingorder/?noautofilter&operation__name=${esc(op)}&enddate__lte=${b.enddate}&enddate__gt=${b.startdate}`;
+                window.location = moUrl(
+                  op,
+                  d.owner,
+                  `&enddate__lte=${b.enddate}&enddate__gt=${b.startdate}`,
+                );
                 d3.event.stopPropagation();
               },
             ).attr('height', saved - newtop);
@@ -365,7 +411,11 @@ function createOperationRenderer({
             .on('click', function () {
               if (d3.event.defaultPrevented || d.total_start == 0) return;
               d3.select('#tooltip').style('display', 'none');
-              window.location = `${prefix}/data/input/manufacturingorder/?noautofilter&operation__name=${esc(op)}&startdate__lt=${b.enddate}&enddate__gte=${b.startdate}`;
+              window.location = moUrl(
+                op,
+                d.owner,
+                `&startdate__lt=${b.enddate}&enddate__gte=${b.startdate}`,
+              );
               d3.event.stopPropagation();
             })
             .on('mouseenter', function () {

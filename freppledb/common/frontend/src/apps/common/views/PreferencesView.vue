@@ -44,7 +44,7 @@
       <div class="col-3" style="max-width: 200px; text-align: right">
         <label
           v-tooltip="
-            t(
+            ttt(
               'Language for the user interface<br>By default the language setting of your browser is used.',
             )
           "
@@ -330,7 +330,7 @@
           data-bs-html="true"
           data-bs-placement="right"
         >
-          {{ capfirst(t('reset personalizations')) }}
+          {{ capfirst(ttt('reset personalizations')) }}
           <span class="fa fa-question-circle"></span>
         </label>
       </div>
@@ -383,7 +383,7 @@
                 "
                 @click="selectPersonalization('scenario-' + sc.name)"
               >
-                {{ t('copy from scenario') }} {{ sc.description || sc.name }}
+                {{ ttt('copy from scenario') }} {{ sc.description || sc.name }}
               </button>
             </li>
             <li v-for="u in copyUsers" :key="'user-' + u">
@@ -396,7 +396,7 @@
                 "
                 @click="selectPersonalization('user-' + u)"
               >
-                {{ t('copy from user') }} {{ u }}
+                {{ ttt('copy from user') }} {{ u }}
               </button>
             </li>
           </ul>
@@ -409,8 +409,8 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
 import { useSpaStore } from '@spa';
-import { apiFetch, apiGet, apiPost } from '@spa';
-import { t, t as ttt, capfirst, reloadCatalog } from '@spa';
+import { apiGet, apiPost } from '@spa';
+import { t as ttt, capfirst, reloadCatalog } from '@spa';
 import TitleRow from '../../../components/TitleRow.vue';
 
 const store = useSpaStore();
@@ -454,7 +454,7 @@ const personalizationLabel = computed(() => {
   const user = copyUsers.value.find(
     (u) => `user-${u}` === personalization.value,
   );
-  return user ? `${t('copy from user')} ${user}` : '';
+  return user ? `${ttt('copy from user')} ${user}` : '';
 });
 
 const password = ref({
@@ -481,7 +481,7 @@ async function load() {
   loadError.value = false;
   formError.value = '';
   try {
-    const data = await apiGet('/spa/api/preferences/', store);
+    const data = await apiGet('/preferences/', store);
     applyDocument(data);
   } catch {
     loadError.value = true;
@@ -554,7 +554,7 @@ async function saveField(field) {
   formError.value = '';
   try {
     const data = await apiPost(
-      '/spa/api/preferences/',
+      '/preferences/',
       { [field]: form.value[field] },
       store,
     );
@@ -611,11 +611,7 @@ async function uploadAvatar(event) {
   try {
     const body = new FormData();
     body.append('avatar', file);
-    const data = await apiFetch(
-      '/spa/api/preferences/',
-      { method: 'POST', body },
-      store,
-    );
+    const data = await apiPost('/preferences/', body, store);
     applyUserToStore(data);
     applyErrors(data.errors || {});
     if (data.user && data.user.avatar) avatarUrl.value = data.user.avatar;
@@ -646,7 +642,7 @@ async function savePassword() {
   passwordOk.value = false;
   try {
     const data = await apiPost(
-      '/spa/api/preferences/',
+      '/preferences/',
       {
         cur_password: password.value.cur_password,
         new_password1: password.value.new_password1,

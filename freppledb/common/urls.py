@@ -132,7 +132,6 @@ if mode == "webserver":
             name="spa_cockpit_widget",
         ),
         path("spa/api/apps/", views.apps_view, name="spa_apps"),
-        path("spa/api/preferences/", views.preferences_view, name="spa_preferences"),
         path("spa/api/inbox/", views.inbox_view, name="spa_inbox"),
     ]
 

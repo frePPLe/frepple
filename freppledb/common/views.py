@@ -30,6 +30,10 @@ from pathlib import Path
 import re
 
 from django.db.models import Case, When, Value, IntegerField
+from django.contrib.auth.password_validation import (
+    get_password_validators,
+    validate_password,
+)
 from django.db.models.functions import Cast, Substr, Length
 from django.conf import settings
 from django.core import management
@@ -99,7 +103,9 @@ from .report import (
     GridFieldChoice,
     GridFieldJSON,
 )
-from .utils import getStorageUsage, forceWsgiReload
+from .utils import getStorageUsage, forceWsgiReload, get_databases
+from .spa_views import _languages
+from .spamenus import menu_sync_payload
 
 from freppledb.admin import data_site
 from freppledb.common.models import Scenario
@@ -373,234 +379,231 @@ def handler500(request):
         )
 
 
-class PreferencesForm(forms.Form):
-    language = forms.ChoiceField(
-        label=_("language"), initial="auto", choices=User.languageList
-    )
-    pagesize = forms.IntegerField(label=_("Page size"), required=False, initial=100)
-    theme = forms.ChoiceField(
-        label=_("Theme"),
-        required=False,
-        choices=[(i, capfirst(i)) for i in settings.THEMES],
-    )
-    default_scenario = forms.ChoiceField(
-        label=_("default scenario"),
-        required=False,
-        choices=[(i, i) for i in get_databases().keys()] + [(None, None)],
-    )
-    cur_password = forms.CharField(
-        label=_("Change password"),
-        required=False,
-        help_text=_("Old password"),
-        widget=forms.PasswordInput(),
-    )
-    new_password1 = forms.CharField(
-        label="",
-        required=False,
-        help_text=password_validators_help_text_html(
-            get_password_validators(settings.AUTH_PASSWORD_VALIDATORS)
-        ),
-        widget=forms.PasswordInput(),
-    )
-    new_password2 = forms.CharField(
-        label="",
-        required=False,
-        help_text=_("New password confirmation"),
-        widget=forms.PasswordInput(),
-    )
-    avatar = forms.ImageField(label="", required=False)
-    personalization = forms.CharField(required=False)
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        if len(settings.THEMES) == 1:
-            # If there is only one theme make this choice unavailable
-            self.fields.pop("theme")
-
-    def clean(self):
-        newdata = super().clean()
-        if newdata.get("pagesize", 0) > 10000:
-            raise forms.ValidationError("Maximum page size is 10000.")
-        if newdata.get("pagesize", 25) < 25:
-            raise forms.ValidationError("Minimum page size is 25.")
-        if newdata.get("avatar", None) and newdata["avatar"].size > 102400:
-            raise forms.ValidationError("Avatars are limited to 100kB")
-        if newdata["cur_password"]:
-            if not self.user.check_password(newdata["cur_password"]):
-                raise forms.ValidationError(
-                    _(
-                        "Your old password was entered incorrectly. Please enter it again."
-                    )
-                )
-            # Validate_password raises a ValidationError
-            validate_password(
-                newdata["new_password1"],
-                self.user,
-                get_password_validators(settings.AUTH_PASSWORD_VALIDATORS),
-            )
-            if newdata["new_password1"] != newdata["new_password2"]:
-                raise forms.ValidationError("The two password fields didn't match.")
-        if newdata["personalization"]:
-            tmp = newdata["personalization"].split("-", 1)
-            if tmp[0] == "scenario":
-                if (
-                    not Scenario.objects.using(DEFAULT_DB_ALIAS)
-                    .filter(name=tmp[1], status="In use")
-                    .exists()
-                ):
-                    raise forms.ValidationError("Invalid personalization argument")
-            elif tmp[0] == "user":
-                if (
-                    not User.objects.using(DEFAULT_DB_ALIAS)
-                    .filter(username=tmp[1])
-                    .exists()
-                ):
-                    raise forms.ValidationError("Invalid personalization argument")
-            elif tmp[0] not in ("nochange", "resetall"):
-                raise forms.ValidationError("Invalid personalization argument")
-
-
-@sensitive_variables("newdata")
 @login_required
-@csrf_protect
 def preferences(request):
-    if (
-        request.method == "GET"
-        and request.headers.get("X-Requested-With") != "XMLHttpRequest"
-    ):
-        # The SPA renders this screen natively at the same URL.
-        return shell_view(request)
-    if request.method == "POST":
-        # Check if this is an AJAX auto-save request
-        is_ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
+    """
+    Three kind of requests come to this view:
+    - GET: redirects to the shell
+    - GET ajax: SPA context request, returning the current preferences payload
+    - POST: Update preferences
+    """
 
-        if is_ajax:
-            # Handle auto-save for simple fields
-            try:
-                data = json.loads(
-                    request.body.decode(request.encoding or settings.DEFAULT_CHARSET)
-                )
+    db = request.database
+    user = request.user
 
-                if "language" in data:
-                    request.user.language = data["language"]
-                if "theme" in data:
-                    request.user.theme = data["theme"]
-                if "pagesize" in data:
-                    try:
-                        pagesize = int(data["pagesize"])
-                        if 25 <= pagesize <= 10000:
-                            request.user.pagesize = pagesize
-                    except (ValueError, TypeError):
-                        pass
-                if "default_scenario" in data and data["default_scenario"]:
-                    request.user.default_scenario = data["default_scenario"]
-                if "personalization" in data and data["personalization"]:
-                    tmp = data["personalization"].split("-", 1)
-                    if len(tmp) == 2:
-                        request.user.intializePersonalization(tmp[0], tmp[1])
-
-                request.user.save()
-                return HttpResponse(content="OK", content_type="text/plain")
-            except Exception as e:
-                logger.error("Failure updating preferences via AJAX: %s" % e)
-                return HttpResponseServerError("Error updating preferences")
-
-        form = PreferencesForm(request.POST, request.FILES)
-        form.user = request.user
-        if form.is_valid():
-            try:
-                newdata = form.cleaned_data
-                request.user.language = newdata["language"]
-                if "theme" in newdata:
-                    request.user.theme = newdata["theme"]
-                request.user.pagesize = newdata["pagesize"]
-                if newdata["avatar"]:
-                    request.user.avatar = newdata["avatar"]
-                if (
-                    newdata["default_scenario"]
-                    and newdata["default_scenario"] != "None"
-                ):
-                    request.user.default_scenario = newdata["default_scenario"]
-                password_changed = bool(newdata["cur_password"])
-                if password_changed:
-                    request.user.set_password(newdata["new_password1"])
-                    # Updating the password logs out all other sessions for the user
-                    # except the current one if
-                    # django.contrib.auth.middleware.SessionAuthenticationMiddleware
-                    # is enabled.
-                    update_session_auth_hash(request, form.user)
-                request.user.save()
-                # Switch to the new theme and language immediately
-                if "theme" in newdata:
-                    request.theme = (
-                        request.user.scenario_themes.get(
-                            request.database, newdata["theme"]
-                        )
-                        if request.user.scenario_themes
-                        else newdata["theme"]
-                    )
-                if newdata["language"] == "auto":
-                    newdata["language"] = translation.get_language_from_request(request)
-                if translation.get_language() != newdata["language"]:
-                    translation.activate(newdata["language"])
-                    request.LANGUAGE_CODE = translation.get_language()
-                # Show success message only when password is changed
-                if password_changed:
-                    messages.add_message(
-                        request,
-                        messages.INFO,
-                        force_str(_("Successfully updated your password")),
-                    )
-                    # Redirect to clear POST data and prevent validation errors on next submission
-                    # update_session_auth_hash keeps the user logged in
-                    return HttpResponseRedirect(f"{request.prefix}{request.path}")
-                # Update the personalization
-                if newdata["personalization"]:
-                    tmp = newdata["personalization"].split("-", 1)
-                    request.user.intializePersonalization(tmp[0], tmp[1])
-            except Exception as e:
-                logger.error("Failure updating preferences: %s" % e)
-                messages.add_message(
-                    request,
-                    messages.ERROR,
-                    force_str(_("Failure updating preferences")),
-                )
-    else:
-        form = PreferencesForm(
-            {
-                "language": request.user.language,
-                "theme": request.user.theme,
-                "pagesize": request.user.pagesize,
-                "avatar": request.user.avatar,
-                "default_scenario": request.user.default_scenario,
-            }
-        )
-    LANGUAGE = User.languageList[0][1]
-    for l in User.languageList:
-        if l[0] == request.user.language:
-            LANGUAGE = l[1]
-    return render(
-        request,
-        "common/preferences.html",
-        context={
-            "title": _("My preferences"),
-            "form": form,
-            "theme_is_overriden": (
-                request.database in request.user.scenario_themes
-                if request.user.scenario_themes
-                else False
+    def current_payload(errors=None):
+        try:
+            scenarios = [
+                {
+                    "name": sc.name,
+                    "description": sc.description or sc.name,
+                }
+                for sc in Scenario.objects.using(DEFAULT_DB_ALIAS)
+                .filter(status="In use", name__in=user.databases)
+                .order_by("name")
+            ]
+        except Exception:
+            scenarios = []
+        try:
+            users = [
+                u.username
+                for u in User.objects.using(DEFAULT_DB_ALIAS)
+                .order_by("username")
+                .exclude(username=user.username)
+                .only("username")
+            ]
+        except Exception:
+            users = []
+        avatar = ""
+        try:
+            if getattr(user, "avatar", None):
+                avatar = user.avatar.url
+        except Exception:
+            avatar = ""
+        payload = {
+            "user": {
+                "username": user.username,
+                "language": getattr(user, "language", "auto"),
+                "theme": getattr(user, "theme", settings.DEFAULT_THEME),
+                "pagesize": getattr(user, "pagesize", settings.DEFAULT_PAGESIZE),
+                "default_scenario": getattr(user, "default_scenario", None),
+                "avatar": avatar,
+            },
+            "languages": _languages(),
+            "themes": list(settings.THEMES),
+            "theme_overridden": bool(
+                getattr(user, "scenario_themes", None)
+                and db in (user.scenario_themes or {})
             ),
-            "THEMES": settings.THEMES,
-            "LANGUAGE": LANGUAGE,
-            "SCENARIOS": Scenario.objects.using(DEFAULT_DB_ALIAS)
-            .filter(status="In use", name__in=request.user.databases)
-            .order_by("name"),
-            "USERS": User.objects.using(DEFAULT_DB_ALIAS)
-            .order_by("username")
-            .exclude(username=request.user.username)
-            .only("username"),
-        },
+            "scenarios": scenarios,
+            "users": users,
+        }
+        if errors:
+            payload["errors"] = errors
+        payload.update(menu_sync_payload(request))
+        return payload
+
+    if request.method == "GET":
+        if request.headers.get("X-Requested-With") != "XMLHttpRequest":
+            # The SPA renders this screen natively at the same URL.
+            print("Rendering shell view for non-AJAX GET request")
+            return shell_view(request)
+        else:
+            print("Loading preferences payload", current_payload())
+            return JsonResponse(current_payload())
+
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["GET", "POST"])
+
+    is_multipart = bool(getattr(request, "FILES", None))
+    if is_multipart:
+        data = dict(request.POST)
+        # Flatten single-value lists for convenience.
+        data = {
+            k: (v[0] if isinstance(v, list) and len(v) == 1 else v)
+            for k, v in data.items()
+        }
+        files = request.FILES
+    else:
+        try:
+            data = json.loads(request.body.decode("utf-8") or "{}")
+        except Exception:
+            return JsonResponse({"error": "invalid JSON"}, status=400)
+        files = {}
+    if not isinstance(data, dict):
+        return JsonResponse({"error": "invalid payload"}, status=400)
+
+    errors = {}
+    changed = []
+
+    # Language, theme, page size, default scenario and personalization are
+    # independent: each is validated and applied on its own.
+    if "language" in data and data["language"] is not None:
+        codes = {code for code, _name in User.languageList}
+        if data["language"] not in codes:
+            errors["language"] = "invalid language"
+        else:
+            user.language = data["language"]
+            changed.append("language")
+
+    if "theme" in data and data["theme"] not in (None, ""):
+        if data["theme"] not in list(settings.THEMES):
+            errors["theme"] = "invalid theme"
+        else:
+            user.theme = data["theme"]
+            changed.append("theme")
+
+    if "pagesize" in data and data["pagesize"] not in (None, ""):
+        try:
+            pagesize = int(data["pagesize"])
+            if pagesize < 25 or pagesize > 10000:
+                raise ValueError
+            user.pagesize = pagesize
+            changed.append("pagesize")
+        except (TypeError, ValueError):
+            errors["pagesize"] = "page size must be between 25 and 10000"
+
+    if "default_scenario" in data and data["default_scenario"] not in (None, ""):
+        try:
+            allowed = set(get_databases().keys())
+        except Exception:
+            allowed = set()
+        if data["default_scenario"] not in allowed:
+            errors["default_scenario"] = "invalid scenario"
+        else:
+            user.default_scenario = data["default_scenario"]
+            changed.append("default_scenario")
+
+    if "personalization" in data and data["personalization"] not in (None, ""):
+        tmp = str(data["personalization"]).split("-", 1)
+        action = tmp[0] if tmp else ""
+        arg = tmp[1] if len(tmp) > 1 else ""
+        valid = False
+        if action in ("nochange", "resetall"):
+            valid = True
+        elif action == "scenario":
+            valid = (
+                Scenario.objects.using(DEFAULT_DB_ALIAS)
+                .filter(name=arg, status="In use")
+                .exists()
+            )
+        elif action == "user":
+            valid = User.objects.using(DEFAULT_DB_ALIAS).filter(username=arg).exists()
+        if not valid:
+            errors["personalization"] = "invalid personalization argument"
+        else:
+            try:
+                user.intializePersonalization(action, arg)
+                changed.append("personalization")
+            except Exception:
+                errors["personalization"] = "could not apply personalization"
+
+    avatar = files.get("avatar") if files else None
+    if avatar is not None:
+        try:
+            if avatar.size > 102400:
+                errors["avatar"] = "avatars are limited to 100kB"
+            else:
+                user.avatar = avatar
+                changed.append("avatar")
+        except Exception:
+            errors["avatar"] = "invalid avatar"
+
+    # Password change is a separate concern with its own validation, but it
+    # shares the same endpoint so the screen stays a single form.
+    password_fields = {"cur_password", "new_password1", "new_password2"} & set(
+        data.keys()
     )
+    if password_fields:
+        cur = data.get("cur_password") or ""
+        new1 = data.get("new_password1") or ""
+        new2 = data.get("new_password2") or ""
+        if not cur or not user.check_password(cur):
+            errors["cur_password"] = "your old password was entered incorrectly"
+        elif not new1:
+            errors["new_password1"] = "enter a new password"
+        elif new1 != new2:
+            errors["new_password2"] = "the two password fields didn't match"
+        else:
+            try:
+                validate_password(
+                    new1,
+                    user,
+                    get_password_validators(settings.AUTH_PASSWORD_VALIDATORS),
+                )
+                user.set_password(new1)
+                changed.append("password")
+            except Exception as exc:
+                errors["new_password1"] = "; ".join(
+                    getattr(exc, "messages", [str(exc)])
+                )
+
+    if errors and not changed:
+        payload = current_payload(errors=errors)
+        return JsonResponse(payload, status=400)
+
+    try:
+        user.save()
+    except Exception:
+        payload = current_payload(errors={"__all__": "could not save preferences"})
+        return JsonResponse(payload, status=500)
+
+    # Keep the session alive after a password change
+    if "password" in changed:
+        try:
+            from django.contrib.auth import update_session_auth_hash
+
+            update_session_auth_hash(request, user)
+        except Exception:
+            pass
+
+    payload = current_payload(errors=errors or None)
+    payload["changed"] = changed
+    # The shell applies theme/language/pagesize/avatar from this document
+    # without reloading the page.
+    return JsonResponse(payload)
+
+
 
 
 class HorizonForm(forms.Form):

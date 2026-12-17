@@ -33,6 +33,7 @@ from django.db.models import Case, When, Value, IntegerField
 from django.contrib.auth.password_validation import (
     get_password_validators,
     validate_password,
+    password_validators_help_text_html,
 )
 from django.db.models.functions import Cast, Substr, Length
 from django.conf import settings
@@ -437,6 +438,9 @@ def preferences(request):
             ),
             "scenarios": scenarios,
             "users": users,
+            "password_validators_help_html": password_validators_help_text_html(
+                get_password_validators(settings.AUTH_PASSWORD_VALIDATORS)
+            ),
         }
         if errors:
             payload["errors"] = errors
@@ -446,10 +450,8 @@ def preferences(request):
     if request.method == "GET":
         if request.headers.get("X-Requested-With") != "XMLHttpRequest":
             # The SPA renders this screen natively at the same URL.
-            print("Rendering shell view for non-AJAX GET request")
             return shell_view(request)
         else:
-            print("Loading preferences payload", current_payload())
             return JsonResponse(current_payload())
 
     if request.method != "POST":
@@ -478,7 +480,7 @@ def preferences(request):
 
     # Language, theme, page size, default scenario and personalization are
     # independent: each is validated and applied on its own.
-    if "language" in data and data["language"] is not None:
+    if data.get("language", None):
         codes = {code for code, _name in User.languageList}
         if data["language"] not in codes:
             errors["language"] = "invalid language"
@@ -486,24 +488,23 @@ def preferences(request):
             user.language = data["language"]
             changed.append("language")
 
-    if "theme" in data and data["theme"] not in (None, ""):
+    if data.get("theme", None):
         if data["theme"] not in list(settings.THEMES):
             errors["theme"] = "invalid theme"
         else:
             user.theme = data["theme"]
             changed.append("theme")
 
-    if "pagesize" in data and data["pagesize"] not in (None, ""):
+    if data.get("pagesize", None):
         try:
             pagesize = int(data["pagesize"])
             if pagesize < 25 or pagesize > 10000:
-                raise ValueError
-            user.pagesize = pagesize
-            changed.append("pagesize")
-        except (TypeError, ValueError):
-            errors["pagesize"] = "page size must be between 25 and 10000"
+                user.pagesize = pagesize
+                changed.append("pagesize")
+        except Exception:
+            pass
 
-    if "default_scenario" in data and data["default_scenario"] not in (None, ""):
+    if data.get("default_scenario", None):
         try:
             allowed = set(get_databases().keys())
         except Exception:
@@ -514,7 +515,7 @@ def preferences(request):
             user.default_scenario = data["default_scenario"]
             changed.append("default_scenario")
 
-    if "personalization" in data and data["personalization"] not in (None, ""):
+    if data.get("personalization", None):
         tmp = str(data["personalization"]).split("-", 1)
         action = tmp[0] if tmp else ""
         arg = tmp[1] if len(tmp) > 1 else ""
@@ -551,19 +552,20 @@ def preferences(request):
 
     # Password change is a separate concern with its own validation, but it
     # shares the same endpoint so the screen stays a single form.
-    password_fields = {"cur_password", "new_password1", "new_password2"} & set(
-        data.keys()
-    )
-    if password_fields:
+    if any(key in data for key in ("cur_password", "new_password1", "new_password2")):
         cur = data.get("cur_password") or ""
         new1 = data.get("new_password1") or ""
         new2 = data.get("new_password2") or ""
         if not cur or not user.check_password(cur):
-            errors["cur_password"] = "your old password was entered incorrectly"
+            errors["cur_password"] = force_str(
+                _("your old password was entered incorrectly")
+            )
         elif not new1:
-            errors["new_password1"] = "enter a new password"
+            errors["new_password1"] = force_str(_("enter a new password"))
         elif new1 != new2:
-            errors["new_password2"] = "the two password fields didn't match"
+            errors["new_password2"] = force_str(
+                _("the two password fields didn't match")
+            )
         else:
             try:
                 validate_password(
@@ -602,8 +604,6 @@ def preferences(request):
     # The shell applies theme/language/pagesize/avatar from this document
     # without reloading the page.
     return JsonResponse(payload)
-
-
 
 
 class HorizonForm(forms.Form):

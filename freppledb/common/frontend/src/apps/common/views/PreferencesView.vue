@@ -90,12 +90,12 @@
     <div class="row pb-3">
       <div class="col-3" style="max-width: 200px; text-align: right">
         <label
-          v-tooltip="ttt('Number of records per page')"
+          v-tooltip="ttt('Number of records per page (between 25 and 10000)')"
           class="col-form-label"
           for="pagesize-input"
           data-bs-placement="right"
         >
-          {{ capfirst(ttt('page size')) }}
+          {{ capfirst(ttt('Page size')) }}
           <span class="fa fa-question-circle"></span>
         </label>
       </div>
@@ -109,9 +109,6 @@
           max="10000"
           @change="saveField('pagesize')"
         />
-        <div v-if="fieldErrors.pagesize" class="text-danger small mt-1">
-          {{ fieldErrors.pagesize }}
-        </div>
       </div>
     </div>
 
@@ -250,7 +247,7 @@
           id="avatar-input"
           @change="uploadAvatar"
         />
-        <div v-if="fieldErrors.avatar" class="text-danger small mt-1">
+        <div v-if="fieldErrors.avatar" class="text-danger mt-1">
           {{ fieldErrors.avatar }}
         </div>
       </div>
@@ -307,12 +304,15 @@
         >
           {{ passwordSaving ? ttt('Saving…') : ttt('Save password') }}
         </button>
-        <div v-if="passwordError" class="text-danger small mt-1">
+        <div v-if="passwordError" class="text-danger mt-1">
           {{ passwordError }}
         </div>
-        <div v-if="passwordOk" class="text-success small mt-1">
+        <div v-if="passwordOk" class="text-success mt-1">
           {{ ttt('Successfully updated your password') }}
         </div>
+      </div>
+      <div v-if="passwordValidatorsHelpHtml" class="col-3 col">
+        <div v-html="passwordValidatorsHelpHtml"></div>
       </div>
     </div>
 
@@ -409,7 +409,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
 import { useSpaStore } from '@spa';
-import { apiGet, apiPost } from '@spa';
+import { apiGet, apiPost, apiFetch } from '@spa';
 import { t as ttt, capfirst, reloadCatalog } from '@spa';
 import TitleRow from '../../../components/TitleRow.vue';
 
@@ -428,6 +428,7 @@ const themes = ref([]);
 const scenarios = ref([]);
 const copyUsers = ref([]);
 const themeOverridden = ref(false);
+const passwordValidatorsHelpHtml = ref('');
 
 const form = ref({
   language: 'auto',
@@ -450,7 +451,7 @@ const personalizationLabel = computed(() => {
     (sc) => `scenario-${sc.name}` === personalization.value,
   );
   if (scenario)
-    return `${t('copy from scenario')} ${scenario.description || scenario.name}`;
+    return `${ttt('copy from scenario')} ${scenario.description || scenario.name}`;
   const user = copyUsers.value.find(
     (u) => `user-${u}` === personalization.value,
   );
@@ -505,6 +506,7 @@ function applyDocument(data) {
   copyUsers.value = data.users || [];
   themeOverridden.value = !!data.theme_overridden;
   if (data.errors) applyErrors(data.errors);
+  passwordValidatorsHelpHtml.value = data.password_validators_help_html || '';
 }
 
 function applyErrors(errors) {
@@ -611,7 +613,11 @@ async function uploadAvatar(event) {
   try {
     const body = new FormData();
     body.append('avatar', file);
-    const data = await apiPost('/preferences/', body, store);
+    const data = await apiFetch(
+      '/preferences/',
+      { method: 'POST', body },
+      store,
+    );
     applyUserToStore(data);
     applyErrors(data.errors || {});
     if (data.user && data.user.avatar) avatarUrl.value = data.user.avatar;

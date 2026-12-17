@@ -404,7 +404,12 @@ import {
   OP_UNMOUNT,
   OP_UNMOUNTED,
 } from '../operationplan/protocol.js';
-import { callWidget, publishPreferences } from '@spa';
+import {
+  applyGridPreferenceChanges,
+  applyPreferencesResponse,
+  callWidget,
+  publishPreferences,
+} from '@spa';
 import {
   boardDirtyRows,
   clearBoardChanges,
@@ -577,6 +582,51 @@ function useOperationPlanReport({ meta, origin, store, t }) {
       mode: targetMode,
       modeChangeFunction: fn,
     });
+  }
+
+  function onPreferencesSynced(event) {
+    const detail = event?.detail;
+    if (!detail || detail.preferenceKey !== meta.reportkey) return;
+    const patch = detail.patch || {};
+    const prefs = detail.document || {};
+    if (Object.prototype.hasOwnProperty.call(patch, 'grouping')) {
+      grouping = prefs.grouping ?? null;
+    }
+    if (Object.prototype.hasOwnProperty.call(patch, 'groupingdir')) {
+      groupingdir = prefs.groupingdir || 'asc';
+    }
+    if (Object.prototype.hasOwnProperty.call(patch, 'calendarmode')) {
+      calendarmode = prefs.calendarmode || calendarmode;
+    }
+    if (Object.prototype.hasOwnProperty.call(patch, 'mode')) {
+      const target = prefs.mode;
+      const valid = [
+        'table',
+        'kanban',
+        'calendarmonth',
+        'calendarweek',
+        'calendarday',
+      ];
+      if (
+        valid.includes(target) &&
+        target !== mode &&
+        !(typeof hasBoardChanges === 'function' && hasBoardChanges())
+      ) {
+        mode = target;
+        window.mode = target;
+        if (window.preferences) window.preferences.mode = target;
+        modeRef.value = target;
+        dispatchToApp('setMode', { mode: target });
+        setVisibleByMode(target);
+        setActiveButton(
+          target === 'table'
+            ? 'gridmode'
+            : target === 'kanban'
+              ? 'kanbanmode'
+              : 'calendarmode',
+        );
+      }
+    }
   }
 
   function switchMode(m, buttonId) {
@@ -774,6 +824,21 @@ function useOperationPlanReport({ meta, origin, store, t }) {
       url: dataUrl(),
       datatype: mode === 'table' ? 'json' : 'local',
       jsonReader: { repeatitems: false },
+      loadBeforeSend: function (xhr) {
+        try {
+          if (xhr && store.menuVersion != null) {
+            xhr.setRequestHeader('X-Menu-Version', String(store.menuVersion));
+          }
+          const prefVersion =
+            store.getPreferenceVersion &&
+            store.getPreferenceVersion(meta.reportkey);
+          if (xhr && prefVersion) {
+            xhr.setRequestHeader('X-Preferences-Version', String(prefVersion));
+          }
+        } catch {
+          /* ignore */
+        }
+      },
       colModel: evalLiteral(meta.colmodel, []),
       rowNum: meta.pagesize,
       rowList: [
@@ -891,6 +956,61 @@ function useOperationPlanReport({ meta, origin, store, t }) {
 
   function onLoadComplete(data) {
     const $ = window.jQuery;
+    let prefPatch = null;
+    let mergedPrefs = null;
+    try {
+      if (data && (data.preferences || data.preferences_version)) {
+        mergedPrefs = applyPreferencesResponse(
+          store,
+          meta.reportkey,
+          data.preferences,
+          data.preferences_version,
+        );
+        if (data.preferences && typeof data.preferences === 'object') {
+          prefPatch = data.preferences;
+        }
+      }
+    } catch {
+      /* ignore */
+    }
+    if (prefPatch) {
+      try {
+        const fullPrefs =
+          (store.preferences && store.preferences[meta.reportkey]) ||
+          mergedPrefs ||
+          {};
+        const applied = applyGridPreferenceChanges(
+          $,
+          $('#grid'),
+          fullPrefs,
+          prefPatch,
+        );
+        if (Object.prototype.hasOwnProperty.call(prefPatch, 'height')) {
+          const h = Math.max(150, Math.floor(Number(fullPrefs.height) || 0));
+          if (h) {
+            contentHeight.value = h;
+            $('#content-main').css('height', h + 'px');
+            if (typeof window.setHeights === 'function') window.setHeights();
+          }
+        }
+        if (applied.reload) {
+          setTimeout(() => {
+            try {
+              $('#grid').trigger('reloadGrid');
+            } catch {
+              /* ignore */
+            }
+          }, 0);
+        }
+      } catch {
+        /* ignore */
+      }
+    }
+    try {
+      if (store.syncMenu) store.syncMenu(data);
+    } catch {
+      /* ignore */
+    }
     const pageSelectedIDs = getVisibleSelectedIds();
     const changed = Object.keys(window.operationplanChanges || {});
     if (changed.length > 0) {
@@ -1012,6 +1132,7 @@ function useOperationPlanReport({ meta, origin, store, t }) {
     if (loaded || !$) return;
     loaded = true;
     const gen = ++widgetGen;
+    document.addEventListener('preferences:synced', onPreferencesSynced);
     installGlobals();
     await loadKanbanCardTemplate();
     widgetStatus.value = 'loading';
@@ -1245,6 +1366,7 @@ function useOperationPlanReport({ meta, origin, store, t }) {
   async function destroy() {
     const $ = window.jQuery;
     ++widgetGen;
+    document.removeEventListener('preferences:synced', onPreferencesSynced);
     widgetStatus.value = 'idle';
     dispatchQueue = [];
     if (!$) return;

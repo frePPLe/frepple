@@ -158,9 +158,19 @@ window.FavoritesService = (function (w) {
     renderDropdown();
   });
 
+  document.addEventListener('favorites:refresh', function () {
+    map();
+    renderDropdown();
+  });
+
   /* Seed the prototype and share the copies on load, so a favorite can be
    * stored under an Object.prototype name before any Vue code runs. */
   map();
 
-  return {};
+  return {
+    refresh: function () {
+      map();
+      renderDropdown();
+    },
+  };
 })(window);

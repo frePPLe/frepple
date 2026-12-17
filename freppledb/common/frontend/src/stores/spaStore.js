@@ -1,4 +1,4 @@
-/*
+3; /*
  * Copyright (C) 2026 by frePPLe bv
  *
  * Permission is hereby granted, free of charge, to any person obtaining
@@ -25,6 +25,16 @@ import { defineStore } from 'pinia';
 import { apiFetch, apiPost } from '../api/client';
 import { applyTheme } from '../theme';
 import { setLivePrefix } from '../interceptRequests';
+import { resetReportGlobals } from '../common/preferences';
+
+function clonePreferenceMap(value) {
+  if (!value || typeof value !== 'object') return {};
+  try {
+    return JSON.parse(JSON.stringify(value));
+  } catch {
+    return { ...value };
+  }
+}
 
 /** Max breadcrumb trail length, matching MAX_CRUMBS in common/templatetags.py. */
 const MAX_CRUMBS = 10;
@@ -57,6 +67,7 @@ export const useSpaStore = defineStore('spa', {
     unreadMessages: 0,
     messages: [],
     preferences: {},
+    preferenceVersions: {},
     spaApps: [],
     // Per-app per-scenario context (e.g. { odoo: {...} }), keyed by app
     // label. Prefetched with bootstrap/scenarios so app widgets never
@@ -129,6 +140,8 @@ export const useSpaStore = defineStore('spa', {
       this.unreadMessages = data.unread_messages || 0;
       this.messages = data.messages || [];
       this.preferences = data.preferences || this.preferences || {};
+      this.preferenceVersions =
+        data.preferences_versions || this.preferenceVersions || {};
       this.spaApps = data.spa_apps || data.spaApps || this.spaApps || [];
       this.appContext =
         data.app_context || data.appContext || this.appContext || {};
@@ -148,6 +161,7 @@ export const useSpaStore = defineStore('spa', {
         // global (published by shell.html at boot). Keep it on the
         // current scenario so in-place switches post to the right one.
         window.url_prefix = this.prefix || '';
+        window.database = this.database || 'default';
       } catch {
         /* non-browser context */
       }
@@ -191,6 +205,7 @@ export const useSpaStore = defineStore('spa', {
             unread_messages: 0,
             messages: [],
             preferences: {},
+            preferences_versions: {},
             spa_apps: [],
             app_context: {},
             public: true,
@@ -363,15 +378,17 @@ export const useSpaStore = defineStore('spa', {
       } catch {
         /* request rewriter is optional */
       }
+      this.database = entry.database || dbName;
+      // Drop per-report globals from the previous scenario. The newly
+      // mounted screen publishes the target scenario's report document.
       try {
-        // See apply(): legacy widgets post to window.url_prefix.
-        window.url_prefix = this.prefix || '';
+        resetReportGlobals(this.database, this.prefix);
       } catch {
         /* non-browser context */
       }
-      this.database = entry.database || dbName;
       this.user = entry.user || this.user;
-      this.preferences = entry.preferences || {};
+      this.preferences = clonePreferenceMap(entry.preferences);
+      this.preferenceVersions = { ...(entry.preferences_versions || {}) };
       this.horizon = entry.horizon || this.horizon;
       this.menu = entry.menu || [];
       this.menuVersion = entry.menu_version || 0;
@@ -436,6 +453,21 @@ export const useSpaStore = defineStore('spa', {
     setReportMeta(path, meta) {
       if (!path || !meta) return;
       this.reportMeta = { ...(this.reportMeta || {}), [path]: meta };
+    },
+    getPreferenceVersion(reportKey) {
+      return (
+        (reportKey &&
+          this.preferenceVersions &&
+          this.preferenceVersions[reportKey]) ||
+        ''
+      );
+    },
+    setPreferenceVersion(reportKey, version) {
+      if (!reportKey || !version) return;
+      this.preferenceVersions = {
+        ...(this.preferenceVersions || {}),
+        [reportKey]: version,
+      };
     },
     async saveSettings(payload) {
       const result = await apiPost('/settings/', payload, this);

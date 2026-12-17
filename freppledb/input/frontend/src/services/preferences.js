@@ -31,7 +31,7 @@
  * it passed in, with no promise and no callback.
  */
 
-import { publishPreferences, useSpaStore } from '@spa';
+import { applyPreferencesResponse, useSpaStore } from '@spa';
 
 /* Read one preference, or `fallback` when the report has never stored it. */
 export function getPreference(key, fallback) {
@@ -60,16 +60,13 @@ export function setPreferences(patch) {
 export function refreshFromDataResponse(data, reportKey) {
   if (!data || typeof data !== 'object') return;
   try {
-    if (data.preferences && reportKey) {
-      const store = useSpaStore();
-      store.preferences = {
-        ...(store.preferences || {}),
-        [reportKey]: data.preferences,
-      };
-      publishPreferences({
-        preferences: data.preferences,
-        favorites: data.preferences.favorites || {},
-      });
+    if ((data.preferences || data.preferences_version) && reportKey) {
+      applyPreferencesResponse(
+        useSpaStore(),
+        reportKey,
+        data.preferences,
+        data.preferences_version,
+      );
     }
   } catch {
     /* best effort: a stale cache is never fatal */

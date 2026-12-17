@@ -46,7 +46,9 @@ import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import {
   apiGet,
+  applyPreferenceEnvelope,
   fetchReportPreferences,
+  preferenceVersionHeaders,
   publishPreferences,
   callWidget,
   t,
@@ -127,11 +129,14 @@ async function load() {
   error.value = null;
   try {
     loadStylesheet(EDITOR_CSS);
-    const [context, preferences] = await Promise.all([
-      apiGet(`${route.path}?format=json`, store),
-      fetchReportPreferences(store, PREFERENCES_KEY),
+    const [context] = await Promise.all([
+      apiGet(`${route.path}?format=json`, store, {
+        headers: preferenceVersionHeaders(store, PREFERENCES_KEY),
+      }),
       loadScript(EDITOR_SCRIPT),
     ]);
+    applyPreferenceEnvelope(store, PREFERENCES_KEY, context);
+    const preferences = await fetchReportPreferences(store, PREFERENCES_KEY);
     publishGlobals(context, preferences);
     if (context.title) store.pushCrumb(context.title, route.fullPath);
     await callWidget('forecast:mount-request', 'forecast:mounted', {

@@ -22,7 +22,7 @@
 -->
 
 <script setup lang="js">
-import { computed, onMounted, ref, nextTick } from 'vue';
+import { computed, onMounted, onBeforeUnmount, ref, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useOperationplansStore } from '@input/stores/operationplansStore.js';
 import KanbanCard from '@input/components/KanbanCard.vue';
@@ -40,7 +40,20 @@ const editable = true;
 
 const actions = window.actions;
 
+function onPreferencesSynced(e) {
+  const detail = e?.detail;
+  if (!detail || detail.preferenceKey !== window.reportkey) return;
+  const patch = detail.patch || {};
+  if (Object.prototype.hasOwnProperty.call(patch, 'columns')) {
+    const prefs = detail.document || {};
+    if (Array.isArray(prefs.columns)) {
+      store.kanbancolumns = [...prefs.columns];
+    }
+  }
+}
+
 onMounted(async () => {
+  document.addEventListener('preferences:synced', onPreferencesSynced);
   window.setHeights();
   try {
     await store.loadKanbanData();
@@ -301,6 +314,10 @@ function selectCard(opplan) {
   opplan.selected = true;
   store.loadOperationplans([opplan.reference], true, [opplan.reference], true);
 }
+
+onBeforeUnmount(() => {
+  document.removeEventListener('preferences:synced', onPreferencesSynced);
+});
 </script>
 
 <template>

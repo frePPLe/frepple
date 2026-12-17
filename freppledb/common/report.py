@@ -2158,11 +2158,18 @@ class GridReport(View):
             except Exception:
                 pass
         _prefs = getattr(request, "prefs", None)
-        if _prefs is not None:
-            try:
-                yield '"preferences":%s,\n' % json.dumps(_prefs)
-            except Exception:
-                pass
+        try:
+            from freppledb.common.preferences_sync import preference_changes
+
+            _changes, _prefs_version = preference_changes(
+                request, cls.getKey(request, *args, **kwargs), _prefs
+            )
+            if _prefs_version:
+                yield '"preferences_version":%s,\n' % json.dumps(_prefs_version)
+            if _changes:
+                yield '"preferences":%s,\n' % json.dumps(_changes)
+        except Exception:
+            pass
         # Embed the menu so the SPA navbar stays in sync without separate
         # API calls. The menu is only attached when the client is stale.
         try:
@@ -2526,9 +2533,22 @@ class GridReport(View):
                             prefs = request.user.getPreference(
                                 reportkey_cur, database=request.database
                             )
+                        try:
+                            from freppledb.common.preferences_sync import (
+                                cache_preference_document,
+                            )
+
+                            prefs_version = cache_preference_document(
+                                request,
+                                context.get("reportkey") or reportkey,
+                                prefs or {},
+                            )
+                        except Exception:
+                            prefs_version = None
                         bootstrap = {
                             "meta": cls._meta_payload(request, context, args, kwargs),
                             "preferences": prefs or {},
+                            "preferences_version": prefs_version,
                         }
                         report_bootstrap_json = json.dumps(bootstrap).replace(
                             "<", "\\u003c"
@@ -4182,11 +4202,18 @@ class GridPivot(GridReport):
             except Exception:
                 pass
         _prefs = getattr(request, "prefs", None)
-        if _prefs is not None:
-            try:
-                yield '"preferences":%s,\n' % json.dumps(_prefs)
-            except Exception:
-                pass
+        try:
+            from freppledb.common.preferences_sync import preference_changes
+
+            _changes, _prefs_version = preference_changes(
+                request, cls.getKey(request, *args, **kwargs), _prefs
+            )
+            if _prefs_version:
+                yield '"preferences_version":%s,\n' % json.dumps(_prefs_version)
+            if _changes:
+                yield '"preferences":%s,\n' % json.dumps(_changes)
+        except Exception:
+            pass
         # Embed the menu so the SPA navbar stays in sync without separate
         # API calls. The menu is only attached when the client is stale.
         try:

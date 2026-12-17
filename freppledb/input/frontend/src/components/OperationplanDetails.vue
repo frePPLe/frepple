@@ -1003,6 +1003,22 @@ const collectPreferencesHandler = (e) => {
   }
 };
 
+const preferencesSyncedHandler = (e) => {
+  const detail = e?.detail;
+  if (!detail || detail.preferenceKey !== window.reportkey) return;
+  const patch = detail.patch || {};
+  if (Object.prototype.hasOwnProperty.call(patch, 'widgets')) {
+    widgetsVersion.value++;
+    nextTick(() => {
+      try {
+        initWidgetDrag();
+      } catch {
+        /* best effort */
+      }
+    });
+  }
+};
+
 onMounted(() => {
   const rootEl = document.getElementById('app') || document;
   bridge.attach(rootEl);
@@ -1010,6 +1026,7 @@ onMounted(() => {
 
   rootEl.addEventListener('widget-toggle', widgetToggleHandler);
   rootEl.addEventListener('collect-preferences', collectPreferencesHandler);
+  document.addEventListener('preferences:synced', preferencesSyncedHandler);
 
   // Persist the default layout on first load (only if not already saved).
   // No re-render: displayWidgets already falls back to defaultWidgets().
@@ -1023,6 +1040,7 @@ onMounted(() => {
 onUnmounted(() => {
   bridge.detach();
   destroyWidgetDrag();
+  document.removeEventListener('preferences:synced', preferencesSyncedHandler);
   if (appElement.value) {
     appElement.value.removeEventListener('widget-toggle', widgetToggleHandler);
     appElement.value.removeEventListener(

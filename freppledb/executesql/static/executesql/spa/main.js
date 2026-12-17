@@ -1,62 +1,62 @@
-import { ref as s, computed as J, onMounted as O, watch as U, onBeforeUnmount as G, openBlock as n, createElementBlock as l, Fragment as w, createVNode as I, unref as o, createElementVNode as t, toDisplayString as c, withDirectives as K, normalizeStyle as Q, vModelText as $, normalizeClass as j, createCommentVNode as B, renderList as S } from "vue";
-import { useSpaStore as W, usePermissions as X, TitleRow as Z, t as m, capfirst as q, apiGet as ee, apiPost as M } from "@spa";
-const te = { key: 0 }, ne = { class: "row mb-3 form-group" }, le = { class: "col" }, se = ["disabled"], oe = ["disabled"], ae = { class: "row formgroup" }, re = { class: "col" }, ie = {
+import { ref as s, computed as K, onMounted as Q, watch as G, onBeforeUnmount as I, openBlock as n, createElementBlock as l, Fragment as y, createVNode as J, unref as o, createElementVNode as t, toDisplayString as c, withDirectives as O, normalizeStyle as X, vModelText as $, normalizeClass as j, createCommentVNode as B, renderList as k } from "vue";
+import { useSpaStore as W, usePermissions as Z, TitleRow as ee, t as m, capfirst as S, apiGet as te, preferenceVersionHeaders as ne, applyPreferenceEnvelope as le, apiPost as F } from "@spa";
+const se = { key: 0 }, oe = { class: "row mb-3 form-group" }, ae = { class: "col" }, re = ["disabled"], ie = ["disabled"], ue = { class: "row formgroup" }, ce = { class: "col" }, de = {
   class: "row mb-3",
   style: { "text-align": "center" }
-}, ue = { class: "col" }, ce = { class: "row mb-3 form-group" }, de = { class: "col" }, ve = {
+}, ve = { class: "col" }, fe = { class: "row mb-3 form-group" }, pe = { class: "col" }, me = {
   key: 1,
   style: { "padding-right": "10px", width: "100%", "overflow-x": "auto" }
-}, fe = {
+}, he = {
   class: "table table-striped",
   style: { "background-color": "white" }
-}, me = {
+}, _e = {
   key: 1,
   class: "alert alert-danger mt-4",
   role: "alert"
-}, pe = {
+}, M = "executesql.executesql", we = {
   __name: "ExecuteSqlView",
-  setup(ge) {
-    const _ = W(), { isSuperuser: E } = X(), r = s(""), a = s(null), v = s([]), g = s([]), p = s(""), b = s(!0), i = s(!1), x = s(null);
-    let u = null, k = null;
-    const h = s(!1);
+  setup(Ee) {
+    const v = W(), { isSuperuser: q } = Z(), r = s(""), a = s(null), f = s([]), g = s([]), h = s(""), b = s(!0), i = s(!1), x = s(null);
+    let u = null, E = null;
+    const _ = s(!1);
     let z = 0, C = 0;
-    const D = J(() => ({
+    const Y = K(() => ({
       height: a.value ? `${a.value}px` : null,
       resize: "none",
       fontSize: "1.25em",
       fontFamily: "courier"
     }));
-    async function F() {
+    async function D() {
       try {
-        const e = await ee("/spa/api/executesql/", _);
-        r.value || (r.value = e.sql || ""), a.value = e.height || null;
+        const e = await te("/spa/api/executesql/", v, {
+          headers: ne(v, M)
+        });
+        le(v, M, e), r.value || (r.value = e.sql || ""), a.value = e.height || null;
       } catch {
       }
     }
-    function Y() {
-      k && clearTimeout(k), k = setTimeout(() => {
+    function H() {
+      E && clearTimeout(E), E = setTimeout(() => {
         const e = { sql: r.value };
-        a.value && (e.height = a.value), M(
+        a.value && (e.height = a.value), F(
           "/settings/",
-          {
-            body: JSON.stringify({ "executesql.executesql": e })
-          },
-          _
+          { "executesql.executesql": e },
+          v
         ).catch(() => {
         });
       }, 2e3);
     }
     function L(e) {
-      i.value = !1, e && e.status === "ok" ? (b.value = !0, p.value = "", v.value = e.columns || [], g.value = e.data || []) : (b.value = !1, p.value = e && e.status || m("Error"), v.value = [], g.value = []);
+      i.value = !1, e && e.status === "ok" ? (b.value = !0, h.value = "", f.value = e.columns || [], g.value = e.data || []) : (b.value = !1, h.value = e && e.status || m("Error"), f.value = [], g.value = []);
     }
     async function R() {
-      if (!(i.value || !E.value)) {
+      if (!(i.value || !q.value)) {
         i.value = !0, u = new AbortController();
         try {
-          const e = await M(
+          const e = await F(
             "/executesql/",
             { body: r.value, signal: u.signal },
-            _
+            v
           );
           L(typeof e == "string" ? JSON.parse(e) : e);
         } catch (e) {
@@ -66,123 +66,123 @@ const te = { key: 0 }, ne = { class: "row mb-3 form-group" }, le = { class: "col
         }
       }
     }
-    function A() {
+    function U() {
       u && u.abort(), i.value = !1;
     }
-    function N(e) {
+    function P(e) {
       e.code === "F5" && (e.preventDefault(), R());
     }
-    function H(e) {
-      h.value = !0, z = e.clientY, C = a.value || (x.value ? x.value.getBoundingClientRect().height : 0);
+    function A(e) {
+      _.value = !0, z = e.clientY, C = a.value || (x.value ? x.value.getBoundingClientRect().height : 0);
       try {
         e.target.setPointerCapture(e.pointerId);
       } catch {
       }
     }
-    function P(e) {
-      if (!h.value) return;
+    function T(e) {
+      if (!_.value) return;
       const d = Math.max(
         100,
         C + (e.clientY - z)
       );
       a.value = d;
     }
-    function T() {
-      h.value && (h.value = !1);
+    function V() {
+      _.value && (_.value = !1);
     }
-    return O(() => {
-      F(), window.addEventListener("keydown", N), window.addEventListener("pointermove", P), window.addEventListener("pointerup", T);
-    }), U([r, a], Y), G(() => {
-      window.removeEventListener("keydown", N), window.removeEventListener("pointermove", P), window.removeEventListener("pointerup", T), u && u.abort();
-    }), (e, d) => (n(), l(w, null, [
-      I(o(Z), {
+    return Q(() => {
+      D(), window.addEventListener("keydown", P), window.addEventListener("pointermove", T), window.addEventListener("pointerup", V);
+    }), G([r, a], H), I(() => {
+      window.removeEventListener("keydown", P), window.removeEventListener("pointermove", T), window.removeEventListener("pointerup", V), u && u.abort();
+    }), (e, d) => (n(), l(y, null, [
+      J(o(ee), {
         title: o(m)("Execute SQL"),
         "help-url": "user-interface/executesql.html"
       }, null, 8, ["title"]),
-      o(E) ? (n(), l("div", te, [
-        t("div", ne, [
-          t("div", le, [
+      o(q) ? (n(), l("div", se, [
+        t("div", oe, [
+          t("div", ae, [
             t("button", {
               class: "btn btn-primary me-1",
               disabled: i.value,
               onClick: R
-            }, c(o(q)(o(m)("launch"))), 9, se),
+            }, c(o(S)(o(m)("launch"))), 9, re),
             t("button", {
               class: "btn btn-primary",
               disabled: !i.value,
-              onClick: A
-            }, c(o(q)(o(m)("Cancel"))), 9, oe)
+              onClick: U
+            }, c(o(S)(o(m)("Cancel"))), 9, ie)
           ])
         ]),
-        t("div", ae, [
-          t("div", re, [
-            K(t("textarea", {
+        t("div", ue, [
+          t("div", ce, [
+            O(t("textarea", {
               ref_key: "statements",
               ref: x,
-              "onUpdate:modelValue": d[0] || (d[0] = (f) => r.value = f),
+              "onUpdate:modelValue": d[0] || (d[0] = (p) => r.value = p),
               rows: "10",
               class: "w-100 form-control font-monospace",
-              style: Q(D.value),
+              style: X(Y.value),
               spellcheck: "false"
             }, null, 4), [
               [$, r.value]
             ])
           ])
         ]),
-        t("div", ie, [
-          t("div", ue, [
+        t("div", de, [
+          t("div", ve, [
             t("span", {
               class: "fa fa-bars handle",
               style: { display: "inline-block", "touch-action": "none", cursor: "ns-resize" },
-              onPointerdown: H
+              onPointerdown: A
             }, null, 32)
           ])
         ]),
-        t("div", ce, [
-          t("div", de, [
-            p.value ? (n(), l("div", {
+        t("div", fe, [
+          t("div", pe, [
+            h.value ? (n(), l("div", {
               key: 0,
               class: j(["alert", b.value ? "alert-success" : "alert-danger"])
-            }, c(p.value), 3)) : B("", !0),
-            v.value.length ? (n(), l("div", ve, [
-              t("table", fe, [
+            }, c(h.value), 3)) : B("", !0),
+            f.value.length ? (n(), l("div", me, [
+              t("table", he, [
                 t("thead", null, [
                   t("tr", null, [
                     d[1] || (d[1] = t("th", null, "#", -1)),
-                    (n(!0), l(w, null, S(v.value, (f, y) => (n(), l("th", { key: y }, c(f), 1))), 128))
+                    (n(!0), l(y, null, k(f.value, (p, w) => (n(), l("th", { key: w }, c(p), 1))), 128))
                   ])
                 ]),
                 t("tbody", null, [
-                  (n(!0), l(w, null, S(g.value, (f, y) => (n(), l("tr", { key: y }, [
-                    t("td", null, c(y + 1), 1),
-                    (n(!0), l(w, null, S(v.value, (be, V) => (n(), l("td", { key: V }, c(f[String(V)]), 1))), 128))
+                  (n(!0), l(y, null, k(g.value, (p, w) => (n(), l("tr", { key: w }, [
+                    t("td", null, c(w + 1), 1),
+                    (n(!0), l(y, null, k(f.value, (ke, N) => (n(), l("td", { key: N }, c(p[String(N)]), 1))), 128))
                   ]))), 128))
                 ])
               ])
             ])) : B("", !0)
           ])
         ])
-      ])) : (n(), l("div", me, [
-        t("h2", null, c(o(q)(o(m)("Permission denied"))), 1)
+      ])) : (n(), l("div", _e, [
+        t("h2", null, c(o(S)(o(m)("Permission denied"))), 1)
       ]))
     ], 64));
   }
-}, he = [
+}, ye = [
   {
     path: "/executesql/",
     name: "executesql",
-    component: pe,
+    component: we,
     // The backend dispatch (executesql/views.py) only serves superusers:
     // the global route guard keeps everyone else on permission-denied,
     // like the legacy 403 page. Non-superusers never even register this
     // route (requiresSuperuser above), this is defense in depth.
     meta: { app: "executesql", requiresSuperuser: !0 }
   }
-], ye = "executesql", we = 500, _e = !0, Se = { app: ye, order: we, routes: he, requiresSuperuser: _e };
+], ge = "executesql", be = 500, xe = !0, ze = { app: ge, order: be, routes: ye, requiresSuperuser: xe };
 export {
-  ye as app,
-  Se as default,
-  we as order,
-  _e as requiresSuperuser,
-  he as routes
+  ge as app,
+  ze as default,
+  be as order,
+  xe as requiresSuperuser,
+  ye as routes
 };

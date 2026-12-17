@@ -21,11 +21,33 @@
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
  */
 
+import { useSpaStore } from '@spa';
 import {
   usePostBackendData,
   useGetBackendData,
   getCsrfToken,
 } from '@common/useBackend.js';
+
+function syncHeaders() {
+  const headers = {};
+  try {
+    const store = useSpaStore();
+    if (store && store.menuVersion != null) {
+      headers['X-Menu-Version'] = String(store.menuVersion);
+    }
+    const reportKey =
+      typeof window !== 'undefined' ? window.reportkey : null;
+    const version =
+      reportKey &&
+      store &&
+      typeof store.getPreferenceVersion === 'function' &&
+      store.getPreferenceVersion(reportKey);
+    if (version) headers['X-Preferences-Version'] = String(version);
+  } catch {
+    /* ignore */
+  }
+  return headers;
+}
 
 export const api = {
   async wspost(endpoint, data, options = {}) {
@@ -93,6 +115,7 @@ export const api = {
       'X-Requested-With': 'XMLHttpRequest',
       'X-CSRFToken': getCsrfToken(),
       'Content-Type': 'application/json;charset=utf-8',
+      ...syncHeaders(),
     };
 
     const { loading, backendError, responseData } = await useGetBackendData(

@@ -47,5 +47,7 @@
   "esbonio.sphinx.confDir": "",
   "[log]": {
     "editor.foldingStrategy": "indentation"
-  }
+  },
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "ms-python.black-formatter"
 }

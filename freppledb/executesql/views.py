@@ -168,6 +168,19 @@ def executesql_api(request):
             payload = executesql_payload(request)
         except PermissionDenied:
             return JsonResponse({"error": "forbidden"}, status=403)
+        from freppledb.common.preferences_sync import preference_sync_payload
+
+        raw_prefs = request.user.getPreference(
+            "executesql.executesql", database=request.database
+        )
+        payload.update(
+            preference_sync_payload(
+                request,
+                "executesql.executesql",
+                raw_prefs,
+                database=request.database,
+            )
+        )
         payload.update(menu_sync_payload(request))
         return JsonResponse(payload)
 

@@ -1048,10 +1048,10 @@ var grid = {
             skipped++;
         if (!graph)
           $("#grid").jqGrid('setFrozenColumns');
-        $("#grid").trigger('reloadGrid');
         var reload = typeof extraCustomize !== 'undefined' ? extraCustomize() : false;
         grid.saveColumnConfiguration(function () {
           if (reload) window.location.href = window.location.href;
+          else $("#grid").trigger('reloadGrid');
         });
         hideModal('popup');
 

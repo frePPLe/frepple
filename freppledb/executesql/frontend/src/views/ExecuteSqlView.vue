@@ -101,10 +101,16 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useSpaStore } from '@spa';
 import { usePermissions } from '@spa';
-import { apiPost, apiGet } from '@spa';
+import {
+  apiPost,
+  apiGet,
+  applyPreferenceEnvelope,
+  preferenceVersionHeaders,
+} from '@spa';
 import { t, capfirst } from '@spa';
 import { TitleRow } from '@spa';
 
+const EXECUTESQL_PREFERENCE_KEY = 'executesql.executesql';
 const store = useSpaStore();
 // Superuser-only screen (executesql/views.py::has_permission): the launch
 // UI is hidden from everyone else, like the legacy 403 page. The POST
@@ -133,7 +139,10 @@ const textareaStyle = computed(() => ({
 
 async function load() {
   try {
-    const prefs = await apiGet('/spa/api/executesql/', store);
+    const prefs = await apiGet('/spa/api/executesql/', store, {
+      headers: preferenceVersionHeaders(store, EXECUTESQL_PREFERENCE_KEY),
+    });
+    applyPreferenceEnvelope(store, EXECUTESQL_PREFERENCE_KEY, prefs);
     // Do not overwrite what the user typed while the preferences loaded.
     if (!sql.value) sql.value = prefs.sql || '';
     height.value = prefs.height || null;
@@ -149,9 +158,7 @@ function scheduleSave() {
     if (height.value) value.height = height.value;
     apiPost(
       '/settings/',
-      {
-        body: JSON.stringify({ 'executesql.executesql': value }),
-      },
+      { 'executesql.executesql': value },
       store,
     ).catch(() => {});
   }, 2000);

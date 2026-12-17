@@ -889,15 +889,36 @@ watch(
   () => load(),
 );
 
+function onPreferencesSynced(e) {
+  const detail = e?.detail;
+  if (!detail || detail.preferenceKey !== window.reportkey) return;
+  const patch = detail.patch || {};
+  const prefs = detail.document || {};
+  if (Object.prototype.hasOwnProperty.call(patch, 'grouping')) {
+    grouping.value = prefs.grouping ?? null;
+  }
+  if (Object.prototype.hasOwnProperty.call(patch, 'groupingdir')) {
+    groupingdir.value = prefs.groupingdir || 'asc';
+  }
+  if (Object.prototype.hasOwnProperty.call(patch, 'calendarmode')) {
+    calendarmode.value =
+      prefs.calendarmode ||
+      props.defaultCalendarmode ||
+      'duration';
+  }
+}
+
 onMounted(() => {
   groupingcfg.value =
     (typeof window !== 'undefined' && window.groupingcfg) || {};
   scrollBarWidth.value = getScrollBarWidth();
   window.addEventListener('spa-board-reload', onReload);
+  document.addEventListener('preferences:synced', onPreferencesSynced);
   load();
 });
 
 onBeforeUnmount(() => {
   window.removeEventListener('spa-board-reload', onReload);
+  document.removeEventListener('preferences:synced', onPreferencesSynced);
 });
 </script>

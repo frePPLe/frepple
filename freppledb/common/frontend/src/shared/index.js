@@ -36,6 +36,7 @@ export * from '../router/routeTitle.js';
 export * from '../d3/client.js';
 export * from '../d3/scoped.js';
 export * from '../common/preferences.js';
+export * from '../common/gridPreferences.js';
 export * from '../common/widgets.js';
 export { default as FreppleGrid } from '../components/grid/FreppleGrid.vue';
 export { default as FrepplePivotGrid } from '../components/grid/FrepplePivotGrid.vue';

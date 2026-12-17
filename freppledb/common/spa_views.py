@@ -48,8 +48,15 @@ from freppledb.common.spamenus import (
     get_menu_version,
     menu_sync_payload,
 )
+from freppledb.common.preferences_sync import (
+    cache_preference_document,
+    preference_sync_payload,
+    remember_preferences,
+)
 from freppledb.common.spa_apps import get_app_context, get_spa_apps
 from freppledb.webservice.utils import getWebServiceContext
+
+COCKPIT_PREFERENCE_KEY = "freppledb.common.cockpit"
 
 
 def _user_payload(request):
@@ -259,6 +266,7 @@ def bootstrap_view(request):
             "unread_messages": 0,
             "messages": _flash_messages(request),
             "preferences": {},
+            "preferences_versions": {},
             "spa_apps": [],
             "app_context": {},
             "public": True,
@@ -267,6 +275,7 @@ def bootstrap_view(request):
         response[MENU_VERSION_HEADER] = str(payload["menu_version"])
         return response
 
+    preferences = _preferences_payload(request)
     payload = {
         "user": {**_user_payload(request), "is_authenticated": True},
         "scenario": _scenario_payload(request),
@@ -293,7 +302,8 @@ def bootstrap_view(request):
         "horizon": _horizon_payload(request),
         "unread_messages": _unread_messages(request),
         "messages": _flash_messages(request),
-        "preferences": _preferences_payload(request),
+        "preferences": preferences,
+        "preferences_versions": remember_preferences(request, preferences),
         "spa_apps": get_spa_apps(request),
         "app_context": get_app_context(request),
         "public": False,
@@ -377,14 +387,20 @@ def cockpit_view(request):
         except Exception:
             return JsonResponse({"error": "invalid layout"}, status=400)
         request.user.setPreference(
-            "freppledb.common.cockpit", normalized, database=request.database
+            COCKPIT_PREFERENCE_KEY, normalized, database=request.database
         )
-        return JsonResponse({"ok": True})
+        version = cache_preference_document(
+            request, COCKPIT_PREFERENCE_KEY, normalized, database=request.database
+        )
+        return JsonResponse({"ok": True, "preferences_version": version})
 
     if request.method != "GET":
         return HttpResponseNotAllowed(["GET", "POST"])
 
     rows, hidden = Dashboard.getLayout(request)
+    stored_layout = request.user.getPreference(
+        COCKPIT_PREFERENCE_KEY, database=request.database
+    )
     payload = {
         "rows": [
             {
@@ -404,6 +420,11 @@ def cockpit_view(request):
         ],
         "currency": settings.CURRENCY,
     }
+    payload.update(
+        preference_sync_payload(
+            request, COCKPIT_PREFERENCE_KEY, stored_layout, database=request.database
+        )
+    )
     payload.update(menu_sync_payload(request))
     return JsonResponse(payload)
 
@@ -588,11 +609,15 @@ def scenarios_view(request):
                     pass
                 if not theme or theme not in settings.THEMES:
                     theme = settings.DEFAULT_THEME
+                scenario_preferences = _preferences_payload(request)
                 out[name] = {
                     "database": name,
                     "prefix": "" if name == DEFAULT_DB_ALIAS else "/%s" % name,
                     "user": _user_payload(request),
-                    "preferences": _preferences_payload(request),
+                    "preferences": scenario_preferences,
+                    "preferences_versions": remember_preferences(
+                        request, scenario_preferences, database=name
+                    ),
                     "horizon": _horizon_payload(request),
                     "menu": build_menu_data(request),
                     "menu_version": get_menu_version(name),

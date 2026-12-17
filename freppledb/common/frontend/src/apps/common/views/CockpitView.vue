@@ -213,8 +213,16 @@ import {
   ref,
   toRaw,
 } from 'vue';
-import { useSpaStore, apiGet, graph } from '@spa';
+import {
+  applyPreferenceEnvelope,
+  preferenceVersionHeaders,
+  useSpaStore,
+  apiGet,
+  graph,
+} from '@spa';
 import d3 from '../../../d3/client.js';
+
+const COCKPIT_PREFERENCE_KEY = 'freppledb.common.cockpit';
 
 function useWidgetSnippet() {
   const store = useSpaStore();
@@ -654,7 +662,14 @@ async function load() {
   error.value = null;
   stopAll();
   try {
-    const data = await apiFetch('/spa/api/cockpit/', {}, store);
+    const data = await apiFetch(
+      '/spa/api/cockpit/',
+      { headers: preferenceVersionHeaders(store, COCKPIT_PREFERENCE_KEY) },
+      store,
+    );
+    applyPreferenceEnvelope(store, COCKPIT_PREFERENCE_KEY, data, {
+      replace: true,
+    });
     rows.value = normalizeRows(data.rows);
     hidden.value = data.hidden || [];
     if (typeof data.currency !== 'undefined') window.currency = data.currency;
@@ -687,7 +702,22 @@ function layoutPayload() {
 
 async function persist() {
   try {
-    await apiPost('/spa/api/cockpit/', layoutPayload(), store);
+    const rowsPayload = layoutPayload().rows;
+    const result = await apiPost('/spa/api/cockpit/', { rows: rowsPayload }, store);
+    if (store) {
+      store.preferences = {
+        ...(store.preferences || {}),
+        [COCKPIT_PREFERENCE_KEY]: rowsPayload,
+      };
+      if (result && result.preferences_version) {
+        if (typeof store.setPreferenceVersion === 'function') {
+          store.setPreferenceVersion(
+            COCKPIT_PREFERENCE_KEY,
+            result.preferences_version,
+          );
+        }
+      }
+    }
   } catch {
     /* best-effort: keep the local layout even if persistence fails */
   }

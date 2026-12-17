@@ -2578,22 +2578,29 @@ class ForecastEditor:
         )
         if request.GET.get("format") == "json":
             # Context of the editor for the SPA, which mounts the same Vue
-            # app (freppledb/forecast/frontend) inside its shell. The
-            # preferences are not included: the SPA reads them from the
-            # settings endpoint, like it does for every other screen.
-            return JsonResponse(
-                {
-                    "title": ctx["title"],
-                    "bucketnames": list(bucketlevels),
-                    "bucketsperyear": json.loads(ctx["bucketsperyear"]),
-                    "currentbucket": currentbucket,
-                    "currentdate": ctx["currentdate"],
-                    "measures": json.loads(ctx["measures"]),
-                    "token": ctx.get("token"),
-                    "port": ctx.get("port"),
-                    "proxied": ctx.get("proxied"),
-                }
+            # app (freppledb/forecast/frontend) inside its shell.
+            from freppledb.common.preferences_sync import preference_sync_payload
+
+            payload = {
+                "title": ctx["title"],
+                "bucketnames": list(bucketlevels),
+                "bucketsperyear": json.loads(ctx["bucketsperyear"]),
+                "currentbucket": currentbucket,
+                "currentdate": ctx["currentdate"],
+                "measures": json.loads(ctx["measures"]),
+                "token": ctx.get("token"),
+                "port": ctx.get("port"),
+                "proxied": ctx.get("proxied"),
+            }
+            payload.update(
+                preference_sync_payload(
+                    request,
+                    "freppledb.forecast.planning",
+                    ctx.get("preferences"),
+                    database=request.database,
+                )
             )
+            return JsonResponse(payload)
         # A plain browser navigation serves the in-shell editor; the SPA
         # owns every other interaction through ?format=json above.
         # (The classic forecast.html page is retired.)

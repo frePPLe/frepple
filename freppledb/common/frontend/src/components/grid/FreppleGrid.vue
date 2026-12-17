@@ -356,7 +356,11 @@ import {
   FormatterCreatorKey,
   TreeCreatorKey,
 } from '../../composables/reportProviders';
-import { publishPreferences } from '../../common/preferences';
+import {
+  applyPreferencesResponse,
+  publishPreferences,
+} from '../../common/preferences';
+import { applyGridPreferenceChanges } from '../../common/gridPreferences';
 import d3 from '../../d3/client.js';
 import graph, { configureGraph } from '../../d3/graph.js';
 import {
@@ -406,7 +410,12 @@ const permissions = computed(() => props.meta.permissions || {});
 const actions = computed(() => props.meta.actions || []);
 
 const favoritesSnippet = computed(() => {
-  const favs = props.meta.favorites || {};
+  const favs =
+    (store.preferences &&
+      store.preferences[props.meta.reportkey] &&
+      store.preferences[props.meta.reportkey].favorites) ||
+    props.meta.favorites ||
+    {};
   const items = Object.keys(favs)
     .sort()
     .map(
@@ -531,6 +540,12 @@ function displayGrid() {
         if (xhr && store.menuVersion != null) {
           xhr.setRequestHeader('X-Menu-Version', String(store.menuVersion));
         }
+        const prefVersion =
+          store.getPreferenceVersion &&
+          store.getPreferenceVersion(props.meta.reportkey);
+        if (xhr && prefVersion) {
+          xhr.setRequestHeader('X-Preferences-Version', String(prefVersion));
+        }
       } catch {
         /* ignore */
       }
@@ -567,6 +582,7 @@ function displayGrid() {
     scrollRows: true,
     onSortCol: () => window.grid.saveColumnConfiguration(),
     onPaging: (pgButton) => window.grid.saveColumnConfiguration(pgButton),
+    onRemapColumns: () => window.grid.saveColumnConfiguration(),
     sortable: true,
     autowidth: true,
     shrinkToFit: false,
@@ -638,19 +654,68 @@ function displayGrid() {
       } catch {
         /* ignore */
       }
+      let prefPatch = null;
+      let mergedPrefs = null;
       try {
-        if (data && data.preferences) {
-          store.preferences = {
-            ...(store.preferences || {}),
-            [props.meta.reportkey]: data.preferences,
-          };
-          publishPreferences({
-            preferences: data.preferences,
-            favorites: data.preferences.favorites || {},
-          });
+        if (data && (data.preferences || data.preferences_version)) {
+          mergedPrefs = applyPreferencesResponse(
+            store,
+            props.meta.reportkey,
+            data.preferences,
+            data.preferences_version,
+          );
+          if (data.preferences && typeof data.preferences === 'object') {
+            prefPatch = data.preferences;
+          }
         }
       } catch {
         /* ignore */
+      }
+      if (prefPatch) {
+        try {
+          const fullPrefs =
+            (store.preferences &&
+              store.preferences[props.meta.reportkey]) ||
+            mergedPrefs ||
+            {};
+          const applied = applyGridPreferenceChanges(
+            window.jQuery,
+            window.jQuery('#grid'),
+            fullPrefs,
+            prefPatch,
+          );
+          if (Object.prototype.hasOwnProperty.call(prefPatch, 'height')) {
+            const $ = window.jQuery;
+            const prefs = fullPrefs;
+            const variable = report.value.variableheight !== false;
+            const newHeight =
+              report.value.height &&
+              (!variable || !prefs.details || prefs.details === 'bottom')
+                ? prefs.height
+                  ? Math.max(150, prefs.height)
+                  : report.value.height
+                : Math.max(
+                    150,
+                    $(window).height() -
+                      $('#grid').offset().top -
+                      (report.value.heightmargin || 85),
+                  );
+            if (newHeight) {
+              $('#grid').jqGrid('setGridHeight', newHeight);
+            }
+          }
+          if (applied.reload) {
+            setTimeout(() => {
+              try {
+                window.jQuery('#grid').trigger('reloadGrid');
+              } catch {
+                /* ignore */
+              }
+            }, 0);
+          }
+        } catch {
+          /* ignore */
+        }
       }
       // Same mechanism as preferences: a data response can carry a fresher
       // navigation menu (e.g. after a planning run created new data).

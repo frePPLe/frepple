@@ -6,6 +6,16 @@
       <excludeFolder url="file://$MODULE_DIR$/temp" />
       <excludeFolder url="file://$MODULE_DIR$/tmp" />
       <excludeFolder url="file://$MODULE_DIR$/.venv" />
+      <excludeFolder url="file://$MODULE_DIR$/freppledb/common/common/static" />
+      <excludeFolder url="file://$MODULE_DIR$/freppledb/forecast/static" />
+      <excludeFolder url="file://$MODULE_DIR$/freppledb/execute/static" />
+      <excludeFolder url="file://$MODULE_DIR$/freppledb/executesql/static" />
+      <excludeFolder url="file://$MODULE_DIR$/freppledb/input/static/input" />
+      <excludeFolder url="file://$MODULE_DIR$/freppledb/input/static/js" />
+      <excludeFolder url="file://$MODULE_DIR$/freppledb/odoo/static" />
+      <excludeFolder url="file://$MODULE_DIR$/freppledb/output/static" />
+      <excludeFolder url="file://$MODULE_DIR$/freppledb/reportmanager/static" />
+      <excludeFolder url="file://$MODULE_DIR$/freppledb/wizard/static/wizard/spa" />
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />

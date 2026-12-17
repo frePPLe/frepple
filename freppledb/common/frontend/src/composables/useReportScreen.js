@@ -112,6 +112,19 @@ export function useReportScreen(expectedTypes) {
       Object.prototype.hasOwnProperty.call(embeddedBootstrap, 'preferences')
     ) {
       preferences.value = embeddedBootstrap.preferences || {};
+      if (embeddedBootstrap.preferences_version && store) {
+        if (typeof store.setPreferenceVersion === 'function') {
+          store.setPreferenceVersion(
+            reportKey,
+            embeddedBootstrap.preferences_version,
+          );
+        } else {
+          store.preferenceVersions = {
+            ...(store.preferenceVersions || {}),
+            [reportKey]: embeddedBootstrap.preferences_version,
+          };
+        }
+      }
       preferencesLoading.value = false;
       try {
         consumeEmbeddedBootstrap();

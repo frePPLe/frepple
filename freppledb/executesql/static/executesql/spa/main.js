@@ -1,5 +1,5 @@
 import { effectScope as Ur, computed as Pe, watch as xe, isRef as Wr, ref as oe, shallowRef as Vr, defineComponent as Ht, h as Ze, getCurrentInstance as $r, getCurrentScope as jr, onScopeDispose as Hn, Fragment as Ae, inject as Yr, onMounted as Kn, createVNode as Xn, Text as Hr, onBeforeUnmount as Kr, openBlock as ne, createElementBlock as re, unref as ue, createElementVNode as q, toDisplayString as Se, withDirectives as Xr, normalizeStyle as Gr, vModelText as Qr, normalizeClass as qr, createCommentVNode as tn, renderList as St } from "vue";
-import { useSpaStore as Br, usePermissions as Jr, TitleRow as Zr, capfirst as Ct, apiGet as zr, preferenceVersionHeaders as es, applyPreferenceEnvelope as ts, apiFetch as ns, apiPost as rs } from "@spa";
+import { useSpaStore as Br, usePermissions as Jr, TitleRow as Zr, capfirst as Ct, apiGet as zr, preferenceVersionHeaders as es, applyPreferenceEnvelope as ts, apiPost as ns, apiFetch as rs } from "@spa";
 const Tt = (e) => e && typeof e == "object" && !Array.isArray(e), Rt = (e, ...t) => {
   if (!t.length) return e;
   const n = t.shift();
@@ -3147,12 +3147,10 @@ const Wl = { key: 0 }, Vl = { class: "row mb-3 form-group" }, $l = { class: "col
     function h() {
       L && clearTimeout(L), L = setTimeout(() => {
         const k = { sql: r.value };
-        s.value && (k.height = s.value), ns(
-          "/settings/",
-          { method: "POST", body: { "executesql.executesql": k } },
-          t
-        ).catch(() => {
-        });
+        s.value && (k.height = s.value), ns("/settings/", { "executesql.executesql": k }, t).catch(
+          () => {
+          }
+        );
       }, 2e3);
     }
     function I(k) {
@@ -3164,7 +3162,7 @@ const Wl = { key: 0 }, Vl = { class: "row mb-3 form-group" }, $l = { class: "col
         try {
           const k = await rs(
             "/executesql/",
-            { body: r.value, signal: g.signal },
+            { method: "POST", body: r.value, signal: g.signal },
             t
           );
           I(typeof k == "string" ? JSON.parse(k) : k);

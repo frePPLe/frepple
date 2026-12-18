@@ -102,8 +102,8 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useSpaStore } from '@spa';
 import { usePermissions } from '@spa';
 import {
-  apiFetch,
   apiPost,
+  apiFetch,
   apiGet,
   applyPreferenceEnvelope,
   preferenceVersionHeaders,
@@ -158,11 +158,9 @@ function scheduleSave() {
   saveTimeout = setTimeout(() => {
     const value = { sql: sql.value };
     if (height.value) value.height = height.value;
-    apiFetch(
-      '/settings/',
-      { method: 'POST', body: { 'executesql.executesql': value } },
-      store,
-    ).catch(() => {});
+    apiPost('/settings/', { 'executesql.executesql': value }, store).catch(
+      () => {},
+    );
   }, 2000);
 }
 
@@ -186,9 +184,9 @@ async function run() {
   running.value = true;
   controller = new AbortController();
   try {
-    const result = await apiPost(
+    const result = await apiFetch(
       '/executesql/',
-      { body: sql.value, signal: controller.signal },
+      { method: 'POST', body: sql.value, signal: controller.signal },
       store,
     );
     render(typeof result === 'string' ? JSON.parse(result) : result);

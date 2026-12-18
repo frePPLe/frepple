@@ -22,7 +22,7 @@
  */
 
 import { defineStore } from 'pinia';
-import { apiFetch, apiPost, getCsrfToken } from '../api/client';
+import { apiFetch, apiPost } from '../api/client';
 import { applyTheme } from '../theme';
 import { setLivePrefix } from '../interceptRequests';
 import { resetReportGlobals } from '../common/preferences';
@@ -40,101 +40,110 @@ function clonePreferenceMap(value) {
 /** Max breadcrumb trail length, matching MAX_CRUMBS in common/templatetags.py. */
 const MAX_CRUMBS = 10;
 
-function initialBreadcrumbs() {
-  const seed = readSpaBootstrap().breadcrumbs || [];
-  return Array.isArray(seed) ? seed : [];
-}
-
 /*
- * Session write-back for the breadcrumb trail.
+ * Breadcrumb trail persistence.
  *
- * The legacy Django UI keeps the trail in the server session
- * (session["crumbs"][prefix] in common/templatetags.py), which is shared
- * across tabs and survives refreshes. The SPA mirrors every trail change
- * to /spa/api/breadcrumbs/ (full-trail replace, last-writer-wins) so a
- * reload or a new tab seeds the same trail. Syncs are coalesced (200 ms
- * debounce: rapid pushes from several screens collapse into one request
- * carrying the latest snapshot, tagged with the scenario prefix captured
- * at push time), best-effort (a failed sync retries on the next push,
- * which carries the full trail), and flushed on pagehide via
- * sendBeacon so an immediate refresh cannot lose the last navigation.
+ * The trail is a pure frontend concern: it lives in sessionStorage, keyed
+ * per scenario database, so it survives reloads and in-place scenario
+ * switches within a tab without any backend round-trip. The legacy Django
+ * pages keep their own server-side trail; the SPA no longer mirrors into
+ * it.
+ *
+ * sessionStorage is tab-scoped and dies with the tab, matching the old
+ * session-cookie lifetime and leaving less navigation history behind on
+ * shared machines. The username is stored with the trail so a
+ * logout/login as another user in the same tab discards the previous
+ * user's history instead of showing it.
  */
-let _crumbSyncTimer = null;
-let _crumbPending = null;
-let _crumbBeaconBound = false;
+const CRUMBS_STORAGE_PREFIX = 'frepple:crumbs:v1:';
 
-function _crumbSnapshot(crumbs) {
-  return (Array.isArray(crumbs) ? crumbs : [])
+function crumbsStorageKey(database) {
+  return `${CRUMBS_STORAGE_PREFIX}${encodeURIComponent(database || 'default')}`;
+}
+
+function crumbsStorage() {
+  try {
+    return typeof window !== 'undefined' ? window.sessionStorage : null;
+  } catch {
+    return null;
+  }
+}
+
+function sanitizeCrumbs(value, belongsHere) {
+  return (Array.isArray(value) ? value : [])
     .filter(
-      (c) => c && typeof c.title === 'string' && typeof c.url === 'string',
+      (c) =>
+        c &&
+        typeof c.title === 'string' &&
+        c.title &&
+        typeof c.url === 'string' &&
+        c.url.startsWith('/') &&
+        !c.url.startsWith('//') &&
+        (!belongsHere || belongsHere(c.url)),
     )
-    .map((c) => ({ title: c.title, url: c.url }));
+    .map((c) => ({ title: c.title, url: c.url }))
+    .slice(-MAX_CRUMBS);
 }
 
-function _takeCrumbJob() {
-  if (_crumbSyncTimer) {
-    clearTimeout(_crumbSyncTimer);
-    _crumbSyncTimer = null;
-  }
-  const job = _crumbPending;
-  _crumbPending = null;
-  return job;
-}
-
-async function _sendCrumbJob(job) {
-  if (!job) return true;
+function readStoredCrumbs(database, belongsHere) {
+  const storage = crumbsStorage();
+  if (!storage) return null;
   try {
-    await apiPost(
-      '/spa/api/breadcrumbs/',
-      { breadcrumbs: job.breadcrumbs },
-      { prefix: job.prefix, menuVersion: job.menuVersion },
-    );
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-async function flushCrumbSync() {
-  return _sendCrumbJob(_takeCrumbJob());
-}
-
-function _flushCrumbSyncBeacon() {
-  const job = _takeCrumbJob();
-  if (!job) return;
-  try {
-    if (typeof navigator === 'undefined' || !navigator.sendBeacon) {
-      void _sendCrumbJob(job);
-      return;
-    }
-    const form = new FormData();
-    form.append('csrfmiddlewaretoken', getCsrfToken());
-    form.append('data', JSON.stringify({ breadcrumbs: job.breadcrumbs }));
-    navigator.sendBeacon(`${job.prefix || ''}/spa/api/breadcrumbs/`, form);
-  } catch {
-    void _sendCrumbJob(job);
-  }
-}
-
-function scheduleCrumbSync(store) {
-  try {
-    if (!store || !store.isAuthenticated) return;
-    _crumbPending = {
-      prefix: store.prefix || '',
-      menuVersion: store.menuVersion || 0,
-      breadcrumbs: _crumbSnapshot(store.breadcrumbs),
+    const raw = storage.getItem(crumbsStorageKey(database));
+    if (!raw) return null;
+    const value = JSON.parse(raw);
+    if (!value || typeof value !== 'object' || value.v !== 1) return null;
+    return {
+      username: typeof value.username === 'string' ? value.username : '',
+      crumbs: sanitizeCrumbs(value.breadcrumbs, belongsHere),
     };
-    if (_crumbSyncTimer) clearTimeout(_crumbSyncTimer);
-    _crumbSyncTimer = setTimeout(() => {
-      void flushCrumbSync();
-    }, 200);
-    if (!_crumbBeaconBound && typeof window !== 'undefined') {
-      _crumbBeaconBound = true;
-      window.addEventListener('pagehide', _flushCrumbSyncBeacon);
-    }
   } catch {
-    /* breadcrumb sync is best-effort */
+    return null;
   }
+}
+
+function writeStoredCrumbs(database, username, crumbs) {
+  const storage = crumbsStorage();
+  if (!storage) return;
+  try {
+    storage.setItem(
+      crumbsStorageKey(database),
+      JSON.stringify({
+        v: 1,
+        username: username || '',
+        breadcrumbs: sanitizeCrumbs(crumbs),
+      }),
+    );
+  } catch {
+    /* storage unavailable or full: keep the in-memory trail only */
+  }
+}
+
+function clearAllStoredCrumbs() {
+  const storage = crumbsStorage();
+  if (!storage) return;
+  try {
+    const keys = [];
+    for (let i = 0; i < storage.length; i += 1) {
+      const key = storage.key(i);
+      if (key && key.startsWith(CRUMBS_STORAGE_PREFIX)) keys.push(key);
+    }
+    keys.forEach((key) => storage.removeItem(key));
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Database alias for the scenario the shell booted into. */
+function bootstrapDatabase() {
+  const base = readSpaBootstrap().base;
+  const raw = typeof base === 'string' ? base.replace(/^\/+|\/+$/g, '') : '';
+  return raw || 'default';
+}
+
+function initialBreadcrumbs() {
+  const stored = readStoredCrumbs(bootstrapDatabase());
+  return stored ? stored.crumbs : [];
 }
 
 /**
@@ -238,25 +247,22 @@ export const useSpaStore = defineStore('spa', {
       this.spaApps = data.spa_apps || data.spaApps || this.spaApps || [];
       this.appContext =
         data.app_context || data.appContext || this.appContext || {};
-      // Adopt the session trail from the bootstrap payload only when the
-      // live trail is still empty (fresh load before the shell seed, or a
-      // shell render that carried no seed). A non-empty live trail is
-      // ahead of the server copy (write-back pending) and must win; the
-      // shell.html seed normally populates it before bootstrap returns.
-      if (
-        Array.isArray(data.breadcrumbs) &&
+      // The breadcrumb trail is frontend-only. Adopt the tab's stored trail
+      // for this scenario when it belongs to the current user; a trail left
+      // by another user (logout/login in the same tab, restored tab) is
+      // discarded instead of displayed.
+      const username = (data.user && data.user.username) || '';
+      const stored = readStoredCrumbs(data.database);
+      if (stored && stored.username && stored.username !== username) {
+        clearAllStoredCrumbs();
+        this.breadcrumbs = [];
+      } else if (
+        stored &&
         (!this.breadcrumbs || this.breadcrumbs.length === 0)
       ) {
-        this.breadcrumbs = data.breadcrumbs
-          .filter(
-            (c) =>
-              c &&
-              typeof c.title === 'string' &&
-              typeof c.url === 'string' &&
-              c.title &&
-              c.url,
-          )
-          .map((c) => ({ title: c.title, url: c.url }));
+        this.breadcrumbs = stored.crumbs.filter((c) =>
+          this._crumbBelongsHere(c.url),
+        );
       }
       applyTheme(this.ui.theme);
       // The live trail belongs to this scenario from here on.
@@ -419,7 +425,7 @@ export const useSpaStore = defineStore('spa', {
         ...(this.breadcrumbsByScenario || {}),
         [this.database]: crumbs,
       };
-      scheduleCrumbSync(this);
+      this._persistCrumbs();
     },
 
     setBreadcrumbs(crumbs) {
@@ -431,7 +437,17 @@ export const useSpaStore = defineStore('spa', {
         ...(this.breadcrumbsByScenario || {}),
         [this.database]: this.breadcrumbs,
       };
-      scheduleCrumbSync(this);
+      this._persistCrumbs();
+    },
+
+    /** Store the current scenario's trail in this tab's sessionStorage. */
+    _persistCrumbs() {
+      if (!this.isAuthenticated) return;
+      writeStoredCrumbs(
+        this.database,
+        (this.user && this.user.username) || '',
+        this.breadcrumbs,
+      );
     },
 
     /**
@@ -480,19 +496,13 @@ export const useSpaStore = defineStore('spa', {
       if (!dbName || dbName === this.database) return null;
       const entry = (this.scenarioData || {})[dbName];
       if (!entry) return null;
-      // Flush any pending trail sync while the old prefix is still live,
-      // so the outgoing scenario's session trail is complete before the
-      // switch. Best-effort: the in-memory map below still holds it.
-      try {
-        await flushCrumbSync();
-      } catch {
-        /* ignore: session sync is best-effort */
-      }
-      // Persist the live trail (also written through to the session).
+      // Persist the outgoing scenario's trail under its own key before the
+      // switch swaps the database.
       this.breadcrumbsByScenario = {
         ...(this.breadcrumbsByScenario || {}),
         [this.database]: [...this.breadcrumbs],
       };
+      this._persistCrumbs();
       this.prefix = entry.prefix || '';
       // `base` feeds brand/back/menu links; keep it on the new scenario.
       this.base = entry.prefix || '';
@@ -530,17 +540,21 @@ export const useSpaStore = defineStore('spa', {
       // Per-report metadata (including per-report permissions) belongs
       // to the previous scenario: drop it so screens refetch format=meta.
       this.reportMeta = {};
-      // Prefer the trail built up in this tab; fall back to the session
-      // trail prefetched with the scenarios payload (fresh tab that has
-      // not visited this scenario yet). Restored trails are deliberately
-      // not re-synced: the prefetched copy may be older than another
-      // tab's later writes, and echoing it back would resurrect them.
+      // Prefer the trail built up in this tab; fall back to this tab's
+      // stored trail for the target scenario (fresh navigation in a tab
+      // that has not visited it yet).
       const inMemoryTrail = [
         ...((this.breadcrumbsByScenario || {})[dbName] || []),
       ];
-      const trail = inMemoryTrail.length
-        ? inMemoryTrail
-        : [...(Array.isArray(entry.breadcrumbs) ? entry.breadcrumbs : [])];
+      let storedTrail = [];
+      if (!inMemoryTrail.length) {
+        const stored = readStoredCrumbs(entry.database || dbName);
+        const username = (entry.user && entry.user.username) || '';
+        if (stored && (!stored.username || stored.username === username)) {
+          storedTrail = stored.crumbs;
+        }
+      }
+      const trail = inMemoryTrail.length ? inMemoryTrail : storedTrail;
       this.breadcrumbs = trail;
       this.breadcrumbsByScenario = {
         ...(this.breadcrumbsByScenario || {}),

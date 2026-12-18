@@ -54,10 +54,6 @@ from freppledb.common.preferences_sync import (
     remember_preferences,
 )
 from freppledb.common.spa_apps import get_app_context, get_spa_apps
-from freppledb.common.spa_breadcrumbs import (
-    breadcrumbs_for_request,
-    store_breadcrumbs,
-)
 from freppledb.common.spa_bootstrap import shell_bootstrap_json
 from freppledb.webservice.utils import getWebServiceContext
 
@@ -274,7 +270,6 @@ def bootstrap_view(request):
             "preferences_versions": {},
             "spa_apps": [],
             "app_context": {},
-            "breadcrumbs": [],
             "public": True,
         }
         response = JsonResponse(payload)
@@ -312,7 +307,6 @@ def bootstrap_view(request):
         "preferences_versions": remember_preferences(request, preferences),
         "spa_apps": get_spa_apps(request),
         "app_context": get_app_context(request),
-        "breadcrumbs": breadcrumbs_for_request(request),
         "public": False,
     }
     response = JsonResponse(payload)
@@ -631,7 +625,6 @@ def scenarios_view(request):
                     "menu_version": get_menu_version(name),
                     "spa_apps": get_spa_apps(request),
                     "app_context": get_app_context(request),
-                    "breadcrumbs": breadcrumbs_for_request(request, scenario_prefix),
                     "webservice": _webservice_payload(request),
                     "theme": theme,
                 }
@@ -665,46 +658,6 @@ def scenarios_view(request):
     return JsonResponse({"scenarios": out})
 
 
-@login_required
-def breadcrumbs_view(request):
-    """
-    Persist the SPA breadcrumb trail in the Django session.
-
-    The legacy pages already keep their trail in
-    ``session["crumbs"][prefix]`` (see common/templatetags.py), shared
-    across tabs and surviving refreshes. The SPA mirrors every trail
-    change here (full-trail replace, last-writer-wins) so a reload or a
-    new tab seeds the same trail the legacy UI would have shown.
-    Accepts a JSON body ``{"breadcrumbs": [...]}`` or, for the
-    ``navigator.sendBeacon`` flush on pagehide, a form field ``data``
-    containing that JSON.
-    """
-    if request.method != "POST":
-        return JsonResponse({"error": "Method not allowed"}, status=405)
-    data = {}
-    try:
-        raw = request.POST.get("data") if hasattr(request, "POST") else None
-        if raw:
-            data = json.loads(raw)
-        elif request.body:
-            data = json.loads(request.body.decode("utf-8") or "{}")
-    except Exception:
-        return JsonResponse({"error": "Invalid JSON"}, status=400)
-    crumbs = data.get("breadcrumbs") if isinstance(data, dict) else None
-    prefix = getattr(request, "prefix", "") or ""
-    session = getattr(request, "session", None)
-    if session is None:
-        return JsonResponse({"breadcrumbs": []})
-    payload = store_breadcrumbs(
-        session, prefix, crumbs if isinstance(crumbs, list) else []
-    )
-    try:
-        session.modified = True
-    except Exception:
-        pass
-    return JsonResponse({"breadcrumbs": payload})
-
-
 @staff_member_required
 def shell_view(request, subpath=None):
     return render(
@@ -724,7 +677,7 @@ def public_shell_view(request, subpath=None):
         "spa/shell.html",
         {
             "theme": getattr(request, "theme", settings.DEFAULT_THEME),
-            "spa_bootstrap_json": shell_bootstrap_json(request, breadcrumbs=[]),
+            "spa_bootstrap_json": shell_bootstrap_json(request),
             "public_shell": True,
         },
     )

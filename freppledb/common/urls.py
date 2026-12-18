@@ -125,11 +125,6 @@ if mode == "webserver":
         # the owning app's urls.py)
         path("spa/api/bootstrap/", views.bootstrap_view, name="spa_bootstrap"),
         path("spa/api/scenarios/", views.scenarios_view, name="spa_scenarios"),
-        path(
-            "spa/api/breadcrumbs/",
-            views.breadcrumbs_view,
-            name="spa_breadcrumbs",
-        ),
         path("spa/api/cockpit/", views.cockpit_view, name="spa_cockpit"),
         path(
             "spa/api/cockpit/widget/",

@@ -36,11 +36,6 @@
       >
     </div>
     <div v-else-if="embedSrc">
-      <div class="row mt-3">
-        <div class="col">
-          <h1>{{ title }}</h1>
-        </div>
-      </div>
       <div v-if="frameFailed" class="alert alert-danger m-3" role="alert">
         {{ ttt('This page failed to load.') }}
         <a
@@ -80,16 +75,18 @@ import { useRoute, useRouter } from 'vue-router';
 import {
   useSpaStore,
   useReportMeta,
-  capfirst,
+  getBranding,
   t as ttt,
   setDocumentTitle,
-  setExactTitle,
 } from '@spa';
 import { routeUrl } from '@spa/router/routeTitle.js';
 import {
+  bindEmbeddedTabNavigation,
+  getEmbeddedCrumbTitle,
   isLoginDocument,
   isPermissionDeniedDocument,
   isShellDocument,
+  resolveEmbeddedTabTarget,
 } from './useLegacyFrame.js';
 
 const route = useRoute();
@@ -103,23 +100,11 @@ const { meta, loading, error, htmlFallback, reload } = useReportMeta(
 );
 
 const embedSrc = ref('');
-const embedTitle = ref('');
 const frame = ref(null);
 // Shell-in-shell retries: one recovery reload, then an error box.
 const shellReloads = ref(0);
 const frameFailed = ref(false);
 let settledFor = '';
-
-const title = computed(() => {
-  if (embedTitle.value) return embedTitle.value;
-  if (meta.value) {
-    const main = capfirst(meta.value.title || '');
-    const sub = capfirst(meta.value.post_title || meta.value.object_id || '');
-    if (main && sub) return `${main}: ${sub}`;
-    return sub || main || '';
-  }
-  return capfirst(`${route.params.model || ''}: ${route.params.id || ''}`);
-});
 
 function embeddedSrc(path) {
   const q = path.indexOf('?');
@@ -133,29 +118,13 @@ function embeddedSrc(path) {
 
 /** Resolve a tab URL to an in-shell SPA route, or null when it must embed. */
 function spaTarget(url) {
-  if (!url) return null;
-  try {
-    let path = url;
-    const q = path.indexOf('?');
-    const query = q >= 0 ? path.slice(q) : '';
-    path = q >= 0 ? path.slice(0, q) : path;
-    // Tab urls carry the scenario prefix the routes are registered with.
-    // Other-scenario urls fall through to a full-page load.
-    const prefix = store.prefix || '';
-    if (prefix && !(path === prefix || path.startsWith(prefix + '/')))
-      return null;
-    if (!path.startsWith('/')) path = '/' + path;
-    const resolved = router.resolve(path);
-    if (!resolved || !resolved.matched || !resolved.matched.length) return null;
-    if (resolved.name === 'not-found') return null;
-    // Legacy/admin iframe routes render embedded, not as tab targets.
-    if (resolved.matched.some((m) => m.meta && m.meta.legacy)) return null;
-    const target = path + query;
-    if (target === route.fullPath) return null;
-    return target;
-  } catch {
-    return null;
-  }
+  const target = resolveEmbeddedTabTarget(url, {
+    router,
+    prefix: store.prefix || '',
+    allowLegacy: false,
+  });
+  if (!target || target === route.fullPath) return null;
+  return target;
 }
 
 function settle() {
@@ -175,13 +144,11 @@ function settle() {
         return;
       }
     }
-    // A report without a native tab route: embed the classic page.
+    // A report without a native tab route: embed the classic page. The
+    // crumb and tab title are set from the embedded page's heading once
+    // the iframe loads (onLoad), so no title is pushed here.
     settledFor = route.fullPath;
     embedSrc.value = embeddedSrc(route.fullPath);
-    if (title.value) {
-      store.pushCrumb(title.value, route.fullPath);
-      setDocumentTitle(title.value, store);
-    }
   } else if (htmlFallback.value) {
     // Admin tabs (edit/messages): embed the classic page in this SPA page.
     settledFor = route.fullPath;
@@ -195,7 +162,6 @@ watch(
   () => {
     settledFor = '';
     embedSrc.value = '';
-    embedTitle.value = '';
     shellReloads.value = 0;
     frameFailed.value = false;
   },
@@ -283,14 +249,22 @@ function onLoad() {
         /* ignore */
       }
     });
-    const docTitle = (doc.title || '').trim();
     shellReloads.value = 0;
     frameFailed.value = false;
-    if (docTitle) {
-      embedTitle.value = docTitle;
-      store.pushCrumb(docTitle, route.fullPath);
-      // The embedded classic page already renders "Title - Branding".
-      setExactTitle(docTitle, store);
+    // Tab-bar clicks navigate the outer SPA router instead of reloading the
+    // whole document; unresolvable links keep the target="_top" fallback.
+    bindEmbeddedTabNavigation(doc, {
+      router,
+      prefix: store.prefix || '',
+      allowLegacy: true,
+    });
+    // Native SPA convention: the heading may carry ": post_title"
+    // ("Resource Antonio: Edit"), but the breadcrumb and the browser tab
+    // use the main title only ("Resource Antonio").
+    const crumbTitle = getEmbeddedCrumbTitle(doc, getBranding(store));
+    if (crumbTitle) {
+      store.pushCrumb(crumbTitle, route.fullPath);
+      setDocumentTitle(crumbTitle, store);
     }
   } catch {
     // Cross-origin or inaccessible frame; ignore.

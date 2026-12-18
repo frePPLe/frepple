@@ -48,9 +48,13 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useSpaStore, setExactTitle, t as ttt } from '@spa';
+import { useSpaStore, getBranding, setDocumentTitle, t as ttt } from '@spa';
 import { routeUrl } from '@spa/router/routeTitle.js';
-import { handleLegacyFrameLoad } from './useLegacyFrame.js';
+import {
+  bindEmbeddedTabNavigation,
+  getEmbeddedCrumbTitle,
+  handleLegacyFrameLoad,
+} from './useLegacyFrame.js';
 
 const route = useRoute();
 const router = useRouter();
@@ -117,11 +121,20 @@ function onLoad() {
     }
     shellReloads.value = 0;
     frameFailed.value = false;
-    const docTitle = (doc.title || '').trim();
-    if (docTitle) {
-      store.pushCrumb(docTitle, route.fullPath);
-      // The classic page already renders "Title - Branding".
-      setExactTitle(docTitle, store);
+    // Tab-bar clicks navigate the outer SPA router instead of reloading the
+    // whole document; unresolvable links keep the target="_top" fallback.
+    bindEmbeddedTabNavigation(doc, {
+      router,
+      prefix: store.prefix || '',
+      allowLegacy: true,
+    });
+    // Native SPA convention: the heading may carry ": post_title"
+    // ("Resource Antonio: Edit"), but the breadcrumb and the browser tab
+    // use the main title only ("Resource Antonio").
+    const crumbTitle = getEmbeddedCrumbTitle(doc, getBranding(store));
+    if (crumbTitle) {
+      store.pushCrumb(crumbTitle, route.fullPath);
+      setDocumentTitle(crumbTitle, store);
     }
   } catch {
     // Cross-origin or inaccessible frame; ignore.

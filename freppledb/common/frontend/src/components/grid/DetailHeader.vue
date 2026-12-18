@@ -121,7 +121,11 @@ const routeTitle = computed(() =>
 // Mirrors admin/base.html: "{{title}}: {{post_title}}" (both capfirst).
 // Frontend-owned props win over backend meta when provided.
 const title = computed(() => {
-  const t = capfirst(routeTitle.value ?? props.title ?? props.meta.title ?? '');
+  // A greedy route parameter can leak the URL's trailing slash into the
+  // title ("Resource Antonio/"); never join that with ": post_title".
+  const t = capfirst(
+    routeTitle.value ?? props.title ?? props.meta.title ?? '',
+  ).replace(/\/+$/, '');
   const p = capfirst(props.postTitle ?? props.meta.post_title ?? '');
   if (t && p) return `${t}: ${p}`;
   return p || t || '';
@@ -142,12 +146,11 @@ const showFollow = computed(
 );
 const following = computed(() => props.meta.following === true);
 
-// Admin tabs (Django admin pages, not SPA screens) stay full-page links.
-const ADMIN_TABS = new Set(['edit', 'messages']);
-
+// Every tab, including admin tabs (edit/messages), is resolved in-shell:
+// native reports mount their SPA route, admin tabs mount the iframe-legacy
+// route, so tab switches never reload the whole document.
 function isSpaTab(tab) {
-  if (!tab || ADMIN_TABS.has(tab.name)) return false;
-  return true;
+  return !!tab;
 }
 
 function stripToSpaPath(url) {

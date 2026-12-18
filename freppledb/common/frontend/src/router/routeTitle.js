@@ -98,6 +98,28 @@ export function routeUrl(path, prefix = '') {
   return p + (path.startsWith('/') ? path : '/' + path) || '/';
 }
 
+/*
+ * Greedy route parameters (`:name(.+)`) keep the trailing slash of the URL:
+ * /supplypath/resource/Antonio/ matches with { name: 'Antonio/' }. The slash
+ * is a URL delimiter, not part of the entity name, and interpolating it
+ * produces titles such as "Resource Antonio/: Supply path". Strip it before
+ * title functions see the parameters. Only the trailing delimiter goes:
+ * inner slashes of names like "A/B" or "item @ location" stay untouched.
+ */
+export function cleanRouteParam(value) {
+  if (typeof value === 'string') return value.replace(/\/+$/, '');
+  if (Array.isArray(value)) return value.map(cleanRouteParam);
+  return value;
+}
+
+export function cleanRouteParams(params) {
+  const out = {};
+  for (const key of Object.keys(params || {})) {
+    out[key] = cleanRouteParam(params[key]);
+  }
+  return out;
+}
+
 /**
  * Resolve the display title for a report route.
  * Returns null when the route declares no title (caller falls back to
@@ -145,7 +167,7 @@ export function resolveRouteTitle(route, backendTitle, store) {
   let query = {};
   try {
     if (route && route.params && typeof route.params === 'object')
-      params = route.params;
+      params = cleanRouteParams(route.params);
     if (route && route.query && typeof route.query === 'object')
       query = route.query;
   } catch {

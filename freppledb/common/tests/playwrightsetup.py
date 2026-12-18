@@ -157,15 +157,24 @@ class PlaywrightTest(StaticLiveServerTestCase):
         touch the not-yet-migrated dashboard.
         """
         self.page.goto(f"{self.live_server_url}/data/login/")
-        if self.page.is_visible('input[name="username"]'):
+        username = self.page.locator('input[name="username"]')
+        try:
+            username.wait_for(state="visible", timeout=5000)
+        except Exception:
+            pass
+        else:
             if self.page.locator('input[name="next"]').count():
                 self.page.eval_on_selector(
                     'input[name="next"]', "el => { el.value = '/'; }"
                 )
-            self.page.fill('input[name="username"]', "admin")
+            username.fill("admin")
             self.page.fill('input[name="password"]', "admin")
             self.page.click('[type="submit"]')
+            self.page.wait_for_url(lambda url: "/data/login/" not in url, timeout=20000)
             self.page.wait_for_load_state("domcontentloaded")
+            self.page.wait_for_selector(
+                "#nav-menu-header", state="visible", timeout=20000
+            )
 
     @classmethod
     def saveScreenshot(cls, name="screenshot.png"):

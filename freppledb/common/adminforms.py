@@ -642,6 +642,11 @@ class MultiDBModelAdmin(admin.ModelAdmin):
                     "object_id": quote(object_id),
                     "active_tab": "messages",
                     "comments": comments,
+                    # comment_view renders its own context instead of going
+                    # through AdminSite.each_context: propagate the embedded
+                    # flag so base.html hides the classic navbars inside the
+                    # SPA iframe (no double navbar).
+                    "is_embedded": getattr(request, "is_embedded", False),
                 },
             )
 

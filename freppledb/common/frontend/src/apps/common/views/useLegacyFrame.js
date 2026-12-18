@@ -80,6 +80,164 @@ export function isPermissionDeniedDocument(doc) {
   }
 }
 
+/*
+ * The visible heading of an embedded classic page, e.g.
+ * "Resource Antonio: Edit" from admin/base.html's content title. The tools
+ * column renders a second <h1> (help link), so take the first one and drop
+ * its <small> block (filter form, #curerror). Falls back to the document
+ * <title> with the trailing " - <branding>" suffix removed.
+ */
+export function getEmbeddedHeading(doc, branding = '') {
+  try {
+    let text = '';
+    const h1 = doc.querySelector('#workarea h1');
+    if (h1) {
+      const clone = h1.cloneNode(true);
+      clone.querySelectorAll('small, #curerror').forEach((el) => el.remove());
+      text = (clone.textContent || '').replace(/\s+/g, ' ').trim();
+    }
+    if (!text) {
+      text = (doc.title || '').trim();
+      const brand = typeof branding === 'string' ? branding.trim() : '';
+      if (brand && text.endsWith(' - ' + brand)) {
+        text = text.slice(0, -(' - ' + brand).length).trim();
+      }
+    }
+    return text;
+  } catch {
+    return '';
+  }
+}
+
+/*
+ * The main title of an embedded classic page, for the breadcrumb and the
+ * browser tab. Mirrors the native SPA convention: the visible heading may
+ * carry ": post_title" ("Resource Antonio: Edit"), but the crumb and the
+ * tab use the main title only ("Resource Antonio").
+ *
+ * Primary source is the document <title>: admin/base_site.html renders
+ * "{{title}} - BRANDING" without post_title, so stripping the branding
+ * suffix yields the canonical main title, immune to colons in names.
+ * Fallback (empty or brand-only title): the heading with its final
+ * ": <post_title>" segment removed.
+ */
+export function getEmbeddedCrumbTitle(doc, branding = '') {
+  try {
+    const brand = typeof branding === 'string' ? branding.trim() : '';
+    let text = (doc.title || '').trim();
+    if (brand && text.endsWith(' - ' + brand)) {
+      text = text.slice(0, -(' - ' + brand).length).trim();
+    } else if (brand && text === brand) {
+      text = '';
+    }
+    if (text) return text;
+    const heading = getEmbeddedHeading(doc, brand);
+    const idx = heading.lastIndexOf(': ');
+    const main = idx > 0 ? heading.slice(0, idx).trim() : heading;
+    return main === brand ? '' : main;
+  } catch {
+    return '';
+  }
+}
+
+/*
+ * Resolve a tab URL to an in-shell SPA route target (path + query + hash),
+ * or null when it must fall back to a full-page load (unknown route,
+ * other-scenario URL, legacy route when allowLegacy is false).
+ * `prefix` is the scenario prefix the routes are registered with.
+ */
+export function resolveEmbeddedTabTarget(
+  url,
+  { router, prefix = '', allowLegacy = true } = {},
+) {
+  if (!url || !router) return null;
+  try {
+    let path = String(url);
+    const q = path.indexOf('?');
+    const h = path.indexOf('#');
+    const cut = [q, h].filter((i) => i >= 0);
+    const query = q >= 0 ? path.slice(q, h > q ? h : undefined) : '';
+    const hash = h >= 0 ? path.slice(h) : '';
+    if (cut.length) path = path.slice(0, Math.min(...cut));
+    if (prefix && !(path === prefix || path.startsWith(prefix + '/')))
+      return null;
+    if (!path.startsWith('/')) path = '/' + path;
+    const resolved = router.resolve(path);
+    if (!resolved || !resolved.matched || !resolved.matched.length) return null;
+    if (resolved.name === 'not-found') return null;
+    if (!allowLegacy) {
+      if (resolved.matched.some((m) => m.meta && m.meta.legacy)) return null;
+    }
+    return path + query + hash;
+  } catch {
+    return null;
+  }
+}
+
+/*
+ * Intercept clicks on the embedded page's tab bar (#tabs links) so tab
+ * switches navigate the outer SPA router instead of reloading the whole
+ * document. Unresolvable targets keep the rewritten target="_top" href and
+ * fall back to a normal full-page load. Modified clicks (new tab/window)
+ * are left alone.
+ */
+export function bindEmbeddedTabNavigation(
+  doc,
+  { router, prefix = '', allowLegacy = true } = {},
+) {
+  if (!doc || !router) return;
+  try {
+    if (typeof window === 'undefined') return;
+    doc.querySelectorAll('#tabs a[href]').forEach((a) => {
+      if (a.dataset && a.dataset.spaTabBound === '1') return;
+      if (a.dataset) a.dataset.spaTabBound = '1';
+      a.addEventListener('click', (event) => {
+        if (
+          event.defaultPrevented ||
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        )
+          return;
+        const href = a.getAttribute('href');
+        if (!href) return;
+        let target = null;
+        try {
+          const url = new URL(href, doc.baseURI);
+          if (url.origin !== window.location.origin) return;
+          target = resolveEmbeddedTabTarget(
+            url.pathname + url.search + url.hash,
+            {
+              router,
+              prefix,
+              allowLegacy,
+            },
+          );
+        } catch {
+          return;
+        }
+        if (!target) return;
+        event.preventDefault();
+        const current = router.currentRoute && router.currentRoute.value;
+        const targetPath = target.split('?')[0].split('#')[0];
+        // Active tab: no navigation, preserve any unsaved form edits.
+        if (
+          a.classList.contains('active') ||
+          (current &&
+            current.path === targetPath &&
+            current.fullPath === target)
+        )
+          return;
+        router.push(target);
+      });
+    });
+  } catch {
+    /* ignore */
+  }
+}
+
 export function rewriteEmbeddedLinks(doc) {
   doc.querySelectorAll('a[href]').forEach((a) => {
     const href = a.getAttribute('href');

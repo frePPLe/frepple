@@ -28,7 +28,6 @@ import OrderSummaryReportView from './views/OrderSummaryReportView.vue';
 import ResourceReportView from './views/ResourceReportView.vue';
 import ProblemReportView from './views/ProblemReportView.vue';
 import PeggingReportView from './views/PeggingReportView.vue';
-import { t as ttt } from '@spa';
 
 /*
  * Route table of the output app.
@@ -76,7 +75,7 @@ export const routes = [
     'output-buffer-list',
     'freppledb.output.views.buffer.OverviewReport',
     {
-      title: ttt('Inventory report'),
+      title: 'Inventory report',
       helpUrl: 'user-interface/plan-analysis/inventory-report.html',
     },
   ),
@@ -97,8 +96,8 @@ export const routes = [
     'output-demand-list',
     'freppledb.output.views.demand.OverviewReport',
     {
-      title: ttt('Demand report'),
-      postTitle: ttt('plan'),
+      title: 'Demand report',
+      postTitle: 'plan',
       helpUrl: 'user-interface/plan-analysis/demand-report.html',
     },
   ),
@@ -108,7 +107,7 @@ export const routes = [
     'freppledb.output.views.operation.DistributionReport',
     {
       kind: 'distribution',
-      title: ttt('Distribution order summary'),
+      title: 'Distribution order summary',
       helpUrl: 'user-interface/plan-analysis/distribution-order-summary.html',
     },
   ),
@@ -117,7 +116,7 @@ export const routes = [
     'output-operation-list',
     'freppledb.output.views.operation.OverviewReport',
     {
-      title: ttt('Manufacturing order summary'),
+      title: 'Manufacturing order summary',
       helpUrl: 'user-interface/plan-analysis/manufacturing-order-summary.html',
     },
   ),
@@ -132,7 +131,7 @@ export const routes = [
     'freppledb.output.views.operation.PurchaseReport',
     {
       kind: 'purchase',
-      title: ttt('Purchase order summary'),
+      title: 'Purchase order summary',
       helpUrl: 'user-interface/plan-analysis/purchase-order-summary.html',
     },
   ),
@@ -143,7 +142,7 @@ export const routes = [
     'output-resource',
     'freppledb.output.views.resource.OverviewReport',
     {
-      title: ttt('Resource report'),
+      title: 'Resource report',
       helpUrl: 'user-interface/plan-analysis/resource-report.html',
     },
   ),
@@ -160,7 +159,7 @@ export const routes = [
     'output-problem-list',
     'freppledb.output.views.problem.Report',
     {
-      title: ttt('Problem report'),
+      title: 'Problem report',
       helpUrl: 'user-interface/plan-analysis/problem-report.html',
     },
   ),
@@ -169,7 +168,7 @@ export const routes = [
     'output-constraint-list',
     'freppledb.output.views.constraint.BaseReport',
     {
-      title: ttt('Constraint report'),
+      title: 'Constraint report',
       helpUrl: 'user-interface/plan-analysis/constraint-report.html',
     },
   ),

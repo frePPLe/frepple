@@ -114,13 +114,24 @@ const store = useSpaStore();
 // Frontend-owned static props win; otherwise the backend meta. Both go
 // through the one shared title function so the heading matches the
 // breadcrumb and browser tab.
-const title = computed(
-  () =>
-    resolveCanonicalTitle(
-      props.title ?? (props.meta ? props.meta.title : '') ?? '',
-      props.postTitle ?? (props.meta ? props.meta.post_title : '') ?? '',
-    ).headingTitle,
-);
+const title = computed(() => {
+  // Static frontend-owned props are English source strings: translate them
+  // reactively so a language switch updates the heading in place. Backend
+  // meta is already localized server-side.
+  const rawTitle =
+    props.title != null
+      ? ttt(props.title)
+      : props.meta
+        ? (props.meta.title ?? '')
+        : '';
+  const rawPost =
+    props.postTitle != null
+      ? ttt(props.postTitle)
+      : props.meta
+        ? (props.meta.post_title ?? '')
+        : '';
+  return resolveCanonicalTitle(rawTitle, rawPost).headingTitle;
+});
 const help_url = computed(() => props.helpUrl ?? props.meta.help_url);
 const tabs = computed(() => props.meta.tabs || []);
 const single = computed(

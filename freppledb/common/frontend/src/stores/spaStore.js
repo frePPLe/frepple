@@ -230,11 +230,22 @@ export const useSpaStore = defineStore('spa', {
     },
 
     apply(data) {
+      const previousLanguage = this.ui && this.ui.language;
       this.prefix = data.prefix || '';
       this.database = data.database || 'default';
       this.user = data.user || {};
       this.scenario = data.scenario || { current: {}, available: [] };
       this.ui = { ...(this.ui || {}), ...(data.ui || {}) };
+      // Per-report meta carries server-translated titles and labels: drop it
+      // on a language change so screens refetch format=meta in the new
+      // language (same rule as a scenario switch).
+      if (
+        previousLanguage &&
+        this.ui.language &&
+        previousLanguage !== this.ui.language
+      ) {
+        this.reportMeta = {};
+      }
       this.menu = data.menu || [];
       this.menuVersion = data.menu_version || 0;
       this.webservice = data.webservice || this.webservice;
@@ -410,6 +421,11 @@ export const useSpaStore = defineStore('spa', {
       if (!this._crumbBelongsHere(url)) return;
       const normalized = title.charAt(0).toUpperCase() + title.slice(1);
       const crumbs = this.breadcrumbs.slice();
+      // Revisiting the same URL replaces its entry (e.g. after a language
+      // switch the crumb updates to the translated title instead of
+      // accumulating a second entry for the same page).
+      const sameUrl = crumbs.findIndex((c) => c.url === url);
+      if (sameUrl !== -1) crumbs.splice(sameUrl, 1);
       const idx = crumbs.findIndex(
         (c) => c.title.toLowerCase() === normalized.toLowerCase(),
       );

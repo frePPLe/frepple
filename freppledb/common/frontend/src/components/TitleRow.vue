@@ -39,7 +39,7 @@
           target="_blank"
           data-bs-placement="top"
           data-bs-offset="0,7"
-          v-tooltip="capfirst(t('Help'))"
+          v-tooltip="capfirst(ttt('Help'))"
         >
           <span class="fa fa-question"></span>
         </a>
@@ -50,7 +50,7 @@
 
 <script setup>
 import { computed } from 'vue';
-import { capfirst, t } from '../i18n.js';
+import { capfirst, t as ttt } from '../i18n.js';
 import { resolveCanonicalTitle } from '../title.js';
 
 const props = defineProps({
@@ -60,6 +60,7 @@ const props = defineProps({
 });
 
 const heading = computed(
-  () => resolveCanonicalTitle(props.title, props.post_title).headingTitle,
+  () =>
+    resolveCanonicalTitle(ttt(props.title), ttt(props.post_title)).headingTitle,
 );
 </script>

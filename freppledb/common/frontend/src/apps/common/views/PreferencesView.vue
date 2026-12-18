@@ -540,8 +540,15 @@ function applyUserToStore(data) {
   if (u.theme) store.setTheme(u.theme);
   if (typeof u.pagesize !== 'undefined')
     store.ui = { ...store.ui, pagesize: u.pagesize };
-  if (u.language && u.language !== 'auto')
+  if (u.language && u.language !== 'auto') {
+    const previousLanguage = store.ui && store.ui.language;
     store.ui = { ...store.ui, language: u.language };
+    if (previousLanguage && previousLanguage !== u.language) {
+      // Report meta holds server-translated titles: drop the cache so a
+      // revisit refetches format=meta in the new language.
+      store.reportMeta = {};
+    }
+  }
 }
 
 function selectField(field, value) {

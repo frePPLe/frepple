@@ -1,6 +1,6 @@
-import { provide as ht, openBlock as yt, createBlock as bt, unref as mt, withCtx as at, renderSlot as it, normalizeProps as st, guardReactiveProps as lt } from "vue";
-import { PivotRendererKey as St, PivotReportView as qt, FormatterCreatorKey as Vt, GridReportView as Nt, TreeCreatorKey as Wt, t as ft } from "@spa";
-function Dt(u) {
+import { provide as gt, openBlock as ht, createBlock as yt, unref as ft, withCtx as at, renderSlot as it, normalizeProps as st, guardReactiveProps as lt } from "vue";
+import { PivotRendererKey as Pt, PivotReportView as St, FormatterCreatorKey as Nt, GridReportView as jt, TreeCreatorKey as Vt, t as Wt } from "@spa";
+function Bt(u) {
   if (u)
     try {
       if (typeof u.matches == "function" && u.matches("#graph,[data-d3-single]"))
@@ -13,11 +13,11 @@ function Dt(u) {
     }
   return typeof document < "u" ? document.getElementById("graph") : null;
 }
-function Ut() {
+function Ct() {
   return typeof window < "u" && window.jQuery ? window.jQuery : null;
 }
-function Ft(u, b, R) {
-  const f = Ut();
+function Dt(u, b, R) {
+  const f = Ct();
   let c = 0, x = 0;
   if (u && (c = u.clientWidth || 0, x = u.clientHeight || 0), (!c || !x) && f)
     try {
@@ -26,13 +26,13 @@ function Ft(u, b, R) {
     }
   return { width: c, height: x };
 }
-function xt(u, b) {
+function wt(u, b) {
   if (u && typeof u.querySelector == "function") {
     const f = u.querySelector(b);
     if (f && f.clientWidth) return f.clientWidth;
     if (u.clientWidth) return u.clientWidth;
   }
-  const R = Ut();
+  const R = Ct();
   if (R)
     try {
       const f = R(b).width();
@@ -41,9 +41,9 @@ function xt(u, b) {
     }
   return 0;
 }
-function Pt({ hostEl: u, singleEl: b, single: R }) {
+function Ft({ hostEl: u, singleEl: b, single: R }) {
   if (R) return b ? [b] : [];
-  const f = Ut(), c = u || (typeof document < "u" ? document : null);
+  const f = Ct(), c = u || (typeof document < "u" ? document : null);
   if (f && c)
     try {
       if (c === document) return f("#grid").find(".graph").toArray();
@@ -62,29 +62,29 @@ function Gt(u) {
     }
 }
 const A = (u) => u && u.charAt(0).toUpperCase() + u.slice(1), S = (u, b) => window.grid.formatNumber(u, b), H = (u) => window.admin_escape(u);
-function $t(u = "table") {
+function xt(u = "table") {
   return { mountRoot: null, currentMode: u || "table" };
 }
-function kt(u, b, R, f) {
+function $t(u, b, R, f) {
   u.mountRoot = b || null, R && f(R, b);
 }
-function Ot(u, b, R) {
+function kt(u, b, R) {
   b && R(b, u.mountRoot);
 }
-function Mt(u, b) {
+function Ot(u, b) {
   try {
     Gt(b || u.mountRoot);
   } catch {
   }
   u.mountRoot = null;
 }
-function Rt(u, b) {
+function Mt(u, b) {
   u.currentMode = b || "table";
 }
-function gt(u) {
+function _t(u) {
   return `&nbsp;<a href="${u}"><span class="context cross fa fa-caret-right"></span></a>`;
 }
-function At({
+function qt({
   high: u = 800,
   low: b = 550,
   tall: R = 360,
@@ -125,7 +125,7 @@ const Lt = {
     } = {}) {
       const s = {}, r = {};
       let m = [];
-      const p = $t(x);
+      const p = xt(x);
       let M = [], B = [];
       function W(o, n, _) {
         M = o || [], B = n || [], m = _ || [];
@@ -228,7 +228,7 @@ const Lt = {
               const y = o[r[P]];
               if (y !== 0 && y !== null && y !== void 0) {
                 const nt = J(P, _, n);
-                C += S(y) + (nt ? gt(nt) : "") + "<br>";
+                C += S(y) + (nt ? _t(nt) : "") + "<br>";
               } else C += "0<br>";
             }
           }
@@ -241,7 +241,7 @@ const Lt = {
         if (!a) return;
         const D = N;
         window.jQuery("#curerror").html("");
-        const C = Dt(_), I = !!C, P = I ? { top: 0, right: 100, bottom: 30, left: 70 } : { top: 0, right: 0, bottom: 0, left: 70 }, E = I ? C : null, y = I ? Ft(C, "#graph", "#graph") : { width: xt(_, "#grid_graph"), height: 80 }, nt = Math.max(y.width - P.left - P.right, 0), U = y.height - P.top - P.bottom, Y = /* @__PURE__ */ new Set();
+        const C = Bt(_), I = !!C, P = I ? { top: 0, right: 100, bottom: 30, left: 70 } : { top: 0, right: 0, bottom: 0, left: 70 }, E = I ? C : null, y = I ? Dt(C, "#graph", "#graph") : { width: wt(_, "#grid_graph"), height: 80 }, nt = Math.max(y.width - P.left - P.right, 0), U = y.height - P.top - P.bottom, Y = /* @__PURE__ */ new Set();
         for (const t of B) Y.add(M[t].key);
         const L = [];
         let F = 0;
@@ -250,7 +250,7 @@ const Lt = {
         const tt = a.scale.ordinal().domain(L).rangeRoundBands([0, nt], 0), $ = tt.rangeBand();
         !I && p.currentMode === "graph" && D && D.header && D.header(P.left, tt);
         const k = a.scale.linear().rangeRound([U, 0]);
-        (I ? [E] : Pt({ hostEl: _, singleEl: C, single: I })).forEach((t, i) => {
+        (I ? [E] : Ft({ hostEl: _, singleEl: C, single: I })).forEach((t, i) => {
           window.jQuery(t).html("");
           const g = a.select(t).append("svg").attr("class", "graphcell").attr("width", nt + P.left + P.right).attr("height", U + P.top + P.bottom).append("g").attr("transform", "translate(" + P.left + "," + P.top + ")");
           let O = 0, j = 0;
@@ -298,8 +298,8 @@ const Lt = {
             for (const X of B) {
               const dt = s[X];
               if (dt === "startoh" || dt === "safetystock" || dt === "consumed" || dt === "produced" || dt === "endoh" || dt === "total_backlog") {
-                const _t = z[X];
-                _t < j && (j = _t), _t > O && (O = _t);
+                const mt = z[X];
+                mt < j && (j = mt), mt > O && (O = mt);
               }
             }
           }
@@ -377,16 +377,16 @@ const Lt = {
           else {
             g.append("g").attr("class", "y axis").call(ut), j < 0 && O > 0 && g.append("line").attr("x1", 0).attr("x2", nt).attr("y1", k(0)).attr("y2", k(0)).attr("stroke-width", 1).attr("stroke", "black").attr("shape-rendering", "crispEdges");
             const ot = Math.ceil(m.length / nt * F * 10) || 1, z = [];
-            for (const Bt in m)
-              Bt % ot === 0 && z.push(m[Bt].name);
+            for (const Rt in m)
+              Rt % ot === 0 && z.push(m[Rt].name);
             const X = a.svg.axis().scale(tt).tickValues(z).orient("bottom");
             g.append("g").attr("class", "x axis").attr("transform", "translate(0," + U + ")").call(X);
             const dt = [];
             B.includes(parseInt(r.startoh)) ? dt.push([c("start inventory"), b.inventory]) : B.includes(parseInt(r.endoh)) && dt.push([c("end inventory"), b.inventory]), B.includes(parseInt(r.safetystock)) && dt.push([c("safety stock"), b.safetystock]), dt.push([c("consumed"), b.consumed]), dt.push([c("consumed confirmed"), b.consumedConfirmed]), dt.push([c("produced"), b.produced]), dt.push([c("produced confirmed"), b.producedConfirmed]), B.includes(parseInt(r.total_backlog)) && dt.push([c("total backlog"), b.backlog]);
-            const _t = g.append("g");
-            let Tt = 0;
-            for (const Bt of dt)
-              _t.append("rect").attr("x", nt + 82).attr("width", 18).attr("height", 18).style("fill", Bt[1]).attr("transform", "translate(0," + (Tt * 20 + 10) + ")"), _t.append("text").attr("x", nt + 76).attr("y", 9).attr("dy", ".35em").style("text-anchor", "end").text(Bt[0]).attr("transform", "translate(0," + (Tt * 20 + 10) + ")"), ++Tt;
+            const mt = g.append("g");
+            let At = 0;
+            for (const Rt of dt)
+              mt.append("rect").attr("x", nt + 82).attr("width", 18).attr("height", 18).style("fill", Rt[1]).attr("transform", "translate(0," + (At * 20 + 10) + ")"), mt.append("text").attr("x", nt + 76).attr("y", 9).attr("dy", ".35em").style("text-anchor", "end").text(Rt[0]).attr("transform", "translate(0," + (At * 20 + 10) + ")"), ++At;
           }
         });
       }
@@ -427,16 +427,16 @@ const Lt = {
         return a;
       }
       function h(o, n) {
-        kt(p, o, n, ct);
+        $t(p, o, n, ct);
       }
       function e(o) {
-        Ot(p, o, ct);
+        kt(p, o, ct);
       }
       function d(o) {
-        Mt(p, o);
+        Ot(p, o);
       }
       function q(o) {
-        Rt(p, o);
+        Mt(p, o);
       }
       function T(o) {
         if (typeof window > "u" || !window.jQuery) return null;
@@ -456,7 +456,7 @@ const Lt = {
         field_by_id: s
       };
     }
-    return ht(St, R), (f, c) => (yt(), bt(mt(qt), {
+    return gt(Pt, R), (f, c) => (ht(), yt(ft(St), {
       title: u.title,
       "post-title": u.postTitle,
       "help-url": u.helpUrl
@@ -486,7 +486,7 @@ const Lt = {
       graph: s = null
     } = {}) {
       let r = [];
-      const m = $t(K);
+      const m = xt(K);
       let p = [], M = {};
       function B(l, v, h) {
         p = v || [], r = h || [], M = {};
@@ -513,14 +513,14 @@ const Lt = {
         if (!e) return;
         const d = s, q = window.jQuery;
         q("#curerror").html("");
-        const T = Dt(h), o = !!T, n = o ? { top: 0, right: 100, bottom: 30, left: 50 } : { top: 0, right: 0, bottom: 0, left: 50 }, _ = o ? Ft(T, "#graph", "#graph") : { width: xt(h, "#grid_graph"), height: 80 }, a = Math.max(_.width - n.left - n.right, 0), D = _.height - n.top - n.bottom, C = [];
+        const T = Bt(h), o = !!T, n = o ? { top: 0, right: 100, bottom: 30, left: 50 } : { top: 0, right: 0, bottom: 0, left: 50 }, _ = o ? Dt(T, "#graph", "#graph") : { width: wt(h, "#grid_graph"), height: 80 }, a = Math.max(_.width - n.left - n.right, 0), D = _.height - n.top - n.bottom, C = [];
         let I = 0;
         for (const U in r)
           C.push(r[U].name), I = Math.max(r[U].name.length, I);
         const P = e.scale.ordinal().domain(C).rangeRoundBands([0, a], 0), E = P.rangeBand();
         !o && m.currentMode === "graph" && d && d.header && d.header(n.left, P);
         const y = e.scale.linear().rangeRound([D, 0]);
-        Pt({ hostEl: h, singleEl: T, single: o }).forEach((U, Y) => {
+        Ft({ hostEl: h, singleEl: T, single: o }).forEach((U, Y) => {
           q(U).html("");
           const L = e.select(U).append("svg").attr("class", "graphcell").attr("width", a + n.left + n.right).attr("height", D + n.top + n.bottom).append("g").attr("transform", "translate(" + n.left + "," + n.top + ")");
           let F = 0, tt = 0;
@@ -581,18 +581,18 @@ const Lt = {
         });
       }
       function rt(l, v) {
-        kt(m, l, v, G);
+        $t(m, l, v, G);
       }
       function pt(l) {
-        Ot(m, l, G);
+        kt(m, l, G);
       }
       function J(l) {
-        Mt(m, l);
+        Ot(m, l);
       }
       function Z(l) {
-        Rt(m, l);
+        Mt(m, l);
       }
-      const ct = At();
+      const ct = qt();
       return { init: B, setMode: Z, crosses: W, mount: rt, update: pt, destroy: J, singleSize: ct };
     }
     function R({
@@ -603,7 +603,7 @@ const Lt = {
       graph: s = null
     } = {}) {
       let r = [];
-      const m = $t(K);
+      const m = xt(K);
       let p = [], M = {};
       function B(l, v, h) {
         p = v || [], r = h || [], M = {};
@@ -630,14 +630,14 @@ const Lt = {
         if (!e) return;
         const d = s, q = window.jQuery;
         q("#curerror").html("");
-        const T = Dt(h), o = !!T, n = o ? { top: 0, right: 100, bottom: 30, left: 50 } : { top: 0, right: 0, bottom: 0, left: 50 }, _ = o ? Ft(T, "#graph", "#graph") : { width: xt(h, "#grid_graph"), height: 80 }, a = Math.max(_.width - n.left - n.right, 0), D = _.height - n.top - n.bottom, C = [];
+        const T = Bt(h), o = !!T, n = o ? { top: 0, right: 100, bottom: 30, left: 50 } : { top: 0, right: 0, bottom: 0, left: 50 }, _ = o ? Dt(T, "#graph", "#graph") : { width: wt(h, "#grid_graph"), height: 80 }, a = Math.max(_.width - n.left - n.right, 0), D = _.height - n.top - n.bottom, C = [];
         let I = 0;
         for (const U in r)
           C.push(r[U].name), I = Math.max(r[U].name.length, I);
         const P = e.scale.ordinal().domain(C).rangeRoundBands([0, a], 0), E = P.rangeBand();
         !o && m.currentMode === "graph" && d && d.header && d.header(n.left, P);
         const y = e.scale.linear().rangeRound([D, 0]);
-        Pt({ hostEl: h, singleEl: T, single: o }).forEach((U, Y) => {
+        Ft({ hostEl: h, singleEl: T, single: o }).forEach((U, Y) => {
           q(U).html("");
           const L = e.select(U).append("svg").attr("class", "graphcell").attr("width", a + n.left + n.right).attr("height", D + n.top + n.bottom).append("g").attr("transform", "translate(" + n.left + "," + n.top + ")");
           let F = 0, tt = 0;
@@ -702,24 +702,24 @@ const Lt = {
         });
       }
       function rt(l, v) {
-        kt(m, l, v, G);
+        $t(m, l, v, G);
       }
       function pt(l) {
-        Ot(m, l, G);
+        kt(m, l, G);
       }
       function J(l) {
-        Mt(m, l);
+        Ot(m, l);
       }
       function Z(l) {
-        Rt(m, l);
+        Mt(m, l);
       }
-      const ct = At({ low: 480, tall: 400, short: 420 });
+      const ct = qt({ low: 480, tall: 400, short: 420 });
       return { init: B, setMode: Z, crosses: W, mount: rt, update: pt, destroy: J, singleSize: ct };
     }
     function f(c, x) {
       return x && x.renderer === "demand_forecast" ? R(c) : b(c);
     }
-    return ht(St, f), (c, x) => (yt(), bt(mt(qt), {
+    return gt(Pt, f), (c, x) => (ht(), yt(ft(St), {
       title: u.title,
       "post-title": u.postTitle,
       "help-url": u.helpUrl
@@ -750,7 +750,7 @@ const Lt = {
       graph: N = null
     } = {}) {
       let s = [];
-      const r = $t(x);
+      const r = xt(x);
       let m = [], p = {};
       function M(l, v, h) {
         m = v || [], s = h || [], p = {};
@@ -763,7 +763,7 @@ const Lt = {
           const q = m[d], T = h.operation, o = v.colModel.startdate, n = v.colModel.enddate, _ = c ? "lte=" : "lt=", a = c ? "gt=" : "gte=";
           switch (q) {
             case 0:
-              l[0] != 0 ? e += S(l[0]) + gt(
+              l[0] != 0 ? e += S(l[0]) + _t(
                 B(
                   T,
                   h.owner,
@@ -772,7 +772,7 @@ const Lt = {
               ) : e += "0";
               break;
             case 1:
-              l[1] != 0 ? e += S(l[1]) + gt(
+              l[1] != 0 ? e += S(l[1]) + _t(
                 B(
                   T,
                   h.owner,
@@ -781,7 +781,7 @@ const Lt = {
               ) : e += "0";
               break;
             case 2:
-              l[2] != 0 ? e += S(l[2]) + gt(
+              l[2] != 0 ? e += S(l[2]) + _t(
                 B(
                   T,
                   h.owner,
@@ -790,7 +790,7 @@ const Lt = {
               ) : e += "0";
               break;
             case 3:
-              l[3] != 0 ? e += S(l[3]) + gt(
+              l[3] != 0 ? e += S(l[3]) + _t(
                 B(
                   T,
                   h.owner,
@@ -799,7 +799,7 @@ const Lt = {
               ) : e += "0";
               break;
             case 4:
-              l[4] != 0 ? e += S(l[4]) + gt(
+              l[4] != 0 ? e += S(l[4]) + _t(
                 B(
                   T,
                   h.owner,
@@ -808,7 +808,7 @@ const Lt = {
               ) : e += "0";
               break;
             case 5:
-              l[5] != 0 ? e += S(l[5]) + gt(
+              l[5] != 0 ? e += S(l[5]) + _t(
                 B(
                   T,
                   h.owner,
@@ -829,14 +829,14 @@ const Lt = {
         if (!e) return;
         const d = N, q = window.jQuery;
         q("#curerror").html("");
-        const T = Dt(h), o = !!T, n = o ? { top: 0, right: 100, bottom: 30, left: 50 } : { top: 0, right: 0, bottom: 0, left: 50 }, _ = o ? Ft(T, "#graph", "#graph") : { width: xt(h, "#grid_graph"), height: 80 }, a = Math.max(_.width - n.left - n.right, 0), D = _.height - n.top - n.bottom, C = [];
+        const T = Bt(h), o = !!T, n = o ? { top: 0, right: 100, bottom: 30, left: 50 } : { top: 0, right: 0, bottom: 0, left: 50 }, _ = o ? Dt(T, "#graph", "#graph") : { width: wt(h, "#grid_graph"), height: 80 }, a = Math.max(_.width - n.left - n.right, 0), D = _.height - n.top - n.bottom, C = [];
         let I = 0;
         for (const U in s)
           C.push(s[U].name), I = Math.max(s[U].name.length, I);
         const P = e.scale.ordinal().domain(C).rangeRoundBands([0, a], 0), E = P.rangeBand();
         !o && r.currentMode === "graph" && d && d.header && d.header(n.left, P);
         const y = e.scale.linear().rangeRound([D, 0]);
-        Pt({ hostEl: h, singleEl: T, single: o }).forEach((U, Y) => {
+        Ft({ hostEl: h, singleEl: T, single: o }).forEach((U, Y) => {
           q(U).html("");
           const L = e.select(U).append("svg").attr("class", "graphcell").attr("width", a + n.left + n.right).attr("height", D + n.top + n.bottom).append("g").attr("transform", "translate(" + n.left + "," + n.top + ")");
           let F = 0;
@@ -983,21 +983,21 @@ const Lt = {
         });
       }
       function rt(l, v) {
-        kt(r, l, v, G);
+        $t(r, l, v, G);
       }
       function pt(l) {
-        Ot(r, l, G);
+        kt(r, l, G);
       }
       function J(l) {
-        Mt(r, l);
+        Ot(r, l);
       }
       function Z(l) {
-        Rt(r, l);
+        Mt(r, l);
       }
-      const ct = At();
+      const ct = qt();
       return { init: M, setMode: Z, crosses: W, mount: rt, update: pt, destroy: J, singleSize: ct };
     }
-    return ht(St, b), (R, f) => (yt(), bt(mt(qt), {
+    return gt(Pt, b), (R, f) => (ht(), yt(ft(St), {
       title: u.title,
       "post-title": u.postTitle,
       "help-url": u.helpUrl
@@ -1060,7 +1060,7 @@ const Lt = {
     } = {}) {
       const m = R[K] || R.purchase;
       let p = [];
-      const M = $t(N);
+      const M = xt(N);
       let B = [], W = {};
       function G(h, e, d) {
         B = e || [], p = d || [], W = {};
@@ -1114,7 +1114,7 @@ const Lt = {
         const T = r, o = window.jQuery;
         o("#curerror").html("");
         const n = { top: 0, right: 0, bottom: 0, left: 50 }, _ = Math.max(
-          xt(d, "#grid_graph") - n.left - n.right,
+          wt(d, "#grid_graph") - n.left - n.right,
           0
         ), a = 80 - n.top - n.bottom, D = [];
         let C = 0;
@@ -1198,23 +1198,23 @@ const Lt = {
         });
       }
       function Z(h, e) {
-        kt(M, h, e, J);
+        $t(M, h, e, J);
       }
       function ct(h) {
-        Ot(M, h, J);
+        kt(M, h, J);
       }
       function l(h) {
-        Mt(M, h);
+        Ot(M, h);
       }
       function v(h) {
-        Rt(M, h);
+        Mt(M, h);
       }
       return { init: G, setMode: v, crosses: pt, mount: Z, update: ct, destroy: l };
     }
-    return ht(
-      St,
+    return gt(
+      Pt,
       (c) => f({ ...c, kind: b.kind })
-    ), (c, x) => (yt(), bt(mt(qt), {
+    ), (c, x) => (ht(), yt(ft(St), {
       title: u.title,
       "post-title": u.postTitle,
       "help-url": u.helpUrl
@@ -1245,7 +1245,7 @@ const Lt = {
       graph: N = null
     } = {}) {
       let s = [], r = [], m = {};
-      const p = $t(x);
+      const p = xt(x);
       function M(l, v, h) {
         r = v || [], s = h || [], m = {};
         for (const e of r) m[e] = 0;
@@ -1275,14 +1275,14 @@ const Lt = {
         if (!e) return;
         const d = N, q = window.jQuery;
         q("#curerror").html("");
-        const T = Dt(h), o = !!T, n = o ? { top: 0, right: 100, bottom: 30, left: 50 } : { top: 0, right: 0, bottom: 0, left: 50 }, _ = o ? Ft(T, "#graph", "#graph") : { width: xt(h, "#grid_graph"), height: 80 }, a = Math.max(_.width - n.left - n.right, 0), D = _.height - n.top - n.bottom, C = [];
+        const T = Bt(h), o = !!T, n = o ? { top: 0, right: 100, bottom: 30, left: 50 } : { top: 0, right: 0, bottom: 0, left: 50 }, _ = o ? Dt(T, "#graph", "#graph") : { width: wt(h, "#grid_graph"), height: 80 }, a = Math.max(_.width - n.left - n.right, 0), D = _.height - n.top - n.bottom, C = [];
         let I = 0;
         for (const U in s)
           C.push(s[U].name), I = Math.max(s[U].name.length, I);
         const P = e.scale.ordinal().domain(C).rangeRoundBands([0, a], 0), E = P.rangeBand();
         !o && p.currentMode === "graph" && d && d.header && d.header(n.left, P);
         const y = e.scale.linear().rangeRound([D, 0]);
-        Pt({ hostEl: h, singleEl: T, single: o }).forEach((U, Y) => {
+        Ft({ hostEl: h, singleEl: T, single: o }).forEach((U, Y) => {
           q(U).html("");
           const L = e.select(U).append("svg").attr("class", "graphcell").attr("width", a + n.left + n.right).attr("height", D + n.top + n.bottom).append("g").attr("transform", "translate(" + n.left + "," + n.top + ")");
           let F = 0;
@@ -1373,21 +1373,21 @@ const Lt = {
         });
       }
       function rt(l, v) {
-        kt(p, l, v, G);
+        $t(p, l, v, G);
       }
       function pt(l) {
-        Ot(p, l, G);
+        kt(p, l, G);
       }
       function J(l) {
-        Mt(p, l);
+        Ot(p, l);
       }
       function Z(l) {
-        Rt(p, l);
+        Mt(p, l);
       }
-      const ct = At();
+      const ct = qt();
       return { init: M, setMode: Z, crosses: W, mount: rt, update: pt, destroy: J, singleSize: ct };
     }
-    return ht(St, b), (R, f) => (yt(), bt(mt(qt), {
+    return gt(Pt, b), (R, f) => (ht(), yt(ft(St), {
       title: u.title,
       "post-title": u.postTitle,
       "help-url": u.helpUrl
@@ -1402,10 +1402,10 @@ const Lt = {
     }, 8, ["title", "post-title", "help-url"]));
   }
 };
-function Qt(u) {
+function Ut(u) {
   return u ? String(u).replace(/_/g, "_5F").replace(/:/g, "_3A").replace(/\//g, "_2F").replace(/#/g, "_23").replace(/\?/g, "_3F").replace(/;/g, "_3B").replace(/@/g, "_40").replace(/&/g, "_26").replace(/=/g, "_3D").replace(/\+/g, "_2B").replace(/\$/g, "_24").replace(/,/g, "_2C").replace(/"/g, "_22").replace(/</g, "_3C").replace(/>/g, "_3E").replace(/%/g, "_25").replace(/\\/g, "_5C").replace(/\t/g, "%09") : "";
 }
-function zt(u) {
+function Qt(u) {
   return String(u ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 const Yt = {
@@ -1423,13 +1423,13 @@ const Yt = {
         else if (K.entity === "capacity") N = "input/resource";
         else if (K.entity === "forecast") {
           const s = K.owner.substring(0, K.owner.lastIndexOf(" - "));
-          return zt(c) + '<a href="' + R + "/detail/forecast/forecast/" + Qt(s) + '/"><span class="ps-1 context fa fa-caret-right"></span></a>';
+          return Qt(c) + '<a href="' + R + "/detail/forecast/forecast/" + Ut(s) + '/"><span class="ps-1 context fa fa-caret-right"></span></a>';
         } else K.entity === "demand" ? N = "input/demand" : N = "input/operation";
-        return zt(c) + '<a href="' + R + "/detail/" + N + "/" + Qt(c) + '/"><span class="ps-2 context fa fa-caret-right"></span></a>';
+        return Qt(c) + '<a href="' + R + "/detail/" + N + "/" + Ut(c) + '/"><span class="ps-2 context fa fa-caret-right"></span></a>';
       }
       return { globals: { probfmt: f } };
     }
-    return ht(Vt, b), (R, f) => (yt(), bt(mt(Nt), {
+    return gt(Nt, b), (R, f) => (ht(), yt(ft(jt), {
       title: u.title,
       "post-title": u.postTitle,
       "help-url": u.helpUrl
@@ -1567,8 +1567,8 @@ function Zt({ prefix: u = "", t: b = (R) => R } = {}) {
 const te = {
   __name: "PeggingReportView",
   setup(u) {
-    return ht(Wt, Zt), (b, R) => (yt(), bt(mt(Nt), {
-      "post-title": mt(ft)("plan"),
+    return gt(Vt, Zt), (b, R) => (ht(), yt(ft(jt), {
+      "post-title": ft(Wt)("plan"),
       "help-url": "user-interface/plan-analysis/demand-gantt-report.html"
     }, {
       save_undo_buttons: at((f) => [
@@ -1586,29 +1586,29 @@ const te = {
       _: 3
     }, 8, ["post-title"]));
   }
-}, vt = (u, b = "output") => (R, f, c, x, K) => ({
+}, bt = (u, b = "output") => (R, f, c, x, K) => ({
   path: R,
   name: f,
   component: u,
   ...x !== void 0 ? { props: x } : {},
   meta: { app: b, reportKey: c, ...K || {} }
-}), Ct = vt(Lt), ee = vt(Kt), It = vt(Ht), Et = vt(Jt), jt = vt(Xt), wt = vt(Yt), oe = vt(te), re = [
+}), Tt = bt(Lt), ee = bt(Kt), zt = bt(Ht), It = bt(Jt), Et = bt(Xt), vt = bt(Yt), oe = bt(te), re = [
   // Cross-tabulation reports. Each view imports its own D3 pivot renderer.
-  Ct(
+  Tt(
     "/buffer/",
     "output-buffer-list",
     "freppledb.output.views.buffer.OverviewReport",
     {
-      title: ft("Inventory report"),
+      title: "Inventory report",
       helpUrl: "user-interface/plan-analysis/inventory-report.html"
     }
   ),
-  Ct(
+  Tt(
     "/buffer/:name(.+)/",
     "output-buffer-detail",
     "freppledb.output.views.buffer.OverviewReport"
   ),
-  Ct(
+  Tt(
     "/buffer/item/:name(.+)/",
     "output-buffer-item",
     "freppledb.output.views.buffer.OverviewReport"
@@ -1620,96 +1620,96 @@ const te = {
     "output-demand-list",
     "freppledb.output.views.demand.OverviewReport",
     {
-      title: ft("Demand report"),
-      postTitle: ft("plan"),
+      title: "Demand report",
+      postTitle: "plan",
       helpUrl: "user-interface/plan-analysis/demand-report.html"
     }
   ),
-  Et(
+  It(
     "/distribution/",
     "output-distribution-list",
     "freppledb.output.views.operation.DistributionReport",
     {
       kind: "distribution",
-      title: ft("Distribution order summary"),
+      title: "Distribution order summary",
       helpUrl: "user-interface/plan-analysis/distribution-order-summary.html"
     }
   ),
-  It(
+  zt(
     "/operation/",
     "output-operation-list",
     "freppledb.output.views.operation.OverviewReport",
     {
-      title: ft("Manufacturing order summary"),
+      title: "Manufacturing order summary",
       helpUrl: "user-interface/plan-analysis/manufacturing-order-summary.html"
     }
   ),
-  It(
+  zt(
     "/operation/:name(.+)/",
     "output-operation-detail",
     "freppledb.output.views.operation.OverviewReport"
   ),
-  Et(
+  It(
     "/purchase/",
     "output-purchase-list",
     "freppledb.output.views.operation.PurchaseReport",
     {
       kind: "purchase",
-      title: ft("Purchase order summary"),
+      title: "Purchase order summary",
       helpUrl: "user-interface/plan-analysis/purchase-order-summary.html"
     }
   ),
   // The resource report.
-  jt(
+  Et(
     "/resource/",
     "output-resource",
     "freppledb.output.views.resource.OverviewReport",
     {
-      title: ft("Resource report"),
+      title: "Resource report",
       helpUrl: "user-interface/plan-analysis/resource-report.html"
     }
   ),
-  jt(
+  Et(
     "/resource/:name(.+)/",
     "output-resource-detail",
     "freppledb.output.views.resource.OverviewReport"
   ),
   // Problem and constraint reports. ProblemReportView imports the cell
   // formatters shared by all of them.
-  wt(
+  vt(
     "/problem/",
     "output-problem-list",
     "freppledb.output.views.problem.Report",
     {
-      title: ft("Problem report"),
+      title: "Problem report",
       helpUrl: "user-interface/plan-analysis/problem-report.html"
     }
   ),
-  wt(
+  vt(
     "/constraint/",
     "output-constraint-list",
     "freppledb.output.views.constraint.BaseReport",
     {
-      title: ft("Constraint report"),
+      title: "Constraint report",
       helpUrl: "user-interface/plan-analysis/constraint-report.html"
     }
   ),
-  wt(
+  vt(
     "/constraintbuffer/:name(.+)/",
     "output-constraint-buffer",
     "freppledb.output.views.constraint.ReportByBuffer"
   ),
-  wt(
+  vt(
     "/constraintdemand/:name(.+)/",
     "output-constraint-demand",
     "freppledb.output.views.constraint.ReportByDemand"
   ),
-  wt(
+  vt(
     "/constraintoperation/:name(.+)/",
     "output-constraint-operation",
     "freppledb.output.views.constraint.ReportByOperation"
   ),
-  wt(
+  vt(
     "/constraintresource/:name(.+)/",
     "output-constraint-resource",
     "freppledb.output.views.constraint.ReportByResource"

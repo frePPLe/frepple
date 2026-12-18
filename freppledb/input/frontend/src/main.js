@@ -450,11 +450,6 @@ export const routes = [
     meta: {
       app: 'input',
       reportKey: 'freppledb.input.views.manufacturing.CalendarDetail',
-      // Legacy generic: "<title> for <entity>".
-      title: defineRouteTitle('calendar', (s, { params }) => {
-        const name = params && params.name ? String(params.name) : '';
-        return name ? `${ttt(s)} for ${name}` : ttt(s);
-      }),
     },
   },
 

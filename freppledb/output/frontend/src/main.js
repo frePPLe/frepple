@@ -85,26 +85,11 @@ export const routes = [
     '/buffer/:name(.+)/',
     'output-buffer-detail',
     'freppledb.output.views.buffer.OverviewReport',
-    undefined,
-    {
-      // Legacy generic: "<title> for <entity>".
-      title: defineRouteTitle('Inventory report', (s, { params }) => {
-        const name = params && params.name ? String(params.name) : '';
-        return name ? `${ttt(s)} for ${name}` : ttt(s);
-      }),
-    },
   ),
   pivotBuffer(
     '/buffer/item/:name(.+)/',
     'output-buffer-item',
     'freppledb.output.views.buffer.OverviewReport',
-    undefined,
-    {
-      title: defineRouteTitle('Inventory report', (s, { params }) => {
-        const name = params && params.name ? String(params.name) : '';
-        return name ? `${ttt(s)} for ${name}` : ttt(s);
-      }),
-    },
   ),
   // The demand report serves two Django renderers (with/without forecast);
   // DemandReportView honors the server's meta.renderer choice.
@@ -141,16 +126,6 @@ export const routes = [
     '/operation/:name(.+)/',
     'output-operation-detail',
     'freppledb.output.views.operation.OverviewReport',
-    undefined,
-    {
-      title: defineRouteTitle(
-        'Manufacturing order summary',
-        (s, { params }) => {
-          const name = params && params.name ? String(params.name) : '';
-          return name ? `${ttt(s)} for ${name}` : ttt(s);
-        },
-      ),
-    },
   ),
   pivotOrderSummary(
     '/purchase/',
@@ -177,13 +152,6 @@ export const routes = [
     '/resource/:name(.+)/',
     'output-resource-detail',
     'freppledb.output.views.resource.OverviewReport',
-    undefined,
-    {
-      title: defineRouteTitle('Resource report', (s, { params }) => {
-        const name = params && params.name ? String(params.name) : '';
-        return name ? `${ttt(s)} for ${name}` : ttt(s);
-      }),
-    },
   ),
 
   // Problem and constraint reports. ProblemReportView imports the cell

@@ -170,13 +170,6 @@ export const routes = [
     '/forecast/:name(.+)/',
     'forecast-overview-detail',
     'freppledb.forecast.views.OverviewReport',
-    {
-      // Legacy: generic "<title> for <entity>" (report.py context).
-      title: defineRouteTitle('forecast report', (s, { params }) => {
-        const name = params && params.name ? String(params.name) : '';
-        return name ? `${ttt(s)} for ${name}` : ttt(s);
-      }),
-    },
   ),
 
   // The forecast editor. These are static routes, so they win over the

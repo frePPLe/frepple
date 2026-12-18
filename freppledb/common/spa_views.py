@@ -56,9 +56,9 @@ from freppledb.common.preferences_sync import (
 from freppledb.common.spa_apps import get_app_context, get_spa_apps
 from freppledb.common.spa_breadcrumbs import (
     breadcrumbs_for_request,
-    breadcrumbs_json_for_request,
     store_breadcrumbs,
 )
+from freppledb.common.spa_bootstrap import shell_bootstrap_json
 from freppledb.webservice.utils import getWebServiceContext
 
 COCKPIT_PREFERENCE_KEY = "freppledb.common.cockpit"
@@ -707,36 +707,24 @@ def breadcrumbs_view(request):
 
 @staff_member_required
 def shell_view(request, subpath=None):
-    db = getattr(request, "database", DEFAULT_DB_ALIAS)
     return render(
         request,
         "spa/shell.html",
         {
             "theme": getattr(request, "theme", settings.DEFAULT_THEME),
-            "shell_base": f"{getattr(request, 'prefix', '') or ''}",
-            "debug": bool(settings.DEBUG),
-            "version": __version__,
-            "branding": settings.BRANDING,
-            "breadcrumbs_json": breadcrumbs_json_for_request(request),
-            "menu_version": get_menu_version(db),
+            "spa_bootstrap_json": shell_bootstrap_json(request),
             "public_shell": False,
         },
     )
 
 
 def public_shell_view(request, subpath=None):
-    db = getattr(request, "database", DEFAULT_DB_ALIAS)
     return render(
         request,
         "spa/shell.html",
         {
             "theme": getattr(request, "theme", settings.DEFAULT_THEME),
-            "shell_base": f"{getattr(request, 'prefix', '') or ''}",
-            "debug": bool(settings.DEBUG),
-            "version": __version__,
-            "branding": settings.BRANDING,
-            "breadcrumbs_json": "[]",
-            "menu_version": get_menu_version(db),
+            "spa_bootstrap_json": shell_bootstrap_json(request, breadcrumbs=[]),
             "public_shell": True,
         },
     )

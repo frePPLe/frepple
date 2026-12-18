@@ -29,6 +29,7 @@ import { createSpaRouter, installScenarioPopstateSync } from './router';
 import { useSpaStore } from './stores/spaStore';
 import { onJsonResponse } from './api/client';
 import { installRequestRewriter } from './interceptRequests';
+import { readSpaBootstrap } from './bootstrap';
 import { tooltip } from '@common/directives/tooltip.js';
 import { t as ttt, capfirst, i18nVersion } from './i18n';
 import { setDocumentTitle } from './title';
@@ -41,7 +42,7 @@ const pinia = createPinia();
 app.use(pinia);
 
 const spa = useSpaStore();
-spa.seedFromWindow(window.__SPA__);
+spa.seedFromBootstrap(readSpaBootstrap());
 
 // Keep the navbar in sync with data responses: the backend attaches a fresh
 // menu (and spa apps) whenever our version is stale, so every navigation

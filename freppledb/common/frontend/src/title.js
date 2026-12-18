@@ -49,17 +49,6 @@ export function getBranding(store) {
   } catch {
     /* ignore */
   }
-  try {
-    const fromWindow =
-      typeof window !== 'undefined' &&
-      window.__SPA__ &&
-      typeof window.__SPA__.branding === 'string'
-        ? window.__SPA__.branding.trim()
-        : '';
-    if (fromWindow) return fromWindow;
-  } catch {
-    /* ignore */
-  }
   return FALLBACK_BRANDING;
 }
 

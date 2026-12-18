@@ -22,6 +22,7 @@
  */
 
 export * from '../stores/spaStore.js';
+export * from '../bootstrap.js';
 export * from '../api/client.js';
 export * from '../i18n.js';
 export * from '../title.js';

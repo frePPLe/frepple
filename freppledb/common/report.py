@@ -2520,12 +2520,8 @@ class GridReport(View):
                 # predicate mirrors the SPA dispatch. Non-native screens and
                 # popups keep the server-rendered page.
                 if request.method == "GET" and not is_popup and cls.is_spa_native(mode):
-                    from freppledb.common.spamenus import get_menu_version
-                    from freppledb.common.spa_breadcrumbs import (
-                        breadcrumbs_json_for_request,
-                    )
+                    from freppledb.common.spa_bootstrap import shell_bootstrap_json
 
-                    db = getattr(request, "database", DEFAULT_DB_ALIAS)
                     report_bootstrap_json = None
                     try:
                         prefs = getattr(request, "prefs", None)
@@ -2563,12 +2559,7 @@ class GridReport(View):
                         "spa/shell.html",
                         {
                             "theme": getattr(request, "theme", settings.DEFAULT_THEME),
-                            "shell_base": f"{getattr(request, 'prefix', '') or ''}",
-                            "debug": bool(settings.DEBUG),
-                            "version": __version__,
-                            "branding": settings.BRANDING,
-                            "breadcrumbs_json": breadcrumbs_json_for_request(request),
-                            "menu_version": get_menu_version(db),
+                            "spa_bootstrap_json": shell_bootstrap_json(request),
                             "report_bootstrap_json": report_bootstrap_json,
                         },
                     )

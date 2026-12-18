@@ -26,6 +26,7 @@ import { apiFetch, apiPost, getCsrfToken } from '../api/client';
 import { applyTheme } from '../theme';
 import { setLivePrefix } from '../interceptRequests';
 import { resetReportGlobals } from '../common/preferences';
+import { readSpaBootstrap } from '../bootstrap';
 
 function clonePreferenceMap(value) {
   if (!value || typeof value !== 'object') return {};
@@ -40,7 +41,7 @@ function clonePreferenceMap(value) {
 const MAX_CRUMBS = 10;
 
 function initialBreadcrumbs() {
-  const seed = (window.__SPA__ && window.__SPA__.breadcrumbs) || [];
+  const seed = readSpaBootstrap().breadcrumbs || [];
   return Array.isArray(seed) ? seed : [];
 }
 
@@ -142,17 +143,17 @@ function scheduleCrumbSync(store) {
  */
 export const useSpaStore = defineStore('spa', {
   state: () => ({
-    base:
-      window.__SPA__ && typeof window.__SPA__.base === 'string'
-        ? window.__SPA__.base
-        : '/',
+    base: (() => {
+      const base = readSpaBootstrap().base;
+      return typeof base === 'string' ? base : '/';
+    })(),
     prefix: '',
     database: 'default',
     user: {},
     scenario: { current: {}, available: [] },
     ui: {},
     menu: [],
-    menuVersion: (window.__SPA__ && window.__SPA__.menu_version) || 0,
+    menuVersion: readSpaBootstrap().menu_version || 0,
     webservice: { proxied: true, port: null, token: null, database: null },
     horizon: { buckets: [], user: {} },
     timeBucketsVisible: false,
@@ -200,7 +201,7 @@ export const useSpaStore = defineStore('spa', {
   },
 
   actions: {
-    seedFromWindow(w) {
+    seedFromBootstrap(w) {
       if (!w) return;
       if (typeof w.base === 'string') {
         this.base = w.base;

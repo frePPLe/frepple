@@ -41,16 +41,7 @@
     <script type="application/json" id="frepple-report-bootstrap">{{ report_bootstrap_json|safe }}</script>
     {% endif %}
 
-    <script>
-        window.__SPA__ = {
-            base: "{{ shell_base|escapejs }}",
-            version: "{{ version|escapejs }}",
-            branding: "{{ branding|escapejs }}",
-            breadcrumbs: {{ breadcrumbs_json|default:"[]"|safe }},
-            menu_version: {{ menu_version|default:0 }},
-            debug: {{ debug|yesno:"true,false" }},
-        };
-    </script>
+    <script type="application/json" id="frepple-spa-bootstrap">{{ spa_bootstrap_json|default:"{}"|safe }}</script>
     <script type="importmap">
     {
       "imports": {

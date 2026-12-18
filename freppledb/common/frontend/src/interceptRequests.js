@@ -31,20 +31,24 @@
  * Browser navigations are unaffected.
  */
 
-const BASE =
-  window.__SPA__ && typeof window.__SPA__.base === 'string'
-    ? window.__SPA__.base
-    : '';
+import { readSpaBootstrap } from './bootstrap';
+
 // Scenario prefix ("" or "/<db>") so the rewritten URL stays in-scenario.
 // The store keeps this current across in-place scenario switches.
 let livePrefix = null;
+let bootPrefixCache = null;
 export function setLivePrefix(prefix) {
   livePrefix = prefix || '';
 }
 
 function bootPrefix() {
-  const b = BASE.endsWith('/') && BASE.length > 1 ? BASE.slice(0, -1) : BASE;
-  return b === '/' ? '' : b;
+  if (bootPrefixCache === null) {
+    const base = readSpaBootstrap().base;
+    const raw = typeof base === 'string' ? base : '';
+    const b = raw.endsWith('/') && raw.length > 1 ? raw.slice(0, -1) : raw;
+    bootPrefixCache = b === '/' ? '' : b;
+  }
+  return bootPrefixCache;
 }
 
 function backendUrlFor(url) {

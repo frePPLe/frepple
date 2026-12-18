@@ -22,7 +22,7 @@
  */
 
 import { defineStore } from 'pinia';
-import { apiFetch, apiPost } from '../api/client';
+import { apiFetch, apiPost, getCsrfToken } from '../api/client';
 import { applyTheme } from '../theme';
 import { setLivePrefix } from '../interceptRequests';
 import { resetReportGlobals } from '../common/preferences';
@@ -42,6 +42,98 @@ const MAX_CRUMBS = 10;
 function initialBreadcrumbs() {
   const seed = (window.__SPA__ && window.__SPA__.breadcrumbs) || [];
   return Array.isArray(seed) ? seed : [];
+}
+
+/*
+ * Session write-back for the breadcrumb trail.
+ *
+ * The legacy Django UI keeps the trail in the server session
+ * (session["crumbs"][prefix] in common/templatetags.py), which is shared
+ * across tabs and survives refreshes. The SPA mirrors every trail change
+ * to /spa/api/breadcrumbs/ (full-trail replace, last-writer-wins) so a
+ * reload or a new tab seeds the same trail. Syncs are coalesced (200 ms
+ * debounce: rapid pushes from several screens collapse into one request
+ * carrying the latest snapshot, tagged with the scenario prefix captured
+ * at push time), best-effort (a failed sync retries on the next push,
+ * which carries the full trail), and flushed on pagehide via
+ * sendBeacon so an immediate refresh cannot lose the last navigation.
+ */
+let _crumbSyncTimer = null;
+let _crumbPending = null;
+let _crumbBeaconBound = false;
+
+function _crumbSnapshot(crumbs) {
+  return (Array.isArray(crumbs) ? crumbs : [])
+    .filter(
+      (c) => c && typeof c.title === 'string' && typeof c.url === 'string',
+    )
+    .map((c) => ({ title: c.title, url: c.url }));
+}
+
+function _takeCrumbJob() {
+  if (_crumbSyncTimer) {
+    clearTimeout(_crumbSyncTimer);
+    _crumbSyncTimer = null;
+  }
+  const job = _crumbPending;
+  _crumbPending = null;
+  return job;
+}
+
+async function _sendCrumbJob(job) {
+  if (!job) return true;
+  try {
+    await apiPost(
+      '/spa/api/breadcrumbs/',
+      { breadcrumbs: job.breadcrumbs },
+      { prefix: job.prefix, menuVersion: job.menuVersion },
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function flushCrumbSync() {
+  return _sendCrumbJob(_takeCrumbJob());
+}
+
+function _flushCrumbSyncBeacon() {
+  const job = _takeCrumbJob();
+  if (!job) return;
+  try {
+    if (typeof navigator === 'undefined' || !navigator.sendBeacon) {
+      void _sendCrumbJob(job);
+      return;
+    }
+    const form = new FormData();
+    form.append('csrfmiddlewaretoken', getCsrfToken());
+    form.append('data', JSON.stringify({ breadcrumbs: job.breadcrumbs }));
+    navigator.sendBeacon(`${job.prefix || ''}/spa/api/breadcrumbs/`, form);
+  } catch {
+    void _sendCrumbJob(job);
+  }
+}
+
+function scheduleCrumbSync(store) {
+  try {
+    if (!store || !store.isAuthenticated) return;
+    _crumbPending = {
+      prefix: store.prefix || '',
+      menuVersion: store.menuVersion || 0,
+      breadcrumbs: _crumbSnapshot(store.breadcrumbs),
+    };
+    if (_crumbSyncTimer) clearTimeout(_crumbSyncTimer);
+    _crumbSyncTimer = setTimeout(() => {
+      void flushCrumbSync();
+    }, 200);
+    if (!_crumbBeaconBound && typeof window !== 'undefined') {
+      _crumbBeaconBound = true;
+      window.addEventListener('pagehide', _flushCrumbSyncBeacon);
+    }
+  } catch {
+    /* breadcrumb sync is best-effort */
+  }
 }
 
 /**
@@ -145,6 +237,26 @@ export const useSpaStore = defineStore('spa', {
       this.spaApps = data.spa_apps || data.spaApps || this.spaApps || [];
       this.appContext =
         data.app_context || data.appContext || this.appContext || {};
+      // Adopt the session trail from the bootstrap payload only when the
+      // live trail is still empty (fresh load before the shell seed, or a
+      // shell render that carried no seed). A non-empty live trail is
+      // ahead of the server copy (write-back pending) and must win; the
+      // shell.html seed normally populates it before bootstrap returns.
+      if (
+        Array.isArray(data.breadcrumbs) &&
+        (!this.breadcrumbs || this.breadcrumbs.length === 0)
+      ) {
+        this.breadcrumbs = data.breadcrumbs
+          .filter(
+            (c) =>
+              c &&
+              typeof c.title === 'string' &&
+              typeof c.url === 'string' &&
+              c.title &&
+              c.url,
+          )
+          .map((c) => ({ title: c.title, url: c.url }));
+      }
       applyTheme(this.ui.theme);
       // The live trail belongs to this scenario from here on.
       this.breadcrumbsByScenario = {
@@ -306,6 +418,7 @@ export const useSpaStore = defineStore('spa', {
         ...(this.breadcrumbsByScenario || {}),
         [this.database]: crumbs,
       };
+      scheduleCrumbSync(this);
     },
 
     setBreadcrumbs(crumbs) {
@@ -317,6 +430,7 @@ export const useSpaStore = defineStore('spa', {
         ...(this.breadcrumbsByScenario || {}),
         [this.database]: this.breadcrumbs,
       };
+      scheduleCrumbSync(this);
     },
 
     /**
@@ -365,7 +479,15 @@ export const useSpaStore = defineStore('spa', {
       if (!dbName || dbName === this.database) return null;
       const entry = (this.scenarioData || {})[dbName];
       if (!entry) return null;
-      // Persist the live trail (normally already written through).
+      // Flush any pending trail sync while the old prefix is still live,
+      // so the outgoing scenario's session trail is complete before the
+      // switch. Best-effort: the in-memory map below still holds it.
+      try {
+        await flushCrumbSync();
+      } catch {
+        /* ignore: session sync is best-effort */
+      }
+      // Persist the live trail (also written through to the session).
       this.breadcrumbsByScenario = {
         ...(this.breadcrumbsByScenario || {}),
         [this.database]: [...this.breadcrumbs],
@@ -407,8 +529,22 @@ export const useSpaStore = defineStore('spa', {
       // Per-report metadata (including per-report permissions) belongs
       // to the previous scenario: drop it so screens refetch format=meta.
       this.reportMeta = {};
-      const trail = [...((this.breadcrumbsByScenario || {})[dbName] || [])];
+      // Prefer the trail built up in this tab; fall back to the session
+      // trail prefetched with the scenarios payload (fresh tab that has
+      // not visited this scenario yet). Restored trails are deliberately
+      // not re-synced: the prefetched copy may be older than another
+      // tab's later writes, and echoing it back would resurrect them.
+      const inMemoryTrail = [
+        ...((this.breadcrumbsByScenario || {})[dbName] || []),
+      ];
+      const trail = inMemoryTrail.length
+        ? inMemoryTrail
+        : [...(Array.isArray(entry.breadcrumbs) ? entry.breadcrumbs : [])];
       this.breadcrumbs = trail;
+      this.breadcrumbsByScenario = {
+        ...(this.breadcrumbsByScenario || {}),
+        [dbName]: trail,
+      };
       try {
         await this.refreshUnread();
       } catch {

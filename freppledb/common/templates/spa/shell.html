@@ -46,6 +46,7 @@
             base: "{{ shell_base|escapejs }}",
             version: "{{ version|escapejs }}",
             branding: "{{ branding|escapejs }}",
+            breadcrumbs: {{ breadcrumbs_json|default:"[]"|safe }},
             menu_version: {{ menu_version|default:0 }},
             debug: {{ debug|yesno:"true,false" }},
         };

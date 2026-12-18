@@ -2521,6 +2521,9 @@ class GridReport(View):
                 # popups keep the server-rendered page.
                 if request.method == "GET" and not is_popup and cls.is_spa_native(mode):
                     from freppledb.common.spamenus import get_menu_version
+                    from freppledb.common.spa_breadcrumbs import (
+                        breadcrumbs_json_for_request,
+                    )
 
                     db = getattr(request, "database", DEFAULT_DB_ALIAS)
                     report_bootstrap_json = None
@@ -2564,6 +2567,7 @@ class GridReport(View):
                             "debug": bool(settings.DEBUG),
                             "version": __version__,
                             "branding": settings.BRANDING,
+                            "breadcrumbs_json": breadcrumbs_json_for_request(request),
                             "menu_version": get_menu_version(db),
                             "report_bootstrap_json": report_bootstrap_json,
                         },

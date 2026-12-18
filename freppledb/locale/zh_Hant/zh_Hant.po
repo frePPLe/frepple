@@ -31,7 +31,7 @@ msgstr ""
 
 #: common/static/js/frepple.js:201
 msgid "Connection failed"
-msgstr ""
+msgstr "連線失敗"
 
 #: common/static/js/frepple.js:213 common/static/js/frepple.js:1513
 #: common/static/js/frepple.js:1562 common/static/js/frepple.js:2196
@@ -64,7 +64,7 @@ msgstr "保存"
 #: common/static/js/frepple.js:324
 #: input/static/operationplandetail/src/operationplandetailCtrl.js:353
 msgid "Return to page"
-msgstr ""
+msgstr "返回頁面"
 
 #: common/static/js/frepple.js:577
 #: input/static/operationplandetail/src/operationplandetailCtrl.js:427
@@ -140,11 +140,11 @@ msgstr "CSV列表"
 
 #: common/static/js/frepple.js:1196 common/static/js/frepple.js:1227
 msgid "Data source URL"
-msgstr ""
+msgstr "資料來源 URL"
 
 #: common/static/js/frepple.js:1198 common/static/js/frepple.js:1229
 msgid "Using this link external applications can pull data from frePPLe"
-msgstr ""
+msgstr "使用此連結，外部應用程式可從 frePPLe 擷取資料"
 
 #: common/static/js/frepple.js:1213
 msgid "Spreadsheet table"
@@ -156,7 +156,7 @@ msgstr "CSV表"
 
 #: common/static/js/frepple.js:1246
 msgid "Scenarios to export"
-msgstr ""
+msgstr "要匯出的情境"
 
 #: common/static/js/frepple.js:1273 common/static/js/frepple.js:2143
 msgid "Export"
@@ -191,11 +191,11 @@ msgstr "搜索"
 
 #: common/static/js/frepple.js:1753
 msgid "is child of"
-msgstr ""
+msgstr "為…的子項"
 
 #: common/static/js/frepple.js:1755
 msgid "is null"
-msgstr ""
+msgstr "為空值"
 
 #: common/static/js/frepple.js:1787
 msgid "days"
@@ -211,15 +211,15 @@ msgstr "和"
 
 #: common/static/js/frepple.js:1973
 msgid "Click ok to confirm deleting the favorite"
-msgstr ""
+msgstr "按一下「確定」以確認刪除我的最愛"
 
 #: common/static/js/frepple.js:2147
 msgid "Export selected records?"
-msgstr ""
+msgstr "要匯出選取的記錄嗎？"
 
 #: common/static/js/frepple.js:2161
 msgid "connecting"
-msgstr ""
+msgstr "連線中"
 
 #: common/static/js/frepple.js:2170
 msgid "Export successful"
@@ -276,7 +276,7 @@ msgstr "刪除"
 #: common/static/js/frepple.js:2553
 #, javascript-format
 msgid "%s unread messages"
-msgstr ""
+msgstr "%s 則未讀訊息"
 
 #: common/static/js/frepple.js:2705
 msgid "Installed apps"
@@ -300,11 +300,11 @@ msgstr "首先刪除所有存在的記錄和所有相關的表"
 
 #: common/static/js/frepple.js:2769
 msgid "Select files to upload"
-msgstr ""
+msgstr "選取要上傳的檔案"
 
 #: common/static/js/frepple.js:2770
 msgid "or drop them here"
-msgstr ""
+msgstr "或將檔案拖曳至此"
 
 #: common/static/js/frepple.js:2779
 msgid "Data file"
@@ -329,24 +329,24 @@ msgstr "已取消"
 #: common/static/js/frepple.js:2930
 #, javascript-format
 msgid "%s records processed"
-msgstr ""
+msgstr "已處理 %s 筆記錄"
 
 #: common/static/js/frepple.js:3678
 msgid "Update"
-msgstr ""
+msgstr "更新"
 
 #: common/static/js/frepple.js:3683
 #, javascript-format
 msgid "Manage notifications of %s"
-msgstr ""
+msgstr "管理 %s 的通知"
 
 #: common/static/js/frepple.js:3712
 msgid "Add followers"
-msgstr ""
+msgstr "新增追蹤者"
 
 #: forecast/static/forecast/src/forecast.js:952
 msgid "Show descriptions"
-msgstr ""
+msgstr "顯示描述"
 
 #: input/static/operationplandetail/src/supplypositionpanelDrv.js:22
 msgid "inventory status"
@@ -369,7 +369,7 @@ msgstr "小時"
 
 #: abc_classification/attributes.py:19
 msgid "ABC class"
-msgstr ""
+msgstr "ABC 分類"
 
 #: admin.py:22
 #, python-format
@@ -380,7 +380,7 @@ msgstr "輸入正確的 %(username)s 和密碼。請注意兩者皆區分大小�
 
 #: admin.py:24
 msgid "This user is inactive."
-msgstr ""
+msgstr "此使用者已停用。"
 
 #: archive/models.py:44 common/models.py:642 common/models.py:679
 #: common/models.py:919 common/models.py:993 common/models.py:1438
@@ -1012,11 +1012,11 @@ msgstr "擁有者"
 
 #: archive/models.py:134
 msgid "item cost"
-msgstr ""
+msgstr "物料成本"
 
 #: archive/models.py:137
 msgid "itemsupplier cost"
-msgstr ""
+msgstr "物料供應商成本"
 
 # translations for "origin" and "source" must be different.
 #: archive/models.py:140 input/models/itemdistribution.py:47
@@ -1080,27 +1080,27 @@ msgstr "需求"
 
 #: archive/widget.py:28
 msgid "Inventory history"
-msgstr ""
+msgstr "庫存歷史"
 
 #: archive/widget.py:29
 msgid "Show the history of the on hand inventory"
-msgstr ""
+msgstr "顯示現有庫存的歷史記錄"
 
 #: archive/widget.py:172
 msgid "Demand history"
-msgstr ""
+msgstr "需求歷史"
 
 #: archive/widget.py:173
 msgid "Show the evolution of the open sales orders"
-msgstr ""
+msgstr "顯示未結銷售訂單的變化"
 
 #: archive/widget.py:337
 msgid "Purchase order history"
-msgstr ""
+msgstr "採購訂單歷史"
 
 #: archive/widget.py:338
 msgid "Show the evolution of the open purchase orders"
-msgstr ""
+msgstr "顯示未結採購訂單的變化"
 
 #: common/admin.py:28 common/admin.py:39
 msgid "Personal info"
@@ -1112,7 +1112,7 @@ msgstr "密碼"
 
 #: common/admin.py:32
 msgid "scenario access"
-msgstr ""
+msgstr "情境存取權"
 
 #: common/admin.py:43
 msgid "Permissions in this scenario"
@@ -1145,7 +1145,7 @@ msgstr "{name} \"{obj}\" 已成功新增。"
 
 #: common/adminforms.py:331
 msgid "You may edit it again below."
-msgstr ""
+msgstr "您可以在下方再次編輯。"
 
 #: common/adminforms.py:344
 #, python-brace-format
@@ -1185,7 +1185,7 @@ msgstr "%(name)s \"%(obj)s\" 已成功刪除。"
 
 #: common/adminforms.py:761 common/adminforms.py:764
 msgid "Required. Max 30 characters."
-msgstr ""
+msgstr "必填，最多 30 個字元。"
 
 #: common/api/views.py:40
 msgid "REST API Help"
@@ -1239,7 +1239,7 @@ msgstr "關於frePPLe"
 
 #: common/middleware.py:234 common/middleware.py:240
 msgid "Your session has expired. Please login again to continue."
-msgstr ""
+msgstr "您的工作階段已過期，請重新登入以繼續。"
 
 #: common/models.py:56 forecast/models.py:1193 input/models/demand.py:41
 #: input/models/operationplan.py:81 input/models/resource.py:179
@@ -1461,7 +1461,7 @@ msgstr "頁面大小"
 #: common/models.py:409 common/templates/common/preferences.html:116
 #: common/views.py:177
 msgid "default scenario"
-msgstr ""
+msgstr "預設情境"
 
 #: common/models.py:558 common/models.py:645 common/models.py:708
 #: common/models.py:926 common/models.py:997 common/views.py:497
@@ -1491,7 +1491,7 @@ msgstr "評倫"
 
 #: common/models.py:677 common/models.py:983 common/models.py:1005
 msgid "follower"
-msgstr ""
+msgstr "追蹤者"
 
 #: common/models.py:685
 msgid "content type"
@@ -1516,19 +1516,19 @@ msgstr "評論"
 
 #: common/models.py:921 common/views.py:610
 msgid "model name"
-msgstr ""
+msgstr "模型名稱"
 
 #: common/models.py:923 common/views.py:616
 msgid "object name"
-msgstr ""
+msgstr "物件名稱"
 
 #: common/models.py:1023
 msgid "notification"
-msgstr ""
+msgstr "通知"
 
 #: common/models.py:1024
 msgid "notifications"
-msgstr ""
+msgstr "通知"
 
 #: common/models.py:1414 input/models/resource.py:44
 #: input/templates/input/operationplanreport.html:340
@@ -1584,7 +1584,7 @@ msgstr "段日期"
 
 #: common/models.py:1470
 msgid "boolean"
-msgstr ""
+msgstr "布林值"
 
 #: common/models.py:1473 forecast/widget.py:396
 #: input/models/operationplan.py:615 input/views/inventory.py:1760
@@ -1594,7 +1594,7 @@ msgstr "日期"
 
 #: common/models.py:1474
 msgid "datetime"
-msgstr ""
+msgstr "日期時間"
 
 #: common/models.py:1475 execute/views.py:153 input/models/operation.py:149
 #: input/models/resource.py:274 input/views/capacity.py:131
@@ -1620,20 +1620,20 @@ msgstr "標籤"
 
 #: common/models.py:1521 common/views.py:722
 msgid "editable"
-msgstr ""
+msgstr "可編輯"
 
 #: common/models.py:1523 common/views.py:726 forecast/models.py:1244
 #: forecast/views.py:362
 msgid "initially hidden"
-msgstr ""
+msgstr "初始隱藏"
 
 #: common/models.py:1542 forecast/models.py:1292
 msgid "Name can only be alphanumeric"
-msgstr ""
+msgstr "名稱只能包含英文字母與數字"
 
 #: common/models.py:1584
 msgid "attribute"
-msgstr ""
+msgstr "屬性"
 
 #: common/models.py:1585 common/views.py:679
 #: inventoryplanning/templates/inventoryplanning/drp.html:2607
@@ -1654,19 +1654,19 @@ msgstr "是"
 #: execute/views.py:1164 execute/views.py:1207
 #, python-format
 msgid "Values in this field must exist in the %s table"
-msgstr ""
+msgstr "此欄位的值必須存在於 %s 資料表中"
 
 #: common/report.py:1052 common/report.py:3677 common/report.py:3706
 #: execute/views.py:1172 execute/views.py:1218
 #, python-format
 msgid "Accepted values are: %s"
-msgstr ""
+msgstr "可接受的值為：%s"
 
 #: common/report.py:1631 execute/views.py:1339
 msgid ""
 "Files in the old .XLS excel format can't be read.<br>Please convert them to "
 "the new .XLSX format."
-msgstr ""
+msgstr "無法讀取舊版 .XLS Excel 格式的檔案。<br>請將檔案轉換為新的 .XLSX 格式。"
 
 #: common/report.py:1796
 #, python-format
@@ -1758,7 +1758,7 @@ msgstr ""
 
 #: common/templates/admin/auth/user/add_form.html:4
 msgid "Add user - required fields"
-msgstr ""
+msgstr "新增使用者－必填欄位"
 
 #: common/templates/admin/base_site_grid.html:9
 #: common/templates/admin/base_site_gridpivot.html:9
@@ -1768,7 +1768,7 @@ msgstr "過濾器"
 #: common/templates/admin/base_site_grid.html:12
 #: common/templates/admin/base_site_gridpivot.html:12
 msgid "Filter editor"
-msgstr ""
+msgstr "篩選器編輯器"
 
 #: common/templates/admin/base_site_grid.html:51
 #: common/templates/admin/base_site_gridpivot.html:79
@@ -1888,7 +1888,7 @@ msgstr "幫助"
 #: common/templates/admin/base_site_nav.html:67
 #, python-format
 msgid "Your license expired %(x)s days ago"
-msgstr ""
+msgstr "您的授權已於 %(x)s 天前到期"
 
 #: common/templates/admin/base_site_nav.html:70
 msgid "License expired"
@@ -1897,7 +1897,7 @@ msgstr "許可證已過期"
 #: common/templates/admin/base_site_nav.html:76
 #, python-format
 msgid "Your license expires in %(x)s days"
-msgstr ""
+msgstr "您的授權將於 %(x)s 天後到期"
 
 #: common/templates/admin/base_site_nav.html:95
 msgid "preferences"
@@ -1975,7 +1975,7 @@ msgstr "在網站上檢視"
 #: common/templates/admin/edit_inline/tabular.html:83
 #, python-format
 msgid "Only %(limit)s out of %(count)s records are shown."
-msgstr ""
+msgstr "僅顯示 %(count)s 筆記錄中的 %(limit)s 筆。"
 
 #: common/templates/admin/edit_inline/tabular.html:138
 #, python-format
@@ -1996,7 +1996,7 @@ msgstr "登入"
 
 #: common/templates/admin/login.html:69
 msgid "Remember Me"
-msgstr ""
+msgstr "記住我"
 
 #: common/templates/admin/login.html:73
 msgid "Forgot your password?"
@@ -2061,7 +2061,7 @@ msgstr "月"
 
 #: common/templates/admin/subtemplate_timebuckets.html:61
 msgid "after current date"
-msgstr ""
+msgstr "目前日期之後"
 
 #: common/templates/auth/change_password.html:21
 #, python-format
@@ -2075,19 +2075,19 @@ msgstr "變更密碼"
 
 #: common/templates/common/comments.html:30
 msgid "Add an attachment"
-msgstr ""
+msgstr "新增附件"
 
 #: common/templates/common/inbox.html:111
 msgid "Select/unselect all messages"
-msgstr ""
+msgstr "全選／取消選取所有訊息"
 
 #: common/templates/common/inbox.html:141
 msgid "Mark message unread"
-msgstr ""
+msgstr "將訊息標示為未讀"
 
 #: common/templates/common/inbox.html:144
 msgid "Mark message read"
-msgstr ""
+msgstr "將訊息標示為已讀"
 
 #: common/templates/common/preferences.html:89
 msgid "Number of records per page"
@@ -2097,7 +2097,7 @@ msgstr "每頁的記錄數"
 msgid ""
 "Upload a square picture of yourself.<br>Accepted formats are jpeg, png and "
 "gif.<br>Max file size is 100kB."
-msgstr ""
+msgstr "上傳一張您本人的正方形圖片。<br>接受的格式為 jpeg、png 與 gif。<br>檔案大小上限為 100kB。"
 
 #: common/templates/common/preferences.html:153
 #: common/templates/registration/password_change_form.html:21
@@ -2116,15 +2116,15 @@ msgstr "新密碼確認"
 
 #: common/templates/common/snippet_favorites.html:4
 msgid "Bookmark your favorite report configurations"
-msgstr ""
+msgstr "將喜愛的報表設定加入書籤"
 
 #: common/templates/common/snippet_follow.html:8
 msgid "Manage notifications in your inbox"
-msgstr ""
+msgstr "管理收件匣中的通知"
 
 #: common/templates/common/snippet_follow.html:14
 msgid "Get a notification in your inbox when there is activity"
-msgstr ""
+msgstr "有活動時在收件匣取得通知"
 
 #: common/templates/index.html:99 execute/templates/execute/execute.html:38
 msgid "failed"
@@ -2132,7 +2132,7 @@ msgstr "不及格"
 
 #: common/templates/registration/forgotpassword_form.html:75
 msgid "Email me a password reset link"
-msgstr ""
+msgstr "將密碼重設連結以電子郵件寄給我"
 
 #: common/templates/registration/password_change_done.html:8
 #: common/templates/registration/password_change_form.html:9
@@ -2173,15 +2173,15 @@ msgstr "變更我的密碼"
 
 #: common/templates/rest_framework/api.html:28
 msgid "HTTP request"
-msgstr ""
+msgstr "HTTP 要求"
 
 #: common/templates/rest_framework/api.html:35
 msgid "HTTP response headers"
-msgstr ""
+msgstr "HTTP 回應標頭"
 
 #: common/templates/rest_framework/api.html:48
 msgid "HTTP response content"
-msgstr ""
+msgstr "HTTP 回應內容"
 
 #: common/templates/rest_framework/api.html:63
 #, python-format

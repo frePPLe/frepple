@@ -93,10 +93,10 @@
 
 <script setup>
 import { computed } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 import { useSpaStore } from '../../stores/spaStore';
 import { capfirst, t as ttt } from '../../i18n';
-import { resolveRouteTitle } from '../../router/routeTitle';
+import { resolveCanonicalTitle } from '../../title';
 
 const props = defineProps({
   meta: { type: Object, required: true },
@@ -109,27 +109,18 @@ const props = defineProps({
 });
 
 const router = useRouter();
-const route = useRoute();
 const store = useSpaStore();
 
-// Route-level title function (alongside reportKey) wins so the header
-// matches the breadcrumb and tab title; then frontend-owned props;
-// then backend meta.
-const routeTitle = computed(() =>
-  resolveRouteTitle(route, props.meta ? props.meta.title : null, store),
+// Frontend-owned static props win; otherwise the backend meta. Both go
+// through the one shared title function so the heading matches the
+// breadcrumb and browser tab.
+const title = computed(
+  () =>
+    resolveCanonicalTitle(
+      props.title ?? (props.meta ? props.meta.title : '') ?? '',
+      props.postTitle ?? (props.meta ? props.meta.post_title : '') ?? '',
+    ).headingTitle,
 );
-// Mirrors admin/base.html: "{{title}}: {{post_title}}" (both capfirst).
-// Frontend-owned props win over backend meta when provided.
-const title = computed(() => {
-  // A greedy route parameter can leak the URL's trailing slash into the
-  // title ("Resource Antonio/"); never join that with ": post_title".
-  const t = capfirst(
-    routeTitle.value ?? props.title ?? props.meta.title ?? '',
-  ).replace(/\/+$/, '');
-  const p = capfirst(props.postTitle ?? props.meta.post_title ?? '');
-  if (t && p) return `${t}: ${p}`;
-  return p || t || '';
-});
 const help_url = computed(() => props.helpUrl ?? props.meta.help_url);
 const tabs = computed(() => props.meta.tabs || []);
 const single = computed(

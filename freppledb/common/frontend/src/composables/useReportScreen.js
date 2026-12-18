@@ -39,9 +39,8 @@
 import { computed, ref, shallowRef, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useSpaStore } from '../stores/spaStore';
-import { setDocumentTitle } from '../title';
+import { setDocumentTitle, resolveCanonicalTitle } from '../title';
 import { i18nVersion } from '../i18n';
-import { resolveRouteTitle } from '../router/routeTitle';
 import {
   useReportMeta,
   getEmbeddedBootstrap,
@@ -166,27 +165,17 @@ export function useReportScreen(expectedTypes) {
       (!!meta.value && !expectedTypes.includes(meta.value.report_type)),
   );
 
-  // Route-level title (alongside reportKey): a function receiving the
-  // static literal declared in the route. It wins over backend meta so the
-  // header, breadcrumb and tab title stay consistent. Null when the route
-  // declares no title: callers fall back to backend meta.
-  const routeTitle = computed(() => {
-    // Re-resolve after a language change so ttt() calls inside the route
-    // title function re-render in place.
+  // The canonical main title for the breadcrumb and browser tab, derived
+  // from the backend meta through the one shared title function.
+  const displayTitle = computed(() => {
     void i18nVersion.value;
-    return resolveRouteTitle(
-      route,
-      reportMeta.value ? reportMeta.value.title : null,
-      store,
+    if (!reportMeta.value) return null;
+    const { mainTitle } = resolveCanonicalTitle(
+      reportMeta.value.title,
+      reportMeta.value.post_title,
     );
+    return mainTitle || null;
   });
-  const displayTitle = computed(
-    () =>
-      routeTitle.value ??
-      (reportMeta.value ? reportMeta.value.title : null) ??
-      null,
-  );
-  const hasRouteTitle = computed(() => routeTitle.value != null);
 
   // The title of the report is only known once the metadata is loaded,
   // unless the route declares its own title function (resolvable from
@@ -217,6 +206,5 @@ export function useReportScreen(expectedTypes) {
     search,
     route,
     title: displayTitle,
-    hasRouteTitle,
   };
 }

@@ -48,11 +48,17 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useSpaStore, getBranding, setDocumentTitle, t as ttt } from '@spa';
+import {
+  useSpaStore,
+  getBranding,
+  resolveCanonicalTitle,
+  setDocumentTitle,
+  t as ttt,
+} from '@spa';
 import { routeUrl } from '@spa/router/routeTitle.js';
 import {
   bindEmbeddedTabNavigation,
-  getEmbeddedCrumbTitle,
+  getEmbeddedTitleParts,
   handleLegacyFrameLoad,
 } from './useLegacyFrame.js';
 
@@ -128,13 +134,12 @@ function onLoad() {
       prefix: store.prefix || '',
       allowLegacy: true,
     });
-    // Native SPA convention: the heading may carry ": post_title"
-    // ("Resource Antonio: Edit"), but the breadcrumb and the browser tab
-    // use the main title only ("Resource Antonio").
-    const crumbTitle = getEmbeddedCrumbTitle(doc, getBranding(store));
-    if (crumbTitle) {
-      store.pushCrumb(crumbTitle, route.fullPath);
-      setDocumentTitle(crumbTitle, store);
+    // One canonical title derivation for the breadcrumb and browser tab.
+    const parts = getEmbeddedTitleParts(doc, getBranding(store));
+    const { mainTitle } = resolveCanonicalTitle(parts.title, parts.postTitle);
+    if (mainTitle) {
+      store.pushCrumb(mainTitle, route.fullPath);
+      setDocumentTitle(mainTitle, store);
     }
   } catch {
     // Cross-origin or inaccessible frame; ignore.

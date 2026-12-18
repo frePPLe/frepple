@@ -28,7 +28,7 @@ import OrderSummaryReportView from './views/OrderSummaryReportView.vue';
 import ResourceReportView from './views/ResourceReportView.vue';
 import ProblemReportView from './views/ProblemReportView.vue';
 import PeggingReportView from './views/PeggingReportView.vue';
-import { defineRouteTitle, t as ttt } from '@spa';
+import { t as ttt } from '@spa';
 
 /*
  * Route table of the output app.
@@ -48,10 +48,9 @@ import { defineRouteTitle, t as ttt } from '@spa';
 // (path, name, reportKey, staticProps?, metaExt?) => route. staticProps is
 // plain data (e.g. { kind: 'purchase' } or frontend-owned header content
 // such as { title, postTitle, helpUrl }), never a function. Static props
-// let one view serve multiple reports with different headers. Route-level
-// dynamic titles live in metaExt.title alongside reportKey: a function
-// created with defineRouteTitle(staticLiteral, (s, ctx) => ...) that
-// drives the header, breadcrumb and tab title.
+// let one view serve multiple reports with different headers. Report
+// titles come from the backend meta through the shared canonical title
+// function (title.js), not from route-level overrides.
 const report =
   (component, app = 'output') =>
   (path, name, reportKey, props, metaExt) => ({
@@ -178,50 +177,21 @@ export const routes = [
     '/constraintbuffer/:name(.+)/',
     'output-constraint-buffer',
     'freppledb.output.views.constraint.ReportByBuffer',
-    undefined,
-    {
-      // Legacy: "<verbose_name> <name>" (buffer resolves to "item @ location").
-      title: defineRouteTitle('buffer', (s, { params }) => {
-        const name = params && params.name ? String(params.name) : '';
-        return name ? `${ttt(s)} ${name}` : ttt(s);
-      }),
-    },
   ),
   gridProblem(
     '/constraintdemand/:name(.+)/',
     'output-constraint-demand',
     'freppledb.output.views.constraint.ReportByDemand',
-    undefined,
-    {
-      title: defineRouteTitle('demand', (s, { params }) => {
-        const name = params && params.name ? String(params.name) : '';
-        return name ? `${ttt(s)} ${name}` : ttt(s);
-      }),
-    },
   ),
   gridProblem(
     '/constraintoperation/:name(.+)/',
     'output-constraint-operation',
     'freppledb.output.views.constraint.ReportByOperation',
-    undefined,
-    {
-      title: defineRouteTitle('operation', (s, { params }) => {
-        const name = params && params.name ? String(params.name) : '';
-        return name ? `${ttt(s)} ${name}` : ttt(s);
-      }),
-    },
   ),
   gridProblem(
     '/constraintresource/:name(.+)/',
     'output-constraint-resource',
     'freppledb.output.views.constraint.ReportByResource',
-    undefined,
-    {
-      title: defineRouteTitle('resource', (s, { params }) => {
-        const name = params && params.name ? String(params.name) : '';
-        return name ? `${ttt(s)} ${name}` : ttt(s);
-      }),
-    },
   ),
 
   // The pegging tree. PeggingReportView imports the tree renderer.
@@ -229,14 +199,6 @@ export const routes = [
     '/demandpegging/:name(.+)/',
     'output-demandpegging',
     'freppledb.output.views.pegging.ReportByDemand',
-    undefined,
-    {
-      // Legacy pegging ReportByDemand.extra_context: "<verbose_name> <name>".
-      title: defineRouteTitle('demand', (s, { params }) => {
-        const name = params && params.name ? String(params.name) : '';
-        return name ? `${ttt(s)} ${name}` : ttt(s);
-      }),
-    },
   ),
 ];
 

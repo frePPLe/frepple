@@ -31,8 +31,8 @@ import { onJsonResponse } from './api/client';
 import { installRequestRewriter } from './interceptRequests';
 import { readSpaBootstrap } from './bootstrap';
 import { tooltip } from '@common/directives/tooltip.js';
-import { t as ttt, capfirst, i18nVersion } from './i18n';
-import { setDocumentTitle } from './title';
+import { t as ttt, i18nVersion } from './i18n';
+import { resolveCanonicalTitle, setDocumentTitle } from './title';
 
 installRequestRewriter();
 
@@ -109,9 +109,10 @@ async function start() {
       // do nothing here; their meta/iframe watcher sets the title once it
       // arrives, while the new entry is current.
       function applyStaticTitle(to) {
-        const title = staticTitleFor(to);
-        if (title === undefined) return;
-        setDocumentTitle(title, spa);
+        const raw = staticTitleFor(to);
+        if (raw === undefined) return;
+        const { mainTitle } = resolveCanonicalTitle(raw);
+        setDocumentTitle(mainTitle, spa);
       }
       // Keep the breadcrumb trail in sync with navigation, matching the legacy
       // server-rendered crumbs tag: dedup by title, move to end, cap at MAX_CRUMBS,
@@ -129,9 +130,9 @@ async function start() {
         }
         if (to.meta?.reportKey) return;
         if (to.meta?.crumb) {
-          const raw = ttt(to.meta.crumb);
-          spa.pushCrumb(capfirst(raw), to.fullPath);
-          setDocumentTitle(raw, spa);
+          const { mainTitle } = resolveCanonicalTitle(ttt(to.meta.crumb));
+          spa.pushCrumb(mainTitle, to.fullPath);
+          setDocumentTitle(mainTitle, spa);
         }
       });
       // Static titles are translated: re-apply after a language change

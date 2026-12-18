@@ -82,7 +82,7 @@ const {
   search,
   title: routeTitle,
 } = useReportScreen(['pivot']);
-// Route title function wins (header/crumb/tab stay consistent); otherwise
-// keep the legacy props.title override.
-const effectiveTitle = computed(() => routeTitle.value ?? props.title ?? null);
+// Frontend-owned static header props win; otherwise the canonical title
+// derived from backend meta.
+const effectiveTitle = computed(() => props.title ?? routeTitle.value ?? null);
 </script>

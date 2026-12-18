@@ -24,8 +24,7 @@
   <div class="row mt-3">
     <div class="col">
       <h1>
-        {{ capfirst(title) }}
-        {{ post_title ? ': ' + capfirst(post_title) : '' }}
+        {{ heading }}
         <small>
           <slot name="filter"></slot>
           &nbsp;&nbsp;<span id="curerror"></span>
@@ -50,11 +49,17 @@
 </template>
 
 <script setup>
+import { computed } from 'vue';
 import { capfirst, t } from '../i18n.js';
+import { resolveCanonicalTitle } from '../title.js';
 
-defineProps({
+const props = defineProps({
   title: { type: String, required: true },
   post_title: { type: String, default: '' },
   helpUrl: { type: String, default: '' },
 });
+
+const heading = computed(
+  () => resolveCanonicalTitle(props.title, props.post_title).headingTitle,
+);
 </script>

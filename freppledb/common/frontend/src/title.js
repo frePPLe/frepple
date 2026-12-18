@@ -53,6 +53,33 @@ export function getBranding(store) {
 }
 
 /**
+ * Canonical title derivation shared by every screen surface.
+ *
+ * Inputs are a raw main title and an optional post-title (e.g. "plan",
+ * "edit", "supply path"), typically from backend report meta or an
+ * embedded classic page. Returns the two forms every surface needs:
+ *  - mainTitle:    breadcrumb and browser tab/history title
+ *  - headingTitle: visible page <h1> ("<main>: <post>")
+ * Trailing URL-delimiter slashes and extra whitespace are stripped here,
+ * once, so no surface needs its own cleanup.
+ */
+export function resolveCanonicalTitle(title, postTitle = '') {
+  const main =
+    typeof title === 'string'
+      ? title.replace(/\s+/g, ' ').trim().replace(/\/+$/, '').trim()
+      : '';
+  const post =
+    typeof postTitle === 'string' ? postTitle.replace(/\s+/g, ' ').trim() : '';
+  const mainTitle = main ? capfirst(main) : '';
+  const postCap = post ? capfirst(post) : '';
+  const headingTitle =
+    mainTitle && postCap
+      ? `${mainTitle}: ${postCap}`
+      : mainTitle || postCap || '';
+  return { mainTitle, headingTitle };
+}
+
+/**
  * Format a raw page title the legacy way: "Title - Branding", or just
  * "Branding" for the cockpit/home and public routes.
  */

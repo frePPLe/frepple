@@ -128,7 +128,6 @@ import ForecastEditorView from './views/ForecastEditorView.vue';
 import ForecastPivotView from './views/ForecastPivotView.vue';
 import ForecastPeggingView from './views/ForecastPeggingView.vue';
 import ForecastGridReportView from './views/ForecastGridReportView.vue';
-import { defineRouteTitle, t as ttt } from '@spa';
 
 /*
  * Route table of the forecast app.
@@ -203,40 +202,6 @@ export const routes = [
     '/forecast/demand/',
     'forecast-demand-list',
     'freppledb.forecast.views.OrderReport',
-    {
-      // Legacy OrderReport.extra_context: "sales orders - <forecast>" or
-      // "sales orders[ - <item> @ <location>][ @ <customer>]".
-      title: defineRouteTitle('sales orders', (s, { query }) => {
-        const base = ttt(s);
-        const q = query || {};
-        const first = (prefix) => {
-          for (const k of Object.keys(q)) {
-            if (k === prefix || k.startsWith(prefix)) {
-              const v = q[k];
-              const val = Array.isArray(v) ? v[0] : v;
-              if (val !== undefined && val !== null && String(val) !== '')
-                return String(val);
-            }
-          }
-          return null;
-        };
-        if (
-          q.forecast !== undefined &&
-          q.forecast !== null &&
-          String(q.forecast) !== ''
-        )
-          return `${base} - ${Array.isArray(q.forecast) ? q.forecast[0] : q.forecast}`;
-        const item = first('item');
-        const location = first('location');
-        const customer = first('customer');
-        let suffix = '';
-        if (item && location) suffix = ` - ${item} @ ${location}`;
-        else if (item) suffix = ` - ${item}`;
-        else if (location) suffix = ` - ${location}`;
-        if (customer) suffix += ` @ ${customer}`;
-        return base + suffix;
-      }),
-    },
   ),
 
   // The forecast constraint report inherits output's constraint rows.
@@ -248,11 +213,6 @@ export const routes = [
     meta: {
       app: 'forecast',
       reportKey: 'freppledb.forecast.views.ConstraintReport',
-      // Legacy constraint.BaseReport.extra_context: "<verbose_name> <name>".
-      title: defineRouteTitle('forecast', (s, { params }) => {
-        const name = params && params.name ? String(params.name) : '';
-        return name ? `${ttt(s)} ${name}` : ttt(s);
-      }),
     },
   },
 
@@ -264,11 +224,6 @@ export const routes = [
     meta: {
       app: 'forecast',
       reportKey: 'freppledb.forecast.views.PeggingReport',
-      // Legacy pegging ReportByDemand.extra_context: "<verbose_name> <name>".
-      title: defineRouteTitle('demand', (s, { params }) => {
-        const name = params && params.name ? String(params.name) : '';
-        return name ? `${ttt(s)} ${name}` : ttt(s);
-      }),
     },
   },
 
@@ -281,10 +236,6 @@ export const routes = [
     meta: {
       app: 'forecast',
       reportKey: 'freppledb.forecast.views.UpstreamForecastPath',
-      title: defineRouteTitle('forecast', (s, { params }) => {
-        const name = params && params.name ? String(params.name) : '';
-        return name ? `${ttt(s)} ${name}` : ttt(s);
-      }),
     },
   },
 ];

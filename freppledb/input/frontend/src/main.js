@@ -123,7 +123,6 @@ import PathReportView from './views/PathReportView.vue';
 import DemandListView from './views/DemandListView.vue';
 import DeliveryOrderListView from './views/DeliveryOrderListView.vue';
 import InputGridReportView from './views/InputGridReportView.vue';
-import { defineRouteTitle, t as ttt } from '@spa';
 
 /*
  * Route table of the input app.
@@ -459,56 +458,26 @@ export const routes = [
     '/supplypath/buffer/:name(.+)/',
     'input-supplypath-buffer',
     'freppledb.input.views.utils.UpstreamBufferPath',
-    {
-      title: defineRouteTitle('buffer', (s, { params }) => {
-        const name = params && params.name ? String(params.name) : '';
-        return name ? `${ttt(s)} ${name}` : ttt(s);
-      }),
-    },
   ),
   tree(
     '/supplypath/demand/:name(.+)/',
     'input-supplypath-demand',
     'freppledb.input.views.utils.UpstreamDemandPath',
-    {
-      title: defineRouteTitle('demand', (s, { params }) => {
-        const name = params && params.name ? String(params.name) : '';
-        return name ? `${ttt(s)} ${name}` : ttt(s);
-      }),
-    },
   ),
   tree(
     '/supplypath/item/:name(.+)/',
     'input-supplypath-item',
     'freppledb.input.views.utils.UpstreamItemPath',
-    {
-      title: defineRouteTitle('item', (s, { params }) => {
-        const name = params && params.name ? String(params.name) : '';
-        return name ? `${ttt(s)} ${name}` : ttt(s);
-      }),
-    },
   ),
   tree(
     '/supplypath/operation/:name(.+)/',
     'input-supplypath-operation',
     'freppledb.input.views.utils.UpstreamOperationPath',
-    {
-      title: defineRouteTitle('operation', (s, { params }) => {
-        const name = params && params.name ? String(params.name) : '';
-        return name ? `${ttt(s)} ${name}` : ttt(s);
-      }),
-    },
   ),
   tree(
     '/supplypath/resource/:name(.+)/',
     'input-supplypath-resource',
     'freppledb.input.views.utils.UpstreamResourcePath',
-    {
-      title: defineRouteTitle('resource', (s, { params }) => {
-        const name = params && params.name ? String(params.name) : '';
-        return name ? `${ttt(s)} ${name}` : ttt(s);
-      }),
-    },
   ),
   tree(
     '/whereused/buffer/:name(.+)/',

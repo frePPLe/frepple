@@ -110,33 +110,41 @@ export function getEmbeddedHeading(doc, branding = '') {
 }
 
 /*
- * The main title of an embedded classic page, for the breadcrumb and the
- * browser tab. Mirrors the native SPA convention: the visible heading may
- * carry ": post_title" ("Resource Antonio: Edit"), but the crumb and the
- * tab use the main title only ("Resource Antonio").
- *
- * Primary source is the document <title>: admin/base_site.html renders
- * "{{title}} - BRANDING" without post_title, so stripping the branding
- * suffix yields the canonical main title, immune to colons in names.
- * Fallback (empty or brand-only title): the heading with its final
- * ": <post_title>" segment removed.
+ * Title inputs of an embedded classic page, matching the native meta shape:
+ * { title, postTitle }. The document <title> (admin/base_site.html renders
+ * "{{title}} - BRANDING" without post_title) yields the main title; the
+ * visible heading ("Resource Antonio: Edit") yields the post_title suffix.
  */
-export function getEmbeddedCrumbTitle(doc, branding = '') {
+export function getEmbeddedTitleParts(doc, branding = '') {
   try {
     const brand = typeof branding === 'string' ? branding.trim() : '';
-    let text = (doc.title || '').trim();
-    if (brand && text.endsWith(' - ' + brand)) {
-      text = text.slice(0, -(' - ' + brand).length).trim();
-    } else if (brand && text === brand) {
-      text = '';
-    }
-    if (text) return text;
     const heading = getEmbeddedHeading(doc, brand);
-    const idx = heading.lastIndexOf(': ');
-    const main = idx > 0 ? heading.slice(0, idx).trim() : heading;
-    return main === brand ? '' : main;
+    let title = (doc.title || '').trim();
+    if (brand && title.endsWith(' - ' + brand)) {
+      title = title.slice(0, -(' - ' + brand).length).trim();
+    } else if (brand && title === brand) {
+      title = '';
+    }
+    let postTitle = '';
+    if (heading) {
+      if (title) {
+        const prefix = `${title}: `;
+        if (heading.startsWith(prefix))
+          postTitle = heading.slice(prefix.length).trim();
+      } else {
+        const idx = heading.lastIndexOf(': ');
+        if (idx > 0) {
+          title = heading.slice(0, idx).trim();
+          postTitle = heading.slice(idx + 2).trim();
+        } else {
+          title = heading;
+        }
+      }
+    }
+    if (!title || title === brand) return { title: '', postTitle: '' };
+    return { title, postTitle };
   } catch {
-    return '';
+    return { title: '', postTitle: '' };
   }
 }
 

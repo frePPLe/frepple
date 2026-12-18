@@ -32,7 +32,8 @@
  */
 
 import { reactive } from 'vue';
-import { apiFetch, apiGet, apiPost, getCsrfToken, t, useSpaStore } from '@spa';
+import { apiFetch, apiGet, apiPost, getCsrfToken, useSpaStore } from '@spa';
+import { interpolate, ttt } from '@spa/common/vueI18n.js';
 
 let modelDependencies = {};
 
@@ -427,7 +428,7 @@ export function useExecuteCommands(options = {}) {
             : `${item.verb} finished`,
         );
       } else {
-        alertDialog(t('Error'), item.message || `${item.verb} failed`, 'error');
+        alertDialog(ttt('Error'), item.message || `${item.verb} failed`, 'error');
       }
     }
   }
@@ -537,7 +538,7 @@ export function useExecuteCommands(options = {}) {
           }
         }
         const cancel = document.getElementById('cancelbutton');
-        if (cancel) cancel.textContent = t('Close');
+        if (cancel) cancel.textContent = ttt('Close');
         const importButton = document.getElementById('importbutton');
         if (importButton) importButton.style.display = 'none';
         const cog = document.getElementById('animatedcog');
@@ -564,9 +565,9 @@ export function useExecuteCommands(options = {}) {
           const cnts = el.querySelectorAll('[data-cnt]');
           const last = cnts[cnts.length - 1];
           if (progress && last) {
-            progress.textContent = t('%s records processed').replace(
-              '%s',
-              last.getAttribute('data-cnt'),
+            progress.textContent = interpolate(
+              ttt('%s records processed'),
+              [last.getAttribute('data-cnt')],
             );
           }
           if (el.getAttribute('data-scrolled') !== 'true') {
@@ -610,12 +611,16 @@ export function useExecuteCommands(options = {}) {
     if (files.length === 1 && msg1) {
       const span = msg1.querySelector('span');
       if (span)
-        span.textContent = t('Uploading file %s').replace('%s', files[0].name);
+        span.textContent = interpolate(ttt('Uploading file %s'), [
+          files[0].name,
+        ]);
       msg1.classList.remove('d-none');
     } else if (msg2) {
       const span = msg2.querySelector('span');
       if (span)
-        span.textContent = t('Uploading %s files').replace('%s', files.length);
+        span.textContent = interpolate(ttt('Uploading %s files'), [
+          files.length,
+        ]);
       msg2.classList.remove('d-none');
     }
     try {
@@ -727,7 +732,7 @@ export function useExecuteCommands(options = {}) {
       window.location.reload();
     } catch (e) {
       alertDialog(
-        t('Error'),
+        ttt('Error'),
         (e && e.detail) || String((e && e.message) || e),
         'error',
       );
@@ -743,7 +748,7 @@ export function useExecuteCommands(options = {}) {
       window.location.reload();
     } catch (e) {
       alertDialog(
-        t('Error'),
+        ttt('Error'),
         (e && e.detail) || String((e && e.message) || e),
         'error',
       );
@@ -753,10 +758,10 @@ export function useExecuteCommands(options = {}) {
   async function deleteExportFile(folder, filename) {
     const all = filename === undefined;
     const confirmed = await confirmDialog(
-      t('Delete file'),
+      ttt('Delete file'),
       all
-        ? t('You are about to delete all files')
-        : t('You are about to delete file %s').replace('%s', filename),
+        ? ttt('You are about to delete all files')
+        : interpolate(ttt('You are about to delete file %s'), [filename]),
     );
     if (!confirmed) return;
     try {
@@ -897,7 +902,7 @@ export function useExecuteCommands(options = {}) {
         return;
       }
       alertDialog(
-        t('Error'),
+        ttt('Error'),
         (e && e.detail) || String((e && e.message) || e),
         'error',
       );
@@ -1018,9 +1023,11 @@ export function useExecuteCommands(options = {}) {
         ? undefined
         : deleteImportBtn.getAttribute('data-file');
       const message = all
-        ? t('You are about to delete all files')
-        : t('You are about to delete file %s').replace('%s', filename || '');
-      confirmDialog(t('Delete file'), message).then((confirmed) => {
+        ? ttt('You are about to delete all files')
+        : interpolate(ttt('You are about to delete file %s'), [
+            filename || '',
+          ]);
+      confirmDialog(ttt('Delete file'), message).then((confirmed) => {
         if (!confirmed) return;
         const prefix = (store && store.prefix) || '';
         const target_ = all ? 'AllFiles' : filename;
@@ -1095,7 +1102,7 @@ export function useExecuteCommands(options = {}) {
             return;
           }
           alertDialog(
-            t('Error'),
+            ttt('Error'),
             (e && e.detail) || String((e && e.message) || e),
             'error',
           );
@@ -1197,7 +1204,7 @@ export function useExecuteCommands(options = {}) {
         database: released,
       }).then((result) => {
         if (result && result.error && result.error !== 'Session expired') {
-          alertDialog(t('Error'), result.error, 'error');
+          alertDialog(ttt('Error'), result.error, 'error');
           return;
         }
         showScenarioToast('Launched releasing task');
@@ -1359,7 +1366,7 @@ export function useExecuteCommands(options = {}) {
         if (onCommandsChanged) onCommandsChanged();
       })
       .catch((e) =>
-        alertDialog(t('Error'), (e && e.message) || String(e), 'error'),
+        alertDialog(ttt('Error'), (e && e.message) || String(e), 'error'),
       );
   }
 

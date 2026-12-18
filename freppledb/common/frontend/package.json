@@ -13,9 +13,11 @@
     "d3": "3.5.17",
     "pinia": "^3.0.2",
     "vue": "^3.5.43",
+    "vue-i18n": "^11.4.27",
     "vue-router": "^4.5.0"
   },
   "devDependencies": {
+    "@intlify/unplugin-vue-i18n": "^11.2.5",
     "@vitejs/plugin-vue": "^5.2.4",
     "prettier": "^3.9.9",
     "vite": "^6.4.5"

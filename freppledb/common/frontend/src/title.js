@@ -32,7 +32,7 @@
  *
  * This module mirrors the legacy format client-side. Callers pass the same
  * raw title they push as a breadcrumb; report titles arrive translated from
- * the backend meta payload, static routes pass t(meta.crumb).
+ * the backend meta payload, static routes pass ttt(meta.crumb).
  */
 
 import { capfirst } from './i18n';

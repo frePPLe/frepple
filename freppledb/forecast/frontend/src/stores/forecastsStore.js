@@ -269,7 +269,7 @@ const forecastService = {
 };
 
 import { toRaw } from 'vue';
-import { i18n } from '@/i18n/i18n.js';
+import { i18n } from '@spa/common/vueI18n.js';
 
 const ttt = i18n.global.t;
 

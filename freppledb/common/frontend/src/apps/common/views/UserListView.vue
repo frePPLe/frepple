@@ -32,7 +32,7 @@
     (e.g. <template #toolicons-extra>), exactly like Django blocks.
   -->
   <grid-report-view
-    :title="t('users')"
+    :title="ttt('users')"
     help-url="user-interface/getting-around/user-permissions-and-roles.html"
   >
     <template #save_undo_buttons="scope"
@@ -52,7 +52,7 @@
 
 <script setup>
 import { provide } from 'vue';
-import { GridReportView, FormatterCreatorKey, useSpaStore, t } from '@spa';
+import { GridReportView, FormatterCreatorKey, useSpaStore, ttt } from '@spa';
 import { escapeHtml } from '@common/utils.js';
 
 const store = useSpaStore();

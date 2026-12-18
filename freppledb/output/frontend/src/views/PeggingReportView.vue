@@ -31,7 +31,7 @@
     the backend meta fallback: it is args-dependent ("Demand <name>").
   -->
   <grid-report-view
-    :post-title="t('plan')"
+    :post-title="ttt('plan')"
     help-url="user-interface/plan-analysis/demand-gantt-report.html"
   >
     <template #save_undo_buttons="scope"
@@ -51,7 +51,8 @@
 
 <script setup>
 import { provide } from 'vue';
-import { GridReportView, TreeCreatorKey, t } from '@spa';
+import { GridReportView, TreeCreatorKey } from '@spa';
+import { ttt } from '@spa/common/vueI18n.js';
 import { createPeggingRenderer } from '../charts/tree/pegging.js';
 
 provide(TreeCreatorKey, createPeggingRenderer);

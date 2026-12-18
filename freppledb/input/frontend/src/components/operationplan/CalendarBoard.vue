@@ -27,9 +27,9 @@
       <div class="spinner-border" role="status" aria-hidden="true"></div>
     </div>
     <div v-else-if="error" class="alert alert-danger m-3" role="alert">
-      {{ t('Failed to load calendar data.') }}
+      {{ ttt('Failed to load calendar data.') }}
       <a href="" class="text-decoration-underline ms-2" @click.prevent="load">{{
-        t('Retry')
+        ttt('Retry')
       }}</a>
     </div>
     <div v-else>
@@ -46,19 +46,19 @@
             >
               {{
                 grouping
-                  ? t('Group by') + ' ' + groupingcfg[grouping]
-                  : t('No grouping')
+                  ? ttt('Group by') + ' ' + groupingcfg[grouping]
+                  : ttt('No grouping')
               }}&nbsp;&nbsp;<i class="caret"></i>
             </button>
             <ul class="dropdown-menu" aria-labelledby="grouping">
               <li>
                 <a class="dropdown-item" @click="setGrouping(null)">{{
-                  t('No grouping')
+                  ttt('No grouping')
                 }}</a>
               </li>
               <li v-for="(label, name) in groupingcfg" :key="name">
                 <a class="dropdown-item" @click="setGrouping(name)"
-                  >{{ t('Group by') }} {{ label }}</a
+                  >{{ ttt('Group by') }} {{ label }}</a
                 >
               </li>
             </ul>
@@ -78,7 +78,7 @@
           <span class="badge bg-primary"
             >{{ totalEvents }}
             <span v-if="totalEvents > events.length" style="font-size: 65%"
-              >{{ events.length }} {{ t('shown') }}</span
+              >{{ events.length }} {{ ttt('shown') }}</span
             >
           </span>
         </div>
@@ -353,7 +353,7 @@ import {
   setPreferences,
   refreshFromDataResponse,
 } from '@input/services/preferences.js';
-import { t } from '@spa';
+import { ttt } from '@spa/common/vueI18n.js';
 import CalendarCard from './CalendarCard.vue';
 import {
   calendarTitle,
@@ -413,10 +413,10 @@ const calendarmode = ref(
 );
 
 const calendarmodes = computed(() => ({
-  start: t('View start events'),
-  end: t('View end events'),
-  start_end: t('View start and end events'),
-  duration: t('View full duration'),
+  start: ttt('View start events'),
+  end: ttt('View end events'),
+  start_end: ttt('View start and end events'),
+  duration: ttt('View full duration'),
 }));
 
 function initialDate() {

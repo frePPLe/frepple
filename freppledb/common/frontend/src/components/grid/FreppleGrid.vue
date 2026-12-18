@@ -50,7 +50,7 @@
             <input
               id="addsearch"
               class="form-control ps-2 pe-2"
-              :placeholder="t('Filter')"
+              :placeholder="ttt('Filter')"
               role="searchbox"
               type="text"
               size="15"
@@ -61,7 +61,7 @@
               class="input-group-text"
               type="button"
               data-bs-placement="top"
-              v-tooltip="t('Filter editor')"
+              v-tooltip="ttt('Filter editor')"
               data-bs-offset="0,5"
               @click="showFilter"
             >
@@ -69,7 +69,7 @@
             </button>
             <span
               v-tooltip="
-                capfirst(t('Bookmark your favorite report configurations'))
+                capfirst(ttt('Bookmark your favorite report configurations'))
               "
               data-bs-placement="top"
               data-bs-offset="0,12"
@@ -81,7 +81,7 @@
             class="align-middle d-inline-flex"
             data-bs-placement="top"
             data-bs-offset="0,5"
-            v-tooltip="capfirst(t('clear filters'))"
+            v-tooltip="capfirst(ttt('clear filters'))"
           >
             <div class="ms-1">
               <i
@@ -105,7 +105,7 @@
             "
           >
             <span
-              v-tooltip="capfirst(t('save changes'))"
+              v-tooltip="capfirst(ttt('save changes'))"
               class="d-inline-block me-1"
             >
               <button
@@ -113,11 +113,11 @@
                 disabled
                 id="save"
                 @click="save"
-                v-html="capfirst(t('Save'))"
+                v-html="capfirst(ttt('Save'))"
               ></button>
             </span>
             <span
-              v-tooltip="capfirst(t('undo changes'))"
+              v-tooltip="capfirst(ttt('undo changes'))"
               class="d-inline-block me-1"
             >
               <button
@@ -125,7 +125,7 @@
                 disabled
                 id="undo"
                 @click="undo"
-                v-html="capfirst(t('Undo'))"
+                v-html="capfirst(ttt('Undo'))"
               ></button>
             </span>
             <template v-if="actions.length">
@@ -157,7 +157,7 @@
                     data-bs-toggle="dropdown"
                     aria-expanded="false"
                   >
-                    <span>{{ capfirst(t('select action')) }}</span>
+                    <span>{{ capfirst(ttt('select action')) }}</span>
                   </button>
                   <ul class="dropdown-menu" id="actionsul">
                     <li v-for="a in actions" :key="a.name">
@@ -185,12 +185,12 @@
             class="btn btn-sm btn-primary me-1"
             @click="goAdd"
             data-bs-placement="top"
-            v-tooltip="t('Create new object')"
+            v-tooltip="ttt('Create new object')"
           >
             <span class="fa fa-plus"></span>
           </button>
           <span
-            v-tooltip="capfirst(t('Copy selected objects'))"
+            v-tooltip="capfirst(ttt('Copy selected objects'))"
             class="d-inline-block"
           >
             <button
@@ -208,7 +208,7 @@
               <span class="fa fa-copy"></span>
             </button>
           </span>
-          <span v-tooltip="t('Update objects')" class="d-inline-block">
+          <span v-tooltip="ttt('Update objects')" class="d-inline-block">
             <button
               v-if="permissions.haschangeperm && !report.is_popup"
               class="btn btn-sm btn-primary me-1"
@@ -221,7 +221,7 @@
             </button>
           </span>
           <span
-            v-tooltip="capfirst(t('Delete selected objects'))"
+            v-tooltip="capfirst(ttt('Delete selected objects'))"
             class="d-inline-block"
           >
             <button
@@ -240,7 +240,7 @@
             class="btn btn-sm btn-primary me-1"
             @click="showBucket"
             data-bs-placement="top"
-            v-tooltip="capfirst(t('set time horizon'))"
+            v-tooltip="capfirst(ttt('set time horizon'))"
             id="bucketconfig"
           >
             <span class="fa fa-clock-o"></span>
@@ -250,7 +250,7 @@
             class="btn btn-sm d-none d-md-inline-block btn-primary me-1"
             id="csvimport"
             data-bs-placement="top"
-            v-tooltip="capfirst(t('Import CSV or Excel file'))"
+            v-tooltip="capfirst(ttt('Import CSV or Excel file'))"
             @click="importCsv"
           >
             <span class="fa fa-arrow-up"></span>
@@ -259,7 +259,7 @@
             class="btn btn-sm btn-primary me-1"
             @click="showExport"
             data-bs-placement="top"
-            v-tooltip="capfirst(t('export as CSV or Excel file'))"
+            v-tooltip="capfirst(ttt('export as CSV or Excel file'))"
           >
             <span class="fa fa-arrow-down"></span>
           </button>
@@ -268,7 +268,7 @@
             class="btn btn-sm btn-primary me-1"
             @click="showCustomize"
             data-bs-placement="top"
-            v-tooltip="capfirst(t('customize'))"
+            v-tooltip="capfirst(ttt('customize'))"
           >
             <span class="fa fa-wrench"></span>
           </button>
@@ -278,7 +278,7 @@
               class="btn btn-sm btn-primary me-1"
               @click="zoomIn"
               data-bs-placement="top"
-              v-tooltip="capfirst(t('zoom in'))"
+              v-tooltip="capfirst(ttt('zoom in'))"
             >
               <span class="fa fa-search-plus"></span>
             </button>
@@ -287,7 +287,7 @@
               class="btn btn-sm btn-primary me-1"
               @click="zoomOut"
               data-bs-placement="top"
-              v-tooltip="capfirst(t('zoom out'))"
+              v-tooltip="capfirst(ttt('zoom out'))"
             >
               <span class="fa fa-search-minus"></span>
             </button>
@@ -369,7 +369,7 @@ import {
   updateRenderer,
 } from '../../d3/lifecycle.js';
 import DetailHeader from './DetailHeader.vue';
-import { capfirst, t } from '../../i18n';
+import { capfirst, ttt } from '../../i18n';
 
 const props = defineProps({
   meta: { type: Object, required: true },
@@ -427,7 +427,7 @@ const favoritesSnippet = computed(() => {
   return (
     `<ul class="dropdown-menu dropdown-menu-end" id="favoritelist">${items}` +
     `<li><a class="dropdown-item d-flex">` +
-    `<button id="favoritesave" onclick="favorite.save()" type="button" disabled class="flex-fill btn btn-primary btn-sm me-1">${capfirst(t('save'))}</button>` +
+    `<button id="favoritesave" onclick="favorite.save()" type="button" disabled class="flex-fill btn btn-primary btn-sm me-1">${capfirst(ttt('save'))}</button>` +
     `<input class="form-control form-control-sm" id="favoritename" oninput="favorite.check()" type="text" size="15">` +
     `</a></li></ul>` +
     `<button class="input-group-text" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">` +
@@ -497,7 +497,6 @@ function installGlobals() {
   if (report.value.isTreeView && typeof treeCreator === 'function') {
     treeRenderer.value = treeCreator({
       prefix: store.prefix,
-      t,
       d3,
       graph,
     });
@@ -512,7 +511,6 @@ function installGlobals() {
   if (typeof formatterCreator === 'function') {
     const gridRenderer = formatterCreator({
       prefix: store.prefix,
-      t,
     });
     if (gridRenderer && gridRenderer.globals) {
       Object.assign(window, gridRenderer.globals);
@@ -556,7 +554,7 @@ function displayGrid() {
       `${props.meta.pagesize}:${props.meta.pagesize}`,
       `${5 * props.meta.pagesize}:${5 * props.meta.pagesize}`,
       `${10 * props.meta.pagesize}:${10 * props.meta.pagesize}`,
-      `9999999:${t('All')}`,
+      `9999999:${ttt('All')}`,
     ],
     autoencode: true,
     pager: report.value.isTreeView ? null : '#gridpager',
@@ -637,11 +635,11 @@ function displayGrid() {
         return;
       }
       if (xhr.status === 200) {
-        $('#curerror').html(t('Warning: no data found'));
+        $('#curerror').html(ttt('Warning: no data found'));
         $('#grid').clearGridData();
       } else {
         $('#curerror').html(
-          t('Error') + ':&nbsp;' + xhr.status + '&nbsp;' + xhr.statusText,
+          ttt('Error') + ':&nbsp;' + xhr.status + '&nbsp;' + xhr.statusText,
         );
       }
     },

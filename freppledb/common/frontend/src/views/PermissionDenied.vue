@@ -29,9 +29,9 @@
 -->
 <template>
   <div class="alert alert-danger mt-4" role="alert">
-    <h2>{{ capfirst(t('Permission denied')) }}</h2>
+    <h2>{{ capfirst(ttt('Permission denied')) }}</h2>
     <a :href="base + '/'" class="text-decoration-underline">{{
-      t('Back to dashboard')
+      ttt('Back to dashboard')
     }}</a>
   </div>
 </template>
@@ -39,7 +39,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useSpaStore } from '../stores/spaStore';
-import { t, capfirst } from '../i18n';
+import { ttt, capfirst } from '../i18n';
 
 const store = useSpaStore();
 const base = computed(() => store.base);

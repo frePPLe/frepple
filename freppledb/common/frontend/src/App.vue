@@ -88,7 +88,7 @@ import NavBar from './components/NavBar.vue';
 import BreadcrumbsBar from './components/BreadcrumbsBar.vue';
 import TimeBucketsModal from './components/TimeBucketsModal.vue';
 import { useSpaStore } from './stores/spaStore';
-import { t as ttt } from './i18n';
+import { ttt } from './i18n';
 
 const store = useSpaStore();
 const route = useRoute();

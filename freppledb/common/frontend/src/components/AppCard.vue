@@ -44,7 +44,7 @@
                 :class="{ 'd-none': !busy }"
               ></span>
               {{
-                capfirst(action === 'install' ? t('install') : t('uninstall'))
+                capfirst(action === 'install' ? ttt('install') : ttt('uninstall'))
               }}
             </button>
           </div>
@@ -62,7 +62,7 @@
               :href="'/static/doc/' + app.documentation_url"
               target="_blank"
               class="btn btn-primary btn-sm float-end"
-              >{{ capfirst(t('documentation')) }}</a
+              >{{ capfirst(ttt('documentation')) }}</a
             >
           </div>
         </div>
@@ -72,7 +72,7 @@
 </template>
 
 <script setup>
-import { t, capfirst } from '../i18n';
+import { ttt, capfirst } from '../i18n';
 
 defineProps({
   app: { type: Object, required: true },

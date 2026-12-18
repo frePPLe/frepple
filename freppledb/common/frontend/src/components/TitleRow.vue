@@ -50,7 +50,7 @@
 
 <script setup>
 import { computed } from 'vue';
-import { capfirst, t as ttt } from '../i18n.js';
+import { capfirst, ttt } from '../i18n.js';
 import { resolveCanonicalTitle } from '../title.js';
 
 const props = defineProps({

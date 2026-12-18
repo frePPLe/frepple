@@ -44,7 +44,7 @@
             <input
               id="addsearch"
               class="form-control"
-              :placeholder="t('Filter')"
+              :placeholder="ttt('Filter')"
               role="searchbox"
               type="text"
               size="15"
@@ -55,7 +55,7 @@
               class="input-group-text"
               type="button"
               data-bs-placement="top"
-              v-tooltip="t('Filter editor')"
+              v-tooltip="ttt('Filter editor')"
               data-bs-offset="0,5"
               @click="showFilter"
             >
@@ -63,7 +63,7 @@
             </button>
             <span
               v-tooltip="
-                capfirst(t('Bookmark your favorite report configurations'))
+                capfirst(ttt('Bookmark your favorite report configurations'))
               "
               data-bs-placement="top"
               data-bs-offset="0,12"
@@ -75,7 +75,7 @@
             class="align-middle d-inline-flex"
             data-bs-placement="top"
             data-bs-offset="0,5"
-            v-tooltip="capfirst(t('clear filters'))"
+            v-tooltip="capfirst(ttt('clear filters'))"
           >
             <div class="ms-1">
               <i
@@ -96,7 +96,7 @@
           v-if="!meta.is_popup && report.editable && permissions.haschangeperm"
         >
           <span
-            v-tooltip="capfirst(t('save changes'))"
+            v-tooltip="capfirst(ttt('save changes'))"
             class="d-inline-block me-1"
           >
             <button
@@ -104,11 +104,11 @@
               disabled
               id="save"
               @click="save"
-              v-html="capfirst(t('Save'))"
+              v-html="capfirst(ttt('Save'))"
             ></button>
           </span>
           <span
-            v-tooltip="capfirst(t('undo changes'))"
+            v-tooltip="capfirst(ttt('undo changes'))"
             class="d-inline-block me-1"
           >
             <button
@@ -116,7 +116,7 @@
               disabled
               id="undo"
               @click="undo"
-              v-html="capfirst(t('Undo'))"
+              v-html="capfirst(ttt('Undo'))"
             ></button>
           </span>
         </template>
@@ -133,7 +133,7 @@
           >
             <button
               data-bs-placement="top"
-              v-tooltip="capfirst(t('display table'))"
+              v-tooltip="capfirst(ttt('display table'))"
               :class="[
                 'btn',
                 'btn-sm',
@@ -152,7 +152,7 @@
             </button>
             <button
               data-bs-placement="top"
-              v-tooltip="capfirst(t('display graph'))"
+              v-tooltip="capfirst(ttt('display graph'))"
               :class="[
                 'btn',
                 'btn-sm',
@@ -175,7 +175,7 @@
             class="btn btn-sm btn-primary me-1"
             @click="showBucket"
             data-bs-placement="top"
-            v-tooltip="capfirst(t('set time horizon'))"
+            v-tooltip="capfirst(ttt('set time horizon'))"
             id="bucketconfig"
           >
             <span class="fa fa-clock-o"></span>
@@ -185,7 +185,7 @@
             class="btn btn-sm d-none d-md-inline-block btn-primary me-1"
             @click="importCsv"
             data-bs-placement="top"
-            v-tooltip="capfirst(t('Import CSV or Excel file'))"
+            v-tooltip="capfirst(ttt('Import CSV or Excel file'))"
           >
             <span id="csvimport" class="fa fa-arrow-up"></span>
           </button>
@@ -193,7 +193,7 @@
             class="btn btn-sm btn-primary me-1"
             @click="showExport"
             data-bs-placement="top"
-            v-tooltip="capfirst(t('export as CSV or Excel file'))"
+            v-tooltip="capfirst(ttt('export as CSV or Excel file'))"
           >
             <span class="fa fa-arrow-down"></span>
           </button>
@@ -201,7 +201,7 @@
             class="btn btn-sm btn-primary me-1"
             @click="showCustomize"
             data-bs-placement="top"
-            v-tooltip="capfirst(t('customize'))"
+            v-tooltip="capfirst(ttt('customize'))"
           >
             <span class="fa fa-wrench"></span>
           </button>
@@ -264,7 +264,7 @@ import {
   mountRenderer,
 } from '../../d3/lifecycle.js';
 import { PivotRendererKey } from '../../composables/reportProviders';
-import { t, capfirst } from '../../i18n';
+import { ttt, capfirst } from '../../i18n';
 
 const props = defineProps({
   meta: { type: Object, required: true },
@@ -315,7 +315,7 @@ const favoritesSnippet = computed(() => {
   return (
     `<ul class="dropdown-menu dropdown-menu-end" id="favoritelist">${items}` +
     `<li><a class="dropdown-item d-flex">` +
-    `<button id="favoritesave" onclick="favorite.save()" type="button" disabled class="flex-fill btn btn-primary btn-sm me-1">${capfirst(t('save'))}</button>` +
+    `<button id="favoritesave" onclick="favorite.save()" type="button" disabled class="flex-fill btn btn-primary btn-sm me-1">${capfirst(ttt('save'))}</button>` +
     `<input class="form-control form-control-sm" id="favoritename" oninput="favorite.check()" type="text" size="15">` +
     `</a></li></ul>` +
     `<button class="input-group-text" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">` +
@@ -423,7 +423,6 @@ function installGlobals() {
   });
   const rendererOptions = {
     prefix: store.prefix,
-    t,
     dateStyleWithHours: !!props.meta.date_style_with_hours,
     mode: props.meta.mode || 'table',
     store,
@@ -482,7 +481,7 @@ function displayGrid() {
       `${props.meta.pagesize}:${props.meta.pagesize}`,
       `${5 * props.meta.pagesize}:${5 * props.meta.pagesize}`,
       `${10 * props.meta.pagesize}:${10 * props.meta.pagesize}`,
-      `9999999:${t('All')}`,
+      `9999999:${ttt('All')}`,
     ],
     pager: '#gridpager',
     viewrecords: true,
@@ -543,11 +542,11 @@ function displayGrid() {
       }
       $('#load_grid').show();
       if (xhr.status === 200) {
-        $('#curerror').html(t('Warning: no data found'));
+        $('#curerror').html(ttt('Warning: no data found'));
         $('#grid').clearGridData();
       } else {
         $('#curerror').html(
-          t('Error') + ':&nbsp;' + xhr.status + '&nbsp;' + xhr.statusText,
+          ttt('Error') + ':&nbsp;' + xhr.status + '&nbsp;' + xhr.statusText,
         );
       }
     },

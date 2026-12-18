@@ -1,0 +1,15 @@
+{
+  "Failed to load wizard.": "Failed to load wizard.",
+  "Retry": "Retry",
+  "Complete the previous step to earn access!": "Complete the previous step to earn access!",
+  "Your progress": "Your progress",
+  "item": "對象",
+  "item name": "item name",
+  "location": "地點",
+  "location name": "location name",
+  "customer": "客戶",
+  "customer name": "customer name",
+  "sales history": "sales history",
+  "a list of integers:eg 10  20  30": "整數清單：例如 10 20 30",
+  "generate forecast": "generate forecast"
+}

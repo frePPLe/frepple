@@ -24,7 +24,7 @@
 <template>
   <!-- Title needs to include the item name => move to the router -->
   <TitleRow
-    :title="t('Forecast editor')"
+    :title="ttt('Forecast editor')"
     help-url="user-interface/plan-analysis/forecast-editor.html"
   />
   <div>
@@ -32,9 +32,9 @@
       <div class="spinner-border" role="status" aria-hidden="true"></div>
     </div>
     <div v-else-if="error" class="alert alert-warning m-3" role="alert">
-      {{ t('The forecast editor could not be loaded.') }}
+      {{ ttt('The forecast editor could not be loaded.') }}
       <a href="" class="text-decoration-underline ms-2" @click.prevent="load">{{
-        t('Retry')
+        ttt('Retry')
       }}</a>
     </div>
     <div ref="host" v-show="!error"></div>
@@ -51,10 +51,10 @@ import {
   preferenceVersionHeaders,
   publishPreferences,
   callWidget,
-  t,
   TitleRow,
   useSpaStore,
 } from '@spa';
+import { ttt } from '@spa/common/vueI18n.js';
 
 /*
  * The forecast editor is the Vue app of freppledb/forecast/frontend, mounted

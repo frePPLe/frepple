@@ -41,14 +41,14 @@
         <span
           v-if="opplan.dirty && !opplan.selected"
           class="badge bg-danger float-end"
-          >{{ t('unsaved') }}</span
+          >{{ ttt('unsaved') }}</span
         >
         <i v-if="isStart(opplan, dt)" class="fa fa-step-backward"></i>&nbsp;
         <i
           class="fa fa-shopping-cart"
           data-bs-toggle="tooltip"
           data-bs-html="true"
-          :title="t('Purchase Order')"
+          :title="ttt('Purchase Order')"
         ></i
         >&nbsp;
         <strong>{{
@@ -70,7 +70,7 @@
               :class="{ active: opplan.status === st }"
               data-bs-toggle="tooltip"
               data-bs-html="true"
-              :title="t(st)"
+              :title="ttt(st)"
               @click.stop="setStatus('status', opplan.status, st)"
             >
               <i :class="statusButtonIcon(st)"></i>
@@ -82,7 +82,7 @@
               :class="{ active: opplan.operationplan__status === st }"
               data-bs-toggle="tooltip"
               data-bs-html="true"
-              :title="t(st)"
+              :title="ttt(st)"
               @click.stop="
                 setStatus(
                   'operationplan__status',
@@ -159,14 +159,14 @@
         <span
           v-if="opplan.dirty && !opplan.selected"
           class="badge bg-danger float-end"
-          >{{ t('unsaved') }}</span
+          >{{ ttt('unsaved') }}</span
         >
         <i v-if="isStart(opplan, dt)" class="fa fa-step-backward"></i>&nbsp;
         <i
           class="fa fa-truck"
           data-bs-toggle="tooltip"
           data-bs-html="true"
-          :title="t('Distribution Order')"
+          :title="ttt('Distribution Order')"
         ></i
         >&nbsp;
         <strong>{{
@@ -186,7 +186,7 @@
               type="button"
               class="btn btn-sm btn-primary"
               :class="{ active: opplan.status === st }"
-              :title="t(st)"
+              :title="ttt(st)"
               @click.stop="setStatus('status', opplan.status, st)"
             >
               <i :class="statusButtonIcon(st)"></i>
@@ -196,7 +196,7 @@
               type="button"
               class="btn btn-sm btn-primary"
               :class="{ active: opplan.operationplan__status === st }"
-              :title="t(st)"
+              :title="ttt(st)"
               @click.stop="
                 setStatus(
                   'operationplan__status',
@@ -292,14 +292,14 @@
         <span
           v-if="opplan.dirty && !opplan.selected"
           class="badge bg-danger float-end"
-          >{{ t('unsaved') }}</span
+          >{{ ttt('unsaved') }}</span
         >
         <i v-if="isStart(opplan, dt)" class="fa fa-step-backward"></i>&nbsp;
         <i
           class="fa fa-wrench"
           data-bs-toggle="tooltip"
           data-bs-html="true"
-          :title="t('Manufacturing Order')"
+          :title="ttt('Manufacturing Order')"
         ></i
         >&nbsp;
         <strong>{{
@@ -319,7 +319,7 @@
               type="button"
               class="btn btn-sm btn-primary"
               :class="{ active: opplan.status === st }"
-              :title="t(st)"
+              :title="ttt(st)"
               @click.stop="setStatus('status', opplan.status, st)"
             >
               <i :class="statusButtonIcon(st)"></i>
@@ -329,7 +329,7 @@
               type="button"
               class="btn btn-sm btn-primary"
               :class="{ active: opplan.operationplan__status === st }"
-              :title="t(st)"
+              :title="ttt(st)"
               @click.stop="
                 setStatus(
                   'operationplan__status',
@@ -436,7 +436,7 @@
           class="fa fa-box"
           data-bs-toggle="tooltip"
           data-bs-html="true"
-          :title="t('Stock')"
+          :title="ttt('Stock')"
         ></i
         >&nbsp; <strong>{{ opplan.item__name }} @ {{ opplan.location }}</strong
         >&nbsp;
@@ -472,7 +472,7 @@
           class="fa fa-truck"
           data-bs-toggle="tooltip"
           data-bs-html="true"
-          :title="t('Delivery')"
+          :title="ttt('Delivery')"
         ></i
         >&nbsp;
         <strong>{{
@@ -517,7 +517,7 @@ import {
   isStart as isStartFn,
   isEnd as isEndFn,
 } from './calendarUtils.js';
-import { t as translate } from '@spa';
+import { ttt } from '@spa/common/vueI18n.js';
 
 const props = defineProps({
   opplan: { type: Object, required: true },
@@ -539,10 +539,6 @@ const hasOperationplanStatus = computed(() =>
 const showStatusButtons = computed(
   () => props.editable && !!props.opplan.selected,
 );
-
-function t(s) {
-  return translate(s);
-}
 
 function isStart(opplan, dt) {
   return isStartFn(opplan, dt);

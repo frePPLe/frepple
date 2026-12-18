@@ -73,7 +73,7 @@
             <form @submit.prevent="submit">
               <div class="row mb-3">
                 <label class="col-sm-3 form-label text-end" for="wizarditem"
-                  >{{ capfirst(t('item')) }}
+                  >{{ capfirst(ttt('item')) }}
                   <i class="fa fa-question-circle"></i
                 ></label>
                 <div class="col-sm-9">
@@ -84,7 +84,7 @@
                     v-model="form.item"
                     required
                     maxlength="300"
-                    :placeholder="capfirst(t('item name'))"
+                    :placeholder="capfirst(ttt('item name'))"
                   />
                 </div>
               </div>
@@ -92,7 +92,7 @@
                 <label
                   class="col-sm-3 col-form-label text-end"
                   for="wizardlocation"
-                  >{{ capfirst(t('location')) }}
+                  >{{ capfirst(ttt('location')) }}
                   <i class="fa fa-question-circle"></i
                 ></label>
                 <div class="col-sm-9">
@@ -103,7 +103,7 @@
                     v-model="form.location"
                     required
                     maxlength="300"
-                    :placeholder="capfirst(t('location name'))"
+                    :placeholder="capfirst(ttt('location name'))"
                   />
                 </div>
               </div>
@@ -111,7 +111,7 @@
                 <label
                   class="col-sm-3 col-form-label text-end"
                   for="wizardcustomer"
-                  >{{ capfirst(t('customer')) }}
+                  >{{ capfirst(ttt('customer')) }}
                   <i class="fa fa-question-circle"></i
                 ></label>
                 <div class="col-sm-9">
@@ -122,7 +122,7 @@
                     v-model="form.customer"
                     required
                     maxlength="300"
-                    :placeholder="capfirst(t('customer name'))"
+                    :placeholder="capfirst(ttt('customer name'))"
                   />
                 </div>
               </div>
@@ -131,7 +131,7 @@
                   class="col-sm-3 col-form-label text-end"
                   style="white-space: nowrap"
                   for="wizardhistory"
-                  >{{ capfirst(t('sales history')) }} ({{ buckets }})
+                  >{{ capfirst(ttt('sales history')) }} ({{ buckets }})
                   <i class="fa fa-question-circle"></i
                 ></label>
                 <div class="col-sm-9">
@@ -143,7 +143,7 @@
                     v-model="form.history"
                     pattern="[0-9 \t]*"
                     :placeholder="
-                      capfirst(t('a list of integers:eg 10  20  30'))
+                      capfirst(ttt('a list of integers:eg 10  20  30'))
                     "
                   />
                 </div>
@@ -157,7 +157,7 @@
                     :disabled="submitting"
                   >
                     <i v-if="submitting" class="fa fa-spinner fa-spin me-1"></i>
-                    {{ capfirst(t('generate forecast')) }}
+                    {{ capfirst(ttt('generate forecast')) }}
                   </button>
                 </div>
               </div>
@@ -293,7 +293,8 @@
 
 <script setup>
 import { onMounted, reactive, ref } from 'vue';
-import { apiFetch, capfirst, t, useSpaStore } from '@spa';
+import { apiFetch, capfirst, useSpaStore } from '@spa';
+import { ttt } from '@spa/common/vueI18n.js';
 
 const store = useSpaStore();
 const prefix = store.prefix || '';

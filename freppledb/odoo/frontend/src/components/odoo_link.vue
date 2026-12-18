@@ -23,7 +23,8 @@
 
 <script setup>
 import { computed } from 'vue';
-import { useSpaStore, t as ttt, interpolate } from '@spa';
+import { useSpaStore } from '@spa';
+import { ttt, interpolate } from '@spa/common/vueI18n.js';
 import { escapeHtml } from '@common/utils.js';
 
 // Per-scenario Odoo context is prefetched into the Pinia store with the

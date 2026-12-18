@@ -33,7 +33,7 @@
          el. -->
     <slot />
     <div v-if="error" class="alert alert-warning m-2" role="alert">
-      {{ t('Chart could not be rendered.') }}
+      {{ ttt('Chart could not be rendered.') }}
     </div>
   </div>
 </template>
@@ -41,7 +41,7 @@
 <script setup>
 import { watch } from 'vue';
 import { useD3Chart } from '../../composables/useD3Chart.js';
-import { t } from '../../i18n.js';
+import { ttt } from '../../i18n.js';
 
 // Declarative wrapper around useD3Chart: the composable owns the renderer
 // lifecycle (template ref, ResizeObserver, update, destroy), this component

@@ -53,7 +53,7 @@ import {
   getBranding,
   resolveCanonicalTitle,
   setDocumentTitle,
-  t as ttt,
+  ttt,
 } from '@spa';
 import { routeUrl } from '@spa/router/routeTitle.js';
 import {

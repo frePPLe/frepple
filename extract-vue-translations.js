@@ -26,30 +26,39 @@ const fs = require('fs');
 const path = require('path');
 const glob = require('glob');
 
-// Define Vue apps to extract translations from
-const vueApps = [
-  'forecast',
-  'quoting',
-  'input',
-  // Add other Vue app names here
-];
+// Discover apps with a frontend directory in each app root
+const vueApps = ['freppledb', 'freppleapps']
+  .flatMap((folder) => {
+    const appsRoot = path.join(__dirname, folder);
+    if (!fs.existsSync(appsRoot)) return [];
+
+    return fs
+      .readdirSync(appsRoot, { withFileTypes: true })
+      .filter(
+        (entry) =>
+          entry.isDirectory() &&
+          fs.existsSync(path.join(appsRoot, entry.name, 'frontend')),
+      )
+      .map((entry) => ({
+        appName: entry.name,
+        appDir: path.join(appsRoot, entry.name),
+      }));
+  })
+  .sort((a, b) => a.appDir.localeCompare(b.appDir));
 
 // Process each Vue app
-vueApps.forEach((appName) => {
+vueApps.forEach(({ appName, appDir }) => {
   console.log(`Processing ${appName} app...`);
 
   // Create output directory if it doesn't exist
-  const outputDir = path.resolve(
-    __dirname,
-    `freppledb/${appName}/static/${appName}/i18n`,
-  );
+  const outputDir = path.join(appDir, 'static', appName, 'i18n');
   if (!fs.existsSync(outputDir)) {
     fs.mkdirSync(outputDir, { recursive: true });
   }
 
   // Find all Vue and JS files
-  const vueFiles = glob.sync(`freppledb/${appName}/frontend/src/**/*.vue`);
-  const jsFiles = glob.sync(`freppledb/${appName}/frontend/src/**/*.js`);
+  const vueFiles = glob.sync(path.join(appDir, 'frontend/src/**/*.vue'));
+  const jsFiles = glob.sync(path.join(appDir, 'frontend/src/**/*.js'));
 
   if (vueFiles.length === 0 && jsFiles.length === 0) {
     console.log(`No Vue or JS files found in ${appName} app.`);
@@ -68,9 +77,9 @@ vueApps.forEach((appName) => {
     try {
       const content = fs.readFileSync(file, 'utf8');
 
-      // Find all ttt('...') and ttt("...") calls in the file
-      const tSingleQuoteRegex = /ttt\(\s*'([^']+)'\s*\)/g;
-      const tDoubleQuoteRegex = /ttt\(\s*"([^"]+)"\s*\)/g;
+      // Find literal translation calls in the file
+      const tSingleQuoteRegex = /\bttt\s*\(\s*'([^']+)'\s*\)/g;
+      const tDoubleQuoteRegex = /\bttt\s*\(\s*"([^"]+)"\s*\)/g;
 
       let match;
 

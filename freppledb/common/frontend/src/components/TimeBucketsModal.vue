@@ -24,7 +24,7 @@
 <template>
   <InfoDialog
     v-model="visible"
-    :title="capfirst(t('time buckets'))"
+    :title="capfirst(ttt('time buckets'))"
     closable
     :scrollable="false"
     @close="close"
@@ -32,7 +32,7 @@
     <template #content>
       <div class="row" style="padding-bottom: 15px">
         <div class="col">
-          {{ capfirst(t('bucket size')) }}&nbsp;&nbsp;
+          {{ capfirst(ttt('bucket size')) }}&nbsp;&nbsp;
           <div class="dropdown" style="display: inline">
             <button
               class="form-control d-inline w-auto dropdown-toggle"
@@ -50,7 +50,7 @@
                   class="dropdown-item"
                   href="#"
                   @click.prevent="horizonbuckets = bucket"
-                  >{{ t(bucket) }}</a
+                  >{{ ttt(bucket) }}</a
                 >
               </li>
             </ul>
@@ -68,14 +68,14 @@
             :checked="!horizontype"
             @change="horizontype = false"
           />
-          &nbsp;&nbsp;{{ capfirst(t('from')) }}&nbsp;
+          &nbsp;&nbsp;{{ capfirst(ttt('from')) }}&nbsp;
           <input
             name="horizonstart"
             type="date"
             class="form-control w-auto d-inline"
             v-model="horizonstart"
           />
-          &nbsp;{{ t('till') }}&nbsp;
+          &nbsp;{{ ttt('till') }}&nbsp;
           <input
             name="horizonend"
             type="date"
@@ -94,7 +94,7 @@
             value="1"
             :checked="horizontype"
             @change="horizontype = true"
-          />&nbsp;&nbsp; {{ capfirst(t('from')) }}
+          />&nbsp;&nbsp; {{ capfirst(ttt('from')) }}
           <input
             style="width: 4.5em"
             name="horizonbefore"
@@ -104,7 +104,7 @@
             max="99"
             v-model.number="horizonbefore"
           />&nbsp;
-          {{ t('before till') }}
+          {{ ttt('before till') }}
           <input
             style="width: 4.5em"
             name="horizonlength"
@@ -132,7 +132,7 @@
                   class="dropdown-item"
                   href="#"
                   @click.prevent="horizonunit = 'day'"
-                  >{{ t('days') }}</a
+                  >{{ ttt('days') }}</a
                 >
               </li>
               <li>
@@ -140,7 +140,7 @@
                   class="dropdown-item"
                   href="#"
                   @click.prevent="horizonunit = 'week'"
-                  >{{ t('weeks') }}</a
+                  >{{ ttt('weeks') }}</a
                 >
               </li>
               <li>
@@ -148,21 +148,21 @@
                   class="dropdown-item"
                   href="#"
                   @click.prevent="horizonunit = 'month'"
-                  >{{ t('months') }}</a
+                  >{{ ttt('months') }}</a
                 >
               </li>
             </ul>
           </div>
-          &nbsp;{{ t('after current date') }}
+          &nbsp;{{ ttt('after current date') }}
         </div>
       </div>
     </template>
     <template #actions>
       <button type="button" class="btn btn-gray" @click="close">
-        {{ capfirst(t('Cancel')) }}
+        {{ capfirst(ttt('Cancel')) }}
       </button>
       <button type="button" class="btn btn-primary" @click="ok">
-        {{ t('OK') }}
+        {{ ttt('OK') }}
       </button>
     </template>
   </InfoDialog>
@@ -172,7 +172,7 @@
 import { ref, computed, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useSpaStore } from '../stores/spaStore';
-import { t, capfirst } from '../i18n';
+import { ttt, capfirst } from '../i18n';
 import InfoDialog from '@common/components/InfoDialog.vue';
 
 const store = useSpaStore();
@@ -196,9 +196,9 @@ const horizonlength = ref(horizon.value.user.horizonlength || 12);
 const horizonunit = ref(horizon.value.user.horizonunit || 'day');
 
 const unitLabel = computed(() => {
-  if (horizonunit.value === 'week') return t('weeks');
-  if (horizonunit.value === 'month') return t('months');
-  return t('days');
+  if (horizonunit.value === 'week') return ttt('weeks');
+  if (horizonunit.value === 'month') return ttt('months');
+  return ttt('days');
 });
 
 // Reopening after a cancelled edit has to start from the persisted values,

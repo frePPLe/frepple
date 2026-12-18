@@ -109,7 +109,7 @@ import { useRouter } from 'vue-router';
 import { useSpaStore } from '../stores/spaStore';
 import { routeUrl } from '@spa/router/routeTitle.js';
 import { switchScenarioAndNavigate } from '../router/scenario.js';
-import { t as ttt, capfirst } from '../i18n';
+import { ttt, capfirst } from '../i18n';
 
 const store = useSpaStore();
 const router = useRouter();

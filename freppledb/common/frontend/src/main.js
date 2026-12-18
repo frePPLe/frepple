@@ -31,7 +31,7 @@ import { onJsonResponse } from './api/client';
 import { installRequestRewriter } from './interceptRequests';
 import { readSpaBootstrap } from './bootstrap';
 import { tooltip } from '@common/directives/tooltip.js';
-import { t as ttt, i18nVersion } from './i18n';
+import { ttt, i18nVersion } from './i18n';
 import { resolveCanonicalTitle, setDocumentTitle } from './title';
 
 installRequestRewriter();

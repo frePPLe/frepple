@@ -28,12 +28,12 @@
     </div>
     <not-found v-else-if="isNotFound" />
     <div v-else-if="error" class="alert alert-danger m-3" role="alert">
-      {{ t('Failed to load this report.') }}
+      {{ ttt('Failed to load this report.') }}
       <a
         href=""
         class="text-decoration-underline ms-2"
         @click.prevent="reload"
-        >{{ t('Retry') }}</a
+        >{{ ttt('Retry') }}</a
       >
     </div>
     <operation-plan-view
@@ -47,7 +47,8 @@
 
 <script setup>
 import OperationPlanView from './OperationPlanView.vue';
-import { useReportScreen, NotFound, t } from '@spa';
+import { useReportScreen, NotFound } from '@spa';
+import { ttt } from '@spa/common/vueI18n.js';
 
 // The operationplan family: purchase orders, manufacturing orders, work
 // orders, distribution orders and the operationplan detail screens.

@@ -32,7 +32,7 @@
             :class="{ active: !unread }"
             @click="setFilter(false)"
           >
-            {{ t('All') }}
+            {{ ttt('All') }}
           </button>
           <button
             type="button"
@@ -40,7 +40,7 @@
             :class="{ active: unread }"
             @click="setFilter(true)"
           >
-            {{ t('Unread') }}
+            {{ ttt('Unread') }}
           </button>
         </div>
       </div>
@@ -51,7 +51,7 @@
               class="nav-link active"
               :href="store.prefix + '/inbox/'"
               target="_self"
-              >{{ capfirst(t('inbox')) }}</a
+              >{{ capfirst(ttt('inbox')) }}</a
             >
           </li>
           <li role="nav-item">
@@ -59,7 +59,7 @@
               class="nav-link"
               :href="store.prefix + '/data/common/follower/'"
               target="_self"
-              >{{ capfirst(t('following')) }}</a
+              >{{ capfirst(ttt('following')) }}</a
             >
           </li>
         </ul>
@@ -170,10 +170,10 @@
               </tbody>
             </table>
             <div v-else-if="empty" class="card-body">
-              <h2>{{ t('Your inbox is empty') }}</h2>
+              <h2>{{ ttt('Your inbox is empty') }}</h2>
               <br />
               {{
-                t(
+                ttt(
                   'You will get messages in your inbox when there is any activity on objects you follow.',
                 )
               }}
@@ -183,8 +183,8 @@
                 <i class="fa fa-5x fa-trophy" style="color: gold"></i
                 >&nbsp;&nbsp;
               </div>
-              <h2>{{ t('Congrats!') }}</h2>
-              {{ t('You read all messages.') }}
+              <h2>{{ ttt('Congrats!') }}</h2>
+              {{ ttt('You read all messages.') }}
             </div>
           </div>
 
@@ -228,7 +228,7 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useSpaStore } from '@spa';
 import { apiFetch, apiGet } from '@spa';
-import { t, capfirst } from '@spa';
+import { ttt, capfirst } from '@spa';
 
 const store = useSpaStore();
 const messages = ref([]);

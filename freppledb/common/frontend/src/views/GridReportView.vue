@@ -70,7 +70,7 @@ import { computed } from 'vue';
 import FreppleGrid from '../components/grid/FreppleGrid.vue';
 import NotFound from './NotFound.vue';
 import { useReportScreen } from '../composables/useReportScreen';
-import { t as ttt } from '../i18n';
+import { ttt } from '../i18n';
 
 // Frontend-owned header overrides (static per-view content); null falls
 // back to the route title function, then to backend meta so unmigrated

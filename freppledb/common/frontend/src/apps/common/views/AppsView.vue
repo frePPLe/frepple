@@ -113,7 +113,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useSpaStore } from '@spa';
 import { routeUrl } from '@spa/router/routeTitle.js';
 import { apiFetch, apiGet } from '@spa';
-import { t as ttt, capfirst } from '@spa';
+import { ttt, capfirst } from '@spa';
 import AppCard from '../../../components/AppCard.vue';
 import { loadAppRoutes } from '../../../router/apps.js';
 

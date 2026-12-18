@@ -29,7 +29,9 @@
  * 'operationplans' column is rendered as an inline SVG Gantt chart.
  */
 
-export function createPeggingRenderer({ prefix = '', t = (s) => s } = {}) {
+import { ttt } from '@spa/common/vueI18n.js';
+
+export function createPeggingRenderer({ prefix = '' } = {}) {
   function buildcolor(rowdata) {
     let thenumber = parseInt(rowdata.color);
     if (rowdata.inventory_item || rowdata.leadtime) {
@@ -176,56 +178,55 @@ export function createPeggingRenderer({ prefix = '', t = (s) => s } = {}) {
   function buildtooltip() {
     const el = this;
     const attr = (n) => window.jQuery(el).attr('data-' + n);
-    const gettext = window.gettext || ((s) => s);
     let extra = '';
     let thedelay = Math.round(parseFloat(parseInt(attr('delay'))) / 8640) / 10;
     if (thedelay < 0.1) thedelay = '' + -thedelay + ' days early';
     else if (thedelay > 0.1) thedelay = '' + thedelay + ' days late';
     else thedelay = 'on time';
     if (attr('description'))
-      extra += gettext('description') + ': ' + attr('description') + '<br>';
+      extra += ttt('description') + ': ' + attr('description') + '<br>';
     if (attr('batch'))
-      extra += gettext('batch') + ': ' + attr('batch') + '<br>';
+      extra += ttt('batch') + ': ' + attr('batch') + '<br>';
     const type = attr('type');
     const fmtNum = (v) => (window.grid ? window.grid.formatNumber(v) : v);
     const common = (kindLabel) =>
-      gettext(kindLabel) +
+      ttt(kindLabel) +
       '<br>' +
       (attr('operation') ? attr('operation') + '<br>' : '') +
-      gettext('reference') +
+      ttt('reference') +
       ': ' +
       attr('reference') +
       '<br>' +
       extra +
-      gettext('start') +
+      ttt('start') +
       ': ' +
       attr('startdate') +
       '<br>' +
-      gettext('end') +
+      ttt('end') +
       ': ' +
       attr('enddate') +
       '<br>' +
-      gettext('quantity') +
+      ttt('quantity') +
       ': ' +
       fmtNum(parseFloat(attr('quantity'))) +
       '<br>' +
       (attr('required_quantity') != null
-        ? gettext('required quantity') +
+        ? ttt('required quantity') +
           ': ' +
           fmtNum(parseFloat(attr('required_quantity'))) +
           '<br>'
         : '') +
-      gettext('criticality') +
+      ttt('criticality') +
       ': ' +
       attr('criticality') +
       '<br>' +
-      gettext('delay') +
+      ttt('delay') +
       ': ' +
       thedelay +
       '<br>' +
-      gettext('status') +
+      ttt('status') +
       ': ' +
-      gettext(attr('status')) +
+      ttt(attr('status')) +
       '<br>';
     if (type === 'MO') return common('manufacturing order');
     if (type === 'WO') return common('work order');
@@ -238,7 +239,7 @@ export function createPeggingRenderer({ prefix = '', t = (s) => s } = {}) {
           attr('location') +
           '<br>' +
           (attr('supplier')
-            ? gettext('supplier') + ': ' + attr('supplier') + '<br>'
+            ? ttt('supplier') + ': ' + attr('supplier') + '<br>'
             : ''),
       );
     if (type === 'DO')
@@ -250,58 +251,58 @@ export function createPeggingRenderer({ prefix = '', t = (s) => s } = {}) {
           attr('location') +
           '<br>' +
           (attr('origin')
-            ? gettext('origin') + ': ' + attr('origin') + '<br>'
+            ? ttt('origin') + ': ' + attr('origin') + '<br>'
             : ''),
       );
     if (type === 'STCK')
       return (
-        gettext('inventory') +
+        ttt('inventory') +
         '<br>' +
         attr('item') +
         ' @ ' +
         attr('location') +
         '<br>' +
-        gettext('quantity') +
+        ttt('quantity') +
         ': ' +
         fmtNum(parseFloat(attr('quantity'))) +
         '<br>'
       );
     if (type === 'DLVR')
       return (
-        gettext('customer delivery') +
+        ttt('customer delivery') +
         '<br>' +
         extra +
         attr('item') +
         ' @ ' +
         attr('location') +
         '<br>' +
-        gettext('demand') +
+        ttt('demand') +
         ': ' +
         attr('demand') +
         '<br>' +
-        gettext('start') +
+        ttt('start') +
         ': ' +
         attr('startdate') +
         '<br>' +
-        gettext('end') +
+        ttt('end') +
         ': ' +
         attr('enddate') +
         '<br>' +
-        gettext('quantity') +
+        ttt('quantity') +
         ': ' +
         fmtNum(parseFloat(attr('quantity'))) +
         '<br>' +
-        gettext('criticality') +
+        ttt('criticality') +
         ': ' +
         attr('criticality') +
         '<br>' +
-        gettext('delay') +
+        ttt('delay') +
         ': ' +
         thedelay +
         '<br>' +
-        gettext('status') +
+        ttt('status') +
         ': ' +
-        gettext(attr('status')) +
+        ttt(attr('status')) +
         '<br>'
       );
     return '';
@@ -332,7 +333,7 @@ export function createPeggingRenderer({ prefix = '', t = (s) => s } = {}) {
           .replaceWith(
             window
               .jQuery('<h2 style="padding:30px">')
-              .text(t('This demand has not been planned')),
+              .text(ttt('This demand has not been planned')),
           );
         return;
       }

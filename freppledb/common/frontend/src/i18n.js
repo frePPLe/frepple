@@ -28,35 +28,35 @@
  * exposing global gettext()/ngettext()/interpolate(). We wrap them so
  * components never crash when the catalog is unavailable (e.g. unit tests).
  *
- * t() and interpolate() are reactive: they subscribe the calling render
+ * ttt() and interpolate() are reactive: they subscribe the calling render
  * effect to i18nVersion, so swapping the catalog (see reloadCatalog) after
  * a language change re-renders all translated labels in place, without a
  * full page reload and without losing component state.
  */
 import { ref } from 'vue';
+import {
+  i18n,
+  interpolate as translateInterpolate,
+  ttt as translate,
+} from './common/vueI18n.js';
 
 export const i18nVersion = ref(0);
 
-export function t(text) {
+export function ttt(text) {
   if (!text) return '';
   // Track the catalog revision so templates re-render on language change.
   void i18nVersion.value;
-  if (typeof window !== 'undefined' && typeof window.gettext === 'function') {
-    return window.gettext(text);
-  }
-  return text;
+  const locale =
+    typeof document === 'undefined' ? '' : document.documentElement.lang;
+  if (locale && i18n.global.locale.value !== locale)
+    i18n.global.locale.value = locale;
+  return translate(text);
 }
 
 export function interpolate(text, args) {
   // Track the catalog revision so templates re-render on language change.
   void i18nVersion.value;
-  if (
-    typeof window !== 'undefined' &&
-    typeof window.interpolate === 'function'
-  ) {
-    return window.interpolate(text, args);
-  }
-  return text;
+  return translateInterpolate(text, args);
 }
 
 export function capfirst(text) {
@@ -74,7 +74,7 @@ export function capfirst(text) {
  * top-level `this` is window). Evaluating it or wrapping it in a function
  * leaves `this` undefined and throws, so the fresh copy (cache-busted) is
  * swapped in with a temporary <script> tag instead. Once loaded, the
- * catalog revision is bumped so every t()/interpolate() call site
+ * catalog revision is bumped so every ttt()/interpolate() call site
  * re-renders in the new language. Anything rendered outside Vue (jqGrid
  * formatters, cached HTML) updates on next navigation.
  */
@@ -94,7 +94,7 @@ export async function reloadCatalog() {
     };
     document.head.appendChild(script);
   });
-  // Notify every t()/interpolate() call site to re-render in the new
+  // Notify every ttt()/interpolate() call site to re-render in the new
   // language. Reactive render effects re-run; anything rendered outside
   // Vue (jqGrid formatters, cached HTML) updates on next navigation.
   i18nVersion.value += 1;

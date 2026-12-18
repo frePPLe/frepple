@@ -410,7 +410,7 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { useSpaStore } from '@spa';
 import { apiGet, apiPost, apiFetch } from '@spa';
-import { t as ttt, capfirst, reloadCatalog } from '@spa';
+import { ttt, capfirst, reloadCatalog } from '@spa';
 import TitleRow from '../../../components/TitleRow.vue';
 
 const store = useSpaStore();

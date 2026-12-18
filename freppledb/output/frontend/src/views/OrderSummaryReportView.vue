@@ -43,6 +43,7 @@
 <script setup>
 import { provide } from 'vue';
 import { PivotReportView, PivotRendererKey } from '@spa';
+import { ttt } from '@spa/common/vueI18n.js';
 
 // Frontend-owned header overrides (static per-view content); null falls
 // back to backend meta. Values arrive as route props (see main.js),
@@ -97,7 +98,6 @@ const CONFIG = {
 
 function createOrderSummaryRenderer({
   prefix = '',
-  t = (s) => s,
   kind = 'purchase',
   mode = 'table',
   d3: injectedD3 = null,
@@ -326,27 +326,27 @@ function createOrderSummaryRenderer({
                       b.name +
                       '</div>' +
                       '<table><tr><td>' +
-                      cap(t(cfg.labels[0])) +
+                      cap(ttt(cfg.labels[0])) +
                       '</td><td style="text-align:center">' +
                       fmt(d.proposed_start) +
                       '</td></tr><tr><td>' +
-                      cap(t(cfg.labels[1])) +
+                      cap(ttt(cfg.labels[1])) +
                       '</td><td style="text-align:center">' +
                       fmt(d.total_start) +
                       '</td></tr><tr><td>' +
-                      cap(t(cfg.labels[2])) +
+                      cap(ttt(cfg.labels[2])) +
                       '</td><td style="text-align:center">' +
                       fmt(d.proposed_end) +
                       '</td></tr><tr><td>' +
-                      cap(t(cfg.labels[3])) +
+                      cap(ttt(cfg.labels[3])) +
                       '</td><td style="text-align:center">' +
                       fmt(d.total_end) +
                       '</td></tr><tr><td>' +
-                      cap(t(cfg.labels[4])) +
+                      cap(ttt(cfg.labels[4])) +
                       '</td><td style="text-align:center">' +
                       fmt(d.proposed_x) +
                       '</td></tr><tr><td>' +
-                      cap(t(cfg.labels[5])) +
+                      cap(ttt(cfg.labels[5])) +
                       '</td><td style="text-align:center">' +
                       fmt(d.total_x) +
                       '</td></tr></table>',

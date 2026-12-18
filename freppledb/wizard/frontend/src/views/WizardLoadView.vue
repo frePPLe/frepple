@@ -27,9 +27,9 @@
       <div class="spinner-border" role="status" aria-hidden="true"></div>
     </div>
     <div v-else-if="error" class="alert alert-danger m-3" role="alert">
-      {{ t('Failed to load wizard.') }}
+      {{ ttt('Failed to load wizard.') }}
       <a href="" class="text-decoration-underline ms-2" @click.prevent="load">{{
-        t('Retry')
+        ttt('Retry')
       }}</a>
     </div>
     <div v-else-if="payload && payload.wizard" class="row">
@@ -55,7 +55,7 @@
                 ? {
                     'data-bs-toggle': 'tooltip',
                     'data-bs-placement': 'top',
-                    title: t('Complete the previous step to earn access!'),
+                    title: ttt('Complete the previous step to earn access!'),
                   }
                 : { 'data-bs-toggle': 'collapse' }
             "
@@ -88,7 +88,7 @@
       >
         <div class="card">
           <div class="card-header">
-            <h5 class="card-title">{{ t('Your progress') }}</h5>
+            <h5 class="card-title">{{ ttt('Your progress') }}</h5>
           </div>
           <div class="card-body">
             <div
@@ -106,7 +106,8 @@
 <script setup>
 import { nextTick, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { apiFetch, t, useSpaStore } from '@spa';
+import { apiFetch, useSpaStore } from '@spa';
+import { ttt } from '@spa/common/vueI18n.js';
 import forecastSvg from '../assets/progress_forecasting.svg?raw';
 import productionSvg from '../assets/progress_productionplanning.svg?raw';
 

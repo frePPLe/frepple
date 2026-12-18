@@ -42,6 +42,7 @@
 <script setup>
 import { provide } from 'vue';
 import { PivotReportView, PivotRendererKey } from '@spa';
+import { ttt } from '@spa/common/vueI18n.js';
 
 // Frontend-owned header overrides (static per-view content); null falls
 // back to backend meta. Values arrive as route props (see main.js),
@@ -71,7 +72,6 @@ import { standardSingleSize } from '../charts/pivot/helpers.js';
 
 function createDemandRenderer({
   prefix = '',
-  t = (s) => s,
   mode = 'table',
   d3: injectedD3 = null,
   graph: injectedGraph = null,
@@ -249,22 +249,22 @@ function createDemandRenderer({
                 timebuckets[dd.bucket].name +
                 '</div>' +
                 '<table><tr><td>' +
-                cap(t('sales orders')) +
+                cap(ttt('sales orders')) +
                 '</td><td style="text-align:center">' +
                 fmt(dd.demand) +
                 '</td></tr><tr><td>' +
-                cap(t('supply')) +
+                cap(ttt('supply')) +
                 '</td><td style="text-align:center">' +
                 fmt(dd.supply) +
                 '</td></tr><tr><td>' +
-                cap(t('backlog')) +
+                cap(ttt('backlog')) +
                 '</td><td style="text-align:center">' +
                 fmt(dd.backlog) +
                 '</td></tr></table>';
               if (dd.reasons) {
                 txt +=
                   '<div style="text-align:center; font-weight:bold">' +
-                  cap(t('constraints')) +
+                  cap(ttt('constraints')) +
                   '</div><table style="white-space:nowrap">';
                 for (const r of dd.reasons)
                   txt += '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>';
@@ -318,9 +318,9 @@ function createDemandRenderer({
 
         const legend = svg.append('g');
         const codes = [
-          [1, cap(t('sales orders')), 'var(--frepple-color-consumed, #F6BD0F)'],
-          [2, cap(t('supply')), 'var(--frepple-color-produced, #2B95EC)'],
-          [3, cap(t('backlog')), 'var(--frepple-color-backlog, #000000)'],
+          [1, cap(ttt('sales orders')), 'var(--frepple-color-consumed, #F6BD0F)'],
+          [2, cap(ttt('supply')), 'var(--frepple-color-produced, #2B95EC)'],
+          [3, cap(ttt('backlog')), 'var(--frepple-color-backlog, #000000)'],
         ];
         let visible = 0;
         for (const c of codes) {
@@ -370,7 +370,6 @@ function createDemandRenderer({
 
 function createDemandForecastRenderer({
   prefix = '',
-  t = (s) => s,
   mode = 'table',
   d3: injectedD3 = null,
   graph: injectedGraph = null,
@@ -549,52 +548,52 @@ function createDemandForecastRenderer({
               if (d.forecast != 0)
                 txt +=
                   '<tr><td>' +
-                  cap(t('net forecast')) +
+                  cap(ttt('net forecast')) +
                   '</td><td style="text-align:center">' +
                   fmt(d.forecast) +
                   '</td></tr>';
               if (d.orders != 0)
                 txt +=
                   '<tr><td>' +
-                  cap(t('sales orders')) +
+                  cap(ttt('sales orders')) +
                   '</td><td style="text-align:center">' +
                   fmt(d.orders) +
                   '</td></tr>';
               if (d.demand == 0)
                 txt +=
                   '<tr><td>' +
-                  cap(t('demand')) +
+                  cap(ttt('demand')) +
                   '</td><td style="text-align:center">0</td></tr>';
               txt +=
                 '</td></tr><tr><td>' +
-                cap(t('supply')) +
+                cap(ttt('supply')) +
                 '</td><td style="text-align:center">' +
                 fmt(d.supply) +
                 '</td></tr>';
               if (d.backlog_o != 0)
                 txt +=
                   '<tr><td>' +
-                  cap(t('sales order backlog')) +
+                  cap(ttt('sales order backlog')) +
                   '</td><td style="text-align:center">' +
                   fmt(d.backlog_o) +
                   '</td></tr>';
               if (d.backlog_f != 0)
                 txt +=
                   '<tr><td>' +
-                  cap(t('forecast backlog')) +
+                  cap(ttt('forecast backlog')) +
                   '</td><td style="text-align:center">' +
                   fmt(d.backlog_f) +
                   '</td></tr>';
               if (d.backlog == 0)
                 txt +=
                   '<tr><td>' +
-                  cap(t('backlog')) +
+                  cap(ttt('backlog')) +
                   '</td><td style="text-align:center">0</td></tr>';
               txt += '</table>';
               if (d.reasons) {
                 txt +=
                   '<div style="text-align:center; font-weight:bold">' +
-                  cap(t('constraints')) +
+                  cap(ttt('constraints')) +
                   '</div><table style="white-space:nowrap">';
                 for (const r of d.reasons)
                   txt += '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>';
@@ -648,9 +647,9 @@ function createDemandForecastRenderer({
 
         const legend = svg.append('g');
         const codes = [
-          [2, cap(t('demand')), 'var(--frepple-color-consumed, #F6BD0F)'],
-          [3, cap(t('supply')), 'var(--frepple-color-produced, #2B95EC)'],
-          [6, cap(t('backlog')), 'var(--frepple-color-backlog, #000000)'],
+          [2, cap(ttt('demand')), 'var(--frepple-color-consumed, #F6BD0F)'],
+          [3, cap(ttt('supply')), 'var(--frepple-color-produced, #2B95EC)'],
+          [6, cap(ttt('backlog')), 'var(--frepple-color-backlog, #000000)'],
         ];
         let visible = 0;
         for (const c of codes) {

@@ -12,11 +12,6 @@ SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 . venv/bin/activate
 django=`python3 -c "import django; import os; print(os.path.dirname(django.__file__))"`
 
-translations_extract_vue() {
-  # Extract translatable strings from Vue components
-  node extract-vue-translations.js
-}
-
 translations_extract() {
   # Extract Django strings
   cd "$SCRIPT_DIR/freppledb"
@@ -25,6 +20,7 @@ translations_extract() {
       "--ignore=node_modules" \
       "--ignore=*jquery*js" \
       "--ignore=*main.js" \
+      "--ignore=*main.debug.js" \
       "--ignore=*frontend*.js" \
       "--ignore=*bootstrap.js" \
       "--ignore=*grid.locale*" \
@@ -32,7 +28,7 @@ translations_extract() {
   cd -
 
   # Extract Vue strings
-  translations_extract_vue
+  node extract-vue-translations.js
 
   ## Preparation for each language
   for language in $( ls freppledb/locale )
@@ -56,12 +52,7 @@ translations_extract() {
     ## Combine all strings (Django, JavaScript, Vue)
     mv freppledb/locale/$language/$language.po freppledb/locale/$language/$language_old.po
 
-    # First collect all Vue POT files
-    VUE_POT_FILES=""
-    for app in $(find freppledb -name "vue-messages.pot" -path "*/static/*/i18n/*" | sed -E 's|freppledb/([^/]+)/.*|\1|' | sort | uniq)
-    do
-      VUE_POT_FILES="$VUE_POT_FILES freppledb/$app/static/$app/i18n/vue-messages.pot"
-    done
+    VUE_POT_FILES=$(find freppledb freppleapps -type f -path "*/static/*/i18n/vue-messages.pot" | sort)
 
     # Combine with other translations
     msgcat --use-first freppledb/locale/$language/LC_MESSAGES/djangojs.po \
@@ -82,12 +73,13 @@ translations_extract() {
 
 translations_compile_vue() {
   # For each Vue app
-  for app in $(find freppledb -name "vue-messages.pot" -path "*/static/*/i18n/*" | sed -E 's|freppledb/([^/]+)/.*|\1|' | sort | uniq)
+  for app in $(find freppledb freppleapps -type f -path "*/static/*/i18n/vue-messages.pot" | sed -E 's|/static/.*$||' | sort -u)
   do
-    echo "Compiling Vue translations for $app app"
+    app_name=${app##*/}
+    echo "Compiling Vue translations for $app_name app"
 
     # Create the output directory if it doesn't exist
-    mkdir -p "freppledb/$app/static/$app/i18n"
+    mkdir -p "$app/static/$app_name/i18n"
 
     # For each language
     for language in $( ls freppledb/locale )
@@ -96,14 +88,14 @@ translations_compile_vue() {
       frontend_lang=$(echo $language | tr _ - | tr '[:upper:]' '[:lower:]')
 
       # Create a file with just the message IDs from the POT file
-      mkdir -p "freppledb/$app/static/$app/i18n/temp"
-      grep -A 1 "msgid" "freppledb/$app/static/$app/i18n/vue-messages.pot" | grep -v "^--$" | grep -v "^msgid \"\"$" > "freppledb/$app/static/$app/i18n/temp/vue-strings.txt"
+      mkdir -p "$app/static/$app_name/i18n/temp"
+      grep -A 1 "msgid" "$app/static/$app_name/i18n/vue-messages.pot" | grep -v "^--$" | grep -v "^msgid \"\"$" > "$app/static/$app_name/i18n/temp/vue-strings.txt"
 
       # Create a custom PO file that contains only the Vue app strings
-      echo 'msgid ""' > "freppledb/$app/static/$app/i18n/temp-$language.po"
-      echo 'msgstr ""' >> "freppledb/$app/static/$app/i18n/temp-$language.po"
-      echo '"Content-Type: text/plain; charset=UTF-8\n"' >> "freppledb/$app/static/$app/i18n/temp-$language.po"
-      echo "" >> "freppledb/$app/static/$app/i18n/temp-$language.po"
+      echo 'msgid ""' > "$app/static/$app_name/i18n/temp-$language.po"
+      echo 'msgstr ""' >> "$app/static/$app_name/i18n/temp-$language.po"
+      echo '"Content-Type: text/plain; charset=UTF-8\n"' >> "$app/static/$app_name/i18n/temp-$language.po"
+      echo "" >> "$app/static/$app_name/i18n/temp-$language.po"
 
       # Extract each string from the main PO file and add it to our custom PO file
       while read -r msgid_line; do
@@ -123,17 +115,19 @@ translations_compile_vue() {
           fi
 
           # Add to our custom PO file
-          echo "msgid \"$string\"" >> "freppledb/$app/static/$app/i18n/temp-$language.po"
-          echo "$msgstr" >> "freppledb/$app/static/$app/i18n/temp-$language.po"
-          echo "" >> "freppledb/$app/static/$app/i18n/temp-$language.po"
+          echo "msgid \"$string\"" >> "$app/static/$app_name/i18n/temp-$language.po"
+          echo "$msgstr" >> "$app/static/$app_name/i18n/temp-$language.po"
+          echo "" >> "$app/static/$app_name/i18n/temp-$language.po"
         fi
-      done < "freppledb/$app/static/$app/i18n/temp/vue-strings.txt"
+      done < "$app/static/$app_name/i18n/temp/vue-strings.txt"
+
+      mkdir -p "$app/frontend/src/i18n/translations"
 
       # Convert PO to JSON using a simple node script
       node -e "
         const fs = require('fs');
         const path = require('path');
-        const poContent = fs.readFileSync('freppledb/$app/static/$app/i18n/temp-$language.po', 'utf8');
+        const poContent = fs.readFileSync('$app/static/$app_name/i18n/temp-$language.po', 'utf8');
         const translations = {};
 
         // Simple regex-based parsing for msgid/msgstr pairs
@@ -151,14 +145,14 @@ translations_compile_vue() {
 
         // Write JSON file
         fs.writeFileSync(
-          'freppledb/$app/frontend/src/i18n/translations/$frontend_lang.json',
+          '$app/frontend/src/i18n/translations/$frontend_lang.json',
           JSON.stringify(translations, null, 2)
         );
       "
 
       # Clean up temporary files
-      rm "freppledb/$app/static/$app/i18n/temp-$language.po"
-      rm -rf "freppledb/$app/static/$app/i18n/temp"
+      rm "$app/static/$app_name/i18n/temp-$language.po"
+      rm -rf "$app/static/$app_name/i18n/temp"
     done
   done
 }

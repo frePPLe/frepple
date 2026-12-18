@@ -27,9 +27,9 @@
       <div class="spinner-border" role="status" aria-hidden="true"></div>
     </div>
     <div v-else-if="error" class="alert alert-danger m-3" role="alert">
-      {{ t('Failed to load the dashboard.') }}
+      {{ ttt('Failed to load the dashboard.') }}
       <a href="" class="text-decoration-underline ms-2" @click.prevent="load">{{
-        t('Retry')
+        ttt('Retry')
       }}</a>
     </div>
     <div v-else id="dashboard" class="mb-3">
@@ -53,7 +53,7 @@
                 v-if="ri === 0"
                 class="btn btn-sm btn-primary"
                 type="button"
-                v-tooltip="capfirst(t('set time horizon'))"
+                v-tooltip="capfirst(ttt('set time horizon'))"
                 @click="showBucket"
               >
                 <span class="fa fa-clock-o"></span>
@@ -61,7 +61,7 @@
               <button
                 class="btn btn-sm btn-primary ms-1"
                 type="button"
-                v-tooltip="capfirst(t('customize'))"
+                v-tooltip="capfirst(ttt('customize'))"
                 @click="openCustomize(ri)"
               >
                 <span class="fa fa-wrench"></span>
@@ -71,7 +71,7 @@
                 href="/static/doc/user-interface/cockpit.html"
                 target="_blank"
                 class="ms-2"
-                v-tooltip="capfirst(t('help'))"
+                v-tooltip="capfirst(ttt('help'))"
               >
                 <span class="fa fa-question"></span>
               </a>
@@ -108,14 +108,14 @@
                       v-if="w.exporturl"
                       class="fa fa-times ms-2 panel-close"
                       role="button"
-                      :aria-label="t('close')"
+                      :aria-label="ttt('close')"
                       @click="closeWidget(row, col, wi)"
                     ></span>
                     <span
                       v-else
                       class="fa fa-times ms-auto panel-close"
                       role="button"
-                      :aria-label="t('close')"
+                      :aria-label="ttt('close')"
                       @click="closeWidget(row, col, wi)"
                     ></span>
                     <span class="fa fa-arrows ms-2 widget-handle"></span>
@@ -131,18 +131,18 @@
 
     <InfoDialog
       v-model="customizeVisible"
-      :title="capfirst(t('Customize a dashboard row'))"
+      :title="capfirst(ttt('Customize a dashboard row'))"
       closable
       :scrollable="false"
       @close="closeCustomize"
     >
       <template #content>
         <div class="mb-3">
-          <label class="form-label">{{ capfirst(t('name')) }}:</label>
+          <label class="form-label">{{ capfirst(ttt('name')) }}:</label>
           <input v-model="customizeName" class="form-control" type="text" />
         </div>
         <div class="mb-3">
-          <label class="form-label">{{ capfirst(t('Add widget')) }}:</label>
+          <label class="form-label">{{ capfirst(ttt('Add widget')) }}:</label>
           <div class="dropdown widget-dropdown">
             <button
               class="form-control dropdown-toggle text-start"
@@ -175,28 +175,28 @@
             class="btn btn-primary flex-fill"
             @click="saveCustomization"
           >
-            {{ capfirst(t('save')) }}
+            {{ capfirst(ttt('save')) }}
           </button>
           <button
             type="button"
             class="btn btn-primary flex-fill"
             @click="addRowAction(false)"
           >
-            {{ capfirst(t('Add new below')) }}
+            {{ capfirst(ttt('Add new below')) }}
           </button>
           <button
             type="button"
             class="btn btn-primary flex-fill"
             @click="addRowAction(true)"
           >
-            {{ capfirst(t('Add new above')) }}
+            {{ capfirst(ttt('Add new above')) }}
           </button>
           <button
             type="button"
             class="btn btn-danger flex-fill"
             @click="deleteRowAction"
           >
-            {{ capfirst(t('Delete')) }}
+            {{ capfirst(ttt('Delete')) }}
           </button>
         </div>
       </template>
@@ -330,7 +330,7 @@ function useWidgetSnippet() {
           store,
         );
       } catch {
-        widget.html = capfirst(t('failed'));
+        widget.html = capfirst(ttt('failed'));
       }
     }
     if (!alive) return;
@@ -358,7 +358,7 @@ function useWidgetSnippet() {
 }
 
 import { apiFetch, apiPost } from '@spa';
-import { t, capfirst } from '@spa';
+import { ttt, capfirst } from '@spa';
 import InfoDialog from '@common/components/InfoDialog.vue';
 
 const store = useSpaStore();
@@ -519,7 +519,7 @@ async function addRowAction(positionAbove) {
     return;
   }
   const base =
-    (customizeName.value || capfirst(t('New row'))).trim() || 'New row';
+    (customizeName.value || capfirst(ttt('New row'))).trim() || 'New row';
   let newname = base;
   let cnt = 2;
   while (rows.value.some((row) => row.rowname === newname)) {

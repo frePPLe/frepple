@@ -183,7 +183,8 @@ import { useSpaStore } from '@spa';
 import { routeUrl } from '@spa/router/routeTitle.js';
 import { apiPost, apiGet, fetchReportPreferences } from '@spa';
 import { FreppleGrid, TitleRow } from '@spa';
-import { t as ttt, capfirst } from '@spa';
+import { capfirst } from '@spa';
+import { ttt } from '@spa/common/vueI18n.js';
 
 const route = useRoute();
 const router = useRouter();

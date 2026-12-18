@@ -64,6 +64,7 @@ export default defineConfig({
       runtimeOnly: false,
       fullInstall: true,
       forceStringify: false,
+      strictMessage: false,
     }),
   ],
   resolve: {

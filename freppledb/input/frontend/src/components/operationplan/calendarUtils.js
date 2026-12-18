@@ -30,6 +30,8 @@
  * indexing) so the Vue calendar renders and behaves identically.
  */
 
+import { ttt } from '@spa/common/vueI18n.js';
+
 const ONE_DAY = 86400000;
 
 function momentLib() {
@@ -292,31 +294,21 @@ export function formatInventoryStatus(opplan) {
     ) {
       return [undefined, ''];
     } else if (thedelay < 0) {
-      return ['rgba(0,128,0,0.5)', -thedelay + ' ' + t('days early')];
+      return ['rgba(0,128,0,0.5)', -thedelay + ' ' + ttt('days early')];
     } else if (thedelay === 0) {
-      return ['rgba(0,128,0,0.5)', t('on time')];
+      return ['rgba(0,128,0,0.5)', ttt('on time')];
     } else if (thedelay > 0) {
       if (thenumber > 100 || thenumber < 0) {
-        return ['rgba(255,0,0,0.5)', thedelay + ' ' + t('days late')];
+        return ['rgba(255,0,0,0.5)', thedelay + ' ' + ttt('days late')];
       } else {
         return [
           'rgba(255,' + Math.round((thenumber / 100) * 255) + ',0,0.5)',
-          thedelay + ' ' + t('days late'),
+          thedelay + ' ' + ttt('days late'),
         ];
       }
     }
   }
   return [undefined, ''];
-}
-
-function t(s) {
-  try {
-    if (typeof window !== 'undefined' && typeof window.gettext === 'function')
-      return window.gettext(s);
-  } catch {
-    /* ignore */
-  }
-  return s;
 }
 
 /* ---- per-day visibility (displayEvent / isStart / isEnd) ---- */

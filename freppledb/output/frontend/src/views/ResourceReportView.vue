@@ -41,6 +41,7 @@
 <script setup>
 import { provide } from 'vue';
 import { PivotReportView, PivotRendererKey } from '@spa';
+import { ttt } from '@spa/common/vueI18n.js';
 
 // Frontend-owned header overrides (static per-view content); null falls
 // back to backend meta. Values arrive as route props (see main.js),
@@ -70,7 +71,6 @@ import { standardSingleSize } from '../charts/pivot/helpers.js';
 
 function createResourceRenderer({
   prefix = '',
-  t = (s) => s,
   dateStyleWithHours = false,
   mode = 'table',
   d3: injectedD3 = null,
@@ -321,23 +321,23 @@ function createResourceRenderer({
                     dd.perc +
                     '%</div>' +
                     '<table><tr><td>' +
-                    cap(t('available')) +
+                    cap(ttt('available')) +
                     '</td><td style="text-align:center">' +
                     fmt(dd.available) +
                     '</td></tr><tr><td>' +
-                    cap(t('unavailable')) +
+                    cap(ttt('unavailable')) +
                     '</td><td style="text-align:center">' +
                     fmt(dd.unavailable) +
                     '</td></tr><tr><td>' +
-                    cap(t('setup')) +
+                    cap(ttt('setup')) +
                     '</td><td style="text-align:center">' +
                     fmt(dd.setup) +
                     '</td></tr><tr><td>' +
-                    cap(t('load')) +
+                    cap(ttt('load')) +
                     '</td><td style="text-align:center">' +
                     fmt(dd.load) +
                     '</td></tr><tr><td>' +
-                    cap(t('load confirmed')) +
+                    cap(ttt('load confirmed')) +
                     '</td><td style="text-align:center">' +
                     fmt(dd.load_confirmed) +
                     '</td></tr></table>',
@@ -394,24 +394,24 @@ function createResourceRenderer({
         // is always shown, the rest only when the cross is displayed.
         const codes = [
           [
-            cap(t('available')),
+            cap(ttt('available')),
             'var(--frepple-color-capacity-available, #8BBA00)',
             0,
           ],
           [
-            cap(t('unavailable')),
+            cap(ttt('unavailable')),
             'var(--frepple-color-capacity-unavailable, #F6BD0F)',
             1,
           ],
-          [cap(t('setup')), 'var(--frepple-color-capacity-setup, #2B95EC)', 2],
-          [cap(t('load')), 'var(--frepple-color-capacity-load, #AFD8F8)', 3],
+          [cap(ttt('setup')), 'var(--frepple-color-capacity-setup, #2B95EC)', 2],
+          [cap(ttt('load')), 'var(--frepple-color-capacity-load, #AFD8F8)', 3],
           [
-            cap(t('load confirmed')),
+            cap(ttt('load confirmed')),
             'var(--frepple-color-capacity-confirmed, #113C5E)',
             4,
           ],
           [
-            cap(t('overload')),
+            cap(ttt('overload')),
             'var(--frepple-color-capacity-overload, #FF0000)',
             -2,
           ],

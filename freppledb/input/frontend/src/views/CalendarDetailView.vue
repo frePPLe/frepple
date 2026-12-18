@@ -26,7 +26,7 @@
     :meta="meta"
     :origin="origin"
     :search="search"
-    :post-title="t('detail')"
+    :post-title="ttt('detail')"
     help-url="user-interface/plan-analysis/calendar-detail.html"
     :save-callback="refreshAll"
     @grid-ready="onGridReady"
@@ -67,7 +67,7 @@
                 :disabled="!addValue"
                 @click="onAdd"
               >
-                {{ capfirst(t('Add')) }}
+                {{ capfirst(ttt('Add')) }}
               </button>
             </div>
             <div class="d-inline-block me-2">
@@ -77,7 +77,7 @@
                 id="add_start_date"
                 v-model="addStartDate"
               />
-              <div class="mt-1 help-block">{{ capfirst(t('start date')) }}</div>
+              <div class="mt-1 help-block">{{ capfirst(ttt('start date')) }}</div>
             </div>
             <div class="d-inline-block me-2">
               <input
@@ -86,7 +86,7 @@
                 id="add_end_date"
                 v-model="addEndDate"
               />
-              <div class="mt-1 help-block">{{ capfirst(t('end date')) }}</div>
+              <div class="mt-1 help-block">{{ capfirst(ttt('end date')) }}</div>
             </div>
             <div class="d-inline-block me-2">
               <input
@@ -96,7 +96,7 @@
                 id="add_value"
                 v-model="addValue"
               />
-              <div class="mt-1 help-block">{{ capfirst(t('value')) }}</div>
+              <div class="mt-1 help-block">{{ capfirst(ttt('value')) }}</div>
             </div>
           </div>
           <div class="col-auto d-flex align-items-center">
@@ -113,7 +113,7 @@
                 v-model="addDays[i]"
               />
               <div class="mt-1 help-block">
-                &nbsp;{{ capfirst(t(d)) }}&nbsp;
+                &nbsp;{{ capfirst(ttt(d)) }}&nbsp;
               </div>
             </div>
           </div>
@@ -125,7 +125,7 @@
                 id="add_start_time"
                 v-model="addStartTime"
               />
-              <div class="mt-1 help-block">{{ capfirst(t('start time')) }}</div>
+              <div class="mt-1 help-block">{{ capfirst(ttt('start time')) }}</div>
             </div>
             <div class="d-inline-block">
               <input
@@ -134,7 +134,7 @@
                 id="add_end_time"
                 v-model="addEndTime"
               />
-              <div class="mt-1 help-block">{{ capfirst(t('end time')) }}</div>
+              <div class="mt-1 help-block">{{ capfirst(ttt('end time')) }}</div>
             </div>
           </div>
         </div>
@@ -150,13 +150,12 @@ import {
   useD3Chart,
   useSpaStore,
   apiFetch,
-  t,
   capfirst,
 } from '@spa';
+import { interpolate, ttt } from '@spa/common/vueI18n.js';
 import { clearScopedSvgs } from '@spa';
 
 function createCalendarDetailRenderer({
-  t = (s) => s,
   onViewChange = null,
   d3: injectedD3 = null,
   graph: injectedGraph = null,
@@ -411,21 +410,16 @@ function createCalendarDetailRenderer({
             /* grid not mounted (D3Chart-only usage) */
           }
         }
-        const gettext =
-          (typeof window !== 'undefined' && window.gettext) || ((s) => s);
         const datetimeformat =
           typeof window !== 'undefined' ? window.datetimeformat : undefined;
         const moment = typeof window !== 'undefined' ? window.moment : null;
         const fmtDate = (v) =>
           moment ? moment(v).format(datetimeformat) : String(v);
-        const interpolate =
-          (typeof window !== 'undefined' && window.interpolate) ||
-          ((s, args) => args.reduce((acc, a) => acc.replace('%s', a), s));
         if (ev[4])
           graph &&
             graph.showTooltip(
               interpolate(
-                gettext(
+                ttt(
                   'Between %s<br>and %s<br>the entry %s<br>sets value %s',
                 ),
                 [fmtDate(ev[0]), fmtDate(ev[1]), ev[4], ev[5]],
@@ -436,7 +430,7 @@ function createCalendarDetailRenderer({
           graph &&
             graph.showTooltip(
               interpolate(
-                gettext('Between %s<br>and %s<br>the default value %s is set'),
+                ttt('Between %s<br>and %s<br>the default value %s is set'),
                 [fmtDate(ev[0]), fmtDate(ev[1]), ev[5]],
               ),
               d.event,
@@ -576,7 +570,7 @@ function createCalendarDetailRenderer({
       } catch {
         /* ignore */
       }
-      void t;
+      void ttt;
     },
     drawFocus: drawFocusGraph,
     /** Replace the timeline after the data changed, keeping the view range. */
@@ -688,7 +682,6 @@ const { renderer, mount: mountChart } = useD3Chart({
   enabled: false,
   factory: ({ d3: library, graph: helpers }) =>
     createCalendarDetailRenderer({
-      t,
       onViewChange: updateAddForm,
       d3: library,
       graph: helpers,

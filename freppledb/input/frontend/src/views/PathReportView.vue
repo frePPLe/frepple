@@ -28,12 +28,12 @@
     </div>
     <not-found v-else-if="isNotFound" />
     <div v-else-if="error" class="alert alert-danger m-3" role="alert">
-      {{ t('Failed to load this report.') }}
+      {{ ttt('Failed to load this report.') }}
       <a
         href=""
         class="text-decoration-underline ms-2"
         @click.prevent="reload"
-        >{{ t('Retry') }}</a
+        >{{ ttt('Retry') }}</a
       >
     </div>
     <path-view
@@ -48,12 +48,12 @@
 <script setup>
 import { provide } from 'vue';
 import PathView from './PathView.vue';
-import { useReportScreen, NotFound, t, TreeCreatorKey } from '@spa';
+import { useReportScreen, NotFound, TreeCreatorKey } from '@spa';
+import { ttt } from '@spa/common/vueI18n.js';
 import { clearScopedSvgs } from '@spa/d3/scoped.js';
 
 function createPathRenderer({
   prefix = '',
-  t = (s) => s,
   d3: injectedD3 = null,
 } = {}) {
   let nodes = [];
@@ -1395,7 +1395,7 @@ g.path-node-highlight {
       .style('stroke-width', '1.5')
       .on('click', (dd) => clickedLevelCollapseControl(dd, 'upstream'))
       .append('svg:title')
-      .text(t('Collapse/expand upstream'));
+      .text(ttt('Collapse/expand upstream'));
     level_controls
       .append('svg:line')
       .attr(
@@ -1432,7 +1432,7 @@ g.path-node-highlight {
       .style('stroke-width', '1.5')
       .on('click', (dd) => clickedLevelCollapseControl(dd, 'downstream'))
       .append('svg:title')
-      .text(t('Collapse/expand downstream'));
+      .text(ttt('Collapse/expand downstream'));
     level_controls
       .append('svg:line')
       .attr(

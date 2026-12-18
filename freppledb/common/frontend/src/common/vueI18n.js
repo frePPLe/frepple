@@ -22,26 +22,46 @@
  */
 
 /*
- * Shared vue-i18n instance factory for widget bundles.
- *
- * input and forecast shipped byte-identical `src/i18n/i18n.js` files. The
- * canonical options live here; each app keeps its thin `src/i18n/i18n.js`
- * which supplies its own virtual `messages` (per-app
- * `vite.widget.config.js` `VueI18nPlugin.include`) and delegates here.
- * Imported via relative path so it bundles per-widget; `@spa` is
- * externalized in router builds and `shared.js` has no i18n plugin.
+ * Shared Vue I18n instance for app bundles. The per-app Vite plugin resolves
+ * the virtual messages module using that app's locale files.
  */
+import messages from '@intlify/unplugin-vue-i18n/messages';
 import { createI18n } from 'vue-i18n';
 
-export function createSharedI18n(messages) {
-  return createI18n({
-    legacy: false,
-    globalInjection: true,
-    locale: document.documentElement.lang,
-    fallbackLocale: 'en',
-    messages,
-    missingWarn: false,
-    fallbackWarn: false,
-    silentTranslationWarn: true,
-  });
+export const i18n = createI18n({
+  legacy: false,
+  globalInjection: true,
+  locale:
+    typeof document === 'undefined'
+      ? 'en'
+      : document.documentElement.lang || 'en',
+  fallbackLocale: 'en',
+  messages,
+  missingWarn: false,
+  fallbackWarn: false,
+  silentTranslationWarn: true,
+});
+
+export function ttt(text, ...args) {
+  if (!text) return '';
+  const locale =
+    typeof document === 'undefined' ? '' : document.documentElement.lang;
+  if (locale && i18n.global.locale.value !== locale)
+    i18n.global.locale.value = locale;
+  const translated = i18n.global.t(text, ...args);
+  if (translated !== text) return translated;
+  if (typeof window !== 'undefined' && typeof window.gettext === 'function')
+    return window.gettext(text);
+  return text;
+}
+
+export function interpolate(text, args) {
+  if (
+    typeof window === 'undefined' ||
+    typeof window.interpolate !== 'function' ||
+    args == null
+  )
+    return text;
+  // Django's JavaScriptCatalog uses a flag to distinguish named placeholders.
+  return window.interpolate(text, args, !Array.isArray(args));
 }

@@ -33,7 +33,7 @@
             <input
               id="addsearch"
               class="form-control ps-2 pe-2"
-              :placeholder="t('Filter')"
+              :placeholder="ttt('Filter')"
               role="searchbox"
               type="text"
               size="15"
@@ -44,7 +44,7 @@
               class="input-group-text"
               type="button"
               data-bs-placement="top"
-              v-tooltip="t('Filter editor')"
+              v-tooltip="ttt('Filter editor')"
               data-bs-offset="0,5"
               @click="showFilter"
             >
@@ -55,7 +55,7 @@
             class="align-middle d-inline-flex"
             data-bs-placement="top"
             data-bs-offset="0,5"
-            v-tooltip="capfirst(t('clear filters'))"
+            v-tooltip="capfirst(ttt('clear filters'))"
           >
             <div class="ms-1">
               <i
@@ -76,20 +76,20 @@
           v-if="!meta.is_popup && report.editable && permissions.haschangeperm"
         >
           <span
-            v-tooltip="capfirst(t('save changes'))"
+            v-tooltip="capfirst(ttt('save changes'))"
             class="d-inline-block me-1"
           >
             <button class="btn btn-primary" disabled id="save">
               <i class="fa fa-spinner fa-spin d-none"></i>
-              {{ capfirst(t('Save')) }}
+              {{ capfirst(ttt('Save')) }}
             </button>
           </span>
           <span
-            v-tooltip="capfirst(t('undo changes'))"
+            v-tooltip="capfirst(ttt('undo changes'))"
             class="d-inline-block me-1"
           >
             <button class="btn btn-primary" disabled id="undo">
-              {{ capfirst(t('Undo')) }}
+              {{ capfirst(ttt('Undo')) }}
             </button>
           </span>
           <template v-if="actions.length">
@@ -121,7 +121,7 @@
                   data-bs-toggle="dropdown"
                   aria-expanded="false"
                 >
-                  <span>{{ capfirst(t('select action')) }}</span>
+                  <span>{{ capfirst(ttt('select action')) }}</span>
                 </button>
                 <ul class="dropdown-menu" id="actionsul">
                   <li v-for="a in actions" :key="a.name">
@@ -140,7 +140,7 @@
         <div class="btn-group me-1" role="group">
           <button
             data-bs-placement="top"
-            v-tooltip="capfirst(t('display table'))"
+            v-tooltip="capfirst(ttt('display table'))"
             class="btn btn-sm btn-primary"
             type="button"
             id="gridmode"
@@ -150,7 +150,7 @@
           </button>
           <button
             data-bs-placement="top"
-            v-tooltip="capfirst(t('display kanban cards'))"
+            v-tooltip="capfirst(ttt('display kanban cards'))"
             class="btn btn-sm btn-primary"
             type="button"
             id="kanbanmode"
@@ -164,7 +164,7 @@
           <div
             class="btn-group dropdown"
             data-bs-placement="top"
-            v-tooltip="capfirst(t('display calendar'))"
+            v-tooltip="capfirst(ttt('display calendar'))"
           >
             <button
               type="button"
@@ -180,13 +180,13 @@
             </button>
             <ul class="dropdown-menu">
               <li class="dropdown-item" id="calendarmonth">
-                <a href="#">{{ capfirst(t('month')) }}</a>
+                <a href="#">{{ capfirst(ttt('month')) }}</a>
               </li>
               <li class="dropdown-item" id="calendarweek">
-                <a href="#">{{ capfirst(t('week')) }}</a>
+                <a href="#">{{ capfirst(ttt('week')) }}</a>
               </li>
               <li class="dropdown-item" id="calendarday">
-                <a href="#">{{ capfirst(t('day')) }}</a>
+                <a href="#">{{ capfirst(ttt('day')) }}</a>
               </li>
             </ul>
           </div>
@@ -196,12 +196,12 @@
           class="btn btn-sm btn-primary me-1"
           @click="goAdd"
           data-bs-placement="top"
-          v-tooltip="t('Create new object')"
+          v-tooltip="ttt('Create new object')"
         >
           <span class="fa fa-plus"></span>
         </button>
         <span
-          v-tooltip="capfirst(t('Copy selected objects'))"
+          v-tooltip="capfirst(ttt('Copy selected objects'))"
           class="d-inline-block"
         >
           <button
@@ -218,7 +218,7 @@
           </button>
         </span>
         <span
-          v-tooltip="capfirst(t('Delete selected objects'))"
+          v-tooltip="capfirst(ttt('Delete selected objects'))"
           class="d-inline-block"
         >
           <button
@@ -237,7 +237,7 @@
           class="btn btn-sm btn-primary me-1"
           @click="showBucket"
           data-bs-placement="top"
-          v-tooltip="capfirst(t('set time horizon'))"
+          v-tooltip="capfirst(ttt('set time horizon'))"
           id="bucketconfig"
         >
           <span class="fa fa-clock-o"></span>
@@ -246,7 +246,7 @@
           class="btn d-none btn-sm btn-primary me-1"
           id="zoomin"
           data-bs-placement="top"
-          v-tooltip="capfirst(t('Zoom in'))"
+          v-tooltip="capfirst(ttt('Zoom in'))"
         >
           <span class="fa fa-search-plus"></span>
         </button>
@@ -254,7 +254,7 @@
           class="btn d-none btn-sm btn-primary me-1"
           id="zoomout"
           data-bs-placement="top"
-          v-tooltip="capfirst(t('Zoom out'))"
+          v-tooltip="capfirst(ttt('Zoom out'))"
         >
           <span class="fa fa-search-minus"></span>
         </button>
@@ -263,7 +263,7 @@
           class="btn btn-sm d-none d-md-inline-block btn-primary me-1"
           id="csvimport"
           data-bs-placement="top"
-          v-tooltip="capfirst(t('Import CSV or Excel file'))"
+          v-tooltip="capfirst(ttt('Import CSV or Excel file'))"
           @click="importCsv"
         >
           <span class="fa fa-arrow-up"></span>
@@ -272,7 +272,7 @@
           class="btn btn-sm btn-primary me-1"
           @click="showExport"
           data-bs-placement="top"
-          v-tooltip="capfirst(t('export as CSV or Excel file'))"
+          v-tooltip="capfirst(ttt('export as CSV or Excel file'))"
         >
           <span class="fa fa-arrow-down"></span>
         </button>
@@ -281,7 +281,7 @@
           class="btn btn-sm btn-primary"
           @click="showCustomize"
           data-bs-placement="top"
-          v-tooltip="capfirst(t('customize'))"
+          v-tooltip="capfirst(ttt('customize'))"
         >
           <span class="fa fa-wrench"></span>
         </button>
@@ -433,7 +433,7 @@ function loadScript(src, asModule = false) {
   });
 }
 
-function useOperationPlanReport({ meta, origin, store, t }) {
+function useOperationPlanReport({ meta, origin, store }) {
   let mode = 'table';
   const modeRef = ref('table');
   let calendarmode = 'duration';
@@ -845,7 +845,7 @@ function useOperationPlanReport({ meta, origin, store, t }) {
         `${meta.pagesize}:${meta.pagesize}`,
         `${5 * meta.pagesize}:${5 * meta.pagesize}`,
         `${10 * meta.pagesize}:${10 * meta.pagesize}`,
-        `9999999:${t('All')}`,
+        `9999999:${ttt('All')}`,
       ],
       autoencode: true,
       pager: '#gridpager',
@@ -1418,7 +1418,8 @@ import {
   boardState,
   hasBoardChanges,
 } from '../components/operationplan/boardState';
-import { DetailHeader, t, capfirst } from '@spa';
+import { DetailHeader, capfirst } from '@spa';
+import { ttt } from '@spa/common/vueI18n.js';
 
 const props = defineProps({
   meta: { type: Object, required: true },
@@ -1443,7 +1444,6 @@ const controller = useOperationPlanReport({
   meta: props.meta,
   origin: { path: props.origin, prefix: '', search: props.search },
   store,
-  t,
 });
 
 const contentHeight = controller.contentHeight;

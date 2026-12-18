@@ -1,0 +1,15 @@
+{
+  "Failed to load wizard.": "Failed to load wizard.",
+  "Retry": "Retry",
+  "Complete the previous step to earn access!": "Complete the previous step to earn access!",
+  "Your progress": "Your progress",
+  "item": "товар",
+  "item name": "item name",
+  "location": "місце розташування",
+  "location name": "location name",
+  "customer": "замовник",
+  "customer name": "customer name",
+  "sales history": "sales history",
+  "a list of integers:eg 10  20  30": "a list of integers:eg 10  20  30",
+  "generate forecast": "generate forecast"
+}

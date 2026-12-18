@@ -28,12 +28,12 @@
     </div>
     <not-found v-else-if="isNotFound" />
     <div v-else-if="error" class="alert alert-danger m-3" role="alert">
-      {{ t('Failed to load this report.') }}
+      {{ ttt('Failed to load this report.') }}
       <a
         href=""
         class="text-decoration-underline ms-2"
         @click.prevent="reload"
-        >{{ t('Retry') }}</a
+        >{{ ttt('Retry') }}</a
       >
     </div>
     <calendar-detail-view
@@ -47,7 +47,8 @@
 
 <script setup>
 import CalendarDetailView from './CalendarDetailView.vue';
-import { useReportScreen, NotFound, t } from '@spa';
+import { useReportScreen, NotFound } from '@spa';
+import { ttt } from '@spa/common/vueI18n.js';
 
 // The calendar detail screen, showing the buckets of a single calendar.
 const { meta, loading, error, isNotFound, reload, origin, search } =

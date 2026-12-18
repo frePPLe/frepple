@@ -1,0 +1,20 @@
+{
+  "Permission denied": "Permission denied",
+  "save": "save",
+  "format SQL query": "format SQL query",
+  "Delete": "Apagar",
+  "edit": "edit",
+  "name": "nome",
+  "description": "descrição",
+  "public": "público",
+  "owned by": "owned by",
+  "SQL query": "SQL query",
+  "schema": "esquema",
+  "Add custom report": "Adicionar relatório personalizado",
+  "Saving the report failed": "Saving the report failed",
+  "Deleting the report failed": "Deleting the report failed",
+  "my reports": "my reports",
+  "You can add custom reports by writing a SQL query.": "You can add custom reports by writing a SQL query.",
+  "Your custom report will show up in the navigation menu.": "Your custom report will show up in the navigation menu.",
+  "You didn't find the exact report you need? Do not despair!": "You didn't find the exact report you need? Do not despair!"
+}

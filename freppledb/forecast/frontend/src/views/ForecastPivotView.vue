@@ -50,6 +50,7 @@
 <script setup>
 import { provide } from 'vue';
 import { PivotReportView, PivotRendererKey } from '@spa';
+import { ttt } from '@spa/common/vueI18n.js';
 import {
   resolveSingleElement,
   resolveTargets,
@@ -69,7 +70,6 @@ import {
 
 function createForecastRenderer({
   prefix = '',
-  t = (s) => s,
   store = null,
   extra = {},
   mode = 'table',
@@ -224,7 +224,7 @@ function createForecastRenderer({
             if (cellvalue[2])
               result +=
                 '&nbsp;<span class="fa fa-warning text-danger" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="' +
-                t('Demand outlier') +
+                ttt('Demand outlier') +
                 '"></span>';
             break;
           case 'ordersopen':
@@ -572,37 +572,37 @@ function createForecastRenderer({
         const legend = svg.append('g');
         const codes = [
           [
-            cap(t('open orders')),
+            cap(ttt('open orders')),
             'var(--frepple-color-orders-open, #2B95EC)',
             'ordersopen',
           ],
           [
-            cap(t('total orders')),
+            cap(ttt('total orders')),
             'var(--frepple-color-orders-total, #8BBA00)',
             'orderstotal',
           ],
           [
-            cap(t('forecast total')),
+            cap(ttt('forecast total')),
             'var(--frepple-color-forecast, #FF0000)',
             'forecasttotal',
           ],
           [
-            cap(t('planned orders')),
+            cap(ttt('planned orders')),
             'var(--frepple-color-orders-planned, #7B5E08)',
             'ordersplanned',
           ],
           [
-            cap(t('planned net forecast')),
+            cap(ttt('planned net forecast')),
             'var(--frepple-color-forecast-planned, #F6BD0F)',
             'forecastplanned',
           ],
           [
-            cap(t('past forecast')),
+            cap(ttt('past forecast')),
             'var(--frepple-color-forecast-past, #FF7B00)',
             'forecasttotal',
           ],
           [
-            cap(t('backlog')),
+            cap(ttt('backlog')),
             'var(--frepple-color-backlog, #090808)',
             'backlog',
           ],

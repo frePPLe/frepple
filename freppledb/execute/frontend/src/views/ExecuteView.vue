@@ -28,12 +28,12 @@
     </div>
     <not-found v-else-if="isNotFound" />
     <div v-else-if="error" class="alert alert-danger m-3" role="alert">
-      {{ t('Failed to load this report.') }}
+      {{ ttt('Failed to load this report.') }}
       <a
         href=""
         class="text-decoration-underline ms-2"
         @click.prevent="reload"
-        >{{ t('Retry') }}</a
+        >{{ ttt('Retry') }}</a
       >
     </div>
     <template v-else-if="meta">
@@ -42,7 +42,7 @@
           class="btn btn-sm btn-primary"
           id="autorefresh"
           type="button"
-          v-tooltip="capfirst(t('autorefresh'))"
+          v-tooltip="capfirst(ttt('autorefresh'))"
           @click="toggleRefresh"
         >
           <span
@@ -61,12 +61,12 @@
 
       <div class="row" id="tasks">
         <div class="col">
-          <h1>{{ capfirst(t('launch tasks')) }}</h1>
+          <h1>{{ capfirst(ttt('launch tasks')) }}</h1>
         </div>
       </div>
       <div v-if="noPermissions" class="row mb-2" id="commandlist">
         <div class="col-12">
-          {{ t("Sorry, You don't have any execute permissions...") }}
+          {{ ttt("Sorry, You don't have any execute permissions...") }}
         </div>
       </div>
       <div
@@ -133,7 +133,7 @@
             class="btn btn-secondary flex-fill"
             @click="closeDialog(false)"
           >
-            {{ capfirst(t('Cancel')) }}
+            {{ capfirst(ttt('Cancel')) }}
           </button>
           <button
             v-if="dialog.confirmMode"
@@ -141,7 +141,7 @@
             class="btn btn-danger flex-fill"
             @click="closeDialog(true)"
           >
-            {{ capfirst(t('Confirm')) }}
+            {{ capfirst(ttt('Confirm')) }}
           </button>
           <button
             v-else
@@ -149,7 +149,7 @@
             class="btn btn-primary flex-fill"
             @click="closeDialog(false)"
           >
-            {{ capfirst(t('Close')) }}
+            {{ capfirst(ttt('Close')) }}
           </button>
         </div>
       </template>
@@ -165,33 +165,31 @@ import {
   FormatterCreatorKey,
   FreppleGrid,
   NotFound,
-  t,
   useReportScreen,
   useSpaStore,
 } from '@spa';
+import { interpolate, ttt } from '@spa/common/vueI18n.js';
 import { useExecuteCommands } from '../composables/useExecuteCommands';
 
-function tr(text) {
-  return window.gettext ? window.gettext(text) : text;
-}
+
 
 function status(cellvalue, options, rowdata) {
   const cancelBtn =
     "<button class='btn btn-primary' style='padding:0 0.5em 0 0.5em; font-size:66%' onclick='cancelTask(" +
     rowdata.id +
     ")'>" +
-    tr('Cancel') +
+    ttt('Cancel') +
     '</button>';
   if (cellvalue === 'Failed')
     return (
       "<span class='bg-danger' style='display:block; margin:-5px; line-height:32px'>" +
-      tr('failed') +
+      ttt('failed') +
       '</span>'
     );
   if (cellvalue === 'Waiting')
-    return tr('waiting') + '&nbsp;&nbsp;' + cancelBtn;
-  if (cellvalue === 'Done') return tr('done');
-  if (cellvalue === 'Canceled') return tr('canceled');
+    return ttt('waiting') + '&nbsp;&nbsp;' + cancelBtn;
+  if (cellvalue === 'Done') return ttt('done');
+  if (cellvalue === 'Canceled') return ttt('canceled');
   if (rowdata.cancelable === 'True' || rowdata.cancelable === true)
     return cellvalue + '&nbsp;&nbsp;' + cancelBtn;
   return cellvalue;
@@ -219,7 +217,7 @@ function logbutton(cellvalue, options, rowdata) {
       '/execute/logdownload/' +
       taskid +
       '/">' +
-      tr('download') +
+      ttt('download') +
       '</a>&nbsp;<a ' +
       btn +
       ' onclick="deletebutton(\'' +
@@ -227,7 +225,7 @@ function logbutton(cellvalue, options, rowdata) {
       '/execute/logdelete/' +
       taskid +
       '/\')">' +
-      tr('Delete') +
+      ttt('Delete') +
       '</a>'
     );
   return (
@@ -238,15 +236,13 @@ function logbutton(cellvalue, options, rowdata) {
     '/execute/logfrepple/' +
     taskid +
     '/">' +
-    tr('view') +
+    ttt('view') +
     '</a>'
   );
 }
 
 function cancelTask(id) {
-  const msg = window.interpolate
-    ? window.interpolate(tr('You are about to cancel task %s'), [id])
-    : tr('You are about to cancel task') + ' ' + id;
+  const msg = interpolate(ttt('You are about to cancel task %s'), [id]);
   if (!window.confirm(msg)) return;
   window.jQuery.ajax({
     url: window.url_prefix + '/execute/cancel/' + id + '/',

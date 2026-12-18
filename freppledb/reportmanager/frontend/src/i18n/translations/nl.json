@@ -1,0 +1,20 @@
+{
+  "Permission denied": "Toegang geweigerd",
+  "save": "save",
+  "format SQL query": "formatteer SQL query",
+  "Delete": "Verwijder",
+  "edit": "edit",
+  "name": "naam",
+  "description": "omschrijving",
+  "public": "publiek",
+  "owned by": "owned by",
+  "SQL query": "SQL query",
+  "schema": "schema",
+  "Add custom report": "Rapport toevoegen",
+  "Saving the report failed": "Opslaan van het rapport mislukte",
+  "Deleting the report failed": "Deleting the report failed",
+  "my reports": "mijn rapporten",
+  "You can add custom reports by writing a SQL query.": "You can add custom reports by writing a SQL query.",
+  "Your custom report will show up in the navigation menu.": "Your custom report will show up in the navigation menu.",
+  "You didn't find the exact report you need? Do not despair!": "You didn't find the exact report you need? Do not despair!"
+}

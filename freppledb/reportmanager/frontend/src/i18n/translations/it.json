@@ -1,0 +1,20 @@
+{
+  "Permission denied": "Permesso negato",
+  "save": "salva",
+  "format SQL query": "formatta query SQL",
+  "Delete": "Cancella",
+  "edit": "modifica",
+  "name": "nome",
+  "description": "descrizione",
+  "public": "pubblico",
+  "owned by": "owned by",
+  "SQL query": "Query SQL",
+  "schema": "schema",
+  "Add custom report": "Aggiungi report personalizzati",
+  "Saving the report failed": "Salvataggio del report fallito",
+  "Deleting the report failed": "Deleting the report failed",
+  "my reports": "report personali",
+  "You can add custom reports by writing a SQL query.": "You can add custom reports by writing a SQL query.",
+  "Your custom report will show up in the navigation menu.": "Your custom report will show up in the navigation menu.",
+  "You didn't find the exact report you need? Do not despair!": "You didn't find the exact report you need? Do not despair!"
+}

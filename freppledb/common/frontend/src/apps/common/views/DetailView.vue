@@ -77,7 +77,7 @@ import {
   useReportMeta,
   getBranding,
   resolveCanonicalTitle,
-  t as ttt,
+  ttt,
   setDocumentTitle,
 } from '@spa';
 import { routeUrl } from '@spa/router/routeTitle.js';

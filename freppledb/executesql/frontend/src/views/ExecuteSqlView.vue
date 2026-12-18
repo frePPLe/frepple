@@ -23,17 +23,17 @@
 
 <template>
   <TitleRow
-    :title="t('Execute SQL')"
+    :title="ttt('Execute SQL')"
     help-url="user-interface/executesql.html"
   />
   <div v-if="isSuperuser">
     <div class="row mb-3 form-group">
       <div class="col">
         <button class="btn btn-primary me-1" :disabled="running" @click="run">
-          {{ capfirst(t('launch')) }}
+          {{ capfirst(ttt('launch')) }}
         </button>
         <button class="btn btn-primary" :disabled="!running" @click="cancel">
-          {{ capfirst(t('Cancel')) }}
+          {{ capfirst(ttt('Cancel')) }}
         </button>
       </div>
     </div>
@@ -93,7 +93,7 @@
     </div>
   </div>
   <div v-else class="alert alert-danger mt-4" role="alert">
-    <h2>{{ capfirst(t('Permission denied')) }}</h2>
+    <h2>{{ capfirst(ttt('Permission denied')) }}</h2>
   </div>
 </template>
 
@@ -102,12 +102,14 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useSpaStore } from '@spa';
 import { usePermissions } from '@spa';
 import {
+  apiFetch,
   apiPost,
   apiGet,
   applyPreferenceEnvelope,
   preferenceVersionHeaders,
 } from '@spa';
-import { t, capfirst } from '@spa';
+import { ttt } from '@spa/common/vueI18n.js';
+import { capfirst } from '@spa';
 import { TitleRow } from '@spa';
 
 const EXECUTESQL_PREFERENCE_KEY = 'executesql.executesql';
@@ -156,9 +158,9 @@ function scheduleSave() {
   saveTimeout = setTimeout(() => {
     const value = { sql: sql.value };
     if (height.value) value.height = height.value;
-    apiPost(
+    apiFetch(
       '/settings/',
-      { 'executesql.executesql': value },
+      { method: 'POST', body: { 'executesql.executesql': value } },
       store,
     ).catch(() => {});
   }, 2000);
@@ -173,7 +175,7 @@ function render(result) {
     data.value = result.data || [];
   } else {
     ok.value = false;
-    message.value = (result && result.status) || t('Error');
+    message.value = (result && result.status) || ttt('Error');
     columns.value = [];
     data.value = [];
   }

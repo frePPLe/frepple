@@ -43,6 +43,7 @@
 <script setup>
 import { provide } from 'vue';
 import { PivotReportView, PivotRendererKey } from '@spa';
+import { ttt } from '@spa/common/vueI18n.js';
 
 // Frontend-owned header overrides (static per-view content); null falls
 // back to backend meta. Values arrive as route props (see main.js),
@@ -80,7 +81,6 @@ const COLORS = {
 
 function createBufferRenderer({
   prefix = '',
-  t = (s) => s,
   mode = 'table',
   d3: injectedD3 = null,
   graph: injectedGraph = null,
@@ -604,17 +604,17 @@ function createBufferRenderer({
 
         const legend = [];
         if (crossIdx.includes(parseInt(id_by_field.startoh)))
-          legend.push([t('start inventory'), COLORS.inventory]);
+          legend.push([ttt('start inventory'), COLORS.inventory]);
         else if (crossIdx.includes(parseInt(id_by_field.endoh)))
-          legend.push([t('end inventory'), COLORS.inventory]);
+          legend.push([ttt('end inventory'), COLORS.inventory]);
         if (crossIdx.includes(parseInt(id_by_field.safetystock)))
-          legend.push([t('safety stock'), COLORS.safetystock]);
-        legend.push([t('consumed'), COLORS.consumed]);
-        legend.push([t('consumed confirmed'), COLORS.consumedConfirmed]);
-        legend.push([t('produced'), COLORS.produced]);
-        legend.push([t('produced confirmed'), COLORS.producedConfirmed]);
+          legend.push([ttt('safety stock'), COLORS.safetystock]);
+        legend.push([ttt('consumed'), COLORS.consumed]);
+        legend.push([ttt('consumed confirmed'), COLORS.consumedConfirmed]);
+        legend.push([ttt('produced'), COLORS.produced]);
+        legend.push([ttt('produced confirmed'), COLORS.producedConfirmed]);
         if (crossIdx.includes(parseInt(id_by_field.total_backlog)))
-          legend.push([t('total backlog'), COLORS.backlog]);
+          legend.push([ttt('total backlog'), COLORS.backlog]);
 
         const g = svg.append('g');
         let cnt = 0;
@@ -658,15 +658,15 @@ function createBufferRenderer({
     if (bucket.history) {
       return (
         '<div style="text-align:center; font-style:italic">' +
-        t('Archived') +
+        ttt('Archived') +
         ' ' +
         bucket.name +
         '</div><table><tr><td>' +
-        t('start inventory') +
+        ttt('start inventory') +
         '</td><td class="text-end">' +
         fmtN(d.startinv) +
         '</td></tr><tr><td>' +
-        t('safety stock') +
+        ttt('safety stock') +
         '</td><td class="text-end">' +
         fmtN(d.safetystock) +
         '</td></tr></table>'
@@ -676,13 +676,13 @@ function createBufferRenderer({
       '<div style="text-align:center; font-weight:bold">' +
       bucket.name +
       '</div><table><tr><td>' +
-      t('start inventory days of cover') +
+      ttt('start inventory days of cover') +
       '</td><td class="text-end">' +
       d.startohdoc +
       ' ' +
-      t('days') +
+      ttt('days') +
       '</td></tr><tr><td>' +
-      t('start inventory') +
+      ttt('start inventory') +
       '</td><td class="text-end">' +
       fmtN(d.startinv);
     const rows = [
@@ -701,60 +701,60 @@ function createBufferRenderer({
     ];
     for (const [label, value, sign] of rows) {
       if (value)
-        tip += `</td></tr><tr><td>${t(label)}</td><td class="text-end">${sign} ${fmtN(value)}`;
+        tip += `</td></tr><tr><td>${ttt(label)}</td><td class="text-end">${sign} ${fmtN(value)}`;
     }
     tip +=
       '</td></tr><tr><td>' +
-      t('end inventory') +
+      ttt('end inventory') +
       '</td><td class="text-end">= ' +
       fmtN(d.startinv + d.produced - d.consumed);
     if (d.safetystock)
       tip +=
         '</td></tr><tr><td>' +
-        t('safety stock') +
+        ttt('safety stock') +
         '</td><td class="text-end">' +
         fmtN(d.safetystock);
     if (d.total_in_progress)
       tip +=
         '</td></tr><tr><td>' +
-        t('total in progress') +
+        ttt('total in progress') +
         '</td><td class="text-end">' +
         fmtN(d.total_in_progress);
     if (d.work_in_progress_mo)
       tip +=
         '</td></tr><tr><td>' +
-        t('work in progress MO') +
+        ttt('work in progress MO') +
         '</td><td class="text-end">' +
         fmtN(d.work_in_progress_mo);
     if (d.on_order_po)
       tip +=
         '</td></tr><tr><td>' +
-        t('on order PO') +
+        ttt('on order PO') +
         '</td><td class="text-end">' +
         fmtN(d.on_order_po);
     if (d.in_transit_do)
       tip +=
         '</td></tr><tr><td>' +
-        t('in transit DO') +
+        ttt('in transit DO') +
         '</td><td class="text-end">' +
         fmtN(d.in_transit_do);
     if (d.total_demand)
       tip +=
         '</td></tr><tr><td>' +
-        t('total demand') +
+        ttt('total demand') +
         '</td><td class="text-end">' +
         fmtN(d.total_demand);
     if (d.total_backlog)
       tip +=
         '</td></tr><tr><td>' +
-        t('total backlog') +
+        ttt('total backlog') +
         '</td><td class="text-end">' +
         fmtN(d.total_backlog);
     tip += '</td></tr></table>';
     if (d.reasons) {
       tip +=
         '<div style="text-align:center; font-weight:bold">' +
-        t('constraints') +
+        ttt('constraints') +
         '</div><table style="white-space:nowrap">';
       for (const r of d.reasons)
         tip += '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>';

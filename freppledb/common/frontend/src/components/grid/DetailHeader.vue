@@ -95,7 +95,7 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useSpaStore } from '../../stores/spaStore';
-import { capfirst, t as ttt } from '../../i18n';
+import { capfirst, ttt } from '../../i18n';
 import { resolveCanonicalTitle } from '../../title';
 
 const props = defineProps({

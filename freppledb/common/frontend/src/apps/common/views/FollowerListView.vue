@@ -32,18 +32,18 @@
     UI customization uses slots (e.g. <template #toolicons-extra>),
     exactly like Django blocks.
   -->
-  <grid-report-view :title="t('following')">
+  <grid-report-view :title="ttt('following')">
     <template #empty-message>
-      <h3>{{ t('You are not following any objects yet') }}</h3>
+      <h3>{{ ttt('You are not following any objects yet') }}</h3>
       <br />
       {{
-        t(
+        ttt(
           'All reports where you edit or review an object have a follow button in the upper right corner.',
         )
       }}<br />
       <br />
       {{
-        t(
+        ttt(
           'You will get messages in your inbox when there is any activity on objects you follow.',
         )
       }}<br />
@@ -71,7 +71,7 @@
 
 <script setup>
 import { provide } from 'vue';
-import { GridReportView, FormatterCreatorKey, t } from '@spa';
+import { GridReportView, FormatterCreatorKey, ttt } from '@spa';
 import { createObjectGlobals } from '../formatters.js';
 
 provide(FormatterCreatorKey, createObjectGlobals);

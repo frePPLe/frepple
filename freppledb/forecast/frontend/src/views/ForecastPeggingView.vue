@@ -34,7 +34,7 @@
   -->
   <grid-report-view
     help-url="user-interface/plan-analysis/demand-gantt-report.html"
-    :post-title="t('plan')"
+    :post-title="ttt('plan')"
   >
     <template #save_undo_buttons="scope"
       ><slot name="save_undo_buttons" v-bind="scope"
@@ -53,7 +53,8 @@
 
 <script setup>
 import { provide } from 'vue';
-import { GridReportView, TreeCreatorKey, t } from '@spa';
+import { GridReportView, TreeCreatorKey } from '@spa';
+import { ttt } from '@spa/common/vueI18n.js';
 import { createPeggingRenderer } from '../../../../output/frontend/src/charts/tree/pegging.js';
 
 // Sanctioned cross-app reuse: the pegging tree renderer is owned by the

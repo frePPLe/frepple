@@ -82,8 +82,8 @@ import {
   GridReportView,
   FormatterCreatorKey,
   useSpaStore,
-  t as ttt,
 } from '@spa';
+import { ttt } from '@spa/common/vueI18n.js';
 import { routeUrl } from '@spa/router/routeTitle.js';
 
 const store = useSpaStore();

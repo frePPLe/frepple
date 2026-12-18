@@ -1,0 +1,15 @@
+{
+  "Failed to load wizard.": "Failed to load wizard.",
+  "Retry": "Retry",
+  "Complete the previous step to earn access!": "Complete the previous step to earn access!",
+  "Your progress": "Your progress",
+  "item": "ítem",
+  "item name": "nombre del elemento",
+  "location": "ubicación",
+  "location name": "nombre de ubicación",
+  "customer": "cliente",
+  "customer name": "nombre del cliente",
+  "sales history": "sales history",
+  "a list of integers:eg 10  20  30": "una lista de enteros:por ejemplo 10 20 30",
+  "generate forecast": "generate forecast"
+}

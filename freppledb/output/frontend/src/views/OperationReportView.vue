@@ -41,6 +41,7 @@
 <script setup>
 import { provide } from 'vue';
 import { PivotReportView, PivotRendererKey } from '@spa';
+import { ttt } from '@spa/common/vueI18n.js';
 
 // Frontend-owned header overrides (static per-view content); null falls
 // back to backend meta. Values arrive as route props (see main.js),
@@ -70,7 +71,6 @@ import { caret, standardSingleSize } from '../charts/pivot/helpers.js';
 
 function createOperationRenderer({
   prefix = '',
-  t = (s) => s,
   dateStyleWithHours = false,
   mode = 'table',
   d3: injectedD3 = null,
@@ -425,27 +425,27 @@ function createOperationRenderer({
                     b.name +
                     '</div>' +
                     '<table><tr><td>' +
-                    cap(t('proposed starts')) +
+                    cap(ttt('proposed starts')) +
                     '</td><td style="text-align:center">' +
                     fmt(d.proposed_start) +
                     '</td></tr><tr><td>' +
-                    cap(t('total starts')) +
+                    cap(ttt('total starts')) +
                     '</td><td style="text-align:center">' +
                     fmt(d.total_start) +
                     '</td></tr><tr><td>' +
-                    cap(t('proposed ends')) +
+                    cap(ttt('proposed ends')) +
                     '</td><td style="text-align:center">' +
                     fmt(d.proposed_end) +
                     '</td></tr><tr><td>' +
-                    cap(t('total ends')) +
+                    cap(ttt('total ends')) +
                     '</td><td style="text-align:center">' +
                     fmt(d.total_end) +
                     '</td></tr><tr><td>' +
-                    cap(t('proposed production')) +
+                    cap(ttt('proposed production')) +
                     '</td><td style="text-align:center">' +
                     fmt(d.proposed_production) +
                     '</td></tr><tr><td>' +
-                    cap(t('total production')) +
+                    cap(ttt('total production')) +
                     '</td><td style="text-align:center">' +
                     fmt(d.total_production) +
                     '</td></tr></table>',
@@ -487,18 +487,18 @@ function createOperationRenderer({
         const legend = svg.append('g');
         const codes = [
           [
-            cap(t('approved and confirmed starts')),
+            cap(ttt('approved and confirmed starts')),
             'var(--frepple-color-produced-confirmed, #113C5E)',
           ],
-          [cap(t('proposed starts')), 'var(--frepple-color-produced, #2B95EC)'],
+          [cap(ttt('proposed starts')), 'var(--frepple-color-produced, #2B95EC)'],
           [
-            cap(t('approved and confirmed ends')),
+            cap(ttt('approved and confirmed ends')),
             'var(--frepple-color-consumed-confirmed, #7B5E08)',
           ],
-          [cap(t('proposed ends')), 'var(--frepple-color-consumed, #F6BD0F)'],
-          [cap(t('approved and confirmed production')), '#0C3B00'],
+          [cap(ttt('proposed ends')), 'var(--frepple-color-consumed, #F6BD0F)'],
+          [cap(ttt('approved and confirmed production')), '#0C3B00'],
           [
-            cap(t('proposed production')),
+            cap(ttt('proposed production')),
             'var(--frepple-color-inventory, #8BBA00)',
           ],
         ];

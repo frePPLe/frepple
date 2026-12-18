@@ -326,7 +326,7 @@ import { storeToRefs } from 'pinia';
 import { useRouter } from 'vue-router';
 import { useSpaStore } from '../stores/spaStore';
 import { getCsrfToken } from '../api/client';
-import { t as ttt, interpolate, capfirst } from '../i18n';
+import { ttt, interpolate, capfirst } from '../i18n';
 import { routeUrl } from '@spa/router/routeTitle.js';
 import { switchScenarioAndNavigate } from '../router/scenario.js';
 

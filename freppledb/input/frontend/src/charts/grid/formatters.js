@@ -31,8 +31,10 @@
  * globals before the colmodel is evaluated.
  */
 
+import { ttt } from '@spa/common/vueI18n.js';
+
 function delayfmt(cellvalue) {
-  const daysWord = window.gettext ? window.gettext('days') : 'days';
+  const daysWord = ttt('days');
   let days = 0;
   let seconds = 0;
   let sign;

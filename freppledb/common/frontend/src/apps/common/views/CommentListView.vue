@@ -34,7 +34,7 @@
     exactly like Django blocks.
   -->
   <grid-report-view
-    :title="t('messages')"
+    :title="ttt('messages')"
     help-url="user-interface/getting-around/messages.html"
   >
     <template #save_undo_buttons="scope"
@@ -54,7 +54,7 @@
 
 <script setup>
 import { provide } from 'vue';
-import { GridReportView, FormatterCreatorKey, t } from '@spa';
+import { GridReportView, FormatterCreatorKey, ttt } from '@spa';
 import { createObjectGlobals } from '../formatters.js';
 import { escapeHtml } from '@common/utils.js';
 

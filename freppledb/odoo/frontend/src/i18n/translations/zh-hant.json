@@ -1,0 +1,4 @@
+{
+  "Odoo connection<br>for company %s<br>to database %s": "Odoo connection<br>for company %s<br>to database %s",
+  "No odoo connection configured yet": "No odoo connection configured yet"
+}

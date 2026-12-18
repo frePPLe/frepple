@@ -24,6 +24,7 @@
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
+import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite';
 import { d3Interop } from './d3Interop.js';
 import { resolve, dirname } from 'path';
 
@@ -32,6 +33,11 @@ const __dirname = dirname(__filename);
 
 export default defineConfig({
   base: '/static/spa/',
+  define: {
+    'process.env.NODE_ENV': JSON.stringify(
+      process.env.NODE_ENV || 'production',
+    ),
+  },
   build: {
     outDir: '../../common/static/spa',
     emptyOutDir: false,
@@ -47,7 +53,17 @@ export default defineConfig({
       },
     },
   },
-  plugins: [d3Interop(), vue()],
+  plugins: [
+    d3Interop(),
+    vue(),
+    VueI18nPlugin({
+      include: resolve(__dirname, './src/i18n/translations/*.json'),
+      runtimeOnly: false,
+      fullInstall: true,
+      forceStringify: false,
+      strictMessage: false,
+    }),
+  ],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

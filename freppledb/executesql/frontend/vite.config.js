@@ -23,11 +23,17 @@
 
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
+import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   base: '/static/executesql/spa/',
+  define: {
+    'process.env.NODE_ENV': JSON.stringify(
+      process.env.NODE_ENV || 'production',
+    ),
+  },
   build: {
     outDir: '../static/executesql/spa',
     emptyOutDir: true,
@@ -41,7 +47,16 @@ export default defineConfig({
       output: { entryFileNames: 'main.js', chunkFileNames: '[name].js' },
     },
   },
-  plugins: [vue()],
+  plugins: [
+    vue(),
+    VueI18nPlugin({
+      include: resolve(__dirname, './src/i18n/translations/*.json'),
+      runtimeOnly: false,
+      fullInstall: true,
+      forceStringify: false,
+      strictMessage: false,
+    }),
+  ],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

@@ -24,6 +24,7 @@
 <script setup lang="js">
 import { computed, ref, nextTick, onMounted, onUnmounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { interpolate } from '@spa/common/vueI18n.js';
 import { useOperationplansStore } from '@input/stores/operationplansStore.js';
 import OperationplanFormCard from '@input/components/OperationplanFormCard.vue';
 import InventoryGraphCard from '@input/components/InventoryGraphCard.vue';
@@ -1073,10 +1074,9 @@ onUnmounted(() => {
       v-model="showCopyDialog"
       :title="ttt('Copy data')"
       :message="
-        ttt('You are about to duplicate %s objects').replace(
-          '%s',
+        interpolate(ttt('You are about to duplicate %s objects'), [
           copySelectedItems.length,
-        )
+        ])
       "
       :details="copyDialogError"
       :type="copyDialogError ? 'error' : 'info'"
@@ -1099,9 +1099,10 @@ onUnmounted(() => {
       v-model="showDeleteDialog"
       :title="ttt('Delete data')"
       :message="
-        ttt(
-          'You are about to delete %s objects AND ALL RELATED RECORDS!',
-        ).replace('%s', deleteSelectedItems.length)
+        interpolate(
+          ttt('You are about to delete %s objects AND ALL RELATED RECORDS!'),
+          [deleteSelectedItems.length],
+        )
       "
       :details="deleteDialogError"
       :type="deleteDialogError ? 'error' : 'warning'"

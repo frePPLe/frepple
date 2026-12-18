@@ -61,7 +61,7 @@ import { computed } from 'vue';
 import FrepplePivotGrid from '../components/grid/FrepplePivotGrid.vue';
 import NotFound from './NotFound.vue';
 import { useReportScreen } from '../composables/useReportScreen';
-import { t as ttt } from '../i18n';
+import { ttt } from '../i18n';
 
 // Cross-tabulation reports, rendered with the D3 chart renderers.
 // Frontend-owned header overrides (static per-view content); null falls

@@ -33,7 +33,7 @@
     (e.g. <template #toolicons-extra>), exactly like Django blocks.
   -->
   <grid-report-view
-    :title="t('sales orders')"
+    :title="ttt('sales orders')"
     help-url="modeling-wizard/master-data/sales-orders.html"
   >
     <template #save_undo_buttons="scope"
@@ -49,33 +49,35 @@
       ><slot name="after_table" v-bind="scope"
     /></template>
     <template #empty-message>
-      <h3>{{ t('Define sales orders') }}</h3>
+      <h3>{{ ttt('Define sales orders') }}</h3>
       <br />
       {{
-        t(
+        ttt(
           'The sales orders table contains all the orders placed by your customers.',
         )
       }}<br /><br />
       {{
-        t(
+        ttt(
           'Orders in the status "open" are still be delivered and will be planned.',
         )
       }}<br /><br />
       {{
-        t(
+        ttt(
           'Orders in the status "closed" represent the sales history, and are used to compute a statistical sales forecast for the future.',
         )
       }}<br /><br />
       <br /><br />
       <div role="group" class="btn-group btn-group-justified">
         <a :href="prefix + '/data/input/demand/add/'" class="btn btn-primary"
-          >{{ t('Create a single sales order') }}<br />{{ t('in a form') }}</a
+          >{{ ttt('Create a single sales order') }}<br />{{
+            ttt('in a form')
+          }}</a
         >
         <a
           :href="prefix + '/wizard/load/production/?currentstep=2'"
           class="btn btn-primary"
-          >{{ t('Wizard to upload sale orders') }}<br />{{
-            t('from a spreadsheet')
+          >{{ ttt('Wizard to upload sale orders') }}<br />{{
+            ttt('from a spreadsheet')
           }}</a
         >
       </div>
@@ -86,7 +88,8 @@
 
 <script setup>
 import { provide } from 'vue';
-import { GridReportView, FormatterCreatorKey, useSpaStore, t } from '@spa';
+import { GridReportView, FormatterCreatorKey, useSpaStore } from '@spa';
+import { ttt } from '@spa/common/vueI18n.js';
 import { createDemandFormatters } from '../charts/grid/formatters.js';
 
 const store = useSpaStore();

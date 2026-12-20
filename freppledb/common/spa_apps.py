@@ -1,10 +1,5 @@
-#
-# Copyright (C) 2026 by frePPLe bv
-#
-# SPA app discovery by convention: an installed freppledb.* app
-# participates when it ships a built frontend entry at
-# ``static/<label>/spa/main.js``. No per-app registry, no spa.py.
-#
+# SPDX-FileCopyrightText: 2026 frePPLe bv
+# SPDX-License-Identifier: MIT
 
 import importlib
 import logging

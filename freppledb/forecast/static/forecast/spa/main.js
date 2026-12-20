@@ -2,6 +2,29 @@ import { toValue as Za, ref as Be, effectScope as Og, computed as Ne, watch as j
 import { defineStore as jg, createPinia as qg } from "pinia";
 import { FreppleGrid as Hg, TreeCreatorKey as md, useReportScreen as Vg, NotFound as Wg, FormatterCreatorKey as Yg, GridReportView as vl, useSpaStore as Kg, TitleRow as Xg, apiGet as Gg, preferenceVersionHeaders as Jg, applyPreferenceEnvelope as Qg, fetchReportPreferences as Zg, callWidget as Yu, publishPreferences as t0, PivotRendererKey as e0, PivotReportView as n0 } from "@spa";
 import { useRoute as r0 } from "vue-router";
+/*!
+ * SPDX-FileCopyrightText: 2007-2026 frePPLe bv
+ * SPDX-License-Identifier: MIT
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * "Software"), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+ * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+ * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
 const o0 = (r) => r == null, i0 = (r) => r && typeof r == "object", s0 = (r) => o0(r) || Array.isArray(r) && r.length === 0 || i0(r) && Object.keys(r).length === 0 || typeof r == "string" && r.trim().length === 0, Xi = (r) => r === "" || r === null || r === void 0 ? !1 : !isNaN(parseFloat(r)) && isFinite(r), a0 = (r, e) => {
   if (!r) return "";
   const s = new Date(r);

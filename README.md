@@ -7,20 +7,27 @@
 FrePPLe is an easy-to-use and easy-to-implement open source **demand forecasting** and
 **advanced planning and scheduling** tool for manufacturing companies.
 
-When spreadsheets doesn't suffice any longer to adequately plan and schedule your production, frePPLe allows an easy and cost-efficient way to generate a more optimized plan.
+When spreadsheets doesn't suffice any longer to adequately plan and schedule your
+production, frePPLe allows an easy and cost-efficient way to generate a more optimized plan.
 
 FrePPLe implements time series forecasting algorithms to analyze the sales history and compute the forecasted sales for the future.
 
-FrePPLe implements production planning and scheduling algorithms based on best practices such as **theory of constraints** (ie *plan around the bottleneck*), **pull-based planning** (ie *start production as late as possible and directly triggered by demand*) and **lean manufacturing** (ie *avoid intermediate delays and inventory*).
+FrePPLe implements production planning and scheduling algorithms based on best practices
+such as **theory of constraints** (ie *plan around the bottleneck*), **pull-based planning**
+(ie *start production as late as possible and directly triggered by demand*) and
+**lean manufacturing** (ie *avoid intermediate delays and inventory*).
 
 ## Download
 
-The software can be downloaded in the following formats:
+The **Community Edition** can be downloaded as container image from
+[ghcr.io/frepple/frepple-community](https://github.com/frePPLe/frepple/pkgs/container/frepple-community).
 
-* Ubuntu 24 .deb package on https://github.com/frePPLe/frepple/releases/ (deprecated)
-* Docker container on https://github.com/orgs/frePPLe/packages/container/package/frepple-community
-* Source tarball or zip file from https://github.com/frePPLe/frepple/releases/
-* Documentation zip file from https://github.com/frePPLe/frepple/releases/
+The **Enterprise Edition** can be downloaded as container image from
+[ghcr.io/frepple/frepple-enterprise](https://github.com/frePPLe/frepple/pkgs/container/frepple-enterprise).
+This download requires a github account and authorized access to the package.
+
+The **Cloud Edition** of the sofware makes it even easier... No worries on installing,
+upgrading, maintaining any infrastructure or server.
 
 ## Documentation
 

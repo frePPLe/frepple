@@ -39,15 +39,13 @@
   {
     "model": "input.item",
     "fields": {
-      "name": "All items",
-      "description": "This item is used for aggregated forecasting information"
+      "name": "All items"
     }
   },
   {
     "model": "input.item",
     "fields": {
       "name": "All material",
-      "description": "This item is used for aggregated forecasting information",
       "owner_id": "All items"
     }
   },
@@ -55,7 +53,6 @@
     "model": "input.item",
     "fields": {
       "name": "All sports gear",
-      "description": "This item is used for aggregated forecasting information",
       "owner_id": "All items"
     }
   },
@@ -63,7 +60,6 @@
     "model": "input.item",
     "fields": {
       "name": "All-surface tennis shoes",
-      "description": "All-surface tennis shoes",
       "category": "Tennis shoes",
       "cost": 75,
       "weight": 11,

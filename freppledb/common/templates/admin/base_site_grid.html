@@ -135,7 +135,7 @@ function displayGrid(load) {
       }
       var gridTooltipTriggerList = document.querySelectorAll('#grid [data-bs-toggle="tooltip"]');
       window.gridTooltipList = [...gridTooltipTriggerList].map(
-        el => new bootstrap.Tooltip(el, {
+        el => bootstrap.Tooltip.getOrCreateInstance(el, {
           container: 'body',
           trigger : 'hover',
           delay: el.hasAttribute("data-bs-delay") ? JSON.parse(el.getAttribute("data-bs-delay")) : { "show": 500, "hide": 1000 }

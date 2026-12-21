@@ -62,7 +62,7 @@
 <script>
 var tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
 var tooltipList = [...tooltipTriggerList].map(
-    el => new bootstrap.Tooltip(el, {
+    el => bootstrap.Tooltip.getOrCreateInstance(el, {
       container: 'body',
       trigger : 'hover',
       delay: el.hasAttribute("data-bs-delay") ? JSON.parse(el.getAttribute("data-bs-delay")) : { "show": 500, "hide": 100 }

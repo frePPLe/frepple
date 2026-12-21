@@ -141,6 +141,8 @@ class TablePage(BasePage):
         time.sleep(0.3)
         targetinputfield.send_keys(Keys.RETURN)
         time.sleep(0.3)
+        self.driver.execute_script("document.activeElement.blur()")
+        time.sleep(0.3)
 
     def enter_text_in_inputdatefield(
         self, targetinputdatefield, newdate, withTime=True
@@ -154,6 +156,8 @@ class TablePage(BasePage):
         targetinputdatefield.send_keys(val)
         time.sleep(0.3)
         targetinputdatefield.send_keys(Keys.RETURN)
+        time.sleep(0.3)
+        self.driver.execute_script("document.activeElement.blur()")
         time.sleep(0.3)
         return val
 

@@ -213,6 +213,13 @@ class Command(BaseCommand):
                 "reportmanager_report",
                 "reportmanager_column",
                 "execute_schedule",
+                # Extra tables when using django-all-auth
+                "socialaccount_socialaccount",
+                "socialaccount_socialapp",
+                "socialaccount_socialapp_sites",
+                "socialaccount_socialtoken",
+                "account_emailaddress",
+                "account_emailconfirmation",
             ]
             # look for extra tables for which the user has no ownership
             noOwnershipTables = []

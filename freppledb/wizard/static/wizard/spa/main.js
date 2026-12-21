@@ -1,6 +1,29 @@
 import { effectScope as js, computed as qe, watch as He, isRef as Xs, ref as ce, shallowRef as Ks, defineComponent as Qt, h as ot, getCurrentInstance as Gs, getCurrentScope as Bs, onScopeDispose as Zn, Fragment as we, inject as Js, onMounted as dt, createVNode as Qs, Text as Zs, openBlock as M, createElementBlock as $, createElementVNode as s, createTextVNode as R, toDisplayString as te, unref as D, withModifiers as fe, renderList as Ue, mergeProps as er, normalizeClass as Ut, createCommentVNode as Ne, nextTick as tr, reactive as es, withDirectives as se, vModelText as ae, vModelDynamic as nr, vShow as dn, createStaticVNode as sr } from "vue";
 import { useRoute as rr } from "vue-router";
 import { useSpaStore as ft, apiFetch as Zt, capfirst as _e } from "@spa";
+/*!
+ * Copyright (c) 2007-2026 frepple bv
+ * MIT license
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * "Software"), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+ * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+ * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
 const Ot = (e) => e && typeof e == "object" && !Array.isArray(e), Vt = (e, ...t) => {
   if (!t.length) return e;
   const n = t.shift();

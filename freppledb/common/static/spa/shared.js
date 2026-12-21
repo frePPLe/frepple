@@ -1,6 +1,29 @@
 import { defineStore as Fp } from "pinia";
 import { effectScope as Op, computed as It, watch as xn, isRef as Rp, ref as ze, shallowRef as jr, defineComponent as ta, h as eo, getCurrentInstance as Ip, getCurrentScope as zp, onScopeDispose as Fc, Fragment as Ze, inject as Vr, onMounted as ao, createVNode as ea, Text as Dp, nextTick as na, toValue as qi, onBeforeUnmount as ra, resolveDirective as lo, openBlock as yt, createElementBlock as St, createElementVNode as bt, createTextVNode as tn, toDisplayString as Te, renderSlot as be, withDirectives as Wt, unref as ot, createCommentVNode as oe, renderList as Oc, normalizeClass as Rs, withCtx as yn, withModifiers as ia, vShow as jp, normalizeStyle as Rc, createStaticVNode as Up, createBlock as no, normalizeProps as tr, guardReactiveProps as er } from "vue";
 import { useRoute as Vp, useRouter as Ic } from "vue-router";
+/*!
+ * Copyright (c) 2007-2026 frepple bv
+ * MIT license
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * "Software"), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+ * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+ * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
 function $p() {
   const o = "csrftoken=", r = decodeURIComponent(document.cookie);
   for (let f of r.split(";"))

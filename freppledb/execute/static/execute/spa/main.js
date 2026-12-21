@@ -1,5 +1,28 @@
 import { effectScope as fo, computed as Ze, watch as _t, isRef as mo, ref as yt, shallowRef as po, defineComponent as sn, h as Ct, getCurrentInstance as bo, getCurrentScope as go, onScopeDispose as ur, Fragment as at, inject as ho, onMounted as fr, createVNode as it, Text as _o, reactive as dr, openBlock as le, createElementBlock as ce, Transition as gn, withCtx as Bt, createElementVNode as ae, normalizeClass as mr, toDisplayString as ke, createCommentVNode as $e, normalizeStyle as yo, renderSlot as hn, provide as Eo, onBeforeUnmount as So, resolveDirective as ko, unref as W, createBlock as Co, createTextVNode as vo, withModifiers as _n, withDirectives as yn, renderList as En, vShow as wo } from "vue";
 import { useSpaStore as pr, getCsrfToken as nt, apiFetch as Et, apiGet as Lo, apiPost as Pt, FormatterCreatorKey as To, useReportScreen as Io, NotFound as Ao, capfirst as ze, FreppleGrid as No } from "@spa";
+/*!
+ * Copyright (c) 2007-2026 frepple bv
+ * MIT license
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * "Software"), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+ * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+ * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
 const Rt = (e) => e && typeof e == "object" && !Array.isArray(e), Ht = (e, ...t) => {
   if (!t.length) return e;
   const n = t.shift();

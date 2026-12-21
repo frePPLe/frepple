@@ -3,8 +3,8 @@ import { defineStore as jg, createPinia as qg } from "pinia";
 import { FreppleGrid as Hg, TreeCreatorKey as md, useReportScreen as Vg, NotFound as Wg, FormatterCreatorKey as Yg, GridReportView as vl, useSpaStore as Kg, TitleRow as Xg, apiGet as Gg, preferenceVersionHeaders as Jg, applyPreferenceEnvelope as Qg, fetchReportPreferences as Zg, callWidget as Yu, publishPreferences as t0, PivotRendererKey as e0, PivotReportView as n0 } from "@spa";
 import { useRoute as r0 } from "vue-router";
 /*!
- * SPDX-FileCopyrightText: 2007-2026 frePPLe bv
- * SPDX-License-Identifier: MIT
+ * Copyright (c) 2007-2026 frepple bv
+ * MIT license
  *
  * Permission is hereby granted, free of charge, to any person obtaining
  * a copy of this software and associated documentation files (the

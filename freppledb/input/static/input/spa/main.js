@@ -2,6 +2,29 @@ import { toValue as Ol, ref as be, toRaw as po, effectScope as yb, computed as z
 import { defineStore as Tb, createPinia as Pb } from "pinia";
 import { useSpaStore as za, applyPreferencesResponse as Hp, DetailHeader as Ab, capfirst as We, callWidget as Cd, publishPreferences as Nb, applyGridPreferenceChanges as Lb, useReportScreen as Kl, NotFound as Xl, useD3Chart as $b, FreppleGrid as Wp, clearScopedSvgs as _i, apiFetch as Sd, TreeCreatorKey as Ib, FormatterCreatorKey as Yp, GridReportView as Ql } from "@spa";
 import { useRoute as Fb } from "vue-router";
+/*!
+ * Copyright (c) 2007-2026 frepple bv
+ * MIT license
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * "Software"), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+ * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+ * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
 function Gp(e, n) {
   return function() {
     return e.apply(n, arguments);

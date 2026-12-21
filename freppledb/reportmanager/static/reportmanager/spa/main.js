@@ -1,6 +1,29 @@
 import { effectScope as Gr, computed as Ee, watch as Ve, isRef as Xr, ref as ae, shallowRef as Br, defineComponent as nn, h as dt, getCurrentInstance as Jr, getCurrentScope as Zr, onScopeDispose as er, Fragment as mt, inject as zr, onMounted as tr, createVNode as pt, Text as eo, onBeforeUnmount as to, openBlock as de, createElementBlock as pe, unref as k, createElementVNode as D, toDisplayString as ne, normalizeClass as no, createCommentVNode as De, withDirectives as Ge, vModelText as Pt, vModelCheckbox as ro, vShow as oo, nextTick as so, provide as ao, resolveComponent as io, createBlock as lo, withCtx as qe, createTextVNode as Xe, renderSlot as rt, normalizeProps as ot, guardReactiveProps as st } from "vue";
 import { useRoute as co, useRouter as uo } from "vue-router";
 import { useSpaStore as nr, TitleRow as fo, capfirst as se, FreppleGrid as mo, apiGet as Dt, apiPost as At, fetchReportPreferences as po, FormatterCreatorKey as bo, GridReportView as go } from "@spa";
+/*!
+ * Copyright (c) 2007-2026 frepple bv
+ * MIT license
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * "Software"), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+ * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+ * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
 function Vt(e, t = "") {
   const n = t || "";
   return e ? n + (e.startsWith("/") ? e : "/" + e) || "/" : n || "/";

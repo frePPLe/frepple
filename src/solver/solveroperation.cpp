@@ -223,6 +223,7 @@ bool SolverCreate::checkOperation(OperationPlan* opplan,
           data.state->forceLate = true;
           checkOperationCapacity(opplan, data);
         }
+        if (++counter >= 20) break;
       }
       if (data.state->a_qty == 0.0)
         // Return false if no capacity is available

@@ -854,6 +854,8 @@ PyObject* Object::toJSON(PyObject* self, PyObject* args) {
     auto cat_tag = static_cast<Object*>(self)->getType().category->grouptag;
     JSONSerializerString ch;
     ch.setSaveReferences(true);
+    ch.setWriteHidden(true);
+    ch.setServiceMode(true);
     if (!mode || mode[0] == 'S')
       ch.setContentType(BASE);
     else if (mode[0] == 'P')

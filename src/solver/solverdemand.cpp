@@ -141,7 +141,7 @@ void SolverCreate::solve(const Demand* salesorder, void* v) {
             // Abort planning of this demand
             throw DataException("Demand '" + l->getName() +
                                 "' can't be planned");
-          } else
+          } else if (j != Problem::end())
             // Remove problem that may already exist
             delete &*j;
         }

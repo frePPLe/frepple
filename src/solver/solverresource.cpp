@@ -404,8 +404,19 @@ void SolverCreate::solve(const ResourceBuckets* res, void* v) {
   Date curdate, prevdate, loaddate;
   bool noRestore = data->state->forceLate;
   double overloadQty = 0.0;
-  double min_free_quantity = ROUNDING_ERROR;
-  bool date_effective = false;
+  double min_free_quantity =
+      opplan->getOperation()->setOperationPlanQuantity(
+          opplan, 0.01, false, false, false, Date::infinitePast) *
+          data->state->q_loadplan->getLoad()->getQuantity() +
+      data->state->q_loadplan->getLoad()->getQuantityFixed();
+  double efficiency =
+      data->state->q_loadplan->getResource()->getEfficiencyCalendar()
+          ? data->state->q_loadplan->getResource()
+                ->getEfficiencyCalendar()
+                ->getValue(data->state->q_loadplan->getDate())
+          : data->state->q_loadplan->getResource()->getEfficiency();
+  if (efficiency != 100.0) min_free_quantity /= efficiency * 100.0;
+  if (min_free_quantity < ROUNDING_ERROR) min_free_quantity = ROUNDING_ERROR;
 
   // Initialize the default reply
   data->state->a_date = data->state->q_date;
@@ -475,27 +486,6 @@ void SolverCreate::solve(const ResourceBuckets* res, void* v) {
           }
         }
       }
-    } else {
-      // Compute the minimum free capacity we need in a bucket
-      // -> not fully correct if efficiency and effectivity come into the
-      // picture
-      // -> replace with a move to each bucket
-      if (!date_effective) {
-        min_free_quantity =
-            opplan->getOperation()->setOperationPlanQuantity(
-                opplan, 0.01, false, false, false, Date::infinitePast) *
-                data->state->q_loadplan->getLoad()->getQuantity() +
-            data->state->q_loadplan->getLoad()->getQuantityFixed();
-        double efficiency =
-            data->state->q_loadplan->getResource()->getEfficiencyCalendar()
-                ? data->state->q_loadplan->getResource()
-                      ->getEfficiencyCalendar()
-                      ->getValue(data->state->q_loadplan->getDate())
-                : data->state->q_loadplan->getResource()->getEfficiency();
-        if (efficiency != 100.0) min_free_quantity /= efficiency * 100.0;
-      }
-      // TODO The logic is not symmetrical with time_per operations.
-      // For time-per operations we already evaluated the current bucket.
     }
   } else {
     auto bucketend = data->state->q_loadplan->getBucketEnd();

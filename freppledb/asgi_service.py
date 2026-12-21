@@ -3,7 +3,6 @@
 
 import base64
 from importlib import import_module
-import json
 import jwt
 import logging
 import os
@@ -23,10 +22,8 @@ from freppledb.common.utils import get_databases
 from channels.auth import AuthMiddleware
 from channels.db import database_sync_to_async
 from channels.generic.http import AsyncHttpConsumer
-from channels.generic.websocket import WebsocketConsumer
 from channels.middleware import BaseMiddleware
 from channels.routing import ProtocolTypeRouter, URLRouter
-from channels.security.websocket import AllowedHostsOriginValidator
 from channels.sessions import CookieMiddleware, SessionMiddleware
 
 from .urls import svcpatterns
@@ -39,21 +36,6 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "freppledb.settings")
 
 logger = logging.getLogger(__name__)
 
-serviceRegistry = {}
-
-connected = set()
-
-
-def registerService(key):
-    def inner(func):
-        if callable(func):
-            serviceRegistry[key] = func
-        else:
-            logger.warning("Warning: Only functions can be registered as a service")
-        return func
-
-    return inner
-
 
 # Adding urls for each installed application.
 for app in settings.INSTALLED_APPS:
@@ -63,26 +45,6 @@ for app in settings.INSTALLED_APPS:
         # Silently ignore if the missing module is called urls
         if "services" not in str(e):
             raise e
-
-
-# class WebsocketService(WebsocketConsumer):
-#     def connect(self):
-#         self.user = self.scope["user"]
-#         print("connecting", self.user)
-#         connected.add(self)
-#         self.accept()
-
-#     def disconnect(self, close_code):
-#         print("disconnecting")
-#         connected.remove(self)
-#         pass
-
-#     def receive(self, text_data):
-#         print("receive", text_data, self.scope)
-#         text_data_json = json.loads(text_data)
-#         message = text_data_json["message"]
-
-#         self.send(text_data=json.dumps({"message": message}))
 
 
 class HTTPNotFound(AsyncHttpConsumer):
@@ -242,7 +204,7 @@ class AuthenticatedMiddleware(BaseMiddleware):
                     (b"Access-Control-Allow-Origin", hdr[1])
                 )
                 break
-        if scope["method"] == "OPTIONS":
+        if scope.get("method", None) == "OPTIONS":
             await send(
                 {
                     "type": "http.response.start",
@@ -316,10 +278,5 @@ application = ProtocolTypeRouter(
                 )
             )
         ),
-        # "websocket": AllowedHostsOriginValidator(
-        #     AuthenticatedMiddleware(AuthMiddlewareStack(
-        #         URLRouter([re_path(r"ws/", WebsocketService.as_asgi())])
-        #     ))
-        # ),
     }
 )

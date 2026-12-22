@@ -13036,6 +13036,7 @@ const tb = { class: "row mt-3" }, eb = { class: "col" }, nb = { style: { positio
           ]),
           _: 1
         }, 8, ["meta", "title", "post-title", "help-url"]),
+        be(ut.$slots, "before-table"),
         bt("div", vb, [
           bt("div", yb, [
             be(ut.$slots, "save_undo_buttons", {}, () => [
@@ -13225,7 +13226,6 @@ const tb = { class: "row mt-3" }, eb = { class: "col" }, nb = { style: { positio
             be(ut.$slots, "toolicons-extra")
           ])
         ]),
-        be(ut.$slots, "before-table"),
         bt("div", Ob, [
           bt("div", Rb, [
             at[15] || (at[15] = bt("table", {
@@ -13245,7 +13245,6 @@ const tb = { class: "row mt-3" }, eb = { class: "col" }, nb = { style: { positio
             ]) : oe("", !0)
           ])
         ]),
-        be(ut.$slots, "after_table"),
         bt("div", Db, [
           bt("span", {
             id: "resize-handle",
@@ -13257,7 +13256,8 @@ const tb = { class: "row mt-3" }, eb = { class: "col" }, nb = { style: { positio
             }),
             onPointerdown: nn
           }, null, 36)
-        ])
+        ]),
+        be(ut.$slots, "after_table")
       ], 512);
     };
   }

@@ -77,6 +77,9 @@
       </template>
     </DetailHeader>
 
+    <!-- Extra content slot (e.g. calendar-detail graphs and add form) -->
+    <slot name="before-table"></slot>
+
     <!-- Save / Undo / Actions (Django block save_undo_buttons) -->
     <div class="row">
       <div id="save_undo" class="col-auto">
@@ -278,10 +281,6 @@
         <slot name="toolicons-extra"></slot>
       </div>
     </div>
-
-    <!-- Extra content slot (e.g. calendar-detail graphs and add form) -->
-    <slot name="before-table"></slot>
-
     <!-- Grid -->
     <div class="row" id="main-row" style="text-align: center">
       <div
@@ -307,8 +306,6 @@
         </div>
       </div>
     </div>
-    <!-- Content below the table (Django block after_table) -->
-    <slot name="after_table"></slot>
     <div style="text-align: center">
       <span
         id="resize-handle"
@@ -321,6 +318,8 @@
         @pointerdown="startResize"
       ></span>
     </div>
+    <!-- Content below the table (Django block after_table) -->
+    <slot name="after_table"></slot>
   </div>
 </template>
 
@@ -654,8 +653,7 @@ function displayGrid() {
       if (prefPatch) {
         try {
           const fullPrefs =
-            (store.preferences &&
-              store.preferences[props.meta.reportkey]) ||
+            (store.preferences && store.preferences[props.meta.reportkey]) ||
             mergedPrefs ||
             {};
           const applied = applyGridPreferenceChanges(

@@ -19,27 +19,27 @@
       >
     </div>
     <template v-else-if="meta">
-      <div class="d-flex justify-content-end mb-1">
-        <button
-          class="btn btn-sm btn-primary"
-          id="autorefresh"
-          type="button"
-          v-tooltip="capfirst(ttt('autorefresh'))"
-          @click="toggleRefresh"
-        >
-          <span
-            class="fa"
-            :class="refreshing ? 'fa-pause' : 'fa-refresh'"
-          ></span>
-        </button>
-      </div>
-
       <frepple-grid
         :meta="meta"
         :origin="origin"
         :search="search"
         @grid-data="onGridData"
-      />
+      >
+        <template #toolicons-extra>
+          <button
+            class="btn btn-sm btn-primary me-1"
+            id="autorefresh"
+            type="button"
+            v-tooltip="capfirst(ttt('autorefresh'))"
+            @click="toggleRefresh"
+          >
+            <span
+              class="fa"
+              :class="refreshing ? 'fa-pause' : 'fa-refresh'"
+            ></span>
+          </button>
+        </template>
+      </frepple-grid>
 
       <div class="row" id="tasks">
         <div class="col">
@@ -152,8 +152,6 @@ import {
 } from '@spa';
 import { interpolate, ttt } from '@spa/common/vueI18n.js';
 import { useExecuteCommands } from '../composables/useExecuteCommands';
-
-
 
 function status(cellvalue, options, rowdata) {
   const cancelBtn =

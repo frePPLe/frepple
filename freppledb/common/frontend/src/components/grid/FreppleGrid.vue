@@ -164,6 +164,7 @@
       <!-- Tool icons (Django block actions). The defaults stay as fallback;
            toolicons-extra appends report-specific buttons. -->
       <div id="toolicons" class="col-auto ms-auto ver-align-middle">
+        <slot name="toolicons-extra"></slot>
         <slot name="toolicons">
           <button
             v-if="permissions.hasaddperm"
@@ -278,7 +279,6 @@
             </button>
           </template>
         </slot>
-        <slot name="toolicons-extra"></slot>
       </div>
     </div>
     <!-- Grid -->

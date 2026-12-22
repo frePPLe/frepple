@@ -13106,6 +13106,7 @@ const tb = { class: "row mt-3" }, eb = { class: "col" }, nb = { style: { positio
             ])
           ]),
           bt("div", Ab, [
+            be(ut.$slots, "toolicons-extra"),
             be(ut.$slots, "toolicons", {}, () => [
               B.value.hasaddperm ? Wt((yt(), St("button", {
                 key: 0,
@@ -13222,8 +13223,7 @@ const tb = { class: "row mt-3" }, eb = { class: "col" }, nb = { style: { positio
                   [Tt, ot(Rt)(ot(kt)("zoom out"))]
                 ])
               ], 64)) : oe("", !0)
-            ]),
-            be(ut.$slots, "toolicons-extra")
+            ])
           ])
         ]),
         bt("div", Ob, [

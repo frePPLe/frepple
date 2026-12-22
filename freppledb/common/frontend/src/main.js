@@ -32,12 +32,16 @@ import { installRequestRewriter } from './interceptRequests';
 import { readSpaBootstrap } from './bootstrap';
 import { tooltip } from '@common/directives/tooltip.js';
 import { ttt, i18nVersion } from './i18n';
+import { i18n } from './common/vueI18n.js';
 import { resolveCanonicalTitle, setDocumentTitle } from './title';
 
 installRequestRewriter();
 
 const app = createApp(App);
 app.directive('tooltip', tooltip);
+// Installed once for the whole shell: in-shell components (e.g. the reused
+// input widgets) call useI18n(), which needs the plugin before they mount.
+app.use(i18n);
 const pinia = createPinia();
 app.use(pinia);
 

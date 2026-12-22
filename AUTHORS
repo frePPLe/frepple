@@ -5,27 +5,8 @@ The primary authors of frePPLe are:
 * Hicham Lahlou (hlahlou at frepple dot com)
 * Joao Ranita
 
-And here is an inevitably incomplete list of MUCH-APPRECIATED CONTRIBUTORS --
-people who have submitted patches, reported bugs, and generally made
-frePPLe that much better:
-
-* Tom Vergote (tom at think-wize dot com)
-* Tobias Schlemmer (the_tsc at users dot sourceforge dot net)
-* J K (e_k at users dot sourceforge dot net)
-* Stephen Liu (2notebook at yahoo dot com dot tw, http://job.achi.idv.tw)
-* Antonio Mascolo (tonio at purpless dot com)
-* Guy Ollagnon (guy dot ollagnon at demand2plan dot com)
-* Keiichiro Yamamoto (k dot yanmar at gmail dot com)
-* Wu Fei (1713034961 at qq dot com)
-* Jorge Enrique Moreira Broche (jemoreira7 at gmail dot com)
-* Chris Zajaczkowski (info at businesstec dot net)
-* Claudio Candito (claudiocandito at gmail dot com)
-* Sebastian Bello (bellosebastian at gmail dot com)
-* Garry Chan (garry dot chan at afosystec dot com)
-* Michael Nasonov (nasonov at agvk dot ru)
-* Klaus Broecking (klaus dot broeckling at sacedv dot com)
-* Fisher (yuxinyong at 163 dot com)
-* Mateusz Knapik
+Many contributors have contributed to the development of frePPLe.
+Check out the list on the git repository.
 
 FrePPLe redistributes parts of the following third party software components:
 
@@ -97,31 +78,6 @@ FrePPLe redistributes parts of the following third party software components:
     License http://www.openssl.org/source/license.html
     See http://www.openssl.org/
 
-* contrib\django\freppledb\common\static\js\angular.min.js
-    Redistributed AngularJS v1.5.5 angular.min.js
-    (c) 2010-2016 Google, Inc.
-    See http://angularjs.org
-
-* contrib\django\freppledb\common\static\js\angular.min.js
-    Redistributed AngularJS angular.min.js
-    (c) 2010-2016 Google, Inc.
-    See http://angularjs.org
-
-* contrib\django\freppledb\common\static\js\angular-cookies.min.js
-    Redistributed AngularJS angular-cookies.min.js
-    (c) 2010-2016 Google, Inc.
-    See http://angularjs.org
-
-* contrib\django\freppledb\common\static\js\angular-gettext.min.js
-    Redistributed angular-gettext.min.js
-    Licensed under the MIT license
-    See http://angular-gettext.rocketeer.be/
-
-* contrib\django\freppledb\common\static\js\angular-websocket.min.js
-    Redistributed angular-websocket.min.js
-    Licensed under the MIT license
-    See https://github.com/AngularClass/angular-websocket
-
 * src/forecast/exprtk.h
     Free use of the C++ Mathematical Expression Toolkit Library is
     permitted under the guidelines and in accordance with the most
@@ -131,3 +87,4 @@ FrePPLe redistributes parts of the following third party software components:
 * include\rapidjson\*
     Redistributed http://rapidjson.org/
     Licensed under the MIT license
+

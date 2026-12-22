@@ -156,7 +156,8 @@ class ReportManagerApiTest(TestCase):
     def test_get_serves_shell(self):
         response = self.client.get("/reportmanager/")
         self.assertEqual(response.status_code, 200)
-        self.assertIn("window.__SPA__", response.content.decode())
+        self.assertIn('id="frepple-spa-bootstrap"', response.content.decode())
+        self.assertNotIn("window.__SPA__", response.content.decode())
 
     def test_new_report_endpoint(self):
         response = self.client.get("/spa/api/reportmanager/")

@@ -14,7 +14,6 @@ from freppledb.common.models import User, Scenario
 async def checkResponse(testcase, response, contains=None):
     ok = False
     if isinstance(response, StreamingHttpResponse):
-
         async for rec in response.streaming_content:
             if contains and contains in rec:
                 ok = True
@@ -104,11 +103,14 @@ class ScenariosPayloadTest(TestCase):
                 "menu_version",
                 "spa_apps",
                 "app_context",
+                "report_meta",
                 "webservice",
                 "theme",
             ):
                 self.assertIn(key, entry, f"{name} missing {key}")
             self.assertIsInstance(entry["app_context"], dict)
+            self.assertIsInstance(entry["report_meta"], dict)
+            self.assertTrue(entry["report_meta"], f"{name} has no report meta")
             self.assertEqual(entry["database"], name)
             self.assertIsInstance(entry["user"]["permissions"], list)
             self.assertEqual(
@@ -117,6 +119,149 @@ class ScenariosPayloadTest(TestCase):
         bootstrap = self.client.get("/spa/api/bootstrap/").json()
         self.assertIn("app_context", bootstrap)
         self.assertIsInstance(bootstrap["app_context"], dict)
+        self.assertIn("report_meta", bootstrap)
+        self.assertIsInstance(bootstrap["report_meta"], dict)
+        self.assertTrue(bootstrap["report_meta"])
+        # The boot payload embeds every scenario's shell data, including
+        # its own navigation menu and report metadata catalog.
+        self.assertIn("scenarios", bootstrap)
+        self.assertIsInstance(bootstrap["scenarios"], dict)
+        self.assertEqual(
+            set(bootstrap["scenarios"].keys()), set(data["scenarios"].keys())
+        )
+        for name, entry in bootstrap["scenarios"].items():
+            for key in (
+                "database",
+                "prefix",
+                "user",
+                "preferences",
+                "menu",
+                "menu_version",
+                "spa_apps",
+                "app_context",
+                "report_meta",
+                "webservice",
+                "theme",
+            ):
+                self.assertIn(key, entry, f"{name} missing {key}")
+            self.assertIsInstance(entry["menu"], list)
+            self.assertIsInstance(entry["report_meta"], dict)
+            self.assertTrue(entry["report_meta"])
+
+    def test_bootstrap_menu_refresh_query_is_lightweight(self):
+        response = self.client.get("/spa/api/bootstrap/?menu=1")
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        for key in (
+            "scenario",
+            "menu",
+            "menu_version",
+            "prefix",
+            "database",
+            "spa_apps",
+            "app_context",
+            "unread_messages",
+        ):
+            self.assertIn(key, data)
+        for key in (
+            "scenarios",
+            "preferences",
+            "preferences_versions",
+            "report_meta",
+            "user",
+            "horizon",
+            "messages",
+            "ui",
+        ):
+            self.assertNotIn(key, data)
+        self.assertIsInstance(data["menu"], list)
+        self.assertIn("current", data["scenario"])
+        self.assertIn("available", data["scenario"])
+        # The scenario is selected by the URL prefix.
+        scenario_response = self.client.get("/scenario1/spa/api/bootstrap/?menu=1")
+        self.assertEqual(scenario_response.status_code, 200)
+        scenario_data = scenario_response.json()
+        self.assertEqual(scenario_data["database"], "scenario1")
+        self.assertEqual(scenario_data["prefix"], "/scenario1")
+        self.assertIsInstance(scenario_data["menu"], list)
+        # Anonymous callers get an empty, safe payload.
+        from django.test import Client
+
+        anonymous = Client()
+        public = anonymous.get("/spa/api/bootstrap/?menu=1")
+        self.assertEqual(public.status_code, 200)
+        public_data = public.json()
+        self.assertEqual(public_data["menu"], [])
+        self.assertEqual(public_data["scenario"], {"current": {}, "available": []})
+
+    def test_report_meta_catalog_is_static_and_prefetched(self):
+        """Static report metadata, permissions and actions are prefetched for
+        every scenario, without the route-specific fields of ?format=meta."""
+        data = self.client.get("/spa/api/scenarios/").json()["scenarios"]
+        meta = data["default"]["report_meta"]
+        demand = meta["freppledb.input.views.sales.DemandList"]
+        self.assertEqual(demand["reportkey"], "freppledb.input.views.sales.DemandList")
+        self.assertEqual(demand["report_type"], "grid")
+        from freppledb.input.views.sales import DemandList
+
+        self.assertEqual(demand["model"]["model_name"], "demand")
+        self.assertEqual(demand["title"], str(DemandList.title))
+        self.assertIsInstance(demand["report"], dict)
+        self.assertIn("hasTimeBuckets", demand["report"])
+        self.assertIn("canDuplicate", demand["report"])
+        self.assertEqual(
+            demand["permissions"],
+            {"hasaddperm": True, "haschangeperm": True, "hasdeleteperm": True},
+        )
+        self.assertTrue(demand["actions"])
+        for action in demand["actions"]:
+            self.assertIn("name", action)
+            self.assertIn("label", action)
+            self.assertIn("function", action)
+        # Route-specific metadata stays on ?format=meta.
+        for dynamic_key in (
+            "colmodel",
+            "cross_idx",
+            "cross_list",
+            "default_sort",
+            "sidx",
+            "sord",
+            "page",
+            "pagesize",
+            "is_popup",
+            "mode",
+            "active_tab",
+            "object_id",
+            "tabs",
+            "following",
+            "args",
+            "filters",
+            "bucketnames",
+            "scenario_permissions",
+            "timebuckets",
+            "current_date",
+            "report_startdate",
+            "report_enddate",
+            "message_when_empty",
+            "extra",
+        ):
+            self.assertNotIn(dynamic_key, demand)
+        # Every scenario carries its own catalog (filtered by its rights).
+        for name, entry in data.items():
+            self.assertIsInstance(entry["report_meta"], dict)
+        # The bootstrap embeds the current scenario's catalog.
+        bootstrap = self.client.get("/spa/api/bootstrap/").json()
+        self.assertIn(
+            "freppledb.input.views.sales.DemandList", bootstrap["report_meta"]
+        )
+
+    def test_public_bootstrap_has_empty_report_meta(self):
+        from django.test import Client
+
+        anonymous = Client()
+        data = anonymous.get("/spa/api/bootstrap/").json()
+        self.assertEqual(data["report_meta"], {})
+        self.assertEqual(data["scenarios"], {})
 
     def test_scenarios_permission_isolation(self):
         """Permissions are scenario-specific: the payload must not leak one
@@ -145,6 +290,25 @@ class ScenariosPayloadTest(TestCase):
         self.assertTrue(data["default"]["user"]["is_superuser"])
         self.assertGreater(len(data["default"]["user"]["permissions"]), 100)
         self.assertFalse(data["scenario1"]["user"]["is_superuser"])
+        self.assertEqual(data["scenario1"]["user"]["permissions"], ["common.view_user"])
+        # The prefetched report catalog is filtered by each scenario's rights.
+        default_meta = data["default"]["report_meta"]
+        scenario_meta = data["scenario1"]["report_meta"]
+        self.assertIn("freppledb.input.views.sales.DemandList", default_meta)
+        self.assertIn("freppledb.common.views.UserList", default_meta)
+        self.assertNotIn("freppledb.input.views.sales.DemandList", scenario_meta)
+        self.assertNotIn("freppledb.common.views.UserList", scenario_meta)
+        self.assertNotIn("freppledb.reportmanager.views.ReportManager", scenario_meta)
+        self.assertTrue(scenario_meta)
         self.assertEqual(
-            data["scenario1"]["user"]["permissions"], ["common.view_user"]
+            default_meta["freppledb.input.views.sales.DemandList"]["permissions"],
+            {"hasaddperm": True, "haschangeperm": True, "hasdeleteperm": True},
+        )
+        # A read-only report accessible in the restricted scenario has no
+        # edit rights in that scenario.
+        key = "freppledb.output.views.pegging.ReportByDemand"
+        self.assertIn(key, scenario_meta)
+        self.assertEqual(
+            scenario_meta[key]["permissions"],
+            {"hasaddperm": False, "haschangeperm": False, "hasdeleteperm": False},
         )

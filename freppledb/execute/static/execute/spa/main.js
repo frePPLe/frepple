@@ -1,4 +1,4 @@
-import { effectScope as fo, computed as Ze, watch as _t, isRef as mo, ref as yt, shallowRef as po, defineComponent as sn, h as Ct, getCurrentInstance as bo, getCurrentScope as go, onScopeDispose as ur, Fragment as at, inject as ho, onMounted as fr, createVNode as it, Text as _o, reactive as dr, openBlock as ie, createElementBlock as ce, Transition as gn, withCtx as vt, createElementVNode as le, normalizeClass as mr, toDisplayString as ke, createCommentVNode as $e, normalizeStyle as yo, renderSlot as hn, provide as Eo, onBeforeUnmount as So, resolveDirective as ko, unref as W, createBlock as Co, createTextVNode as vo, withModifiers as _n, withDirectives as yn, renderList as En, vShow as wo } from "vue";
+import { effectScope as fo, computed as Ze, watch as _t, isRef as mo, ref as yt, shallowRef as po, defineComponent as sn, h as Ct, getCurrentInstance as bo, getCurrentScope as go, onScopeDispose as ur, Fragment as at, inject as ho, onMounted as fr, createVNode as it, Text as _o, reactive as dr, openBlock as le, createElementBlock as ce, Transition as gn, withCtx as vt, createElementVNode as ae, normalizeClass as mr, toDisplayString as ke, createCommentVNode as $e, normalizeStyle as yo, renderSlot as hn, provide as Eo, onBeforeUnmount as So, resolveDirective as ko, unref as W, createBlock as Co, createTextVNode as vo, withModifiers as _n, withDirectives as yn, renderList as En, vShow as wo } from "vue";
 import { useSpaStore as pr, getCsrfToken as nt, apiFetch as Et, apiGet as Lo, apiPost as Rt, FormatterCreatorKey as To, useReportScreen as Io, NotFound as Ao, FreppleGrid as No, capfirst as ze } from "@spa";
 /*!
  * Copyright (c) 2007-2026 frepple bv
@@ -739,7 +739,7 @@ function Es(e, t = {}) {
   function S(a, c, _, ...x) {
     const K = d();
     if (c.column += _, c.offset += _, h) {
-      const L = n ? Gt(K.startLoc, c) : null, B = Ot(a, L, {
+      const T = n ? Gt(K.startLoc, c) : null, B = Ot(a, T, {
         domain: ys,
         args: x
       });
@@ -838,8 +838,8 @@ function Es(e, t = {}) {
     const K = (() => {
       for (; a.currentPeek() === pe; )
         a.peek();
-      const L = a.currentPeek();
-      return L === "{" ? m(a.peek()) : L === "@" || L === "|" || L === ":" || L === "." || L === Ae || !L ? !1 : J(a, !1);
+      const T = a.currentPeek();
+      return T === "{" ? m(a.peek()) : T === "@" || T === "|" || T === ":" || T === "." || T === Ae || !T ? !1 : J(a, !1);
     })();
     return a.resetPeek(), K;
   }
@@ -931,7 +931,7 @@ function Es(e, t = {}) {
     }
     return c;
   }
-  function T(a) {
+  function L(a) {
     F(a);
     let c = "", _ = "";
     for (; c = Be(a); )
@@ -977,12 +977,12 @@ function Es(e, t = {}) {
     M(a, c);
     let x = "";
     for (let K = 0; K < _; K++) {
-      const L = A(a);
-      if (!L) {
+      const T = A(a);
+      if (!T) {
         S(Q.INVALID_UNICODE_ESCAPE_SEQUENCE, s(), 0, `\\${c}${x}${a.currentChar()}`);
         break;
       }
-      x += L;
+      x += T;
     }
     return `\\${c}${x}`;
   }
@@ -1042,18 +1042,18 @@ function Es(e, t = {}) {
       case "@":
         return c.braceNest > 0 && S(Q.UNTERMINATED_CLOSING_BRACE, s(), 0), _ = Ie(a, c) || I(c), c.braceNest = 0, _;
       default: {
-        let K = !0, L = !0, B = !0;
+        let K = !0, T = !0, B = !0;
         if (ee(a))
           return c.braceNest > 0 && S(Q.UNTERMINATED_CLOSING_BRACE, s(), 0), _ = w(c, 1, Me(a)), c.braceNest = 0, c.inLinked = !1, _;
         if (c.braceNest > 0 && (c.currentType === 4 || c.currentType === 5 || c.currentType === 6))
           return S(Q.UNTERMINATED_CLOSING_BRACE, s(), 0), c.braceNest = 0, Ee(a, c);
         if (K = R(a, c))
-          return _ = w(c, 4, T(a)), F(a), _;
-        if (L = E(a, c))
+          return _ = w(c, 4, L(a)), F(a), _;
+        if (T = E(a, c))
           return _ = w(c, 5, q(a)), F(a), _;
         if (B = $(a, c))
           return _ = w(c, 6, V(a)), F(a), _;
-        if (!K && !L && !B)
+        if (!K && !T && !B)
           return _ = w(c, 12, Fe(a)), S(Q.INVALID_TOKEN_IN_PLACEHOLDER, s(), 0, _.value), F(a), _;
         break;
       }
@@ -2809,7 +2809,7 @@ function rn(e = {}) {
   function A(p) {
     m = te(p) ? Zn(p) : null, F = te(p) ? p : null, k.missing = m;
   }
-  const P = (p, v, se, ae, Ye, co) => {
+  const P = (p, v, se, ie, Ye, co) => {
     Z();
     let Qe;
     try {
@@ -2820,7 +2820,7 @@ function rn(e = {}) {
     if (se !== "translate exists" && // for not `te` (e.g `t`)
     fe(Qe) && Qe === Pt || se === "translate exists" && !Qe) {
       const [uo, Xi, Gi] = v();
-      return t && M ? ae(t) : Ye(uo);
+      return t && M ? ie(t) : Ye(uo);
     } else {
       if (co(Qe))
         return Qe;
@@ -2830,11 +2830,11 @@ function rn(e = {}) {
   function C(...p) {
     return P((v) => Reflect.apply(Gn, null, [v, ...p]), () => Zt(...p), "translate", (v) => Reflect.apply(v.t, v, [...p]), (v) => v, (v) => U(v));
   }
-  function T(...p) {
-    const [v, se, ae] = p;
-    if (ae && !G(ae))
+  function L(...p) {
+    const [v, se, ie] = p;
+    if (ie && !G(ie))
       throw _e(ge.INVALID_ARGUMENT);
-    return C(v, se, de({ resolvedMessage: !0 }, ae || {}));
+    return C(v, se, de({ resolvedMessage: !0 }, ie || {}));
   }
   function q(...p) {
     return P((v) => Reflect.apply(Vn, null, [v, ...p]), () => Jt(...p), "datetime format", (v) => Reflect.apply(v.d, v, [...p]), () => It, (v) => U(v) || re(v));
@@ -2853,11 +2853,11 @@ function rn(e = {}) {
   function xe(...p) {
     return P((v) => {
       let se;
-      const ae = v;
+      const ie = v;
       try {
-        ae.processor = Re, se = Reflect.apply(Gn, null, [ae, ...p]);
+        ie.processor = Re, se = Reflect.apply(Gn, null, [ie, ...p]);
       } finally {
-        ae.processor = null;
+        ie.processor = null;
       }
       return se;
     }, () => Zt(...p), "translate", (v) => v[en](...p), (v) => [Kn(v)], (v) => re(v));
@@ -2872,16 +2872,16 @@ function rn(e = {}) {
     N = p, k.pluralRules = N;
   }
   function je(p, v) {
-    const se = Ee(p), ae = k.messageResolver(se, v);
-    return ae === null ? ue(se, v) : ae;
+    const se = Ee(p), ie = k.messageResolver(se, v);
+    return ie === null ? ue(se, v) : ie;
   }
   function Me(p, v) {
     return P(() => {
       if (!p)
         return !1;
-      const se = U(v) ? v : l.value, ae = U(v) ? [se] : k.localeFallbacker(k, u.value, se);
-      for (let Ye = 0; Ye < ae.length; Ye++)
-        if (ut(je(ae[Ye], p)))
+      const se = U(v) ? v : l.value, ie = U(v) ? [se] : k.localeFallbacker(k, u.value, se);
+      for (let Ye = 0; Ye < ie.length; Ye++)
+        if (ut(je(ie[Ye], p)))
           return !0;
       return !1;
     }, () => [p], "translate exists", (se) => Reflect.apply(se.te, se, [p, v]), Ha, (se) => ne(se));
@@ -2889,8 +2889,8 @@ function rn(e = {}) {
   function Te(p) {
     let v = null;
     const se = k.localeFallbacker(k, u.value, l.value);
-    for (let ae = 0; ae < se.length; ae++) {
-      const Ye = je(se[ae], p);
+    for (let ie = 0; ie < se.length; ie++) {
+      const Ye = je(se[ie], p);
       if (Ye != null) {
         v = Ye;
         break;
@@ -2923,7 +2923,7 @@ function rn(e = {}) {
   function K(p) {
     return ue(S.value, p) || {};
   }
-  function L(p, v) {
+  function T(p, v) {
     Ge(p) || (S.value[p] = v, k.numberFormats = S.value, Hn(k, p, v));
   }
   function B(p, v) {
@@ -3003,7 +3003,7 @@ function rn(e = {}) {
     setMissingHandler: A,
     [qa]: Je
   };
-  return Y.datetimeFormats = ye, Y.numberFormats = Be, Y.rt = T, Y.te = Me, Y.tm = Ie, Y.d = q, Y.n = O, Y.getDateTimeFormat = c, Y.setDateTimeFormat = _, Y.mergeDateTimeFormat = x, Y.getNumberFormat = K, Y.setNumberFormat = L, Y.mergeNumberFormat = B, Y[Va] = n, Y[en] = xe, Y[tn] = Ue, Y[nn] = Fe, Y;
+  return Y.datetimeFormats = ye, Y.numberFormats = Be, Y.rt = L, Y.te = Me, Y.tm = Ie, Y.d = q, Y.n = O, Y.getDateTimeFormat = c, Y.setDateTimeFormat = _, Y.mergeDateTimeFormat = x, Y.getNumberFormat = K, Y.setNumberFormat = T, Y.mergeNumberFormat = B, Y[Va] = n, Y[en] = xe, Y[tn] = Ue, Y[nn] = Fe, Y;
 }
 const pn = {
   tag: {
@@ -3661,13 +3661,13 @@ function Si(e = {}) {
     }
     if (we.size === 0) return;
     const f = Date.now();
-    for (const [C, T] of [...we])
-      f - T.launchedAt > yi && we.delete(C);
+    for (const [C, L] of [...we])
+      f - L.launchedAt > yi && we.delete(C);
     if (we.size === 0) return;
     const b = g && g.rows || [], A = g && g.lastcompleted || 0, P = [];
-    for (const [C, T] of [...we]) {
+    for (const [C, L] of [...we]) {
       const q = b.find((V) => String(V.id) === String(C)), O = q && q.status;
-      O === "Done" || O === "Failed" || O === "Canceled" ? P.push({ taskid: C, status: O, message: q.message, ...T }) : !q && A && Number(C) === Number(A) ? P.push({ taskid: C, status: "Done", ...T }) : !q && !ht.has(C) && (ht.add(C), Ei(T.base, C).then(
+      O === "Done" || O === "Failed" || O === "Canceled" ? P.push({ taskid: C, status: O, message: q.message, ...L }) : !q && A && Number(C) === Number(A) ? P.push({ taskid: C, status: "Done", ...L }) : !q && !ht.has(C) && (ht.add(C), Ei(L.base, C).then(
         (V) => {
           if (ht.delete(C), !!we.has(C) && V) {
             if (V.httpError === 401) {
@@ -3684,7 +3684,7 @@ function Si(e = {}) {
                 taskid: C,
                 status: V.status,
                 message: V.message,
-                ...T
+                ...L
               }
             ]));
           }
@@ -3709,8 +3709,8 @@ function Si(e = {}) {
         P && (P.style.display = "none");
         const C = document.getElementById("animatedcog");
         C && (C.style.visibility = "hidden");
-        const T = document.getElementById("cancelimportbutton");
-        T && (T.style.display = "none");
+        const L = document.getElementById("cancelimportbutton");
+        L && (L.style.display = "none");
         const q = document.getElementById("copytoclipboard");
         q && document.queryCommandSupported && document.queryCommandSupported("copy") && (q.style.display = ""), n && n();
       },
@@ -3719,10 +3719,10 @@ function Si(e = {}) {
           const b = document.getElementById("uploadResponse");
           if (!b || !f.currentTarget) return;
           b.innerHTML = f.currentTarget.response;
-          const A = b.querySelectorAll(".recordcount"), P = A[A.length - 1], C = b.querySelectorAll("[data-cnt]"), T = C[C.length - 1];
-          P && T && (P.textContent = tt(
+          const A = b.querySelectorAll(".recordcount"), P = A[A.length - 1], C = b.querySelectorAll("[data-cnt]"), L = C[C.length - 1];
+          P && L && (P.textContent = tt(
             H("%s records processed"),
-            [T.getAttribute("data-cnt")]
+            [L.getAttribute("data-cnt")]
           )), b.getAttribute("data-scrolled") !== "true" && (b.setAttribute("data-scrolled", b.scrollHeight - b.clientHeight), b.scrollTop = b.scrollHeight - b.clientHeight);
         }
       },
@@ -3744,7 +3744,7 @@ function Si(e = {}) {
   }
   async function w(g, f) {
     if (!f || !f.length) return;
-    const b = g.querySelector("#fileuploadform"), A = g.querySelector("#fileuploadlabel"), P = g.querySelector("#fileuploadmsg1"), C = g.querySelector("#fileuploadmsg2"), T = g.querySelector("#fileuploadmsg3"), q = new FormData(b || void 0);
+    const b = g.querySelector("#fileuploadform"), A = g.querySelector("#fileuploadlabel"), P = g.querySelector("#fileuploadmsg1"), C = g.querySelector("#fileuploadmsg2"), L = g.querySelector("#fileuploadmsg3"), q = new FormData(b || void 0);
     if (b) {
       const O = b.querySelector("#fileupload");
       O && O.files && O.files.length && q.delete("fileupload");
@@ -3774,9 +3774,9 @@ function Si(e = {}) {
       }
       window.location.reload();
     } catch (O) {
-      if (P && P.classList.add("d-none"), C && C.classList.add("d-none"), T) {
-        const V = T.querySelector("span");
-        V && (V.innerHTML = O && O.message || ""), T.classList.remove("d-none");
+      if (P && P.classList.add("d-none"), C && C.classList.add("d-none"), L) {
+        const V = L.querySelector("span");
+        V && (V.innerHTML = O && O.message || ""), L.classList.remove("d-none");
       }
       A && A.classList.remove("d-none");
     }
@@ -3788,8 +3788,8 @@ function Si(e = {}) {
   function M(g) {
     const f = g.querySelector(".add-export-extension"), b = g.querySelector(".add-export-type");
     if (!f || !b) return;
-    const A = f.textContent.trim(), P = A === ".json" || A === ".json.gz", C = b.nextElementSibling ? b.nextElementSibling.querySelector('[data-value="report"]') : null, T = C && C.closest("li");
-    T && T.classList.toggle("d-none", P), P && b.getAttribute("data-value") === "report" && (b.textContent = "SQL query", b.setAttribute("data-value", "sql"), D(b));
+    const A = f.textContent.trim(), P = A === ".json" || A === ".json.gz", C = b.nextElementSibling ? b.nextElementSibling.querySelector('[data-value="report"]') : null, L = C && C.closest("li");
+    L && L.classList.toggle("d-none", P), P && b.getAttribute("data-value") === "report" && (b.textContent = "SQL query", b.setAttribute("data-value", "sql"), D(b));
   }
   function D(g) {
     const f = g.getAttribute("data-value"), b = g.closest(".col");
@@ -3853,7 +3853,7 @@ function Si(e = {}) {
       b ? H("You are about to delete all files") : tt(H("You are about to delete file %s"), [f])
     ))
       try {
-        const P = t && t.prefix || "", T = await fetch(
+        const P = t && t.prefix || "", L = await fetch(
           `${P}/execute/deletefromfolder/${g}/${encodeURIComponent(b ? "AllFiles" : f)}/`,
           {
             method: "DELETE",
@@ -3864,11 +3864,11 @@ function Si(e = {}) {
             }
           }
         );
-        if (T.status === 401) {
+        if (L.status === 401) {
           window.location.reload();
           return;
         }
-        if (!T.ok) throw new Error(await T.text().catch(() => ""));
+        if (!L.ok) throw new Error(await L.text().catch(() => ""));
         window.location.reload();
       } catch {
       }
@@ -3881,13 +3881,13 @@ function Si(e = {}) {
   }
   function N(g) {
     const f = (C) => {
-      const T = g.querySelector(C);
-      return T ? T.value : "";
+      const L = g.querySelector(C);
+      return L ? L.value : "";
     }, b = (C) => {
-      const T = g.querySelector(C);
-      return T ? T.checked : !1;
+      const L = g.querySelector(C);
+      return L ? L.checked : !1;
     }, A = [...g.querySelectorAll(".data-task")].flatMap((C) => {
-      const T = C.querySelector("[data-field='task-name']"), q = T && T.getAttribute("data-value");
+      const L = C.querySelector("[data-field='task-name']"), q = L && L.getAttribute("data-value");
       if (!q) return [];
       const O = C.querySelector("[data-field='task-arguments']"), V = C.querySelector("[data-field='task-abort-on-failure']");
       return [
@@ -3928,9 +3928,9 @@ function Si(e = {}) {
         t
       ), C = typeof P == "string" ? P : "";
       if (A.oldname === "") {
-        const T = f.querySelector("#scheduledtask_headertemplate");
-        if (T) {
-          const q = T.cloneNode(!0);
+        const L = f.querySelector("#scheduledtask_headertemplate");
+        if (L) {
+          const q = L.cloneNode(!0);
           q.removeAttribute("id"), q.setAttribute("data-schedule-name", A.name);
           const O = q.querySelector("[data-field='name']");
           O && (O.textContent = A.name);
@@ -3940,14 +3940,14 @@ function Si(e = {}) {
           he && (he.value = A.name), b.parentElement.insertBefore(q, b), q.classList.remove("d-none");
         }
       } else {
-        const T = b.previousElementSibling;
-        if (T) {
-          const q = T.querySelector("[data-field='name']");
+        const L = b.previousElementSibling;
+        if (L) {
+          const q = L.querySelector("[data-field='name']");
           q && (q.textContent = A.name);
-          const O = T.querySelector("[data-field='next-run']");
+          const O = L.querySelector("[data-field='next-run']");
           O && (O.textContent = C);
-          const V = T.querySelector("input[name='schedule']");
-          V && (V.value = A.name), T.setAttribute("data-schedule-name", A.name), T.classList.remove("d-none");
+          const V = L.querySelector("input[name='schedule']");
+          V && (V.value = A.name), L.setAttribute("data-schedule-name", A.name), L.classList.remove("d-none");
         }
       }
       b.setAttribute("data-schedule-name", A.name), b.classList.add("d-none");
@@ -3973,8 +3973,8 @@ function Si(e = {}) {
     }
     const A = f.closest("#weekstartul a");
     if (A) {
-      const L = A.parentElement, B = L && L.parentElement ? [...L.parentElement.children] : [];
-      mi(A.textContent.trim(), B.indexOf(L));
+      const T = A.parentElement, B = T && T.parentElement ? [...T.parentElement.children] : [];
+      mi(A.textContent.trim(), B.indexOf(T));
       return;
     }
     const P = f.closest('[data-action="set-dropdown-value"]');
@@ -3985,17 +3985,17 @@ function Si(e = {}) {
     const C = f.closest('[data-action="set-export-type"]');
     if (C) {
       g.preventDefault();
-      const L = F(C);
-      L && D(L);
+      const T = F(C);
+      T && D(T);
       return;
     }
-    const T = f.closest(
+    const L = f.closest(
       '[data-action="set-export-extension"]'
     );
-    if (T) {
+    if (L) {
       g.preventDefault();
-      const L = Se(T), B = T.closest(".col"), Y = B && B.querySelector(".add-export-extension");
-      Y && (Y.textContent = T.getAttribute("data-extension")), B ? M(B) : L && L.querySelectorAll(".col").forEach(M);
+      const T = Se(L), B = L.closest(".col"), Y = B && B.querySelector(".add-export-extension");
+      Y && (Y.textContent = L.getAttribute("data-extension")), B ? M(B) : T && T.querySelectorAll(".col").forEach(M);
       return;
     }
     const q = f.closest('[data-action="import-workbook"]');
@@ -4010,8 +4010,8 @@ function Si(e = {}) {
     }
     const O = f.closest('[data-action="toggle-export"]');
     if (O) {
-      const L = Se(O);
-      L && I(O, L);
+      const T = Se(O);
+      T && I(O, T);
       return;
     }
     const V = f.closest('[data-action="save-export"]');
@@ -4037,10 +4037,10 @@ function Si(e = {}) {
       '[data-action="delete-export-file"]'
     );
     if (xe) {
-      const L = xe.hasAttribute("data-all");
+      const T = xe.hasAttribute("data-all");
       E(
         xe.getAttribute("data-folder") || "1",
-        L ? void 0 : xe.getAttribute("data-file")
+        T ? void 0 : xe.getAttribute("data-file")
       );
       return;
     }
@@ -4055,12 +4055,12 @@ function Si(e = {}) {
     }
     const Ue = f.closest('[data-action="delete-import"]');
     if (Ue) {
-      const L = Ue.hasAttribute("data-all"), B = L ? void 0 : Ue.getAttribute("data-file"), Y = L ? H("You are about to delete all files") : tt(H("You are about to delete file %s"), [
+      const T = Ue.hasAttribute("data-all"), B = T ? void 0 : Ue.getAttribute("data-file"), Y = T ? H("You are about to delete all files") : tt(H("You are about to delete file %s"), [
         B || ""
       ]);
       i(H("Delete file"), Y).then((p) => {
         if (!p) return;
-        const v = t && t.prefix || "", se = L ? "AllFiles" : B;
+        const v = t && t.prefix || "", se = T ? "AllFiles" : B;
         fetch(
           `${v}/execute/deletefromfolder/${Ue.getAttribute("data-folder") || "0"}/${encodeURIComponent(se)}/`,
           {
@@ -4072,8 +4072,8 @@ function Si(e = {}) {
             }
           }
         ).then(
-          (ae) => {
-            ae.status, window.location.reload();
+          (ie) => {
+            ie.status, window.location.reload();
           },
           () => {
           }
@@ -4084,31 +4084,31 @@ function Si(e = {}) {
     const Je = f.closest('[data-action="edit-schedule"]');
     if (Je) {
       g.preventDefault();
-      const L = Je.closest("[data-schedule-name]");
-      L && (L.classList.add("d-none"), L.nextElementSibling && L.nextElementSibling.classList.remove("d-none"));
+      const T = Je.closest("[data-schedule-name]");
+      T && (T.classList.add("d-none"), T.nextElementSibling && T.nextElementSibling.classList.remove("d-none"));
       return;
     }
     const je = f.closest('[data-action="close-schedule"]');
     if (je) {
       g.preventDefault();
-      const L = je.closest("[data-schedule-name]");
-      if (!L) return;
-      !L.getAttribute("data-schedule-name") && !L.getAttribute("id") ? L.remove() : L.getAttribute("data-schedule-name") && (L.classList.add("d-none"), L.previousElementSibling && L.previousElementSibling.classList.remove("d-none"));
+      const T = je.closest("[data-schedule-name]");
+      if (!T) return;
+      !T.getAttribute("data-schedule-name") && !T.getAttribute("id") ? T.remove() : T.getAttribute("data-schedule-name") && (T.classList.add("d-none"), T.previousElementSibling && T.previousElementSibling.classList.remove("d-none"));
       return;
     }
     const Me = f.closest('[data-action="delete-schedule"]');
     if (Me) {
       g.preventDefault();
-      const L = Me.closest("[data-schedule-name]");
-      if (!L) return;
-      const B = L.getAttribute("data-schedule-name") || "";
+      const T = Me.closest("[data-schedule-name]");
+      if (!T) return;
+      const B = T.getAttribute("data-schedule-name") || "";
       Et(
         "/execute/scheduletasks/",
         { method: "DELETE", body: JSON.stringify({ name: B }) },
         t
       ).then(
         () => {
-          L.previousElementSibling && L.previousElementSibling.remove(), L.remove();
+          T.previousElementSibling && T.previousElementSibling.remove(), T.remove();
         },
         (Y) => {
           if (Y && Y.status === 401) {
@@ -4127,7 +4127,7 @@ function Si(e = {}) {
     const Te = f.closest('[data-action="add-schedule"]');
     if (Te) {
       g.preventDefault();
-      const L = Se(Te), B = L && L.querySelector("#scheduledtask_template"), Y = Te.closest(".row");
+      const T = Se(Te), B = T && T.querySelector("#scheduledtask_template"), Y = Te.closest(".row");
       if (B && Y) {
         const p = B.cloneNode(!0);
         p.removeAttribute("id"), Y.parentElement.insertBefore(p, Y), p.classList.remove("d-none");
@@ -4137,22 +4137,22 @@ function Si(e = {}) {
     const Ie = f.closest('[data-action="delete-task"]');
     if (Ie) {
       g.preventDefault();
-      const L = Ie.closest(".data-task");
-      L && L.remove();
+      const T = Ie.closest(".data-task");
+      T && T.remove();
       return;
     }
     const Ee = f.closest('[data-action="move-task-down"]') || f.closest('[data-action="move-task-up"]');
     if (Ee) {
       g.preventDefault();
-      const L = Ee.closest(".data-task");
-      if (!L) return;
-      Ee.hasAttribute("data-action") && Ee.getAttribute("data-action") === "move-task-down" ? L.nextElementSibling && L.nextElementSibling.after(L) : L.previousElementSibling && L.previousElementSibling.before(L);
+      const T = Ee.closest(".data-task");
+      if (!T) return;
+      Ee.hasAttribute("data-action") && Ee.getAttribute("data-action") === "move-task-down" ? T.nextElementSibling && T.nextElementSibling.after(T) : T.previousElementSibling && T.previousElementSibling.before(T);
       return;
     }
     const He = f.closest('[data-action="add-task"]');
     if (He) {
       g.preventDefault();
-      const L = Se(He), B = L && L.querySelector("#scheduledtask_tasktemplate"), Y = He.closest(".row");
+      const T = Se(He), B = T && T.querySelector("#scheduledtask_tasktemplate"), Y = He.closest(".row");
       if (B && Y) {
         const p = B.cloneNode(!0);
         p.removeAttribute("id"), Y.parentElement.insertBefore(p, Y), p.classList.remove("d-none");
@@ -4162,17 +4162,17 @@ function Si(e = {}) {
     const a = f.closest('[data-action="save-schedule"]');
     if (a) {
       g.preventDefault();
-      const L = Se(a);
-      L && k(a, L);
+      const T = Se(a);
+      T && k(a, T);
       return;
     }
     const c = f.closest(".scenariocopy");
     if (c) {
       g.preventDefault();
-      const L = c.getAttribute("data-source"), B = c.getAttribute("data-bs-target"), Y = Bt(L);
+      const T = c.getAttribute("data-source"), B = c.getAttribute("data-bs-target"), Y = Bt(T);
       jt(Y, {
         copy: 1,
-        source: L,
+        source: T,
         destination: B,
         dumpfile: c.getAttribute("dumpfile")
       }).then((p) => {
@@ -4183,10 +4183,10 @@ function Si(e = {}) {
     const _ = f.closest(".scenariorelease");
     if (_) {
       g.preventDefault();
-      const L = _.getAttribute("data-bs-target"), B = Bt(L);
+      const T = _.getAttribute("data-bs-target"), B = Bt(T);
       jt(B, {
         release: 1,
-        database: L
+        database: T
       }).then((Y) => {
         if (Y && Y.error && Y.error !== "Session expired") {
           s(H("Error"), Y.error, "error");
@@ -4199,10 +4199,10 @@ function Si(e = {}) {
     const x = f.closest(".scenariopromote");
     if (x) {
       g.preventDefault();
-      const L = x.getAttribute("data-source"), B = x.getAttribute("data-bs-target"), Y = Bt(L);
+      const T = x.getAttribute("data-source"), B = x.getAttribute("data-bs-target"), Y = Bt(T);
       jt(Y, {
         promote: 1,
-        source: L,
+        source: T,
         destination: B
       }).then((p) => {
         ot("Launched promotion task"), p && p.taskid ? d(p.taskid, {
@@ -4216,7 +4216,7 @@ function Si(e = {}) {
     const K = f.closest(".scenario_theme");
     if (K) {
       g.preventDefault();
-      const L = Se(K), B = K.closest("[data-bs-target]"), Y = B && B.getAttribute("data-bs-target");
+      const T = Se(K), B = K.closest("[data-bs-target]"), Y = B && B.getAttribute("data-bs-target");
       Et(
         "/execute/launch/scenario_copy/",
         {
@@ -4229,8 +4229,8 @@ function Si(e = {}) {
         t
       ).then(
         () => {
-          if (L) {
-            const p = L.querySelector(
+          if (T) {
+            const p = T.querySelector(
               `[data-bs-target="${Y}"] .dropdown-toggle`
             );
             p && (p.textContent = K.getAttribute("data-theme"));
@@ -4420,10 +4420,10 @@ const ki = { class: "modal-content" }, Ci = { class: "modal-header" }, vi = { cl
     }, i = (l) => {
       l.target === l.currentTarget && s();
     };
-    return (l, u) => (ie(), ce("div", null, [
+    return (l, u) => (le(), ce("div", null, [
       it(gn, { name: "modal-fade" }, {
         default: vt(() => [
-          o.value ? (ie(), ce("div", {
+          o.value ? (le(), ce("div", {
             key: 0,
             class: "modal fade show",
             style: { display: "block", "z-index": "10000" },
@@ -4431,13 +4431,13 @@ const ki = { class: "modal-content" }, Ci = { class: "modal-header" }, vi = { cl
             role: "dialog",
             onClick: i
           }, [
-            le("div", {
+            ae("div", {
               class: mr(["modal-dialog", { "modal-dialog-centered": e.centered }])
             }, [
-              le("div", ki, [
-                le("div", Ci, [
-                  le("h5", vi, ke(e.title), 1),
-                  e.closable ? (ie(), ce("button", {
+              ae("div", ki, [
+                ae("div", Ci, [
+                  ae("h5", vi, ke(e.title), 1),
+                  e.closable ? (le(), ce("button", {
                     key: 0,
                     type: "button",
                     class: "btn-close",
@@ -4445,22 +4445,22 @@ const ki = { class: "modal-content" }, Ci = { class: "modal-header" }, vi = { cl
                     onClick: s
                   })) : $e("", !0)
                 ]),
-                le("div", {
+                ae("div", {
                   class: "modal-body",
                   style: yo(
                     e.scrollable ? { maxHeight: "350px", overflow: "auto" } : null
                   )
                 }, [
-                  e.message ? (ie(), ce("div", wi, [
-                    le("p", Li, ke(e.message), 1)
+                  e.message ? (le(), ce("div", wi, [
+                    ae("p", Li, ke(e.message), 1)
                   ])) : $e("", !0),
-                  e.details ? (ie(), ce("div", Ti, ke(e.details), 1)) : $e("", !0),
+                  e.details ? (le(), ce("div", Ti, ke(e.details), 1)) : $e("", !0),
                   hn(l.$slots, "content")
                 ], 4),
-                le("div", Ii, [
+                ae("div", Ii, [
                   hn(l.$slots, "actions", {}, () => [
-                    u[0] || (u[0] = le("div", null, null, -1)),
-                    le("button", {
+                    u[0] || (u[0] = ae("div", null, null, -1)),
+                    ae("button", {
                       type: "button",
                       class: "btn btn-primary",
                       onClick: s
@@ -4475,7 +4475,7 @@ const ki = { class: "modal-content" }, Ci = { class: "modal-header" }, vi = { cl
       }),
       it(gn, { name: "modal-backdrop-fade" }, {
         default: vt(() => [
-          o.value ? (ie(), ce("div", Ai)) : $e("", !0)
+          o.value ? (le(), ce("div", Ai)) : $e("", !0)
         ]),
         _: 1
       })
@@ -4498,7 +4498,7 @@ const ki = { class: "modal-content" }, Ci = { class: "modal-header" }, vi = { cl
 }, Fi = { class: "col-12" }, Ui = ["data-widget"], Mi = ["onClick"], Yi = { class: "fs-5 me-auto card-title" }, $i = ["onClick"], Wi = ["data-task", "innerHTML"], qi = { class: "d-flex gap-2 w-100" }, Vi = {
   __name: "ExecuteView",
   setup(e) {
-    function t(C, T, q) {
+    function t(C, L, q) {
       const O = "<button class='btn btn-primary' style='padding:0 0.5em 0 0.5em; font-size:66%' onclick='cancelTask(" + q.id + ")'>" + H("Cancel") + "</button>";
       return C === "Failed" ? "<span class='bg-danger' style='display:block; margin:-5px; line-height:32px'>" + H("failed") + "</span>" : C === "Waiting" ? H("waiting") + "&nbsp;&nbsp;" + O : C === "Done" ? H("done") : C === "Canceled" ? H("canceled") : q.cancelable === "True" || q.cancelable === !0 ? C + "&nbsp;&nbsp;" + O : C;
     }
@@ -4510,14 +4510,14 @@ const ki = { class: "modal-content" }, Ci = { class: "modal-header" }, vi = { cl
         }
       });
     }
-    function r(C, T, q) {
+    function r(C, L, q) {
       if (typeof C > "u" || C === null) return "";
       const O = q.id, V = "class='btn btn-primary' style='padding:0 0.5em 0 0.5em; font-size:66%'";
       return q.name === "backup" ? "<a " + V + ' href="' + window.url_prefix + "/execute/logdownload/" + O + '/">' + H("download") + "</a>&nbsp;<a " + V + ` onclick="deletebutton('` + window.url_prefix + "/execute/logdelete/" + O + `/')">` + H("Delete") + "</a>" : "<a " + V + ' href="' + window.url_prefix + "/execute/logfrepple/" + O + '/">' + H("view") + "</a>";
     }
     function o(C) {
-      const T = tt(H("You are about to cancel task %s"), [C]);
-      window.confirm(T) && window.jQuery.ajax({
+      const L = tt(H("You are about to cancel task %s"), [C]);
+      window.confirm(L) && window.jQuery.ajax({
         url: window.url_prefix + "/execute/cancel/" + C + "/",
         type: "POST",
         success: () => window.jQuery("#grid").trigger("reloadGrid", [{ current: !0 }]),
@@ -4555,8 +4555,8 @@ const ki = { class: "modal-content" }, Ci = { class: "modal-header" }, vi = { cl
           column1: C.column1 || [],
           column2: C.column2 || []
         }, y(C.models || {}), me.value = ee.value.column1.length === 0 && ee.value.column2.length === 0;
-        for (const T of ["column1", "column2"])
-          for (const q of ee.value[T])
+        for (const L of ["column1", "column2"])
+          for (const q of ee.value[L])
             q.name in J || (J[q.name] = !!q.collapsed);
       } catch {
       }
@@ -4581,23 +4581,23 @@ const ki = { class: "modal-content" }, Ci = { class: "modal-header" }, vi = { cl
     }
     return fr(async () => {
       await ye(), b();
-    }), So(A), (C, T) => {
+    }), So(A), (C, L) => {
       const q = ko("tooltip");
-      return ie(), ce("div", null, [
-        W(E) ? (ie(), ce("div", Oi, [...T[14] || (T[14] = [
-          le("div", {
+      return le(), ce("div", null, [
+        W(E) ? (le(), ce("div", Oi, [...L[14] || (L[14] = [
+          ae("div", {
             class: "spinner-border",
             role: "status",
             "aria-hidden": "true"
           }, null, -1)
-        ])])) : W(N) ? (ie(), Co(W(Ao), { key: 1 })) : W($) ? (ie(), ce("div", Di, [
+        ])])) : W(N) ? (le(), Co(W(Ao), { key: 1 })) : W($) ? (le(), ce("div", Di, [
           vo(ke(W(H)("Failed to load this report.")) + " ", 1),
-          le("a", {
+          ae("a", {
             href: "",
             class: "text-decoration-underline ms-2",
-            onClick: T[0] || (T[0] = _n((...O) => W(k) && W(k)(...O), ["prevent"]))
+            onClick: L[0] || (L[0] = _n((...O) => W(k) && W(k)(...O), ["prevent"]))
           }, ke(W(H)("Retry")), 1)
-        ])) : W(R) ? (ie(), ce(at, { key: 3 }, [
+        ])) : W(R) ? (le(), ce(at, { key: 3 }, [
           it(W(No), {
             meta: W(R),
             origin: W(j),
@@ -4605,13 +4605,13 @@ const ki = { class: "modal-content" }, Ci = { class: "modal-header" }, vi = { cl
             onGridData: W(I)
           }, {
             "toolicons-extra": vt(() => [
-              yn((ie(), ce("button", {
+              yn((le(), ce("button", {
                 class: "btn btn-sm btn-primary me-1",
                 id: "autorefresh",
                 type: "button",
                 onClick: P
               }, [
-                le("span", {
+                ae("span", {
                   class: mr(["fa", X.value ? "fa-pause" : "fa-refresh"])
                 }, null, 2)
               ])), [
@@ -4620,48 +4620,49 @@ const ki = { class: "modal-content" }, Ci = { class: "modal-header" }, vi = { cl
             ]),
             _: 1
           }, 8, ["meta", "origin", "search", "onGridData"]),
-          le("div", Pi, [
-            le("div", Ri, [
-              le("h1", null, ke(W(ze)(W(H)("launch tasks"))), 1)
+          ae("div", Pi, [
+            ae("div", Ri, [
+              ae("h1", null, ke(W(ze)(W(H)("launch tasks"))), 1)
             ])
           ]),
-          me.value ? (ie(), ce("div", xi, [
-            le("div", Fi, ke(W(H)("Sorry, You don't have any execute permissions...")), 1)
-          ])) : (ie(), ce("div", {
+          me.value ? (le(), ce("div", xi, [
+            ae("div", Fi, ke(W(H)("Sorry, You don't have any execute permissions...")), 1)
+          ])) : (le(), ce("div", {
             key: 1,
             class: "row mb-2",
             id: "commandlist",
-            onClick: T[1] || (T[1] = (...O) => W(d) && W(d)(...O)),
-            onChange: T[2] || (T[2] = (...O) => W(h) && W(h)(...O)),
-            onInput: T[3] || (T[3] = (...O) => W(S) && W(S)(...O)),
-            onSubmit: T[4] || (T[4] = (...O) => W(w) && W(w)(...O)),
-            onDragover: T[5] || (T[5] = (...O) => W(M) && W(M)(...O)),
-            onDragenter: T[6] || (T[6] = (...O) => W(D) && W(D)(...O)),
-            onDragleave: T[7] || (T[7] = (...O) => W(F) && W(F)(...O)),
-            onDrop: T[8] || (T[8] = (...O) => W(m) && W(m)(...O))
+            onClick: L[1] || (L[1] = (...O) => W(d) && W(d)(...O)),
+            onChange: L[2] || (L[2] = (...O) => W(h) && W(h)(...O)),
+            onInput: L[3] || (L[3] = (...O) => W(S) && W(S)(...O)),
+            onSubmit: L[4] || (L[4] = (...O) => W(w) && W(w)(...O)),
+            onDragover: L[5] || (L[5] = (...O) => W(M) && W(M)(...O)),
+            onDragenter: L[6] || (L[6] = (...O) => W(D) && W(D)(...O)),
+            onDragleave: L[7] || (L[7] = (...O) => W(F) && W(F)(...O)),
+            onDrop: L[8] || (L[8] = (...O) => W(m) && W(m)(...O))
           }, [
-            (ie(), ce(at, null, En(["column1", "column2"], (O) => le("div", {
+            (le(), ce(at, null, En(["column1", "column2"], (O) => ae("div", {
               key: O,
               class: "col-lg-6 col-12 widget-list"
             }, [
-              (ie(!0), ce(at, null, En(ee.value[O], (V) => (ie(), ce("div", {
+              (le(!0), ce(at, null, En(ee.value[O], (V) => (le(), ce("div", {
                 key: V.name,
                 class: "card mb-2 widget",
                 "data-widget": V.name
               }, [
-                le("div", {
+                ae("div", {
                   class: "card-header d-flex align-items-center",
                   role: "button",
                   onClick: (he) => Be(V)
                 }, [
-                  le("h5", Yi, ke(W(ze)(V.title)), 1),
-                  V.help_url ? (ie(), ce("span", {
+                  ae("h5", Yi, ke(W(ze)(V.title)), 1),
+                  V.help_url ? (le(), ce("span", {
                     key: 0,
                     class: "fa fa-question align-middle w-auto me-2",
                     onClick: _n((he) => g(V.help_url), ["stop"])
-                  }, null, 8, $i)) : $e("", !0)
+                  }, null, 8, $i)) : $e("", !0),
+                  L[15] || (L[15] = ae("span", { class: "fa fa-arrows align-middle w-auto widget-handle" }, null, -1))
                 ], 8, Mi),
-                yn(le("div", {
+                yn(ae("div", {
                   class: "card-body collapse show",
                   "data-task": "#" + V.name,
                   innerHTML: V.html
@@ -4674,32 +4675,32 @@ const ki = { class: "modal-content" }, Ci = { class: "modal-header" }, vi = { cl
         ], 64)) : $e("", !0),
         it(Ni, {
           modelValue: W(l).visible,
-          "onUpdate:modelValue": T[12] || (T[12] = (O) => W(l).visible = O),
+          "onUpdate:modelValue": L[12] || (L[12] = (O) => W(l).visible = O),
           title: W(l).title,
           message: W(l).message,
           type: W(l).type,
           closable: "",
           scrollable: !1,
-          onClose: T[13] || (T[13] = (O) => W(u)(!1))
+          onClose: L[13] || (L[13] = (O) => W(u)(!1))
         }, {
           actions: vt(() => [
-            le("div", qi, [
-              W(l).confirmMode ? (ie(), ce("button", {
+            ae("div", qi, [
+              W(l).confirmMode ? (le(), ce("button", {
                 key: 0,
                 type: "button",
                 class: "btn btn-secondary flex-fill",
-                onClick: T[9] || (T[9] = (O) => W(u)(!1))
+                onClick: L[9] || (L[9] = (O) => W(u)(!1))
               }, ke(W(ze)(W(H)("Cancel"))), 1)) : $e("", !0),
-              W(l).confirmMode ? (ie(), ce("button", {
+              W(l).confirmMode ? (le(), ce("button", {
                 key: 1,
                 type: "button",
                 class: "btn btn-danger flex-fill",
-                onClick: T[10] || (T[10] = (O) => W(u)(!0))
-              }, ke(W(ze)(W(H)("Confirm"))), 1)) : (ie(), ce("button", {
+                onClick: L[10] || (L[10] = (O) => W(u)(!0))
+              }, ke(W(ze)(W(H)("Confirm"))), 1)) : (le(), ce("button", {
                 key: 2,
                 type: "button",
                 class: "btn btn-primary flex-fill",
-                onClick: T[11] || (T[11] = (O) => W(u)(!1))
+                onClick: L[11] || (L[11] = (O) => W(u)(!1))
               }, ke(W(ze)(W(H)("Close"))), 1))
             ])
           ]),

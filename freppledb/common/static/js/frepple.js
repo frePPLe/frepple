@@ -1644,6 +1644,9 @@ var grid = {
   resetFilter: function () {
     var curfilter = $((typeof curfilterid !== 'undefined') ? curfilterid : "#curfilter");
     curfilter.html("");
+    document.querySelectorAll('.tooltip.show').forEach(tip =>
+      bootstrap.Tooltip.getInstance(document.querySelector(`[aria-describedby~="${tip.id}"]`)).hide()
+    );
     $('#resetfilter').addClass('d-none');
     $("#grid").setGridParam({
       postData: { filters: '' },

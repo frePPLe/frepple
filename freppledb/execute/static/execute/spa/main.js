@@ -3560,7 +3560,7 @@ const yi = 1800 * 1e3, we = /* @__PURE__ */ new Map(), ht = /* @__PURE__ */ new 
 let on = 0;
 async function kt(e) {
   try {
-    const t = await Lo("/spa/api/bootstrap/", e);
+    const t = await Lo("/spa/api/bootstrap/?menu=1", e);
     if (t && t.scenario)
       return e.scenario = t.scenario, !0;
   } catch {
@@ -3644,7 +3644,11 @@ function Si(e = {}) {
     for (const f of g)
       f.status === "Done" ? ot(
         f.destination ? `${f.verb} finished: ${f.destination}` : `${f.verb} finished`
-      ) : s(H("Error"), f.message || `${f.verb} failed`, "error");
+      ) : s(
+        H("Error"),
+        f.message || `${f.verb} failed`,
+        "error"
+      );
   }
   function d(g, f) {
     return g ? (we.set(g, { ...f, launchedAt: Date.now() }), !0) : !1;
@@ -3720,10 +3724,9 @@ function Si(e = {}) {
           if (!b || !f.currentTarget) return;
           b.innerHTML = f.currentTarget.response;
           const A = b.querySelectorAll(".recordcount"), P = A[A.length - 1], C = b.querySelectorAll("[data-cnt]"), L = C[C.length - 1];
-          P && L && (P.textContent = tt(
-            H("%s records processed"),
-            [L.getAttribute("data-cnt")]
-          )), b.getAttribute("data-scrolled") !== "true" && (b.setAttribute("data-scrolled", b.scrollHeight - b.clientHeight), b.scrollTop = b.scrollHeight - b.clientHeight);
+          P && L && (P.textContent = tt(H("%s records processed"), [
+            L.getAttribute("data-cnt")
+          ])), b.getAttribute("data-scrolled") !== "true" && (b.setAttribute("data-scrolled", b.scrollHeight - b.clientHeight), b.scrollTop = b.scrollHeight - b.clientHeight);
         }
       },
       error(f) {
@@ -4055,9 +4058,7 @@ function Si(e = {}) {
     }
     const Ue = f.closest('[data-action="delete-import"]');
     if (Ue) {
-      const T = Ue.hasAttribute("data-all"), B = T ? void 0 : Ue.getAttribute("data-file"), Y = T ? H("You are about to delete all files") : tt(H("You are about to delete file %s"), [
-        B || ""
-      ]);
+      const T = Ue.hasAttribute("data-all"), B = T ? void 0 : Ue.getAttribute("data-file"), Y = T ? H("You are about to delete all files") : tt(H("You are about to delete file %s"), [B || ""]);
       i(H("Delete file"), Y).then((p) => {
         if (!p) return;
         const v = t && t.prefix || "", se = T ? "AllFiles" : B;

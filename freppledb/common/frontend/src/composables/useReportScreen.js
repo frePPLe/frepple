@@ -66,13 +66,14 @@ export function useReportScreen(expectedTypes) {
   const route = useRoute();
   const store = useSpaStore();
   const pathRef = computed(() => route.fullPath);
+  const reportKeyRef = computed(() => route.meta && route.meta.reportKey);
   const {
     meta: reportMeta,
     loading,
     error,
     htmlFallback,
     reload,
-  } = useReportMeta(store, pathRef);
+  } = useReportMeta(store, pathRef, reportKeyRef);
 
   // The preference document of the report, keyed by the report key that the
   // route declares. It is a plain document: it is published as a global and

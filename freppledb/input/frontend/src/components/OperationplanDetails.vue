@@ -360,6 +360,13 @@ const { t: ttt } = useI18n({
   inheritLocale: true,
 });
 
+const props = defineProps({
+  widgetOverrides: {
+    type: Object,
+    default: () => ({}),
+  },
+});
+
 const emit = defineEmits(['opplan-form-changed', 'resource-changed']);
 
 const appElement = ref(null);
@@ -607,7 +614,7 @@ function getWidgetComponent(widgetName) {
     supplyinformation: SupplyInformationCard,
     multipleGanttOperationplans: MultipleOperationplansCard,
   };
-  return componentMap[widgetName] || null;
+  return props.widgetOverrides[widgetName] || componentMap[widgetName] || null;
 }
 
 function handleOpplanFormChanged(detail) {

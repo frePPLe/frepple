@@ -676,6 +676,7 @@ export const useOperationplansStore = defineStore('operationplans', {
       });
 
       if (!colModel) return;
+      if (!Array.isArray(colModel)) colModel = Object.values(colModel);
 
       const aggColModel = [];
       const aggregatedopplan = { colmodel: {} };

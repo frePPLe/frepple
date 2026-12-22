@@ -14,7 +14,9 @@ class SpaPage(SpaLocators):
         self.page.goto(f"{self.live_server_url}{path}")
         self.app.wait_for(state="attached")
         self.navbar.wait_for(state="visible")
-        self.page.wait_for_function("() => typeof window.__SPA__ !== 'undefined'")
+        self.page.wait_for_function(
+            "() => !!document.getElementById('frepple-spa-bootstrap')"
+        )
 
     def boot_abs(self, url):
         self.page.goto(url)

@@ -280,7 +280,7 @@ let pendingScenarioRefresh = 0;
 
 async function refreshScenarioList(store) {
   try {
-    const data = await apiGet('/spa/api/bootstrap/', store);
+    const data = await apiGet('/spa/api/bootstrap/?menu=1', store);
     if (data && data.scenario) {
       store.scenario = data.scenario;
       return true;
@@ -410,7 +410,11 @@ export function useExecuteCommands(options = {}) {
             : `${item.verb} finished`,
         );
       } else {
-        alertDialog(ttt('Error'), item.message || `${item.verb} failed`, 'error');
+        alertDialog(
+          ttt('Error'),
+          item.message || `${item.verb} failed`,
+          'error',
+        );
       }
     }
   }
@@ -547,10 +551,9 @@ export function useExecuteCommands(options = {}) {
           const cnts = el.querySelectorAll('[data-cnt]');
           const last = cnts[cnts.length - 1];
           if (progress && last) {
-            progress.textContent = interpolate(
-              ttt('%s records processed'),
-              [last.getAttribute('data-cnt')],
-            );
+            progress.textContent = interpolate(ttt('%s records processed'), [
+              last.getAttribute('data-cnt'),
+            ]);
           }
           if (el.getAttribute('data-scrolled') !== 'true') {
             el.setAttribute('data-scrolled', el.scrollHeight - el.clientHeight);
@@ -1006,9 +1009,7 @@ export function useExecuteCommands(options = {}) {
         : deleteImportBtn.getAttribute('data-file');
       const message = all
         ? ttt('You are about to delete all files')
-        : interpolate(ttt('You are about to delete file %s'), [
-            filename || '',
-          ]);
+        : interpolate(ttt('You are about to delete file %s'), [filename || '']);
       confirmDialog(ttt('Delete file'), message).then((confirmed) => {
         if (!confirmed) return;
         const prefix = (store && store.prefix) || '';

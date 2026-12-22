@@ -9,6 +9,8 @@ import { useI18n } from 'vue-i18n';
 import { useOperationplansStore } from '@input/stores/operationplansStore.js';
 import { adminEscape, numberFormat } from '@common/utils.js';
 
+const emit = defineEmits(['resource-changed']);
+
 const { t: ttt } = useI18n({
   useScope: 'global',
   inheritLocale: true,
@@ -109,6 +111,37 @@ function selectAlternateResource(loadplan, newResource) {
   if (loadplanIndex === -1) return;
 
   const targetLoadplan = loadplans.value[loadplanIndex];
+
+  const ops =
+    store.selectedOperationplans.length > 1
+      ? store.selectedOperationplans
+      : [store.operationplan];
+  if (ops.length > 0) {
+    const references = [];
+    ops.forEach((op) => {
+      let changed = false;
+      if (op.loadplans) {
+        const newloadplans = [];
+        op.loadplans.forEach((lp) => {
+          if (
+            lp.resource?.name === currentResource &&
+            lp.alternates?.some((a) => a.name === newResource)
+          ) {
+            newloadplans.push([newResource, lp.quantity, op.reference]);
+            changed = true;
+          } else if (lp.resource?.name) {
+            newloadplans.push([lp.resource?.name, lp.quantity, op.reference]);
+          }
+        });
+        if (changed) {
+          references.push({ reference: op.reference, resources: newloadplans });
+        }
+      }
+    });
+    if (references.length > 0) {
+      emit('resource-changed', references);
+    }
+  }
 
   // Update the assigned resource
   targetLoadplan.resource.name = newResource;

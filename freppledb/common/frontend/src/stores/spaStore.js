@@ -472,16 +472,33 @@ export const useSpaStore = defineStore('spa', {
     },
 
     /**
-     * Fetch every accessible scenario's shell data (permissions,
-     * preferences, menu, apps, app context, horizon, webservice
-     * context) once, so switching scenario is an in-place transition
-     * without a reload.
+     * Fetch every accessible scenario's shell data. Compatibility fallback:
+     * the bootstrap payload normally embeds the same map already.
      */
     async loadScenarios() {
       if (!this.isAuthenticated) return null;
       const data = await apiFetch('/spa/api/scenarios/', {}, this);
       this.scenarioData = (data && data.scenarios) || {};
       return this.scenarioData;
+    },
+
+    /**
+     * Keep the outgoing scenario's latest preferences (including favorites)
+     * and their versions in the prefetched cache, so switching back to it
+     * restores in-session changes rather than the boot-time snapshot.
+     */
+    rememberScenarioPreferences(database = this.database) {
+      const db = database || this.database || 'default';
+      const entry = (this.scenarioData || {})[db];
+      if (!entry) return;
+      this.scenarioData = {
+        ...this.scenarioData,
+        [db]: {
+          ...entry,
+          preferences: clonePreferenceMap(this.preferences),
+          preferences_versions: { ...(this.preferenceVersions || {}) },
+        },
+      };
     },
 
     /**
@@ -495,6 +512,9 @@ export const useSpaStore = defineStore('spa', {
       if (!dbName || dbName === this.database) return null;
       const entry = (this.scenarioData || {})[dbName];
       if (!entry) return null;
+      // Persist the outgoing scenario's preferences and versions before
+      // swapping the database so a later switch back restores them.
+      this.rememberScenarioPreferences(this.database);
       const oldPrefix = this.prefix || '';
       const isCurrentScenarioUrl =
         typeof currentUrl === 'string' &&
@@ -542,6 +562,7 @@ export const useSpaStore = defineStore('spa', {
       this.menuVersion = entry.menu_version || 0;
       this.spaApps = entry.spa_apps || [];
       this.appContext = entry.app_context || entry.appContext || {};
+      this.reportCatalog = entry.report_meta || {};
       this.webservice = entry.webservice || this.webservice;
       if (entry.theme) this.setTheme(entry.theme);
       const available = (this.scenario && this.scenario.available) || [];
@@ -552,8 +573,9 @@ export const useSpaStore = defineStore('spa', {
           tag: dbName,
         },
       };
-      // Per-report metadata (including per-report permissions) belongs
-      // to the previous scenario: drop it so screens refetch format=meta.
+      // Route-specific report metadata belongs to the previous scenario:
+      // drop the per-path cache so screens refetch format=meta. The static
+      // catalog was swapped to the target scenario above.
       this.reportMeta = {};
       // Prefer the trail built up in this tab; fall back to this tab's
       // stored trail for the target scenario (fresh navigation in a tab
@@ -623,6 +645,12 @@ export const useSpaStore = defineStore('spa', {
     setReportMeta(path, meta) {
       if (!path || !meta) return;
       this.reportMeta = { ...(this.reportMeta || {}), [path]: meta };
+    },
+    /** Static metadata (incl. permissions/actions) of a report in the
+     * current scenario, from the prefetched catalog. */
+    getStaticReportMeta(reportKey) {
+      if (!reportKey) return null;
+      return (this.reportCatalog && this.reportCatalog[reportKey]) || null;
     },
     getPreferenceVersion(reportKey) {
       return (

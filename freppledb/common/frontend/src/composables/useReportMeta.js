@@ -45,7 +45,39 @@ function consumeEmbeddedBootstrap() {
   embeddedBootstrap = null;
 }
 
-export function useReportMeta(store, pathRef) {
+function readReportKey(source) {
+  if (!source) return null;
+  try {
+    if (typeof source === 'function') return source();
+    if (typeof source === 'string') return source;
+    if (typeof source === 'object' && 'value' in source) return source.value;
+  } catch {
+    /* ignore */
+  }
+  return null;
+}
+
+/** Static report metadata prefetched for the current scenario. */
+function staticReportMeta(store, reportKeySource) {
+  const reportKey = readReportKey(reportKeySource);
+  if (!reportKey || !store) return null;
+  try {
+    if (typeof store.getStaticReportMeta === 'function')
+      return store.getStaticReportMeta(reportKey);
+    const catalog = store.reportCatalog || {};
+    return catalog[reportKey] || null;
+  } catch {
+    return null;
+  }
+}
+
+/** Overlay route-specific metadata on the static report base. */
+function mergeMeta(staticMeta, meta) {
+  if (!meta || !staticMeta) return meta;
+  return { ...staticMeta, ...meta };
+}
+
+export function useReportMeta(store, pathRef, reportKeySource = null) {
   const meta = ref(null);
   const loading = ref(false);
   const error = ref(null);
@@ -77,12 +109,14 @@ export function useReportMeta(store, pathRef) {
     error.value = null;
     htmlFallback.value = null;
     meta.value = null;
+    const staticMeta = staticReportMeta(store, reportKeySource);
     // Read embedded bootstrap lazily — DOM may not have been ready at setup.
     const bootstrap = getEmbeddedBootstrap();
     if (bootstrap && bootstrap.meta) {
-      meta.value = bootstrap.meta;
+      const value = mergeMeta(staticMeta, bootstrap.meta);
+      meta.value = value;
       try {
-        store.setReportMeta(key, bootstrap.meta);
+        store.setReportMeta(key, value);
       } catch {
         /* ignore */
       }
@@ -95,7 +129,7 @@ export function useReportMeta(store, pathRef) {
         ? store.getReportMeta(key)
         : (store.reportMeta || {})[key];
       if (cached) {
-        meta.value = cached;
+        meta.value = mergeMeta(staticMeta, cached);
         loading.value = false;
         return;
       }
@@ -110,9 +144,10 @@ export function useReportMeta(store, pathRef) {
         htmlFallback.value = routePath;
         return;
       }
-      meta.value = data;
+      const value = mergeMeta(staticMeta, data);
+      meta.value = value;
       try {
-        store.setReportMeta(key, data);
+        store.setReportMeta(key, value);
       } catch {
         /* ignore */
       }

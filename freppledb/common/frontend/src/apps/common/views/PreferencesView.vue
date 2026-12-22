@@ -529,6 +529,7 @@ function applyUserToStore(data) {
       // Report meta holds server-translated titles: drop the cache so a
       // revisit refetches format=meta in the new language.
       store.reportMeta = {};
+      store.reportCatalog = {};
     }
   }
 }

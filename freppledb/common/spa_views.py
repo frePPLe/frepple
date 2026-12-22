@@ -189,14 +189,71 @@ def _preferences_payload(request):
     return prefs
 
 
+def _report_meta_payload(request):
+    """Static report metadata, permissions and actions for the current scenario.
+
+    Route-independent values only; dynamic per-route metadata stays on
+    ``?format=meta``. Best-effort: a failure must never break the shell.
+    """
+    try:
+        from freppledb.common.report import spa_report_meta_catalog
+
+        return spa_report_meta_catalog(request)
+    except Exception:
+        logger.exception("Failed to build the static report metadata catalog")
+        return {}
+
+
 # SPA frontends are contributed by each Django app by convention: the app
 # ships a built entry at ``static/<label>/spa/main.js`` (see
 # ``freppledb/common/spa_apps.py``). The shell dynamically imports the
 # entry to register the app's routes. Common never names individual apps.
 
 
+def _menu_refresh_payload(request):
+    """Lightweight shell refresh payload for ``?menu=1``.
+
+    Returns the scenario-dependent navigation menu plus the other shell
+    fields a refresh needs (apps, app context, unread count, scenario
+    list), without the per-scenario catalogs, preferences or report
+    metadata of the full bootstrap.
+    """
+    db = getattr(request, "database", DEFAULT_DB_ALIAS)
+    user = getattr(request, "user", None)
+    authenticated = bool(user and user.is_authenticated)
+    if not authenticated:
+        payload = {
+            "scenario": {"current": {}, "available": []},
+            "menu": [],
+            "menu_version": get_menu_version(db),
+            "prefix": getattr(request, "prefix", "") or "",
+            "database": db,
+            "spa_apps": [],
+            "app_context": {},
+            "unread_messages": 0,
+            "public": True,
+        }
+    else:
+        payload = {
+            "scenario": _scenario_payload(request),
+            "menu": build_menu_data(request),
+            "menu_version": get_menu_version(db),
+            "prefix": getattr(request, "prefix", "") or "",
+            "database": db,
+            "spa_apps": get_spa_apps(request),
+            "app_context": get_app_context(request),
+            "unread_messages": _unread_messages(request),
+            "public": False,
+        }
+    response = JsonResponse(payload)
+    response[MENU_VERSION_HEADER] = str(payload["menu_version"])
+    return response
+
+
 def bootstrap_view(request):
     db = getattr(request, "database", DEFAULT_DB_ALIAS)
+    if request.GET.get("menu"):
+        return _menu_refresh_payload(request)
     user = getattr(request, "user", None)
     authenticated = bool(user and user.is_authenticated)
     if not authenticated:
@@ -250,15 +307,30 @@ def bootstrap_view(request):
             "preferences_versions": {},
             "spa_apps": [],
             "app_context": {},
+            "report_meta": {},
+            "scenarios": {},
             "public": True,
         }
         response = JsonResponse(payload)
         response[MENU_VERSION_HEADER] = str(payload["menu_version"])
         return response
 
-    preferences = _preferences_payload(request)
+    # Prefetch every scenario's shell data (permissions, preferences,
+    # menu, apps, report metadata, ...) in the same response, so booting
+    # the shell only needs a single GET and switching scenario never
+    # triggers a reload.
+    scenarios = _scenarios_payload(request)
+    current = scenarios.get(db) or {}
+    preferences = (
+        current["preferences"]
+        if "preferences" in current
+        else _preferences_payload(request)
+    )
     payload = {
-        "user": {**_user_payload(request), "is_authenticated": True},
+        "user": {
+            **(current["user"] if "user" in current else _user_payload(request)),
+            "is_authenticated": True,
+        },
         "scenario": _scenario_payload(request),
         "ui": {
             "theme": getattr(request, "theme", settings.DEFAULT_THEME),
@@ -275,18 +347,48 @@ def bootstrap_view(request):
             "debug": bool(settings.DEBUG),
             "debug_js": bool(getattr(request, "debug_js", False)),
         },
-        "menu": build_menu_data(request),
-        "menu_version": get_menu_version(db),
-        "prefix": getattr(request, "prefix", "") or "",
+        "menu": current["menu"] if "menu" in current else build_menu_data(request),
+        "menu_version": (
+            current["menu_version"]
+            if "menu_version" in current
+            else get_menu_version(db)
+        ),
+        "prefix": (
+            current["prefix"]
+            if "prefix" in current
+            else (getattr(request, "prefix", "") or "")
+        ),
         "database": db,
-        "webservice": _webservice_payload(request),
-        "horizon": _horizon_payload(request),
+        "webservice": (
+            current["webservice"]
+            if "webservice" in current
+            else _webservice_payload(request)
+        ),
+        "horizon": (
+            current["horizon"] if "horizon" in current else _horizon_payload(request)
+        ),
         "unread_messages": _unread_messages(request),
         "messages": _flash_messages(request),
         "preferences": preferences,
-        "preferences_versions": remember_preferences(request, preferences),
-        "spa_apps": get_spa_apps(request),
-        "app_context": get_app_context(request),
+        "preferences_versions": (
+            current["preferences_versions"]
+            if "preferences_versions" in current
+            else remember_preferences(request, preferences)
+        ),
+        "spa_apps": (
+            current["spa_apps"] if "spa_apps" in current else get_spa_apps(request)
+        ),
+        "app_context": (
+            current["app_context"]
+            if "app_context" in current
+            else get_app_context(request)
+        ),
+        "report_meta": (
+            current["report_meta"]
+            if "report_meta" in current
+            else _report_meta_payload(request)
+        ),
+        "scenarios": scenarios,
         "public": False,
     }
     response = JsonResponse(payload)
@@ -531,10 +633,14 @@ def inbox_view(request):
 def scenarios_view(request):
     """Per-scenario shell data for every scenario accessible to the user.
 
-    The SPA fetches this once at boot so switching scenario is an in-place
-    transition without a full page reload: permissions, preferences, menu,
-    apps, per-app context, horizon and webservice context are all
-    restored from this cache.
+    Kept for compatibility; the SPA boot payload embeds the same data
+    under ``scenarios`` so a normal boot only needs one GET request.
+    """
+    return JsonResponse({"scenarios": _scenarios_payload(request)})
+
+
+def _scenarios_payload(request):
+    """Build the per-scenario shell data map.
 
     Only scenarios the user may access are included. Permissions are
     scenario-specific: each scenario database carries its own user, group
@@ -605,6 +711,7 @@ def scenarios_view(request):
                     "menu_version": get_menu_version(name),
                     "spa_apps": get_spa_apps(request),
                     "app_context": get_app_context(request),
+                    "report_meta": _report_meta_payload(request),
                     "webservice": _webservice_payload(request),
                     "theme": theme,
                 }
@@ -635,7 +742,7 @@ def scenarios_view(request):
                     exc_info=True,
                 )
 
-    return JsonResponse({"scenarios": out})
+    return out
 
 
 @staff_member_required

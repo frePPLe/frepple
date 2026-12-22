@@ -1,6 +1,6 @@
 <!--
   SPDX-FileCopyrightText: 2025 frePPLe bv
-  SPDX-License-Identifier: MIT
+  SPDX-License-Identifier: MIT AND LicenseRef-frePPLe-Commercial
 -->
 
 <script setup lang="js">
@@ -27,6 +27,10 @@ const props = defineProps({
   widget: {
     type: Array,
     default: () => [],
+  },
+  batchDateEditable: {
+    type: Boolean,
+    default: false,
   },
 });
 
@@ -245,6 +249,7 @@ function buildPrefixedUrl(url, reference = null) {
                 {{ store.operationplan.name }}
               </b>
             </th>
+            <slot name="name-actions" :multiple="isMultipleOrNone" />
           </tr>
           <tr v-if="!isMultipleOrNone && store.operationplan.type !== 'STCK'">
             <td>
@@ -497,12 +502,13 @@ function buildPrefixedUrl(url, reference = null) {
             <td>
               <input
                 v-if="isMultipleOrNone"
-                class="form-control border-0 bg-transparent"
+                class="form-control"
+                :class="batchDateEditable ? '' : 'border-0 bg-transparent'"
                 type="datetime-local"
                 :value="
                   store.operationplan.startdate || store.operationplan.start
                 "
-                readonly
+                :readonly="!batchDateEditable"
                 @input="handleShiftGroupDates('startdate', $event.target.value)"
               />
               <input
@@ -605,10 +611,11 @@ function buildPrefixedUrl(url, reference = null) {
             <td>
               <input
                 v-if="isMultipleOrNone"
-                class="form-control border-0 bg-transparent"
+                class="form-control"
+                :class="batchDateEditable ? '' : 'border-0 bg-transparent'"
                 type="datetime-local"
                 :value="store.operationplan.enddate || store.operationplan.end"
-                readonly
+                :readonly="!batchDateEditable"
                 @input="handleShiftGroupDates('enddate', $event.target.value)"
               />
               <input
@@ -744,39 +751,201 @@ function buildPrefixedUrl(url, reference = null) {
               <b class="text-capitalize">{{ ttt('status') }}</b>
             </td>
             <td>
-              <template v-if="isMultipleOrNone">
-                <div class="btn-group" role="group">
+              <slot name="status">
+                <template v-if="isMultipleOrNone">
+                  <div class="btn-group" role="group">
+                    <button
+                      v-for="s in statusList"
+                      :key="s"
+                      type="button"
+                      class="btn btn-sm text-capitalize"
+                      :class="
+                        statusCounts[s] === selectedCount
+                          ? 'btn-secondary'
+                          : 'btn-primary'
+                      "
+                      :disabled="
+                        actions.hasOwnProperty('erp_incr_export') ||
+                        statusCounts[s] === selectedCount
+                      "
+                      @click="handleSetStatus(s)"
+                      v-tooltip="ttt(s)"
+                    >
+                      <i :class="statusIcons[s]"></i>&nbsp;{{
+                        statusCounts[s] || 0
+                      }}
+                    </button>
+                    <button
+                      id="erp_incr_exportBtn"
+                      v-if="
+                        editable &&
+                        actions.hasOwnProperty('erp_incr_export') &&
+                        hasProposed
+                      "
+                      type="button"
+                      class="btn btn-primary text-capitalize"
+                      :disabled="exporting"
+                      @click="dispatchERPExport()"
+                    >
+                      <template v-if="exporting">
+                        <span
+                          class="spinner-border spinner-border-sm me-1"
+                        ></span>
+                        {{ ttt('Exporting...') }}
+                      </template>
+                      <template v-else>
+                        {{ ttt('Export') }}
+                      </template>
+                    </button>
+                  </div>
+                </template>
+                <div v-else class="btn-group" role="group">
                   <button
-                    v-for="s in statusList"
-                    :key="s"
+                    id="proposedBtn"
+                    v-if="
+                      (!editable &&
+                        store.operationplan.status === ttt('proposed')) ||
+                      editable
+                    "
                     type="button"
                     class="btn btn-sm text-capitalize"
-                    :class="
-                      statusCounts[s] === selectedCount
-                        ? 'btn-secondary'
-                        : 'btn-primary'
-                    "
+                    :class="[
+                      store.operationplan.status === 'proposed' ? 'active' : '',
+                      store.isChanged(
+                        store.operationplan.reference,
+                        'status',
+                      ) && store.operationplan.status === 'proposed'
+                        ? 'btn-danger'
+                        : 'btn-primary',
+                    ]"
+                    @click="setEditValue('status', 'proposed')"
                     :disabled="
-                      actions.hasOwnProperty('erp_incr_export') ||
-                      statusCounts[s] === selectedCount
+                      actions.hasOwnProperty('erp_incr_export') || !editable
                     "
-                    @click="handleSetStatus(s)"
-                    v-tooltip="ttt(s)"
+                    v-tooltip="ttt('proposed')"
                   >
-                    <i :class="statusIcons[s]"></i>&nbsp;{{
-                      statusCounts[s] || 0
-                    }}
+                    <i class="fa fa-unlock"></i>
+                  </button>
+                  <button
+                    id="approvedBtn"
+                    v-if="
+                      (!editable &&
+                        store.operationplan.status === ttt('approved')) ||
+                      editable
+                    "
+                    type="button"
+                    class="btn btn-sm text-capitalize"
+                    :class="[
+                      store.operationplan.status === 'approved' ? 'active' : '',
+                      store.isChanged(
+                        store.operationplan.reference,
+                        'status',
+                      ) && store.operationplan.status === 'approved'
+                        ? 'btn-danger'
+                        : 'btn-primary',
+                    ]"
+                    @click="setEditValue('status', 'approved')"
+                    :disabled="
+                      actions.hasOwnProperty('erp_incr_export') || !editable
+                    "
+                    v-tooltip="ttt('approved')"
+                  >
+                    <i class="fa fa-unlock-alt"></i>
+                  </button>
+                  <button
+                    id="confirmedBtn"
+                    v-if="
+                      (!editable &&
+                        store.operationplan.status === ttt('confirmed')) ||
+                      editable
+                    "
+                    type="button"
+                    class="btn btn-sm text-capitalize"
+                    :class="[
+                      store.operationplan.status === 'confirmed'
+                        ? 'active'
+                        : '',
+                      store.isChanged(
+                        store.operationplan.reference,
+                        'status',
+                      ) && store.operationplan.status === 'confirmed'
+                        ? 'btn-danger'
+                        : 'btn-primary',
+                    ]"
+                    @click="setEditValue('status', 'confirmed')"
+                    :disabled="
+                      actions.hasOwnProperty('erp_incr_export') || !editable
+                    "
+                    v-tooltip="ttt('confirmed')"
+                  >
+                    <i class="fa fa-lock"></i>
+                  </button>
+                  <button
+                    id="completedBtn"
+                    v-if="
+                      (!editable &&
+                        store.operationplan.status === ttt('completed')) ||
+                      editable
+                    "
+                    type="button"
+                    class="btn btn-sm text-capitalize"
+                    :class="[
+                      store.operationplan.status === 'completed'
+                        ? 'active'
+                        : '',
+                      store.isChanged(
+                        store.operationplan.reference,
+                        'status',
+                      ) && store.operationplan.status === 'completed'
+                        ? 'btn-danger'
+                        : 'btn-primary',
+                    ]"
+                    @click="setEditValue('status', 'completed')"
+                    :disabled="
+                      actions.hasOwnProperty('erp_incr_export') || !editable
+                    "
+                    v-tooltip="ttt('completed')"
+                  >
+                    <i class="fa fa-check"></i>
+                  </button>
+                  <button
+                    id="closedBtn"
+                    v-if="
+                      (!editable &&
+                        store.operationplan.status === ttt('closed')) ||
+                      editable
+                    "
+                    type="button"
+                    class="btn btn-sm text-capitalize"
+                    :class="[
+                      store.operationplan.status === 'closed' ? 'active' : '',
+                      store.isChanged(
+                        store.operationplan.reference,
+                        'status',
+                      ) && store.operationplan.status === 'closed'
+                        ? 'btn-danger'
+                        : 'btn-primary',
+                    ]"
+                    @click="setEditValue('status', 'closed')"
+                    :disabled="
+                      actions.hasOwnProperty('erp_incr_export') || !editable
+                    "
+                    v-tooltip="ttt('closed')"
+                  >
+                    <i class="fa fa-times"></i>
                   </button>
                   <button
                     id="erp_incr_exportBtn"
                     v-if="
                       editable &&
                       actions.hasOwnProperty('erp_incr_export') &&
-                      hasProposed
+                      (store.operationplan.status === 'proposed' ||
+                        store.operationplan.operationplan__status ===
+                          'proposed')
                     "
                     type="button"
                     class="btn btn-primary text-capitalize"
-                    :disabled="exporting"
+                    :disabled="exporting || !store.operationplan?.reference"
                     @click="dispatchERPExport()"
                   >
                     <template v-if="exporting">
@@ -790,150 +959,7 @@ function buildPrefixedUrl(url, reference = null) {
                     </template>
                   </button>
                 </div>
-              </template>
-              <div v-else class="btn-group" role="group">
-                <button
-                  id="proposedBtn"
-                  v-if="
-                    (!editable &&
-                      store.operationplan.status === ttt('proposed')) ||
-                    editable
-                  "
-                  type="button"
-                  class="btn btn-sm text-capitalize"
-                  :class="[
-                    store.operationplan.status === 'proposed' ? 'active' : '',
-                    store.isChanged(store.operationplan.reference, 'status') &&
-                    store.operationplan.status === 'proposed'
-                      ? 'btn-danger'
-                      : 'btn-primary',
-                  ]"
-                  @click="setEditValue('status', 'proposed')"
-                  :disabled="
-                    actions.hasOwnProperty('erp_incr_export') || !editable
-                  "
-                  v-tooltip="ttt('proposed')"
-                >
-                  <i class="fa fa-unlock"></i>
-                </button>
-                <button
-                  id="approvedBtn"
-                  v-if="
-                    (!editable &&
-                      store.operationplan.status === ttt('approved')) ||
-                    editable
-                  "
-                  type="button"
-                  class="btn btn-sm text-capitalize"
-                  :class="[
-                    store.operationplan.status === 'approved' ? 'active' : '',
-                    store.isChanged(store.operationplan.reference, 'status') &&
-                    store.operationplan.status === 'approved'
-                      ? 'btn-danger'
-                      : 'btn-primary',
-                  ]"
-                  @click="setEditValue('status', 'approved')"
-                  :disabled="
-                    actions.hasOwnProperty('erp_incr_export') || !editable
-                  "
-                  v-tooltip="ttt('approved')"
-                >
-                  <i class="fa fa-unlock-alt"></i>
-                </button>
-                <button
-                  id="confirmedBtn"
-                  v-if="
-                    (!editable &&
-                      store.operationplan.status === ttt('confirmed')) ||
-                    editable
-                  "
-                  type="button"
-                  class="btn btn-sm text-capitalize"
-                  :class="[
-                    store.operationplan.status === 'confirmed' ? 'active' : '',
-                    store.isChanged(store.operationplan.reference, 'status') &&
-                    store.operationplan.status === 'confirmed'
-                      ? 'btn-danger'
-                      : 'btn-primary',
-                  ]"
-                  @click="setEditValue('status', 'confirmed')"
-                  :disabled="
-                    actions.hasOwnProperty('erp_incr_export') || !editable
-                  "
-                  v-tooltip="ttt('confirmed')"
-                >
-                  <i class="fa fa-lock"></i>
-                </button>
-                <button
-                  id="completedBtn"
-                  v-if="
-                    (!editable &&
-                      store.operationplan.status === ttt('completed')) ||
-                    editable
-                  "
-                  type="button"
-                  class="btn btn-sm text-capitalize"
-                  :class="[
-                    store.operationplan.status === 'completed' ? 'active' : '',
-                    store.isChanged(store.operationplan.reference, 'status') &&
-                    store.operationplan.status === 'completed'
-                      ? 'btn-danger'
-                      : 'btn-primary',
-                  ]"
-                  @click="setEditValue('status', 'completed')"
-                  :disabled="
-                    actions.hasOwnProperty('erp_incr_export') || !editable
-                  "
-                  v-tooltip="ttt('completed')"
-                >
-                  <i class="fa fa-check"></i>
-                </button>
-                <button
-                  id="closedBtn"
-                  v-if="
-                    (!editable &&
-                      store.operationplan.status === ttt('closed')) ||
-                    editable
-                  "
-                  type="button"
-                  class="btn btn-sm text-capitalize"
-                  :class="[
-                    store.operationplan.status === 'closed' ? 'active' : '',
-                    store.isChanged(store.operationplan.reference, 'status') &&
-                    store.operationplan.status === 'closed'
-                      ? 'btn-danger'
-                      : 'btn-primary',
-                  ]"
-                  @click="setEditValue('status', 'closed')"
-                  :disabled="
-                    actions.hasOwnProperty('erp_incr_export') || !editable
-                  "
-                  v-tooltip="ttt('closed')"
-                >
-                  <i class="fa fa-times"></i>
-                </button>
-                <button
-                  id="erp_incr_exportBtn"
-                  v-if="
-                    editable &&
-                    actions.hasOwnProperty('erp_incr_export') &&
-                    (store.operationplan.status === 'proposed' ||
-                      store.operationplan.operationplan__status === 'proposed')
-                  "
-                  type="button"
-                  class="btn btn-primary text-capitalize"
-                  :disabled="exporting || !store.operationplan?.reference"
-                  @click="dispatchERPExport()"
-                >
-                  <template v-if="exporting">
-                    <span class="spinner-border spinner-border-sm me-1"></span>
-                    {{ ttt('Exporting...') }}
-                  </template>
-                  <template v-else>
-                    {{ ttt('Export') }}
-                  </template>
-                </button>
-              </div>
+              </slot>
             </td>
           </tr>
           <tr

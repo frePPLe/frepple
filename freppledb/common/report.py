@@ -1024,6 +1024,111 @@ class GridReport(View):
             return None
 
     @classmethod
+    def _can_duplicate(cls):
+        """Whether the duplication action applies to this report's model.
+
+        Mirrors the check in ``get()``: models with unique constraints
+        cannot be duplicated.
+        """
+        if not getattr(cls, "canDuplicate", True):
+            return False
+        model = getattr(cls, "model", None)
+        if model and getattr(getattr(model, "_meta", None), "unique_together", None):
+            return False
+        return True
+
+    @classmethod
+    def _report_flags(cls):
+        """Capability flags of the report (static, class-level)."""
+        return {
+            "hasTimeBuckets": bool(cls.hasTimeBuckets),
+            "editable": bool(cls.editable),
+            "multiselect": bool(cls.multiselect),
+            "filterable": bool(cls.filterable),
+            "autofilter": bool(cls.autofilter),
+            "isTreeView": bool(getattr(cls, "isTreeView", False)),
+            "variableheight": bool(cls.variableheight),
+            "height": cls.height,
+            "heightmargin": cls.heightmargin,
+            "frozenColumns": cls.frozenColumns,
+            "canDuplicate": cls._can_duplicate(),
+            "calendarmode": getattr(cls, "calendarmode", None),
+        }
+
+    @classmethod
+    def _actions_payload(cls):
+        """Serialized class-level actions of the report."""
+        return [
+            {
+                "name": a.get("name"),
+                "label": force_str(a.get("label")),
+                "function": a.get("function"),
+            }
+            for a in (cls.actions or [])
+            if isinstance(a, dict)
+        ]
+
+    @classmethod
+    def _static_title(cls, request):
+        """Base title of the report without route arguments."""
+        title = getattr(cls, "title", "")
+        if callable(title):
+            try:
+                title = title(request)
+            except Exception:
+                return ""
+        try:
+            return force_str(title or "")
+        except Exception:
+            return ""
+
+    @classmethod
+    def _static_post_title(cls):
+        post_title = getattr(cls, "post_title", "")
+        if callable(post_title):
+            try:
+                post_title = post_title()
+            except Exception:
+                return ""
+        try:
+            return force_str(post_title or "")
+        except Exception:
+            return ""
+
+    @classmethod
+    def spa_static_meta(cls, request):
+        """Route-independent metadata of the report.
+
+        Prefetched for every scenario so the SPA knows the report kind,
+        capabilities, permissions and actions without a per-report request.
+        Values that depend on route arguments, query parameters, user
+        preferences or session state (colmodel, filters, time buckets,
+        detail tabs, ...) stay on the ``?format=meta`` response and are
+        overlaid on this base.
+        """
+        try:
+            model = cls._model_info(cls.model)
+        except Exception:
+            model = None
+        try:
+            help_url = force_str(cls.help_url) if cls.help_url else None
+        except Exception:
+            help_url = None
+        return {
+            "reportkey": cls.getKey(request),
+            "report_type": cls.spa_report_type(),
+            "renderer": getattr(cls, "renderer", None),
+            "spa_renderer": getattr(cls, "spa_renderer", None),
+            "title": cls._static_title(request),
+            "post_title": cls._static_post_title(),
+            "help_url": help_url,
+            "model": model,
+            "report": cls._report_flags(),
+            "permissions": cls.spa_permissions(request),
+            "actions": cls._actions_payload(),
+        }
+
+    @classmethod
     def _meta_payload(cls, request, context, args, kwargs):
         """JSON metadata driving the SPA <FreppleGrid> wrapper.
 
@@ -1132,34 +1237,13 @@ class GridReport(View):
                 if getattr(request, "report_enddate", None)
                 else None
             ),
-            "report": {
-                "hasTimeBuckets": bool(cls.hasTimeBuckets),
-                "editable": bool(cls.editable),
-                "multiselect": bool(cls.multiselect),
-                "filterable": bool(cls.filterable),
-                "autofilter": bool(cls.autofilter),
-                "isTreeView": bool(getattr(cls, "isTreeView", False)),
-                "variableheight": bool(cls.variableheight),
-                "height": cls.height,
-                "heightmargin": cls.heightmargin,
-                "frozenColumns": cls.frozenColumns,
-                "canDuplicate": bool(getattr(cls, "canDuplicate", True)),
-                "calendarmode": getattr(cls, "calendarmode", None),
-            },
+            "report": cls._report_flags(),
             "permissions": {
                 "hasaddperm": bool(context.get("hasaddperm")),
                 "haschangeperm": bool(context.get("haschangeperm")),
                 "hasdeleteperm": bool(context.get("hasdeleteperm")),
             },
-            "actions": [
-                {
-                    "name": a.get("name"),
-                    "label": force_str(a.get("label")),
-                    "function": a.get("function"),
-                }
-                for a in (cls.actions or [])
-                if isinstance(a, dict)
-            ],
+            "actions": cls._actions_payload(),
             "extra": extra,
         }
 
@@ -2404,6 +2488,15 @@ class GridReport(View):
                 page = request.prefs.get("page", 1) or 1
             else:
                 page = 1
+            scenario_permissions = [
+                [
+                    i.name,
+                    i.tag,
+                    1 if i.name == request.database else 0,
+                ]
+                for i in request.user.scenarios
+            ]
+            spa_permissions = cls.spa_permissions(request)
             context = {
                 "reportclass": cls,
                 "title": (
@@ -2437,50 +2530,10 @@ class GridReport(View):
                 # Note: we don't check here whether the user has the required priviliges
                 # in the requested scenario. This check is only done when the export is
                 # executed.
-                "scenario_permissions": [
-                    [
-                        i.name,
-                        i.tag,
-                        1 if i.name == request.database else 0,
-                    ]
-                    for i in request.user.scenarios
-                ],
-                "hasaddperm": cls.editable
-                and cls.model
-                and (
-                    request.user.has_perm(
-                        "%s.%s"
-                        % (
-                            cls.model._meta.app_label,
-                            get_permission_codename("add", cls.model._meta),
-                        )
-                    )
-                    or "add" not in cls.model._meta.default_permissions
-                ),
-                "hasdeleteperm": cls.editable
-                and cls.model
-                and (
-                    request.user.has_perm(
-                        "%s.%s"
-                        % (
-                            cls.model._meta.app_label,
-                            get_permission_codename("delete", cls.model._meta),
-                        )
-                    )
-                    or "delete" not in cls.model._meta.default_permissions
-                ),
-                "haschangeperm": cls.editable
-                and cls.model
-                and (
-                    request.user.has_perm(
-                        "%s.%s"
-                        % (
-                            cls.model._meta.app_label,
-                            get_permission_codename("change", cls.model._meta),
-                        )
-                    )
-                    or "change" not in cls.model._meta.default_permissions
-                ),
+                "scenario_permissions": scenario_permissions,
+                "hasaddperm": spa_permissions["hasaddperm"],
+                "hasdeleteperm": spa_permissions["hasdeleteperm"],
+                "haschangeperm": spa_permissions["haschangeperm"],
                 "active_tab": "plan",
                 "mode": mode,
                 "actions": cls.actions,
@@ -5080,3 +5133,96 @@ def report_classes_for_app(app_label):
         except Exception:
             continue
     return sorted(out, key=lambda c: c.__qualname__)
+
+
+_spa_report_class_cache = None
+
+
+def spa_report_classes():
+    """GridReport classes actually mounted in the URL configuration.
+
+    Walks the loaded URL resolver rather than the subclass registry so
+    abstract helpers and mixins are not advertised as reports. The result
+    is cached per resolver instance.
+    """
+    global _spa_report_class_cache
+    try:
+        from django.urls import get_resolver
+
+        resolver = get_resolver()
+    except Exception:
+        resolver = None
+    if (
+        _spa_report_class_cache is not None
+        and resolver is not None
+        and _spa_report_class_cache[0] is resolver
+    ):
+        return _spa_report_class_cache[1]
+
+    found = []
+    seen = set()
+
+    def walk(patterns):
+        for pattern in patterns:
+            callback = getattr(pattern, "callback", None)
+            view_class = getattr(callback, "view_class", None)
+            if (
+                isinstance(view_class, type)
+                and issubclass(view_class, GridReport)
+                and view_class not in seen
+            ):
+                seen.add(view_class)
+                found.append(view_class)
+            nested = getattr(pattern, "url_patterns", None)
+            if nested:
+                try:
+                    walk(nested)
+                except Exception:
+                    logger.warning(
+                        "Failed to walk nested URL patterns for SPA reports",
+                        exc_info=True,
+                    )
+
+    if resolver is not None:
+        try:
+            walk(resolver.url_patterns)
+        except Exception:
+            logger.warning(
+                "Failed to enumerate mounted SPA report classes", exc_info=True
+            )
+            found = []
+            seen = set()
+    if not found:
+        # Fallback: advertise every registered subclass.
+        for cls in GridReport._spa_report_classes:
+            if cls not in seen:
+                seen.add(cls)
+                found.append(cls)
+    if resolver is not None:
+        _spa_report_class_cache = (resolver, found)
+    return found
+
+
+def spa_report_meta_catalog(request):
+    """Static metadata of every report accessible to the current user.
+
+    Used to prefetch report metadata, permissions and actions for the
+    current scenario (bootstrap) and for every accessible scenario
+    (scenarios payload). Reports the user may not view are omitted.
+    """
+    out = {}
+    for cls in spa_report_classes():
+        try:
+            if not cls.has_permission(request.user):
+                continue
+            meta = cls.spa_static_meta(request)
+            key = meta.get("reportkey")
+            if key and key not in out:
+                out[key] = meta
+        except Exception:
+            logger.warning(
+                "Failed to build static metadata for report %s",
+                getattr(cls, "__name__", cls),
+                exc_info=True,
+            )
+    return out

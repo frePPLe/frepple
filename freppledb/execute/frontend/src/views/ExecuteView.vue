@@ -86,6 +86,7 @@
                 class="fa fa-question align-middle w-auto me-2"
                 @click.stop="openHelp(cmd.help_url)"
               ></span>
+              <span class="fa fa-arrows align-middle w-auto widget-handle"></span>
             </div>
             <div
               v-show="!cmdCollapsed[cmd.name]"

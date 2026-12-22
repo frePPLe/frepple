@@ -82,6 +82,7 @@ void LibraryModel::initialize() {
   nok += SetupEvent::initialize();
   nok += Skill::initialize();
   nok += SkillDefault::initialize();
+  nok += Resource::UnavailableIterator::initialize();
   nok += Resource::initialize();
   nok += ResourceDefault::initialize();
   nok += ResourceInfinite::initialize();

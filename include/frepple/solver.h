@@ -947,9 +947,6 @@ class SolverCreate : public Solver {
 
     void collectResources(OperationPlan*);
 
-   private:
-    static const int MAXSTATES = 256;
-
     bool getPropagate() const { return propagate; }
 
     void setPropagate(bool b) { propagate = b; }
@@ -957,6 +954,9 @@ class SolverCreate : public Solver {
     bool getBatchGrouping() const { return batchgrouping; }
 
     void setBatchGrouping(bool b) { batchgrouping = b; }
+
+   private:
+    static const int MAXSTATES = 256;
 
     bool getShortagesOnly() const { return shortagesonly; }
 

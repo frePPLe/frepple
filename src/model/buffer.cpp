@@ -434,7 +434,7 @@ void Buffer::setMaximum(double m) {
       } else {
         // Delete existing event
         flowplans.erase(&(*oo));
-        delete &(*(oo++));
+        delete &(*oo);
       }
       return;
     }
@@ -454,12 +454,15 @@ void Buffer::setMaximumCalendar(Calendar* cal) {
   setChanged();
 
   // Delete previous events.
-  for (auto oo = flowplans.begin(); oo != flowplans.end();)
-    if (oo->getEventType() == 4) {
-      flowplans.erase(&(*oo));
-      delete &(*(oo++));
-    } else
-      ++oo;
+  for (auto oo = flowplans.begin(); oo != flowplans.end();) {
+    auto tmp = &*oo;
+    ++oo;
+    if (tmp->getEventType() == 4) {
+      flowplans.erase(tmp);
+      delete tmp;
+    }
+  }
+  max_cal = cal;
 
   // Null pointer passed. Change back to time independent max.
   if (!cal) {
@@ -469,7 +472,6 @@ void Buffer::setMaximumCalendar(Calendar* cal) {
 
   // Create timeline structures for every bucket. A new entry is created only
   // when the value changes.
-  max_cal = cal;
   double curMax = 0.0;
   for (Calendar::EventIterator x(max_cal); x.getDate() < Date::infiniteFuture;
        ++x)

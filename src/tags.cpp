@@ -102,6 +102,8 @@ const Keyword Tags::hard_posttime("hard_posttime");
 const Keyword Tags::headeratts("headeratts");
 const Keyword Tags::headerstart("headerstart");
 const Keyword Tags::hidden("hidden");
+const Keyword Tags::horizonstart("horizonstart");
+const Keyword Tags::horizonend("horizonend");
 const Keyword Tags::id("id");
 const Keyword Tags::individualPoolResources("individualPoolResources");
 const Keyword Tags::info("info");

@@ -335,8 +335,6 @@ HasProblems::EntityIterator::~EntityIterator() {
 }
 
 HasProblems::EntityIterator::EntityIterator(const EntityIterator& o) {
-  // Delete old iterator
-  this->~EntityIterator();
   // Populate new values
   type = o.type;
   if (type == 0)
@@ -681,7 +679,7 @@ void Problem::List::clean(Demand* d) const {
     if (lvl <= lvl_prev && lvl_prev >= 0) {
       bool in_critical_path = false;
       for (auto lvl_cnt = lvl_prev; lvl_cnt >= 0; --lvl_cnt) {
-        if (!opplans[lvl_cnt]) continue;
+        if (!opplans[lvl_cnt] || !opplans[lvl_cnt]->getOperation()) continue;
         if (!in_critical_path) {
           for (auto cstrt = constraints.begin();
                cstrt != constraints.end() && !in_critical_path; ++cstrt) {

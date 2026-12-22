@@ -13,8 +13,11 @@ const MetaCategory* Resource::metadata;
 const MetaClass* ResourceDefault::metadata;
 const MetaClass* ResourceInfinite::metadata;
 const MetaClass* ResourceBuckets::metadata;
+const MetaCategory* Resource::UnavailableIterator::metadata;
 
 Duration Resource::defaultMaxEarly(100 * 86400L);
+Date Resource::horizonStart;
+Date Resource::horizonEnd;
 
 int Resource::initialize() {
   // Initialize the metadata
@@ -194,12 +197,14 @@ void Resource::setMaximumCalendar(Calendar* c) {
   setChanged();
 
   // Remove the current max events.
-  for (loadplanlist::iterator oo = loadplans.begin(); oo != loadplans.end();)
-    if (oo->getEventType() == 4) {
-      loadplans.erase(&(*oo));
-      delete &(*(oo++));
-    } else
-      ++oo;
+  for (loadplanlist::iterator oo = loadplans.begin(); oo != loadplans.end();) {
+    auto tmp = &*oo;
+    ++oo;
+    if (tmp->getEventType() == 4) {
+      loadplans.erase(tmp);
+      delete tmp;
+    }
+  }
 
   // Null pointer passed. Change back to time independent maximum size.
   size_max_cal = c;
@@ -991,6 +996,103 @@ double ResourceBuckets::getUtilization(Date st, Date nd) const {
 double ResourceInfinite::getUtilization(Date, Date) const {
   // Life can be simple sometimes...
   return 0.0;
+}
+
+int Resource::UnavailableIterator::initialize() {
+  // Initialize the metadata
+  Resource::UnavailableIterator::metadata =
+      MetaCategory::registerCategory<PeggingIterator>("unavailable",
+                                                      "unavailables");
+  registerFields<Resource::UnavailableIterator>(
+      const_cast<MetaCategory*>(metadata));
+
+  // Initialize the Python type
+  PythonType& x =
+      PythonExtension<Resource::UnavailableIterator>::getPythonType();
+  x.setName("unavailableIterator");
+  x.setDoc("frePPLe iterator for unavailable periods of a resource");
+  x.supportgetattro();
+  x.supportiter();
+  Resource::UnavailableIterator::metadata->setPythonClass(x);
+  return x.typeReady();
+}
+
+Resource::UnavailableIterator::UnavailableIterator(const Resource* res) {
+  initType(metadata);
+  if (!res) return;
+
+  if (res->getAvailable()) {
+    Date unavailstart = horizonStart;
+    double prev_value = res->getAvailable()->getDefault();
+    for (Calendar::EventIterator iter(res->getAvailable(), horizonStart, true);
+         iter.getDate() < Date::infiniteFuture; ++iter) {
+      if (!prev_value && iter.getDate() != unavailstart && iter.getValue()) {
+        vect.push_back(make_pair(unavailstart, horizonEnd > iter.getDate()
+                                                   ? iter.getDate()
+                                                   : horizonEnd));
+      }
+      if (!iter.getValue() && prev_value) unavailstart = iter.getDate();
+      prev_value = iter.getValue();
+      if (iter.getDate() >= horizonEnd) break;
+    }
+    // Last event can be an unavailable event, we need to specify resource
+    // is unavailable until end of horizon
+    if (!prev_value && unavailstart < horizonEnd)
+      vect.push_back(make_pair(unavailstart, horizonEnd));
+  }
+
+  // Add the unavailable periods of the location
+  if (res->getLocation() && res->getLocation()->getAvailable()) {
+    Date unavailstart = horizonStart;
+    double prev_value = res->getLocation()->getAvailable()->getDefault();
+    for (Calendar::EventIterator iter(res->getLocation()->getAvailable(),
+                                      horizonStart, true);
+         iter.getDate() < Date::infiniteFuture; ++iter) {
+      if (!prev_value && iter.getDate() != unavailstart && iter.getValue()) {
+        vect.push_back(make_pair(unavailstart, horizonEnd > iter.getDate()
+                                                   ? iter.getDate()
+                                                   : horizonEnd));
+      }
+      if (!iter.getValue() && prev_value) unavailstart = iter.getDate();
+      prev_value = iter.getValue();
+      if (iter.getDate() >= horizonEnd) break;
+    }
+    // Last event can be an unavailable event, we need to specify resource
+    // is unavailable until end of horizon
+    if (!prev_value && unavailstart < horizonEnd)
+      vect.push_back(make_pair(unavailstart, horizonEnd));
+  }
+
+  // Initialize iterator
+  if (vect.size() > 0) {
+    sort(vect.begin(), vect.end(), [](auto& l, auto& r) {
+      return l.first < r.first || (l.first == r.first && l.second < r.second);
+    });
+    prevStart = vect[0].first;
+    prevEnd = vect[0].second;
+  }
+  iter = vect.begin();
+  done = false;
+}
+
+Resource::UnavailableIterator* Resource::UnavailableIterator::next() {
+  if (done) return nullptr;
+
+  for (; iter != vect.end(); ++iter) {
+    if (iter->second <= prevEnd) continue;
+    if (iter->first > prevEnd) {
+      if (!lastEndDateExported || lastEndDateExported != prevEnd) {
+        lastEndDateExported = prevEnd;
+        return this;
+      }
+      prevStart = iter->first;
+      prevEnd = iter->second;
+      return this;
+    }
+    prevEnd = iter->second;
+  }
+  done = true;
+  return this;
 }
 
 }  // namespace frepple

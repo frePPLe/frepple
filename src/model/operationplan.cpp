@@ -979,9 +979,7 @@ void OperationPlan::eraseSubOperationPlan(OperationPlan* o) {
     lastsubopplan = o->prevsubopplan;
 
   // Clear fields
-  o->owner = nullptr;
-  prevsubopplan = nullptr;
-  nextsubopplan = nullptr;
+  o->owner = o->prevsubopplan = o->nextsubopplan = nullptr;
 };
 
 bool OperationPlan::operator<(const OperationPlan& a) const {

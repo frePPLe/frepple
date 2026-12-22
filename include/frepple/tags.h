@@ -105,6 +105,8 @@ class Tags {
   static const Keyword headeratts;
   static const Keyword headerstart;
   static const Keyword hidden;
+  static const Keyword horizonstart;
+  static const Keyword horizonend;
   static const Keyword id;
   static const Keyword individualPoolResources;
   static const Keyword info;

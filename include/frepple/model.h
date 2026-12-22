@@ -3740,7 +3740,7 @@ class OperationPlan::iterator {
     if (!opplan && mode == 3) {
       while (op != Operation::end()) {
         ++op;
-        if (op->getFirstOpPlan()) break;
+        if (op != Operation::end() && op->getFirstOpPlan()) break;
       }
       opplan = (op == Operation::end() ? nullptr : op->getFirstOpPlan());
     }
@@ -6513,6 +6513,9 @@ class Resource : public HasHierarchy<Resource>,
    * available capacity. */
   static Duration defaultMaxEarly;
 
+  static Date horizonStart;
+  static Date horizonEnd;
+
   /* Default constructor. */
   explicit Resource() { setMaximum(1); }
 
@@ -6719,6 +6722,50 @@ class Resource : public HasHierarchy<Resource>,
    */
   SetupEvent* getSetupAt(Date, OperationPlan* = nullptr) const;
 
+  Date getHorizonStart() const { return horizonStart; }
+
+  void setHorizonStart(Date d) { horizonStart = d; }
+
+  Date getHorizonEnd() const { return horizonEnd; }
+
+  void setHorizonEnd(Date d) { horizonEnd = d; }
+
+  class UnavailableIterator : public Object {
+   public:
+    UnavailableIterator(const Resource*);
+
+    ~UnavailableIterator() override {}
+
+    Date getStart() const { return prevStart; }
+
+    Date getEnd() const { return prevEnd; }
+
+    UnavailableIterator* next();
+
+    const MetaClass& getType() const override { return *metadata; }
+    static const MetaCategory* metadata;
+    static int initialize();
+
+    template <class Cls>
+    static inline void registerFields(MetaClass* m) {
+      m->addDateField<Cls>(Tags::start, &Cls::getStart, nullptr);
+      m->addDateField<Cls>(Tags::end, &Cls::getEnd, nullptr);
+    }
+
+   private:
+    vector<pair<Date, Date>> vect;
+    Date prevStart;
+    Date prevEnd;
+    Date lastEndDateExported;
+    bool done;
+    vector<pair<Date, Date>>::iterator iter;
+    UnavailableIterator& operator++();
+  };
+
+  UnavailableIterator getUnavailable() const {
+    return UnavailableIterator(this);
+  }
+
   template <class Cls>
   static inline void registerFields(MetaClass* m) {
     HasHierarchy<Cls>::registerFields(m);
@@ -6757,11 +6804,20 @@ class Resource : public HasHierarchy<Resource>,
     m->addIteratorField<Cls, OperationPlanIterator, OperationPlan>(
         Tags::operationplans, Tags::operationplan, &Cls::getOperationPlans,
         PLAN + WRITE_OBJECT + WRITE_HIDDEN);
+    m->addIteratorField<Cls, UnavailableIterator, UnavailableIterator>(
+        Tags::unavailable, Tags::bucket, &Cls::getUnavailable,
+        PLAN + WRITE_OBJECT + WRITE_HIDDEN);
     m->addBoolField<Cls>(Tags::tool, &Cls::getTool, &Cls::setTool, BOOL_FALSE);
     m->addBoolField<Cls>(Tags::toolperpiece, &Cls::getToolPerPiece,
                          &Cls::setToolPerPiece, BOOL_FALSE);
     m->addBoolField<Cls>(Tags::hidden, &Cls::getHidden, &Cls::setHidden,
                          BOOL_FALSE, DONT_SERIALIZE);
+    m->addDateField<Cls>(Tags::horizonstart, &Cls::getHorizonStart,
+                         &Cls::setHorizonStart, Date::infinitePast,
+                         DONT_SERIALIZE);
+    m->addDateField<Cls>(Tags::horizonend, &Cls::getHorizonEnd,
+                         &Cls::setHorizonEnd, Date::infiniteFuture,
+                         DONT_SERIALIZE);
     HasLevel::registerFields<Cls>(m);
   }
 
@@ -9740,7 +9796,9 @@ class PeggingDemandIterator : public NonCopyable, public Object {
   template <class Cls>
   static inline void registerFields(MetaClass* m) {
     m->addPointerField<Cls, Demand>(Tags::demand, &Cls::getDemand, nullptr,
-                                    MANDATORY + WRITE_REFERENCE + WRITE_HIDDEN);
+                                    MANDATORY + WRITE_REFERENCE_DFT +
+                                        WRITE_OBJECT_SVC + FORCE_BASE +
+                                        WRITE_HIDDEN);
     m->addDoubleField<Cls>(Tags::quantity, &Cls::getQuantity, nullptr, -1,
                            MANDATORY);
   }

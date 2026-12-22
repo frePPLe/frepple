@@ -1925,6 +1925,8 @@ void OperationSplit::addSubOperationPlan(OperationPlan* parent,
     if (!ok) throw DataException("Invalid split suboperationplan");
   }
 
+  if (child->owner) child->owner->eraseSubOperationPlan(child);
+
   // The new child operationplan is inserted as the first unlocked
   // suboperationplan.
   if (!parent->firstsubopplan) {
@@ -1939,7 +1941,6 @@ void OperationSplit::addSubOperationPlan(OperationPlan* parent,
   }
 
   // Update the owner
-  if (child->owner) child->owner->eraseSubOperationPlan(child);
   child->owner = parent;
 
   // Update the flow and loadplans
@@ -1967,6 +1968,8 @@ void OperationAlternate::addSubOperationPlan(OperationPlan* parent,
     if (!ok) throw DataException("Invalid alternate suboperationplan");
   }
 
+  if (child->owner) child->owner->eraseSubOperationPlan(child);
+
   // Link in the list, keeping the right ordering
   if (!parent->firstsubopplan) {
     // First element
@@ -1985,7 +1988,6 @@ void OperationAlternate::addSubOperationPlan(OperationPlan* parent,
   }
 
   // Update the owner
-  if (child->owner) child->owner->eraseSubOperationPlan(child);
   child->owner = parent;
 
   // Update the flow and loadplans
@@ -2000,6 +2002,8 @@ void OperationRouting::addSubOperationPlan(OperationPlan* parent,
 
   // Adding a suboperationplan that was already added
   if (child->owner == parent) return;
+
+  if (child->owner) child->owner->eraseSubOperationPlan(child);
 
   // Link in the suoperationplan list
   if (fast) {
@@ -2042,8 +2046,8 @@ void OperationRouting::addSubOperationPlan(OperationPlan* parent,
 
     // Remove existing suboperationplan
     if (subopplan && subopplan->getOperation() == child->getOperation()) {
-      parent->eraseSubOperationPlan(subopplan);
       OperationPlan* tmp = subopplan->nextsubopplan;
+      parent->eraseSubOperationPlan(subopplan);
       delete subopplan;
       subopplan = tmp;
     }
@@ -2106,7 +2110,6 @@ void OperationRouting::addSubOperationPlan(OperationPlan* parent,
   }
 
   // Update the owner
-  if (child->owner) child->owner->eraseSubOperationPlan(child);
   child->owner = parent;
 
   // Update the flow and loadplans

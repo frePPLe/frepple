@@ -72,6 +72,7 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-error=date-time")
 set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -fsanitize=address -Wuninitialized -Wunused -Wswitch -Wunused-parameter -Wall") # -Wextra
 # Extra debug flags for specific audits/analysis:
 # -Wpadded: Warn if memory isn't used efficiently due to padding and alignments.
+# -fsanitize=address: Remove this option for a profiling run. Not compatible with callgrind.
 set(CMAKE_EXE_LINKER_FLAGS_PROFILING "")
 set(CMAKE_SHARED_LINKER_FLAGS_PROFILING "")
 

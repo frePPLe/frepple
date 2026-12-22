@@ -1,38 +1,24 @@
-#
-# Copyright (C) 2013 by frePPLe bv
-#
-# Permission is hereby granted, free of charge, to any person obtaining
-# a copy of this software and associated documentation files (the
-# "Software"), to deal in the Software without restriction, including
-# without limitation the rights to use, copy, modify, merge, publish,
-# distribute, sublicense, and/or sell copies of the Software, and to
-# permit persons to whom the Software is furnished to do so, subject to
-# the following conditions:
-#
-# The above copyright notice and this permission notice shall be
-# included in all copies or substantial portions of the Software.
-#
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
-# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
-# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-#
+# SPDX-FileCopyrightText: 2013 frePPLe bv
+# SPDX-License-Identifier: MIT
+
 import os
 import time
+import unittest
 from selenium import webdriver
 
 from django.conf import settings
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+from django.test import tag
 
 from freppledb.common.models import User
 from freppledb.common.utils import get_databases
 
-noSelenium = settings.SELENIUM_TESTS is None
+FRONTEND_TESTS = getattr(settings, "FRONTEND_TESTS", None)
+FRONTEND_TESTS_HEADLESS = getattr(settings, "FRONTEND_TESTS_HEADLESS", True)
+noSelenium = FRONTEND_TESTS is None
 
 
+@tag("selenium")
 class SeleniumTest(StaticLiveServerTestCase):
     def setUp(self):
         # Login
@@ -42,36 +28,40 @@ class SeleniumTest(StaticLiveServerTestCase):
 
     @classmethod
     def setUpClass(cls):
+        if noSelenium:
+            raise unittest.SkipTest(
+                "Selenium is not configured (settings.FRONTEND_TESTS)"
+            )
         for db in get_databases():
             # Avoid leaking persistent connections
             get_databases()[db]["CONN_MAX_AGE"] = 0
         os.environ["FREPPLE_TEST"] = "YES"
         super().setUpClass()
-        if settings.SELENIUM_TESTS == "firefox":
+        if FRONTEND_TESTS == "firefox":
             firefox_options = webdriver.FirefoxOptions()
-            if settings.SELENIUM_HEADLESS:
+            if FRONTEND_TESTS_HEADLESS:
                 firefox_options.add_argument("--headless")
             cls.driver = webdriver.Firefox(options=firefox_options)
-        elif settings.SELENIUM_TESTS == "chrome":
+        elif FRONTEND_TESTS == "chrome":
             import chromedriver_autoinstaller
 
             chromedriver_autoinstaller.install()
             options = webdriver.ChromeOptions()
             options.add_argument("--silent")
-            if settings.SELENIUM_HEADLESS:
+            if FRONTEND_TESTS_HEADLESS:
                 options.add_argument("--headless")
             cls.driver = webdriver.Chrome(options=options)
-        elif settings.SELENIUM_TESTS == "edge":
+        elif FRONTEND_TESTS == "edge":
             from msedge.selenium_tools import Edge, EdgeOptions
 
             options = EdgeOptions()
             options.use_chromium = True
             options.add_argument("--silent")
-            if settings.SELENIUM_HEADLESS:
+            if FRONTEND_TESTS_HEADLESS:
                 options.add_argument("--headless")
             cls.driver = Edge(options=options)
         else:
-            raise Exception("Invalid setting SELENIUM_TESTS")
+            raise Exception("Invalid setting FRONTEND_TESTS")
         cls.driver.set_window_size(1920, 1480)
         cls.driver.implicitly_wait(10)
 

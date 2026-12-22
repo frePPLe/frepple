@@ -1,24 +1,6 @@
 <!--
-  Copyright (C) 2026 by frePPLe bv
-
-  Permission is hereby granted, free of charge, to any person obtaining
-  a copy of this software and associated documentation files (the
-  "Software"), to deal in the Software without restriction, including
-  without limitation the rights to use, copy, modify, merge, publish,
-  distribute, sublicense, and/or sell copies of the Software, and to
-  permit persons to whom the Software is furnished to do so, subject to
-  the following conditions:
-
-  The above copyright notice and this permission notice shall be
-  included in all copies or substantial portions of the Software.
-
-  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-  EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-  MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-  NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
-  LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-  OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
-  WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
+  SPDX-FileCopyrightText: 2026 frePPLe bv
+  SPDX-License-Identifier: MIT
 -->
 
 <!--
@@ -94,6 +76,9 @@
         </span>
       </template>
     </DetailHeader>
+
+    <!-- Extra content slot (e.g. calendar-detail graphs and add form) -->
+    <slot name="before-table"></slot>
 
     <!-- Save / Undo / Actions (Django block save_undo_buttons) -->
     <div class="row">
@@ -179,6 +164,7 @@
       <!-- Tool icons (Django block actions). The defaults stay as fallback;
            toolicons-extra appends report-specific buttons. -->
       <div id="toolicons" class="col-auto ms-auto ver-align-middle">
+        <slot name="toolicons-extra"></slot>
         <slot name="toolicons">
           <button
             v-if="permissions.hasaddperm"
@@ -293,13 +279,8 @@
             </button>
           </template>
         </slot>
-        <slot name="toolicons-extra"></slot>
       </div>
     </div>
-
-    <!-- Extra content slot (e.g. calendar-detail graphs and add form) -->
-    <slot name="before-table"></slot>
-
     <!-- Grid -->
     <div class="row" id="main-row" style="text-align: center">
       <div
@@ -325,8 +306,6 @@
         </div>
       </div>
     </div>
-    <!-- Content below the table (Django block after_table) -->
-    <slot name="after_table"></slot>
     <div style="text-align: center">
       <span
         id="resize-handle"
@@ -339,6 +318,8 @@
         @pointerdown="startResize"
       ></span>
     </div>
+    <!-- Content below the table (Django block after_table) -->
+    <slot name="after_table"></slot>
   </div>
 </template>
 
@@ -672,8 +653,7 @@ function displayGrid() {
       if (prefPatch) {
         try {
           const fullPrefs =
-            (store.preferences &&
-              store.preferences[props.meta.reportkey]) ||
+            (store.preferences && store.preferences[props.meta.reportkey]) ||
             mergedPrefs ||
             {};
           const applied = applyGridPreferenceChanges(

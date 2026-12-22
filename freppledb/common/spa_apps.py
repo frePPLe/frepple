@@ -1,10 +1,5 @@
-#
-# Copyright (C) 2026 by frePPLe bv
-#
-# SPA app discovery by convention: an installed freppledb.* app
-# participates when it ships a built frontend entry at
-# ``static/<label>/spa/main.js``. No per-app registry, no spa.py.
-#
+# SPDX-FileCopyrightText: 2026 frePPLe bv
+# SPDX-License-Identifier: MIT
 
 import importlib
 import logging
@@ -47,16 +42,6 @@ def _entry_exists(label):
     return False
 
 
-def _style_exists(label):
-    rel = "%s/spa/style.css" % label
-    try:
-        from django.contrib.staticfiles import finders as _finders
-
-        return bool(_finders.find(rel))
-    except Exception:
-        return True
-
-
 def get_spa_apps(request=None):
     """Advertised SPA apps, derived from built frontend entries.
 
@@ -84,8 +69,7 @@ def get_spa_apps(request=None):
             {
                 "label": label,
                 "django_app": django_app,
-                "entry": "%s%s/spa/main.js" % (static_url, label),
-                "has_style": _style_exists(label),
+                "entry": "%s%s/spa/main.js" % (static_url, label)
             }
         )
     if request is not None:

@@ -1,26 +1,7 @@
-/***************************************************************************
- *                                                                         *
- * Copyright (C) 2007-2015 by frePPLe bv                                   *
- *                                                                         *
- * Permission is hereby granted, free of charge, to any person obtaining   *
- * a copy of this software and associated documentation files (the         *
- * "Software"), to deal in the Software without restriction, including     *
- * without limitation the rights to use, copy, modify, merge, publish,     *
- * distribute, sublicense, and/or sell copies of the Software, and to      *
- * permit persons to whom the Software is furnished to do so, subject to   *
- * the following conditions:                                               *
- *                                                                         *
- * The above copyright notice and this permission notice shall be          *
- * included in all copies or substantial portions of the Software.         *
- *                                                                         *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,         *
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF      *
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND                   *
- * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE  *
- * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION  *
- * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION   *
- * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.         *
- ***************************************************************************/
+/*
+ * SPDX-FileCopyrightText: 2007-2015 frePPLe bv
+ * SPDX-License-Identifier: MIT
+ */
 
 #pragma once
 
@@ -1753,9 +1734,9 @@ class OperationPlanDependency : public Object {
 
   ~OperationPlanDependency() override;
 
-  OperationPlan* getFirst() const { return first; }
+  OperationPlan* getFirst() const;
 
-  OperationPlan* getSecond() const { return second; }
+  OperationPlan* getSecond() const;
 
   OperationDependency* getOperationDependency() const { return dpdcy; }
 
@@ -1830,6 +1811,22 @@ class OperationPlan final : public Object,
   // Type definitions
   typedef TimeLine<FlowPlan> flowplanlist;
   typedef TimeLine<LoadPlan> loadplanlist;
+
+  using DeleteCallback = void (*)(OperationPlan*, void*) noexcept;
+
+  static void registerDeleteCallback(DeleteCallback callback,
+                                     void* userData = nullptr) {
+    OperationPlan::deleteCallbacks.push_back({callback, userData});
+  }
+
+  static void unregisterDeleteCallback(DeleteCallback callback,
+                                       void* userData = nullptr) {
+    OperationPlan::deleteCallbacks.erase(
+        remove(OperationPlan::deleteCallbacks.begin(),
+               OperationPlan::deleteCallbacks.end(),
+               make_pair(callback, userData)),
+        OperationPlan::deleteCallbacks.end());
+  }
 
   /* Flowplan iteration. */
   inline FlowPlanIterator getFlowPlans() const;
@@ -2071,6 +2068,10 @@ class OperationPlan final : public Object,
 
   /* Return the list of problems of this operationplan. */
   inline OperationPlan::ProblemIterator getProblems() const;
+
+  /* Returns true if this operationplan is still present in the list of
+   * operationplans for its operation. */
+  inline bool isAlive() const;
 
   bool getForcedUpdate() const { return (flags & FORCED_UPDATE) != 0; }
 
@@ -2726,6 +2727,8 @@ class OperationPlan final : public Object,
  private:
   /* A tree structure with all operationplans to allow a fast lookup by id. */
   static Tree st;
+
+  static vector<pair<DeleteCallback, void*>> deleteCallbacks;
 
   /* Updates the operationplan based on the latest information of quantity,
    * date and locked flag.
@@ -9813,6 +9816,18 @@ inline int OperationPlan::sizeFlowPlans() const {
   int c = 0;
   for (auto i = beginFlowPlans(); i != endFlowPlans(); ++i) ++c;
   return c;
+}
+
+bool OperationPlan::isAlive() const {
+  return prev || next || (oper && oper->first_opplan == this);
+}
+
+inline OperationPlan* OperationPlanDependency::getFirst() const {
+  return first && first->isAlive() ? first : nullptr;
+}
+
+inline OperationPlan* OperationPlanDependency::getSecond() const {
+  return second && second->isAlive() ? second : nullptr;
 }
 
 /* An iterator class to go through all loadplans of an operationplan. */

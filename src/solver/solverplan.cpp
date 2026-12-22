@@ -1,27 +1,7 @@
-/***************************************************************************
- *                                                                         *
- * Copyright (C) 2007-2015 by frePPLe bv                                   *
- *                                                                         *
- * Permission is hereby granted, free of charge, to any person obtaining   *
- * a copy of this software and associated documentation files (the         *
- * "Software"), to deal in the Software without restriction, including     *
- * without limitation the rights to use, copy, modify, merge, publish,     *
- * distribute, sublicense, and/or sell copies of the Software, and to      *
- * permit persons to whom the Software is furnished to do so, subject to   *
- * the following conditions:                                               *
- *                                                                         *
- * The above copyright notice and this permission notice shall be          *
- * included in all copies or substantial portions of the Software.         *
- *                                                                         *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,         *
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF      *
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND                   *
- * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE  *
- * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION  *
- * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION   *
- * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.         *
- *                                                                         *
- ***************************************************************************/
+/*
+ * SPDX-FileCopyrightText: 2007-2015 frePPLe bv
+ * SPDX-License-Identifier: MIT
+ */
 
 #include "frepple/solver.h"
 namespace frepple {
@@ -77,6 +57,10 @@ int SolverCreate::initialize() {
       METH_VARARGS, "run the solver");
   x.addMethod("commit", commit, METH_NOARGS, "commit the plan changes");
   x.addMethod("rollback", rollback, METH_NOARGS, "rollback the plan changes");
+  x.addMethod("registerCallback", registerCallback, METH_NOARGS,
+              "register a callback for operation plan deletion");
+  x.addMethod("unregisterCallback", unregisterCallback, METH_NOARGS,
+              "unregister a callback for operation plan deletion");
   x.addMethod("createsBatches", createsBatches, METH_NOARGS,
               "group operationplans");
   x.addMethod("markAutofence", markAutofence, METH_NOARGS,
@@ -135,7 +119,7 @@ SolverCreate::SolverData::SolverData(SolverCreate* s, int c, deque<Demand*>* d)
   shortagesonly = sol->getShortagesOnly();
   propagate = sol->getPropagate();
   batchgrouping = sol->getBatchGrouping();
-  operator_delete = new OperatorDelete();   // TODO No mgr to pass here?
+  operator_delete = new OperatorDelete();  // TODO No mgr to pass here?
   operator_forward = new OperatorForward(this, c, mgr);
   operator_backward = new OperatorBackward(this, c, mgr);
   operator_delete->setLogLevel(s->getLogLevel());
@@ -997,6 +981,28 @@ PyObject* SolverCreate::markAutofence(PyObject* self, PyObject*) {
   }
   // Reclaim Python interpreter
   Py_END_ALLOW_THREADS;
+  return Py_BuildValue("");
+}
+
+void SolverCreate::OperationPlanDeletionCallback(OperationPlan* opplan,
+                                                 void* arg) noexcept {
+  // logger << " Notification OperationPlan deleted " << arg << "   " << opplan
+  //        << "\n";
+}
+
+PyObject* SolverCreate::registerCallback(PyObject* self, PyObject*) {
+  logger << "Registering callback" << endl;
+  OperationPlan::registerDeleteCallback(
+      OperationPlanDeletionCallback,
+      static_cast<SolverCreate*>(self)->getCommandManager());
+  return Py_BuildValue("");
+}
+
+PyObject* SolverCreate::unregisterCallback(PyObject* self, PyObject*) {
+  logger << "Unregistering callback" << endl;
+  OperationPlan::unregisterDeleteCallback(
+      OperationPlanDeletionCallback,
+      static_cast<SolverCreate*>(self)->getCommandManager());
   return Py_BuildValue("");
 }
 

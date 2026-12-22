@@ -80,7 +80,10 @@ Some configuration files and settings also have changed.  Read the section
 - | 18, 19, 20: Bug fix for partially completed and partially reserved materials on manufacturing orders.
   | The quantity showing in frepple didn't match what odoo still sees as remaining to consume.
 
-- | v19, v20: Fix excessive memory usage in odoo datasets with a lot of closed purchase orders.
+- | 19, 20: Fix excessive memory usage in odoo datasets with a lot of closed purchase orders.
+
+- | 18, 19, 20: Bug fix for the duration of odoo work orders when workcenter time efficiency is applied.
+  | Both odoo and frepple adjusted for the efficiency, resulting in incorrect duration calculations.
 
 .. rubric:: AI
 

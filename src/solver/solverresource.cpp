@@ -1,27 +1,7 @@
-/***************************************************************************
- *                                                                         *
- * Copyright (C) 2007-2015 by frePPLe bv                                   *
- *                                                                         *
- * Permission is hereby granted, free of charge, to any person obtaining   *
- * a copy of this software and associated documentation files (the         *
- * "Software"), to deal in the Software without restriction, including     *
- * without limitation the rights to use, copy, modify, merge, publish,     *
- * distribute, sublicense, and/or sell copies of the Software, and to      *
- * permit persons to whom the Software is furnished to do so, subject to   *
- * the following conditions:                                               *
- *                                                                         *
- * The above copyright notice and this permission notice shall be          *
- * included in all copies or substantial portions of the Software.         *
- *                                                                         *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,         *
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF      *
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND                   *
- * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE  *
- * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION  *
- * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION   *
- * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.         *
- *                                                                         *
- ***************************************************************************/
+/*
+ * SPDX-FileCopyrightText: 2007-2015 frePPLe bv
+ * SPDX-License-Identifier: MIT
+ */
 
 #include "frepple/solver.h"
 
@@ -424,8 +404,19 @@ void SolverCreate::solve(const ResourceBuckets* res, void* v) {
   Date curdate, prevdate, loaddate;
   bool noRestore = data->state->forceLate;
   double overloadQty = 0.0;
-  double min_free_quantity = ROUNDING_ERROR;
-  bool date_effective = false;
+  double min_free_quantity =
+      opplan->getOperation()->setOperationPlanQuantity(
+          opplan, 0.01, false, false, false, Date::infinitePast) *
+          data->state->q_loadplan->getLoad()->getQuantity() +
+      data->state->q_loadplan->getLoad()->getQuantityFixed();
+  double efficiency =
+      data->state->q_loadplan->getResource()->getEfficiencyCalendar()
+          ? data->state->q_loadplan->getResource()
+                ->getEfficiencyCalendar()
+                ->getValue(data->state->q_loadplan->getDate())
+          : data->state->q_loadplan->getResource()->getEfficiency();
+  if (efficiency != 100.0) min_free_quantity /= efficiency * 100.0;
+  if (min_free_quantity < ROUNDING_ERROR) min_free_quantity = ROUNDING_ERROR;
 
   // Initialize the default reply
   data->state->a_date = data->state->q_date;
@@ -495,27 +486,6 @@ void SolverCreate::solve(const ResourceBuckets* res, void* v) {
           }
         }
       }
-    } else {
-      // Compute the minimum free capacity we need in a bucket
-      // -> not fully correct if efficiency and effectivity come into the
-      // picture
-      // -> replace with a move to each bucket
-      if (!date_effective) {
-        min_free_quantity =
-            opplan->getOperation()->setOperationPlanQuantity(
-                opplan, 0.01, false, false, false, Date::infinitePast) *
-                data->state->q_loadplan->getLoad()->getQuantity() +
-            data->state->q_loadplan->getLoad()->getQuantityFixed();
-        double efficiency =
-            data->state->q_loadplan->getResource()->getEfficiencyCalendar()
-                ? data->state->q_loadplan->getResource()
-                      ->getEfficiencyCalendar()
-                      ->getValue(data->state->q_loadplan->getDate())
-                : data->state->q_loadplan->getResource()->getEfficiency();
-        if (efficiency != 100.0) min_free_quantity /= efficiency * 100.0;
-      }
-      // TODO The logic is not symmetrical with time_per operations.
-      // For time-per operations we already evaluated the current bucket.
     }
   } else {
     auto bucketend = data->state->q_loadplan->getBucketEnd();

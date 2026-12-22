@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-Copyright (C) 2007-2013 by frePPLe bv
+
+Copyright (c) 2007-2026 frepple bv
+
+MIT license
 
 Permission is hereby granted, free of charge, to any person obtaining
 a copy of this software and associated documentation files (the
@@ -21,19 +24,17 @@ LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 -->
-<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" elementFormDefault="unqualified" attributeFormDefault="unqualified">
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" elementFormDefault="unqualified"
+  attributeFormDefault="unqualified">
 
   <!-- ACTION -->
   <xsd:simpleType name="action">
     <xsd:annotation>
-      <xsd:documentation>
-        The input uses an attribute of this type to identify what action to
-        perform on the specified entity: A: Add an new entity, and report an
-        error if the entity already exists C: Change an existing entity, and
-        report an error if the entity doesn't exist yet. AC: Change an entity or
-        create a new one if it doesn't exist yet. This is the default. D: Delete
-        an entity, and report an error if the entity doesn't exist.
-      </xsd:documentation>
+      <xsd:documentation> The input uses an attribute of this type to identify what action to
+        perform on the specified entity: A: Add an new entity, and report an error if the entity
+        already exists C: Change an existing entity, and report an error if the entity doesn't exist
+        yet. AC: Change an entity or create a new one if it doesn't exist yet. This is the default.
+        D: Delete an entity, and report an error if the entity doesn't exist. </xsd:documentation>
     </xsd:annotation>
     <xsd:restriction base="xsd:string">
       <xsd:enumeration value="A" />
@@ -117,11 +118,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   <!-- LOCATION -->
   <xsd:complexType name="location">
     <xsd:annotation>
-      <xsd:documentation>
-        Buffers and resources are linked to a (physical or logical) location.
-        Locations are merely used for simple association, and have no active use
-        in the model.
-      </xsd:documentation>
+      <xsd:documentation> Buffers and resources are linked to a (physical or logical) location.
+        Locations are merely used for simple association, and have no active use in the model. </xsd:documentation>
     </xsd:annotation>
     <xsd:choice minOccurs="0" maxOccurs="unbounded">
       <xsd:group ref="common_fields" />
@@ -147,10 +145,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   <!-- CUSTOMER -->
   <xsd:complexType name="customer">
     <xsd:annotation>
-      <xsd:documentation>
-        Demand is linked to a customer. This association currently has no active
-        use in the model.
-      </xsd:documentation>
+      <xsd:documentation> Demand is linked to a customer. This association currently has no active
+        use in the model. </xsd:documentation>
     </xsd:annotation>
     <xsd:choice minOccurs="0" maxOccurs="unbounded">
       <xsd:group ref="common_fields" />
@@ -175,9 +171,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   <!-- SUPPLIER -->
   <xsd:complexType name="supplier">
     <xsd:annotation>
-      <xsd:documentation>
-        A supplier sells material to your company.
-      </xsd:documentation>
+      <xsd:documentation> A supplier sells material to your company. </xsd:documentation>
     </xsd:annotation>
     <xsd:choice minOccurs="0" maxOccurs="unbounded">
       <xsd:group ref="common_fields" />
@@ -195,10 +189,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   <!-- OPERATION -->
   <xsd:complexType name="operation">
     <xsd:annotation>
-      <xsd:documentation>
-        An operation defines an activity that can consume and produce material
-        from buffers, load capacity on resources.
-      </xsd:documentation>
+      <xsd:documentation> An operation defines an activity that can consume and produce material
+        from buffers, load capacity on resources. </xsd:documentation>
     </xsd:annotation>
     <xsd:choice minOccurs="0" maxOccurs="unbounded">
       <xsd:group ref="common_fields" />
@@ -224,11 +216,12 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       <xsd:element name="available" type="calendar" />
       <xsd:element name="search" type="search" />
       <xsd:element name="nolocationcalendar" type="xsd:boolean" />
-	  <xsd:element name="resetshelflife" type="xsd:boolean" />
+      <xsd:element name="resetshelflife" type="xsd:boolean" />
       <xsd:element name="dependencies">
         <xsd:complexType>
           <xsd:sequence>
-            <xsd:element name="dependency" type="operationdependency" minOccurs="0" maxOccurs="unbounded" />
+            <xsd:element name="dependency" type="operationdependency" minOccurs="0"
+              maxOccurs="unbounded" />
           </xsd:sequence>
         </xsd:complexType>
       </xsd:element>
@@ -281,7 +274,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
           <xsd:element name="suboperations">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="suboperation" type="suboperation" minOccurs="0" maxOccurs="unbounded" />
+                <xsd:element name="suboperation" type="suboperation" minOccurs="0"
+                  maxOccurs="unbounded" />
               </xsd:sequence>
             </xsd:complexType>
           </xsd:element>
@@ -298,7 +292,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
           <xsd:element name="suboperations">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="suboperation" type="suboperation" minOccurs="0" maxOccurs="unbounded" />
+                <xsd:element name="suboperation" type="suboperation" minOccurs="0"
+                  maxOccurs="unbounded" />
               </xsd:sequence>
             </xsd:complexType>
           </xsd:element>
@@ -314,7 +309,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
           <xsd:element name="suboperations">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="suboperation" type="suboperation" minOccurs="0" maxOccurs="unbounded" />
+                <xsd:element name="suboperation" type="suboperation" minOccurs="0"
+                  maxOccurs="unbounded" />
               </xsd:sequence>
             </xsd:complexType>
           </xsd:element>
@@ -325,10 +321,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
   <xsd:complexType name="suboperation">
     <xsd:annotation>
-      <xsd:documentation>
-        An operation nested inside another one. This is used for operations
-        of type routing, alternate and split.
-      </xsd:documentation>
+      <xsd:documentation> An operation nested inside another one. This is used for operations of
+        type routing, alternate and split. </xsd:documentation>
     </xsd:annotation>
     <xsd:sequence minOccurs="1">
       <xsd:choice minOccurs="0" maxOccurs="unbounded">
@@ -347,9 +341,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
   <xsd:complexType name="operationdependency">
     <xsd:annotation>
-      <xsd:documentation>
-        A blocked-by dependency between two operations.
-      </xsd:documentation>
+      <xsd:documentation> A blocked-by dependency between two operations. </xsd:documentation>
     </xsd:annotation>
     <xsd:sequence minOccurs="1">
       <xsd:choice minOccurs="0" maxOccurs="unbounded">
@@ -369,10 +361,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   <!-- ITEM -->
   <xsd:complexType name="item">
     <xsd:annotation>
-      <xsd:documentation>
-        An item defines the products being planned, sold, stored and/or
-        manufactured. Buffers and demands have a reference to an item.
-      </xsd:documentation>
+      <xsd:documentation> An item defines the products being planned, sold, stored and/or
+        manufactured. Buffers and demands have a reference to an item. </xsd:documentation>
     </xsd:annotation>
     <xsd:choice minOccurs="0" maxOccurs="unbounded">
       <xsd:group ref="common_fields" />
@@ -419,9 +409,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   <!-- ITEM SUPPLIER -->
   <xsd:complexType name="itemsupplier">
     <xsd:annotation>
-      <xsd:documentation>
-        A itemsupplier specifies an item than can be procured from a supplier.
-      </xsd:documentation>
+      <xsd:documentation> A itemsupplier specifies an item than can be procured from a supplier. </xsd:documentation>
     </xsd:annotation>
     <xsd:choice minOccurs="0" maxOccurs="unbounded">
       <xsd:element name="supplier" type="supplier" />
@@ -471,10 +459,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   <!-- ITEM DISTRIBUTION -->
   <xsd:complexType name="itemdistribution">
     <xsd:annotation>
-      <xsd:documentation>
-        A itemsupplier specifies an item than can be shipped from an origin
-        location to a destination location.
-      </xsd:documentation>
+      <xsd:documentation> A itemsupplier specifies an item than can be shipped from an origin
+        location to a destination location. </xsd:documentation>
     </xsd:annotation>
     <xsd:choice minOccurs="0" maxOccurs="unbounded">
       <xsd:element name="item" type="item" />
@@ -518,10 +504,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   <!-- SETUP MATRIX -->
   <xsd:complexType name="setupmatrix">
     <xsd:annotation>
-      <xsd:documentation>
-        A setup matrix defines the conversion between different resource
-        setups.
-      </xsd:documentation>
+      <xsd:documentation> A setup matrix defines the conversion between different resource setups. </xsd:documentation>
     </xsd:annotation>
     <xsd:choice minOccurs="0" maxOccurs="unbounded">
       <xsd:element name="source" type="xsd:normalizedString" />
@@ -565,9 +548,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   <!-- SKILL -->
   <xsd:complexType name="skill">
     <xsd:annotation>
-      <xsd:documentation>
-        A skill that can be assigned to a resource.
-      </xsd:documentation>
+      <xsd:documentation> A skill that can be assigned to a resource. </xsd:documentation>
     </xsd:annotation>
     <xsd:choice minOccurs="0" maxOccurs="unbounded">
       <xsd:element name="name" type="non-empty-string" />
@@ -591,10 +572,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   <!-- RESOURCE -->
   <xsd:complexType name="resource">
     <xsd:annotation>
-      <xsd:documentation>
-        A resource represents a workcentre, a physical or logical
-        representation of capacity.
-      </xsd:documentation>
+      <xsd:documentation> A resource represents a workcentre, a physical or logical representation
+        of capacity. </xsd:documentation>
     </xsd:annotation>
     <xsd:choice minOccurs="0" maxOccurs="unbounded">
       <xsd:group ref="common_fields" />
@@ -658,9 +637,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   <!-- RESOURCESKILL -->
   <xsd:complexType name="resourceskill">
     <xsd:annotation>
-      <xsd:documentation>
-        A resourceskill specifies a skill which a certain resource has.
-      </xsd:documentation>
+      <xsd:documentation> A resourceskill specifies a skill which a certain resource has. </xsd:documentation>
     </xsd:annotation>
     <xsd:choice minOccurs="0" maxOccurs="unbounded">
       <xsd:element name="skill" type="skill" />
@@ -688,11 +665,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   <!-- BUFFER -->
   <xsd:complexType name="buffer">
     <xsd:annotation>
-      <xsd:documentation>
-        A buffer represents a combination of a item and location. It is the
-        entity for keeping modeling inventory. A synonym is SKU or
-        stock-keeping-unit.
-      </xsd:documentation>
+      <xsd:documentation> A buffer represents a combination of a item and location. It is the entity
+        for keeping modeling inventory. A synonym is SKU or stock-keeping-unit. </xsd:documentation>
     </xsd:annotation>
     <xsd:choice minOccurs="0" maxOccurs="unbounded">
       <xsd:group ref="common_fields" />
@@ -742,16 +716,14 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   <!-- FLOW -->
   <xsd:complexType name="flow">
     <xsd:annotation>
-      <xsd:documentation>
-        A flow represent the production or consumption of material from a
-        buffer. A flow is attached to an operation.
-      </xsd:documentation>
+      <xsd:documentation> A flow represent the production or consumption of material from a buffer.
+        A flow is attached to an operation. </xsd:documentation>
     </xsd:annotation>
     <xsd:choice minOccurs="0" maxOccurs="unbounded">
       <xsd:element name="operation" type="operation" />
       <xsd:element name="buffer" type="buffer" />
       <xsd:element name="item" type="item" />
-	  <xsd:element name="location" type="location" />
+      <xsd:element name="location" type="location" />
       <xsd:element name="quantity" type="xsd:double" />
       <xsd:element name="quantity_fixed" type="xsd:double" />
       <xsd:element name="offset" type="xsd:duration" />
@@ -799,9 +771,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   <!-- LOAD -->
   <xsd:complexType name="load">
     <xsd:annotation>
-      <xsd:documentation>
-        A load links a resource to a certain operation.
-      </xsd:documentation>
+      <xsd:documentation> A load links a resource to a certain operation. </xsd:documentation>
     </xsd:annotation>
     <xsd:choice minOccurs="0" maxOccurs="unbounded">
       <xsd:element name="operation" type="operation" />
@@ -900,10 +870,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   <!-- DEMAND -->
   <xsd:complexType name="demand">
     <xsd:annotation>
-      <xsd:documentation>
-        A demand represents a independent demand to be planned. It can
-        represent a customer order or a forecast.
-      </xsd:documentation>
+      <xsd:documentation> A demand represents a independent demand to be planned. It can represent a
+        customer order or a forecast. </xsd:documentation>
     </xsd:annotation>
     <xsd:choice minOccurs="0" maxOccurs="unbounded">
       <xsd:group ref="common_fields" />
@@ -970,9 +938,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
   <xsd:complexType name="calendar">
     <xsd:annotation>
-      <xsd:documentation>
-        A calendar is used to represent time dependent parameters.
-      </xsd:documentation>
+      <xsd:documentation> A calendar is used to represent time dependent parameters. </xsd:documentation>
     </xsd:annotation>
     <xsd:choice minOccurs="0" maxOccurs="unbounded">
       <xsd:element name="name" type="non-empty-string" />
@@ -1063,10 +1029,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   </xsd:simpleType>
   <xsd:complexType name="operationplan">
     <xsd:annotation>
-      <xsd:documentation>
-        This entity represent the key for representing the plan. It models an
-        operation planned at a certain quantity and time.
-      </xsd:documentation>
+      <xsd:documentation> This entity represent the key for representing the plan. It models an
+        operation planned at a certain quantity and time. </xsd:documentation>
     </xsd:annotation>
     <xsd:choice minOccurs="0" maxOccurs="unbounded">
       <xsd:element name="ordertype" type="ordertype" />
@@ -1107,7 +1071,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
     <xsd:attribute name="reference" type="xsd:normalizedString" />
     <xsd:attribute name="batch" type="xsd:normalizedString" />
     <xsd:attribute name="remark" type="xsd:normalizedString" />
-	  <xsd:attribute name="info" type="xsd:normalizedString" />
+    <xsd:attribute name="info" type="xsd:normalizedString" />
     <xsd:attribute name="start" type="xsd:dateTime" />
     <xsd:attribute name="end" type="xsd:dateTime" />
     <xsd:attribute name="quantity" type="positiveDouble" />
@@ -1131,12 +1095,9 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   <!-- PROBLEM -->
   <xsd:complexType name="problem">
     <xsd:annotation>
-      <xsd:documentation>
-        This entity is used to represent inconsistencies, alerts and warnings
-        in the model. Problems are maintained internally by the system. They
-        are thus export-only, meaning that we can't directly import or build
-        problems.
-      </xsd:documentation>
+      <xsd:documentation> This entity is used to represent inconsistencies, alerts and warnings in
+        the model. Problems are maintained internally by the system. They are thus export-only,
+        meaning that we can't directly import or build problems. </xsd:documentation>
     </xsd:annotation>
     <xsd:sequence>
       <xsd:element name="name" type="xsd:normalizedString" minOccurs="0" />
@@ -1234,9 +1195,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   <!-- Define the root element and its contents. -->
   <xsd:element name="plan">
     <xsd:annotation>
-      <xsd:documentation>
-        This is the root tag in the data schema.
-      </xsd:documentation>
+      <xsd:documentation> This is the root tag in the data schema. </xsd:documentation>
     </xsd:annotation>
     <xsd:complexType>
       <xsd:choice minOccurs="0" maxOccurs="unbounded">

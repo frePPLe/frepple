@@ -1,5 +1,28 @@
 import { effectScope as io, computed as fe, watch as Ce, isRef as ao, ref as lo, shallowRef as co, defineComponent as cr, h as Se, getCurrentInstance as uo, getCurrentScope as po, onScopeDispose as pn, Fragment as fn, inject as fo, onMounted as bo, createVNode as mo, Text as go, provide as Jt, openBlock as Zt, createBlock as te, unref as jt, withCtx as Tt, renderSlot as Pt, normalizeProps as Lt, guardReactiveProps as Ct } from "vue";
 import { PivotRendererKey as ke, PivotReportView as Oe, FormatterCreatorKey as _o, GridReportView as bn, TreeCreatorKey as ho } from "@spa";
+/*!
+ * Copyright (c) 2007-2026 frepple bv
+ * MIT license
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * "Software"), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+ * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+ * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
 const We = (t) => t && typeof t == "object" && !Array.isArray(t), Qe = (t, ...e) => {
   if (!e.length) return t;
   const r = e.shift();

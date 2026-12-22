@@ -1,5 +1,28 @@
 import { effectScope as Ur, computed as Pe, watch as xe, isRef as Wr, ref as oe, shallowRef as Vr, defineComponent as Ht, h as Ze, getCurrentInstance as $r, getCurrentScope as jr, onScopeDispose as Hn, Fragment as Ae, inject as Yr, onMounted as Kn, createVNode as Xn, Text as Hr, onBeforeUnmount as Kr, openBlock as ne, createElementBlock as re, unref as ue, createElementVNode as q, toDisplayString as Se, withDirectives as Xr, normalizeStyle as Gr, vModelText as Qr, normalizeClass as qr, createCommentVNode as tn, renderList as St } from "vue";
 import { useSpaStore as Br, usePermissions as Jr, TitleRow as Zr, capfirst as Ct, apiGet as zr, preferenceVersionHeaders as es, applyPreferenceEnvelope as ts, apiPost as ns, apiFetch as rs } from "@spa";
+/*!
+ * Copyright (c) 2007-2026 frepple bv
+ * MIT license
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * "Software"), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+ * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+ * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
 const Tt = (e) => e && typeof e == "object" && !Array.isArray(e), Rt = (e, ...t) => {
   if (!t.length) return e;
   const n = t.shift();

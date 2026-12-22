@@ -1,24 +1,6 @@
 <!--
-  Copyright (C) 2026 by frePPLe bv
-
-  Permission is hereby granted, free of charge, to any person obtaining
-  a copy of this software and associated documentation files (the
-  "Software"), to deal in the Software without restriction, including
-  without limitation the rights to use, copy, modify, merge, publish,
-  distribute, sublicense, and/or sell copies of the Software, and to
-  permit persons to whom the Software is furnished to do so, subject to
-  the following conditions:
-
-  The above copyright notice and this permission notice shall be
-  included in all copies or substantial portions of the Software.
-
-  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-  EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-  MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-  NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
-  LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-  OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
-  WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE
+  SPDX-FileCopyrightText: 2026 frePPLe bv
+  SPDX-License-Identifier: MIT
 -->
 
 <template>
@@ -37,27 +19,27 @@
       >
     </div>
     <template v-else-if="meta">
-      <div class="d-flex justify-content-end mb-1">
-        <button
-          class="btn btn-sm btn-primary"
-          id="autorefresh"
-          type="button"
-          v-tooltip="capfirst(ttt('autorefresh'))"
-          @click="toggleRefresh"
-        >
-          <span
-            class="fa"
-            :class="refreshing ? 'fa-pause' : 'fa-refresh'"
-          ></span>
-        </button>
-      </div>
-
       <frepple-grid
         :meta="meta"
         :origin="origin"
         :search="search"
         @grid-data="onGridData"
-      />
+      >
+        <template #toolicons-extra>
+          <button
+            class="btn btn-sm btn-primary me-1"
+            id="autorefresh"
+            type="button"
+            v-tooltip="capfirst(ttt('autorefresh'))"
+            @click="toggleRefresh"
+          >
+            <span
+              class="fa"
+              :class="refreshing ? 'fa-pause' : 'fa-refresh'"
+            ></span>
+          </button>
+        </template>
+      </frepple-grid>
 
       <div class="row" id="tasks">
         <div class="col">
@@ -170,8 +152,6 @@ import {
 } from '@spa';
 import { interpolate, ttt } from '@spa/common/vueI18n.js';
 import { useExecuteCommands } from '../composables/useExecuteCommands';
-
-
 
 function status(cellvalue, options, rowdata) {
   const cancelBtn =

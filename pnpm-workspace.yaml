@@ -12,6 +12,7 @@ packages:
 
 onlyBuiltDependencies:
   - esbuild
+
 overrides:
   follow-redirects@<1.16.2: '>=1.16.2'
   minimatch@<3.1.4: '>=3.1.5 <4.0.0'

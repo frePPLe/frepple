@@ -20,10 +20,7 @@
             <li
               v-for="(crumb, idx) in breadcrumbs"
               :key="idx"
-              :class="{
-                'breadcrumb-item': true,
-                active: idx === breadcrumbs.length - 1,
-              }"
+              class="breadcrumb-item"
               :aria-current="
                 idx === breadcrumbs.length - 1 ? 'page' : undefined
               "
@@ -129,8 +126,6 @@ function go(shellPath) {
 
 function selectDatabase(dbName) {
   if (!dbName || dbName === currentScenario.value.name) return;
-  // In-place scenario switch (no page reload): restores the scenario's
-  // breadcrumb trail (or its cockpit page) once its data is applied.
   switchScenarioAndNavigate(router, store, dbName);
 }
 

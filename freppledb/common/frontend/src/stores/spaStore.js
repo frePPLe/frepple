@@ -486,14 +486,31 @@ export const useSpaStore = defineStore('spa', {
 
     /**
      * Swap the whole shell state to another scenario, using the
-     * prefetched data. Returns the navigation target: the scenario's
-     * last breadcrumb, or its cockpit page when it has no trail yet.
+     * prefetched data. When a current URL is provided, retain that page
+     * in the new scenario and append its breadcrumb to the target trail.
+     * Otherwise, return the target scenario's last breadcrumb or cockpit.
      * Returns null when the switch is impossible (unknown scenario).
      */
-    async switchScenario(dbName) {
+    async switchScenario(dbName, currentUrl) {
       if (!dbName || dbName === this.database) return null;
       const entry = (this.scenarioData || {})[dbName];
       if (!entry) return null;
+      const oldPrefix = this.prefix || '';
+      const isCurrentScenarioUrl =
+        typeof currentUrl === 'string' &&
+        currentUrl.startsWith('/') &&
+        !currentUrl.startsWith('//') &&
+        (!oldPrefix ||
+          currentUrl === oldPrefix ||
+          currentUrl.startsWith(`${oldPrefix}/`) ||
+          currentUrl.startsWith(`${oldPrefix}?`) ||
+          currentUrl.startsWith(`${oldPrefix}#`));
+      const currentCrumb = isCurrentScenarioUrl
+        ? this.breadcrumbs.find((crumb) => crumb.url === currentUrl)
+        : null;
+      const pagePath = isCurrentScenarioUrl
+        ? currentUrl.slice(oldPrefix.length) || '/'
+        : null;
       // Persist the outgoing scenario's trail under its own key before the
       // switch swaps the database.
       this.breadcrumbsByScenario = {
@@ -558,13 +575,17 @@ export const useSpaStore = defineStore('spa', {
         ...(this.breadcrumbsByScenario || {}),
         [dbName]: trail,
       };
+      const target = pagePath
+        ? `${this.prefix}${pagePath.startsWith('/') ? '' : '/'}${pagePath}`
+        : (trail.length && trail[trail.length - 1].url) ||
+          `${this.prefix || ''}/`;
+      if (currentCrumb) this.pushCrumb(currentCrumb.title, target);
       try {
         await this.refreshUnread();
       } catch {
         /* badge is best-effort */
       }
-      const last = trail.length ? trail[trail.length - 1] : null;
-      return { target: (last && last.url) || `${this.prefix || ''}/` || '/' };
+      return { target };
     },
 
     showTimeBuckets() {

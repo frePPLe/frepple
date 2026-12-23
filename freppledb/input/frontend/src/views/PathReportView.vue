@@ -33,6 +33,7 @@ import PathView from './PathView.vue';
 import { useReportScreen, NotFound, TreeCreatorKey } from '@spa';
 import { ttt } from '@spa/common/vueI18n.js';
 import { clearScopedSvgs } from '@spa/d3/scoped.js';
+import { escapeHtml } from '@common/utils.js';
 
 function createPathRenderer({
   prefix = '',
@@ -183,7 +184,7 @@ g.path-node-highlight {
     for (const i in cellvalue) {
       const name = Array.isArray(cellvalue[i]) ? cellvalue[i][0] : cellvalue[i];
       result +=
-        name +
+        escapeHtml(name) +
         '<a href="' +
         `${prefix}/detail/input/resource/` +
         window.admin_escape(String(name)) +
@@ -207,12 +208,9 @@ g.path-node-highlight {
     return document.getElementById('buffer-tooltip');
   }
 
-  function rowOperationText(rowData) {
-    if (!rowData || !rowData.operation || typeof document === 'undefined')
-      return '';
-    const div = document.createElement('div');
-    div.innerHTML = rowData.operation;
-    return (div.textContent || '').trim();
+  function rowOperationText(row) {
+    const cell = row?.querySelector('td[aria-describedby="grid_operation"]');
+    return (cell?.textContent || '').trim();
   }
 
   function gridApi() {
@@ -237,9 +235,9 @@ g.path-node-highlight {
     if (!jq || !grid) return;
     let first = null;
     for (const id of ids) {
-      const text = rowOperationText(grid.jqGrid('getRowData', id));
+      const row = grid.find('#' + jq.escapeSelector(String(id)));
+      const text = rowOperationText(row[0]);
       if (text && names.indexOf(text) >= 0) {
-        const row = grid.find('#' + jq.escapeSelector(String(id)));
         row.addClass('table-success');
         if (!first) first = row;
       }
@@ -341,10 +339,7 @@ g.path-node-highlight {
   }
 
   function hoverRow(row) {
-    const jq = typeof window !== 'undefined' ? window.jQuery : null;
-    if (!jq) return;
-    const rowData = jq('#grid').jqGrid('getRowData', jq(row).attr('id'));
-    const operationText = rowOperationText(rowData);
+    const operationText = rowOperationText(row);
     if (!operationText || !(operationText in operations)) return;
     const target = nodes[operations[operationText]];
     if (!target) return;

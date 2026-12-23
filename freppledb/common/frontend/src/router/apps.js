@@ -14,32 +14,6 @@
  * declares does not exist in the SPA and is answered with a 404 page.
  */
 
-async function entryExists(entry) {
-  try {
-    const res = await fetch(entry, {
-      method: 'HEAD',
-      credentials: 'same-origin',
-    });
-    if (!res.ok) return false;
-    const contentType = (res.headers.get('content-type') || '').toLowerCase();
-    // A missing static file 404s as an HTML page (shell/404 handler).
-    // Importing HTML as a JS module fails with a MIME-type error, so skip it.
-    if (contentType.includes('text/html')) return false;
-    return true;
-  } catch {
-    // Some servers/proxies reject HEAD: fall through and try the import.
-    return null;
-  }
-}
-
-const injectedStyles = new Set();
-
-function styleUrlFor(entry) {
-  return typeof entry === 'string' && entry.endsWith('/main.js')
-    ? entry.slice(0, -'main.js'.length) + 'style.css'
-    : null;
-}
-
 export async function loadAppRoutes(apps, options = {}) {
   const routes = [];
   const list = Array.isArray(apps) ? apps : [];

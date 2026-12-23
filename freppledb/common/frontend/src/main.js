@@ -49,11 +49,12 @@ async function start() {
   try {
     if (window.self !== window.top) {
       const host = document.getElementById('spa-app');
-      if (host)
-        host.innerHTML =
-          '<div class="alert alert-danger m-3">' +
-          ttt('This report failed to load.') +
-          '</div>';
+      if (host) {
+        const alert = document.createElement('div');
+        alert.className = 'alert alert-danger m-3';
+        alert.textContent = ttt('This report failed to load.');
+        host.replaceChildren(alert);
+      }
       return;
     }
   } catch {

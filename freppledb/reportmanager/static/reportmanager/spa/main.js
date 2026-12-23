@@ -2754,7 +2754,7 @@ function tn(e = {}) {
     }
     if (B !== "translate exists" && // for not `te` (e.g `t`)
     Z(Ue) && Ue === St || B === "translate exists" && !Ue) {
-      const [Kr, Yi, Ui] = L();
+      const [Kr, Ui, qi] = L();
       return t && O ? ee(t) : Ce(Kr);
     } else {
       if (Hr(Ue))
@@ -3622,12 +3622,16 @@ const Za = {
       ])
     ], 64));
   }
-}, Ri = {
+};
+function Ri(e) {
+  return String(e ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+const Mi = {
   __name: "ReportListView",
   setup(e) {
     const t = nr(), n = t.prefix || "";
     function r(o, a, l) {
-      return '<a href="' + n + "/reportmanager/" + l.id + '/">' + o + '<span class="ps-2 fa fa-caret-right"></span></a><br>';
+      return '<a href="' + n + "/reportmanager/" + l.id + '/">' + Ri(o) + '<span class="ps-2 fa fa-caret-right"></span></a><br>';
     }
     function s() {
       return {
@@ -3690,7 +3694,7 @@ const Za = {
   name: t,
   component: ki,
   meta: { app: "reportmanager", reportKey: n }
-}), Mi = [
+}), Fi = [
   // The SQL editor: a new report, an existing report, and the classic
   // "add report" url (which opens the same editor on a blank report).
   Qt(
@@ -3712,16 +3716,16 @@ const Za = {
   {
     path: "/data/reportmanager/sqlreport/",
     name: "reportmanager-sqlreport-list",
-    component: Ri,
+    component: Mi,
     meta: {
       app: "reportmanager",
       reportKey: "freppledb.reportmanager.views.ReportList"
     }
   }
-], Fi = "reportmanager", xi = 600, Vi = { app: Fi, order: xi, routes: Mi };
+], xi = "reportmanager", Yi = 600, $i = { app: xi, order: Yi, routes: Fi };
 export {
-  Fi as app,
-  Vi as default,
-  xi as order,
-  Mi as routes
+  xi as app,
+  $i as default,
+  Yi as order,
+  Fi as routes
 };

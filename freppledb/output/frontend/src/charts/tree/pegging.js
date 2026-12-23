@@ -12,6 +12,7 @@
  */
 
 import { ttt } from '@spa/common/vueI18n.js';
+import { escapeHtml } from '@common/utils.js';
 
 export function createPeggingRenderer({ prefix = '' } = {}) {
   function buildcolor(rowdata) {
@@ -147,7 +148,7 @@ export function createPeggingRenderer({ prefix = '' } = {}) {
     let result = '';
     for (const i in cellvalue)
       result +=
-        cellvalue[i] +
+        escapeHtml(cellvalue[i]) +
         '<a href="' +
         `${prefix}/detail/input/resource/` +
         window.admin_escape(cellvalue[i]) +

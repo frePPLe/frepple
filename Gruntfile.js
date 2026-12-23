@@ -186,13 +186,20 @@ module.exports = function (grunt) {
       'freppleapps/*/static/*/spa/style.css',
     ]);
     if (styles.length)
-      grunt.fail.fatal('Do not define styles in your Vue apps:\n' + styles.join('\n'));
+      grunt.fail.fatal(
+        'Do not define styles in your Vue apps:\n' + styles.join('\n'),
+      );
   });
 
   // In debug mode we skip the concatenation and the minification of the
   // javascript files: the templates load the unminified sources.
   const jsTasks = debugjs ? [] : ['concat', 'uglify'];
-  grunt.registerTask('minify', [...jsTasks, 'clean']);
+  grunt.registerTask('minify', [
+    ...jsTasks,
+    'shell',
+    'check-vue-styles',
+    'clean',
+  ]);
   grunt.registerTask('default', [
     'sass',
     ...jsTasks,

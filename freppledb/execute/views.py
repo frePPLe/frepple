@@ -914,7 +914,6 @@ class FileManager:
                         pass
 
     @staticmethod
-    @csrf_exempt
     @staff_member_required
     @never_cache
     def uploadFiletoFolder(request, foldercode):

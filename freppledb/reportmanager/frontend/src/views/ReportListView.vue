@@ -67,6 +67,7 @@ import {
 } from '@spa';
 import { ttt } from '@spa/common/vueI18n.js';
 import { routeUrl } from '@spa/router/routeTitle.js';
+import { escapeHtml } from '@common/utils.js';
 
 const store = useSpaStore();
 const prefix = store.prefix || '';
@@ -78,7 +79,7 @@ function reportlink(cellvalue, options, row) {
     '/reportmanager/' +
     row.id +
     '/">' +
-    cellvalue +
+    escapeHtml(cellvalue) +
     '<span class="ps-2 fa fa-caret-right"></span></a><br>'
   );
 }

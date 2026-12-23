@@ -19,16 +19,14 @@ import csv
 from datetime import date, datetime, timedelta, time
 from decimal import Decimal
 import functools
-from hashlib import sha1
 import logging
 import math
 import operator
 import json
 
 from django.core.serializers.json import DjangoJSONEncoder
-import random
 import re
-from time import timezone, localtime, sleep
+from time import timezone, localtime
 from io import StringIO, BytesIO
 import urllib
 from openpyxl import load_workbook, Workbook
@@ -40,14 +38,11 @@ from openpyxl.comments import Comment as CellComment
 from dateutil.parser import parse
 
 from django.apps import apps
-from django.core.cache import cache
-from django.db import connection
 from django.db.models import Model, Lookup
 from django.db.models.expressions import RawSQL
 from django.db.utils import (
     DEFAULT_DB_ALIAS,
     load_backend,
-    OperationalError,
     DatabaseError,
 )
 from django.contrib.auth.models import Group
@@ -80,7 +75,6 @@ from django.views.generic.base import View
 
 from freppledb import __version__
 from freppledb.boot import getAttributeFields
-from freppledb.common.auth import MultiDBBackend
 from freppledb.common.models import (
     APIKey,
     User,

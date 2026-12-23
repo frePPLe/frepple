@@ -10,7 +10,6 @@ from channels.db import database_sync_to_async
 from channels.generic.http import AsyncHttpConsumer
 
 from django.conf import settings
-from django.contrib.contenttypes.models import ContentType
 
 
 from freppledb.webservice.utils import lock

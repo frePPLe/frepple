@@ -4,7 +4,6 @@
 import json
 
 from django.conf import settings
-from django.contrib.admin.views.decorators import staff_member_required
 from django.db import connections, transaction
 from django.http import HttpResponseForbidden, HttpResponseBadRequest, JsonResponse
 from django.utils.translation import gettext_lazy as _
@@ -12,8 +11,7 @@ from django.utils.encoding import force_str
 from django.utils.text import capfirst
 
 from freppledb.boot import getAttributeFields
-from freppledb.input.models import Demand, Item, Location, Customer
-from freppledb.input.models import ManufacturingOrder, PurchaseOrder, DistributionOrder
+from freppledb.input.models import Item, Location, Customer
 from freppledb.common.report import (
     GridPivot,
     GridFieldText,

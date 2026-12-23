@@ -8,14 +8,12 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import connections, DEFAULT_DB_ALIAS, transaction
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
-from django.utils.formats import date_format
 from django.template.loader import render_to_string
 
 from freppledb.common.middleware import _db_ctxvar
 from freppledb.common.models import Bucket, BucketDetail
 from freppledb.execute.models import Task
 from freppledb.common.models import User
-from freppledb.common.localization import parseLocalizedDateTime
 from freppledb.common.utils import get_databases
 from freppledb import __version__
 

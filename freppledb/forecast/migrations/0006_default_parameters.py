@@ -1,9 +1,8 @@
 # SPDX-FileCopyrightText: 2024 frePPLe bv
 # SPDX-License-Identifier: MIT
 
-from django.db import migrations, models
+from django.db import migrations
 from django.db.models import Case, When, Value, IntegerField, Q
-from django.db.models.deletion import CASCADE
 
 from freppledb.common.models import Parameter
 from freppledb.forecast.commands import default_forecast_parameters

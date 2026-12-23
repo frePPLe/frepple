@@ -208,7 +208,6 @@ class VueSpaExecuteTest(VueSpaBaseTest):
         expect(erase).to_be_enabled()
 
     def test_loaddata_dropdown_selects_dataset_and_launches(self):
-        from urllib.parse import parse_qs
 
         self.spa.boot("/execute/")
         self.spa.wait_for_grid_init()

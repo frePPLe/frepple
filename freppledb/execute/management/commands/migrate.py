@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2021 frePPLe bv
 # SPDX-License-Identifier: MIT
 
-import sys
 
 from django.core.management.base import CommandError
 from django.core.management.commands.migrate import Command as StdCommand

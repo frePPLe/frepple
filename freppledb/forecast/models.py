@@ -22,7 +22,7 @@ from django.utils.translation import pgettext, gettext_lazy as _
 
 from freppledb.common.auth import getWebserviceAuthorization
 from freppledb.common.localization import parseLocalizedDateTime
-from freppledb.common.models import AuditModel, BucketDetail, Parameter, Scenario
+from freppledb.common.models import AuditModel, BucketDetail, Parameter
 from freppledb.common.utils import forceWsgiReload, get_databases
 from freppledb.input.models import Customer, Item, Location, Operation
 from freppledb.webservice.utils import useWebService

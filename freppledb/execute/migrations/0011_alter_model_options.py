@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2024 frePPLe bv
 # SPDX-License-Identifier: MIT
 
-from django.db import migrations, models
+from django.db import migrations
 
 
 class Migration(migrations.Migration):

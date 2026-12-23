@@ -13,7 +13,6 @@ from django.core.exceptions import FieldDoesNotExist
 from django.db import connections
 from django.db.models import Q, F
 from django.db.models.expressions import RawSQL
-from django.db.models.fields import CharField
 from django.http import HttpResponse, Http404
 from django.http.response import StreamingHttpResponse, HttpResponseServerError
 from django.utils.decorators import method_decorator
@@ -29,8 +28,6 @@ from freppledb.common.report import (
     GridReport,
     GridFieldText,
     GridFieldNumber,
-    GridFieldInteger,
-    GridFieldBoolNullable,
     GridFieldDuration,
     getCurrentDate,
     getHorizon,

@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: MIT
 
 from datetime import timedelta, datetime
-import json
 import os
 
 from django.conf import settings

@@ -17,7 +17,6 @@ except ImportError:
 
     from django.conf import settings
     from django.core import management
-    from django.db.models import F
     from django.test import TransactionTestCase
     from django.contrib.auth.models import Group
 

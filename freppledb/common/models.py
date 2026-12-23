@@ -7,7 +7,6 @@ import inspect
 import json
 import logging
 from multiprocessing import Process
-import os
 from psycopg2.extras import execute_batch
 import sys
 import time
@@ -15,7 +14,7 @@ import time
 from django.conf import settings
 from django.contrib.admin.utils import quote
 from django.contrib.auth.models import AbstractUser, Group
-from django.contrib.auth.hashers import check_password, make_password
+from django.contrib.auth.hashers import make_password
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.postgres.fields import ArrayField

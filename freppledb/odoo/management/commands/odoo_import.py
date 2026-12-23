@@ -7,7 +7,6 @@ from django.core import management
 from django.core.management.base import BaseCommand, CommandError
 from django.db import DEFAULT_DB_ALIAS
 from django.utils.translation import gettext_lazy as _
-from django.template import Template, RequestContext
 from django.template.loader import render_to_string
 
 from freppledb import __version__

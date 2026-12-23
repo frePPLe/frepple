@@ -10,7 +10,6 @@ from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
 
 from django.db import DEFAULT_DB_ALIAS
 
-from freppledb.common.auth import MultiDBBackend
 from freppledb.common.models import User
 
 

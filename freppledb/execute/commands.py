@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2007-2017 frePPLe bv
 # SPDX-License-Identifier: MIT
 
-from datetime import datetime
 import os
 import logging
 

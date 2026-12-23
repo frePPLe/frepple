@@ -24,7 +24,6 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.csrf import csrf_protect, csrf_exempt
 
 from freppledb.input.models import (
-    PurchaseOrder,
     DistributionOrder,
     OperationPlan,
     Supplier,

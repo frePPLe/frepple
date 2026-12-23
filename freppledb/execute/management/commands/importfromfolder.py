@@ -26,7 +26,7 @@ from freppledb.common.report import GridReport, matchesModelName, sizeof_fmt
 from freppledb import __version__
 from freppledb.common.dataload import parseCSVdata, parseExcelWorksheet
 from freppledb.common.models import User, NotificationFactory, Parameter
-from freppledb.common.report import EXCLUDE_FROM_BULK_OPERATIONS, create_connection
+from freppledb.common.report import EXCLUDE_FROM_BULK_OPERATIONS
 from freppledb.common.utils import getStorageUsage, get_databases
 
 logger = logging.getLogger(__name__)

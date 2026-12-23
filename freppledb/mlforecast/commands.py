@@ -7,7 +7,6 @@ from datetime import timedelta
 import logging
 
 from django.db import DEFAULT_DB_ALIAS
-from django.utils.translation import gettext_lazy as _
 
 
 from freppledb.common.commands import PlanTaskRegistry, PlanTask
@@ -36,7 +35,7 @@ class ExportForecast(PlanTask):
         import frepple
 
         try:
-            from orbit.models import ETS, DLT, KTR, LGT
+            from orbit.models import DLT
             import pandas as pd
         except Exception:
             raise ImportError(

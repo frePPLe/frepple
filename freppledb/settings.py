@@ -9,7 +9,6 @@ Instead put all your settings in the file FREPPLE_CONFDIR/djangosettings.py.
 
 """
 
-import locale
 import os
 import sys
 import importlib

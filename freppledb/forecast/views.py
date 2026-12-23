@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2023 frePPLe bv
 # SPDX-License-Identifier: MIT
 
-from datetime import date, datetime
+from datetime import datetime
 import itertools
 import json
 
@@ -25,10 +25,8 @@ from django.utils.encoding import force_str
 from django.utils.safestring import mark_safe
 from django.utils.text import capfirst, format_lazy
 from django.utils.translation import gettext_lazy as _
-from django.views.generic.base import View
 
 from freppledb.boot import getAttributeFields, getAttributes
-from freppledb.common.localization import parseLocalizedDateTime
 from freppledb.forecast.models import Forecast, ForecastPlan, Measure, ForecastPlanView
 from freppledb.common.models import Parameter, Comment, Bucket
 from freppledb.common.report import (

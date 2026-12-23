@@ -70,7 +70,6 @@ class checkBuckets(CheckTask):
 
     @classmethod
     def run(cls, database=DEFAULT_DB_ALIAS, **kwargs):
-        import frepple
 
         with connections[database].cursor() as cursor:
             cursor.execute("""

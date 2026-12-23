@@ -4,9 +4,7 @@
 from datetime import datetime, timedelta
 import base64
 import gzip
-import jwt
 import requests
-import time
 
 from html.parser import HTMLParser
 import os
@@ -29,7 +27,6 @@ from freppledb.common.commands import (
     PlanTaskParallel,
     PlanTaskSequence,
 )
-from freppledb.common.utils import get_databases
 from freppledb.input.commands import (
     LoadTask,
     loadOperationPlans,

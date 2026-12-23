@@ -18,7 +18,6 @@ from django.http import (
     JsonResponse,
     HttpResponseForbidden,
     HttpResponseNotAllowed,
-    HttpResponseServerError,
     Http404,
 )
 from django.shortcuts import render

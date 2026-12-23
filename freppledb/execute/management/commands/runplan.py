@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 
 import os
-from datetime import datetime, timedelta
+from datetime import datetime
 import psutil
 import shlex
 import subprocess
@@ -13,8 +13,6 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import DEFAULT_DB_ALIAS
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
-from django.utils.encoding import force_str
-from django.template import RequestContext
 from django.template.loader import render_to_string
 
 import freppledb.common.commands

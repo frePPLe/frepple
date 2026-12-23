@@ -9,7 +9,6 @@ from freppledb.output.models import Problem
 from freppledb.common.report import (
     GridReport,
     GridFieldText,
-    GridFieldNumber,
     GridFieldDateTime,
     GridFieldInteger,
 )

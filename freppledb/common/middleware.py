@@ -10,7 +10,6 @@ import ipaddress
 import jwt
 import re
 from urllib.parse import urlencode, urlparse
-from warnings import warn
 
 from django.conf import settings
 from django.contrib import auth, messages
@@ -18,8 +17,7 @@ from django.contrib.auth import login, authenticate, logout
 from django.contrib.auth.models import AnonymousUser
 from django.contrib.messages import info
 from django.middleware.locale import LocaleMiddleware as DjangoLocaleMiddleware
-from django.db import connection, connections, DEFAULT_DB_ALIAS, close_old_connections
-from django.db.models import Q
+from django.db import connection, DEFAULT_DB_ALIAS, close_old_connections
 from django.http import HttpResponseNotFound
 from django.http.response import (
     HttpResponse,

@@ -14,7 +14,7 @@ from django.db.models import Sum, Max, Count, F
 
 from freppledb import __version__
 from freppledb.common.middleware import _db_ctxvar
-from freppledb.common.models import User, Parameter
+from freppledb.common.models import User
 from freppledb.common.utils import get_databases
 from freppledb.execute.models import Task
 from freppledb.input.models import (
@@ -22,9 +22,8 @@ from freppledb.input.models import (
     DistributionOrder,
     Buffer,
     Demand,
-    Item,
 )
-from freppledb.input.models import ManufacturingOrder, Location
+from freppledb.input.models import ManufacturingOrder
 from freppledb.common.report import getCurrentDate
 
 

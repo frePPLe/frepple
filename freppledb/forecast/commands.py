@@ -2,13 +2,12 @@
 # SPDX-License-Identifier: MIT
 
 import os
-from datetime import datetime, timedelta
+from datetime import timedelta
 from dateutil.parser import parse
 from psycopg2.extras import execute_batch
 import tempfile
 import logging
-import sys
-from time import time, sleep
+from time import time
 from warnings import warn
 
 from django.core import management
@@ -1162,7 +1161,6 @@ class CalculateForecast(PlanTask):
 
     @classmethod
     def run(cls, database=DEFAULT_DB_ALIAS, **kwargs):
-        import frepple
 
         slvr = createForecastSolver(database)
         if not slvr:

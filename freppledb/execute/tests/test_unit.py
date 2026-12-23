@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: MIT
 
 import base64
-from contextlib import contextmanager
 import json
 import os
 from time import sleep

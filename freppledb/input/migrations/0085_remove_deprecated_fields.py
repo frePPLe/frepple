@@ -1,8 +1,7 @@
 # SPDX-FileCopyrightText: 2026 frePPLe bv
 # SPDX-License-Identifier: MIT
 
-import django.db.models.deletion
-from django.db import migrations, models
+from django.db import migrations
 
 
 class Migration(migrations.Migration):

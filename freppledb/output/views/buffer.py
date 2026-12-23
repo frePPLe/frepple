@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2007-2013 frePPLe bv
 # SPDX-License-Identifier: MIT
 
-from datetime import timedelta, datetime
+from datetime import datetime
 import json
 
 from django.conf import settings

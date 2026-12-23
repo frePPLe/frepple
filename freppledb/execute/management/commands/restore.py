@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2007-2013 frePPLe bv
 # SPDX-License-Identifier: MIT
 
-from datetime import datetime
 import os.path
 import pathlib
 import subprocess
@@ -11,8 +10,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.conf import settings
 from django.db import DEFAULT_DB_ALIAS
 
-from freppledb.execute.models import Task
-from freppledb.common.models import User, Scenario
+from freppledb.common.models import Scenario
 from freppledb.common.utils import get_databases, getPostgresVersion
 from freppledb import __version__
 

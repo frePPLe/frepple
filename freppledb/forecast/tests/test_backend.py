@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2023 frePPLe bv
 # SPDX-License-Identifier: MIT
 
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from decimal import Decimal
 import os
 from rest_framework.test import APIClient, APITransactionTestCase, APIRequestFactory

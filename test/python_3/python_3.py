@@ -21,7 +21,6 @@ if "FREPPLE_HOME" in os.environ:
 import frepple
 import datetime
 import inspect
-import types
 
 
 def printModel(filename):

@@ -8,7 +8,7 @@ from django.db import models
 from django.db.models import Q, UniqueConstraint
 from django.utils.translation import gettext_lazy as _
 
-from freppledb.common.models import HierarchyModel, AuditModel, MultiDBManager
+from freppledb.common.models import AuditModel, MultiDBManager
 
 from ..models.calendar import Calendar
 from ..models.item import Item

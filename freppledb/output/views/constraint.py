@@ -10,7 +10,6 @@ from freppledb.output.models import Constraint
 from freppledb.common.report import (
     GridReport,
     GridFieldText,
-    GridFieldNumber,
     GridFieldDateTime,
     GridFieldInteger,
 )

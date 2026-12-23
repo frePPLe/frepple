@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2025 frePPLe bv
 # SPDX-License-Identifier: MIT
 
-import zoneinfo
 
 from django.db import migrations, models
 

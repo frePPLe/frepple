@@ -7,7 +7,6 @@ from mimetypes import guess_type
 import multiprocessing
 import os.path
 from pathlib import Path
-import re
 
 from django.db.models import Case, When, Value, IntegerField
 from django.contrib.auth.password_validation import (
@@ -18,7 +17,6 @@ from django.contrib.auth.password_validation import (
 from django.db.models.functions import Cast, Substr, Length
 from django.conf import settings
 from django.core import management
-from django.core.paginator import Paginator
 from django.http import (
     JsonResponse,
     HttpResponseNotAllowed,
@@ -31,7 +29,6 @@ from django.http import (
 )
 from django.shortcuts import render
 from django.contrib import messages
-from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.password_validation import (
     validate_password,
     get_password_validators,
@@ -48,14 +45,11 @@ from django.template import Template
 from django.utils.decorators import method_decorator
 from django.utils.encoding import force_str
 from django.utils.translation import gettext_lazy as _
-from django.utils.text import capfirst
 from django.contrib.auth.models import Group
-from django.utils import translation
 
 from django.shortcuts import render
 from django.views import static
 from django.views.decorators.csrf import csrf_protect
-from django.views.decorators.debug import sensitive_variables
 from django.views.generic.base import View
 
 from .models import (

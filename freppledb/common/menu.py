@@ -16,7 +16,6 @@ from freppledb.common.models import (
     Comment,
 )
 from freppledb.menu import menu
-from freppledb import __version__
 
 
 def isDefaultDatabase(request):

@@ -1,9 +1,7 @@
 # SPDX-FileCopyrightText: 2023 frePPLe bv
 # SPDX-License-Identifier: MIT
 
-from django.middleware.csrf import get_token
 from django.utils.translation import gettext_lazy as _
-from django.utils.encoding import force_str
 
 from freppledb.common.dashboard import Dashboard, Widget
 

@@ -5,7 +5,6 @@ from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib.admin.utils import quote
-from django.db import connections
 from django.db.models import F
 from django.http import HttpResponse
 from django.utils.encoding import force_str

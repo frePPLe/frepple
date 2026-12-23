@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2020 frePPLe bv
 # SPDX-License-Identifier: MIT
 
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from django.db import DEFAULT_DB_ALIAS, connections
 from django.core.management.base import BaseCommand

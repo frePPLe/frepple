@@ -3,18 +3,15 @@
 
 import os
 import psutil
-import re
 import shutil
 import signal
 import subprocess
-import sys
 
 
 from django.conf import settings
 from django.db import connections, DEFAULT_DB_ALIAS
 
 from freppledb.common.models import Parameter, Scenario
-from freppledb.common.utils import get_databases
 
 
 # This function will update the number of scenarios in the djangosettings.py file.

@@ -2,20 +2,17 @@
 # SPDX-License-Identifier: MIT
 
 import ast
-from datetime import datetime, timedelta
+from datetime import datetime
 from decimal import Decimal
 from dateutil.parser import parse
-import json
 from logging import INFO, ERROR, WARNING, DEBUG, getLogger
-import math
 from openpyxl.worksheet.cell_range import CellRange
 from openpyxl.worksheet.worksheet import Worksheet
-from typing import List
 
 from django.conf import settings
 from django.core.cache import cache
 from django.contrib.contenttypes.models import ContentType
-from django.db import models, DEFAULT_DB_ALIAS, connections
+from django.db import models, DEFAULT_DB_ALIAS
 from django.db.models import Q, ForeignKey
 from django.db.models.fields import AutoField, NOT_PROVIDED
 from django.db.models.fields.related import RelatedField
@@ -27,14 +24,13 @@ from django.utils.encoding import force_str
 from django.utils.text import get_text_list
 
 from freppledb.common.dataload import BulkForeignKeyFormField
-from freppledb.common.fields import AliasDateTimeField, AliasField
+from freppledb.common.fields import AliasDateTimeField
 from freppledb.common.models import AuditModel, MultiDBManager, Parameter, Comment
 
-from ..models.calendar import Calendar
 from ..models.demand import Demand
 from ..models.item import Item
 from ..models.location import Location
-from ..models.operation import Operation, OperationResource, OperationDependency
+from ..models.operation import Operation, OperationResource
 from ..models.resource import Resource
 from ..models.supplier import Supplier
 

@@ -48,9 +48,10 @@ jobs:
               - '**/*.min.js'
               - '**/main.js'
               - '**/shared.js'
-              - '**/exprtk.h'
+              - '**/pinia.js'
               - '**/jquery.jqgrid.src.js'
               - '**/vue.js'
+              - '**/vue-router.js'
 
       - if: matrix.language == 'cpp'
         name: Compile C++
@@ -63,4 +64,20 @@ jobs:
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
         with:
+          category: "/language:${{ matrix.language }}"
+          upload: failure-only
+          output: sarif-results
+
+      - name: Filter results
+        uses: advanced-security/filter-sarif@v1
+        with:
+          patterns: |
+            -**/exprtk.h
+          input: sarif-results/${{ matrix.language }}.sarif
+          output: sarif-results/${{ matrix.language }}.sarif
+
+      - name: Upload results
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: sarif-results/${{ matrix.language }}.sarif
           category: "/language:${{ matrix.language }}"

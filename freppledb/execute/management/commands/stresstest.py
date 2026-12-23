@@ -19,7 +19,6 @@ except (ImportError, ValueError):
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
-from django.db import DEFAULT_DB_ALIAS
 
 from freppledb import __version__
 

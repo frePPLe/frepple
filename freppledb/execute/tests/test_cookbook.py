@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2007-2013 frePPLe bv
 # SPDX-License-Identifier: MIT
 
-import unittest
 
 from django.conf import settings
 from django.core import management

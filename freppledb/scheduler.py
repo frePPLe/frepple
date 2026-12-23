@@ -6,7 +6,6 @@ from datetime import datetime, timedelta
 import os
 from pathlib import Path
 from random import randint
-import shutil
 import site
 import subprocess
 import sys
@@ -65,7 +64,6 @@ from psycopg2.errors import SerializationFailure
 from django.db import transaction, DEFAULT_DB_ALIAS, connections
 from django.db.utils import OperationalError
 
-from freppledb import __version__
 from freppledb.common.models import Scenario
 from freppledb.execute.models import ScheduledTask, Task
 from freppledb.execute.management.commands.runworker import launchWorker

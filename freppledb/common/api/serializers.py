@@ -1,8 +1,6 @@
 # SPDX-FileCopyrightText: 2015-2017 frePPLe bv
 # SPDX-License-Identifier: MIT
 
-from rest_framework.serializers import ModelSerializer as DefaultModelSerializer
-from rest_framework.validators import UniqueValidator, UniqueTogetherValidator
 
 from freppledb.boot import getAttributes
 

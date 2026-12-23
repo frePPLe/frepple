@@ -11,13 +11,10 @@ from django.core import management
 from django.db import connections
 from django.http import HttpResponse, HttpResponseServerError
 from django.http import HttpResponseNotAllowed, HttpResponseRedirect, JsonResponse
-from django.shortcuts import render
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext_lazy as _
 from django.views import View
-from django.views.generic.base import TemplateView
 
-from freppledb import __version__
 from freppledb.common.report import getCurrentDate
 from freppledb.common.models import Bucket, BucketDetail, Parameter
 from freppledb.common.utils import sendEmail

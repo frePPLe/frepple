@@ -1,9 +1,7 @@
 # SPDX-FileCopyrightText: 2025 frePPLe bv
 # SPDX-License-Identifier: MIT
 
-import datetime
 from django.db import migrations, models
-import django.db.models.deletion
 
 
 class Migration(migrations.Migration):

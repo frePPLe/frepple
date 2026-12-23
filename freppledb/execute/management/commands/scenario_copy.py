@@ -23,7 +23,6 @@ from freppledb.execute.views import FileManager
 from freppledb.common.middleware import _db_ctxvar
 from freppledb.common.models import User, Scenario, Parameter
 from freppledb.common.utils import getStorageUsage, get_databases, getPostgresVersion
-from freppledb.input.models import Item
 from freppledb.webservice.utils import useWebService
 from freppledb import __version__
 

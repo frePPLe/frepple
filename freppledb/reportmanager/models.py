@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: 2019 frePPLe bv
 # SPDX-License-Identifier: MIT
 
+import unicodedata
+
 from django.db import models, DEFAULT_DB_ALIAS, connections
 from django.utils.translation import gettext_lazy as _
 
@@ -48,7 +50,18 @@ class SQLReport(AuditModel):
                     cols = set()
                     for f in cursor.description:
                         if f[0] in cols:
-                            raise Exception("Duplicate column name '%s'" % f[0])
+                            raise Exception(
+                                _("Duplicate column name %(name)s") % {"name": f[0]}
+                            )
+                        if any(
+                            char in '"<>\\'
+                            or unicodedata.category(char) in ("Cc", "Zl", "Zp")
+                            for char in f[0]
+                        ):
+                            raise Exception(
+                                _("Invalid character in column name %(name)s")
+                                % {"name": f[0]}
+                            )
                         cols.add(f[0])
                     return
 
@@ -56,7 +69,18 @@ class SQLReport(AuditModel):
                 seq = 1
                 for f in cursor.description:
                     if f[0] in cols:
-                        raise Exception("Duplicate column name '%s'" % f[0])
+                        raise Exception(
+                            _("Duplicate column name %(name)s") % {"name": f[0]}
+                        )
+                    if any(
+                        char in '"<>\\'
+                        or unicodedata.category(char) in ("Cc", "Zl", "Zp")
+                        for char in f[0]
+                    ):
+                        raise Exception(
+                            _("Invalid character in column name %(name)s")
+                            % {"name": f[0]}
+                        )
                     cols.append(f[0])
                     if f[1] in (1700, 700, 701):
                         fmt = "number"

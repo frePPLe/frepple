@@ -256,13 +256,13 @@ pair<Date, double> FlowEnd::getFlowplanDateQuantity(const FlowPlan* fl) const {
     return make_pair(dt, 0.0);
   else if (isProducer() && !fl->getOperationPlan()->getProduceMaterial())
     return make_pair(dt, 0.0);
-  else if (!fl->getOperationPlan()->getQuantity() ||
+  else if (fl->getOperationPlan()->getQuantity() == 0.0 ||
            !getEffective().within(fl->getOperationPlan()->getEnd()))
     return make_pair(dt, 0.0);
   else {
     auto q = getQuantityFixed() +
              fl->getOperationPlan()->getQuantity() * getQuantity();
-    if (fl->getOperationPlan()->getQuantityCompleted() &&
+    if (fl->getOperationPlan()->getQuantityCompleted() != 0.0 &&
         (isConsumer() || !Plan::instance().getWipProduceFullQuantity()))
       return make_pair(dt, q * fl->getOperationPlan()->getQuantityRemaining() /
                                fl->getOperationPlan()->getQuantity());

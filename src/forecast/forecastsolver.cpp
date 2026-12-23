@@ -234,7 +234,7 @@ void ForecastSolver::solve(bool run_fcst, bool run_netting, int cluster) {
     auto fcstdata = f->getData();
     lock_guard<recursive_mutex> exclusive(fcstdata->lock);
     for (auto& bckt : fcstdata->getBuckets()) {
-      if (bckt.getValue(*Measures::forecastconsumed))
+      if (bckt.getValue(*Measures::forecastconsumed) != 0.0)
         bckt.removeValue(cluster != -1, !getAutocommit() ? commands : nullptr,
                          Measures::forecastconsumed);
       auto fcsttotal = bckt.getValue(*Measures::forecasttotal);

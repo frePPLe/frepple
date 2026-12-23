@@ -154,6 +154,7 @@ def sendEmail(to, subject, body, body_html=None, send=True, **context):
     )
     if send:
         msg.send()
+        return None
     else:
         return msg
 

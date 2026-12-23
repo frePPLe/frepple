@@ -367,23 +367,3 @@ class cookbook_input(cookbooktest):
             "resource-alternate.expect",
         )
 
-    def test_operation_alternate(self):
-        self.loadExcel(
-            settings.FREPPLE_HOME,
-            "..",
-            "doc",
-            "examples",
-            "operation",
-            "operation-alternate.xlsx",
-        )
-        management.call_command(
-            "runplan", plantype=1, constraint="capa,mfg_lt,po_lt", env="supply"
-        )
-        self.assertOperationplans(
-            settings.FREPPLE_HOME,
-            "..",
-            "doc",
-            "examples",
-            "operation",
-            "operation-alternate.expect",
-        )

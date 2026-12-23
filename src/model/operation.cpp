@@ -987,7 +987,7 @@ OperationPlanState OperationFixedTime::setOperationPlanParameters(
             setup_wanted_duration = opplan->getSetupOverride();
           else
             setup_wanted_duration =
-                opplan->getQuantityCompleted()
+                (opplan->getQuantityCompleted() != 0.0)
                     ? 0.0
                     : double(get<1>(setuptime_required)->getDuration()) /
                           efficiency;
@@ -1371,7 +1371,7 @@ OperationPlanState OperationTimePer::setOperationPlanParameters(
     if (efficiency > 0) {
       production_wanted_duration =
           (double(duration) + duration_per * q) / efficiency;
-      if (opplan->getQuantityCompleted() && opplan->getQuantity())
+      if (opplan->getQuantityCompleted() > 0 && opplan->getQuantity() > 0)
         production_wanted_duration *=
             opplan->getQuantityRemaining() / opplan->getQuantity();
     } else

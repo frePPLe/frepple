@@ -275,15 +275,16 @@ class TaskReport(GridReport):
 @csrf_or_api
 @staff_member_required
 def APITask(request, action):
+    msg = None
+    response = {}
     try:
         if action == "status":
-            response = {}
             args = request.GET.getlist("id")
             if args:
-                msg = "retrieving task status of %s" % ",".join(args)
+                msg = "Error retrieving task status of %s" % ",".join(args)
                 tasks = Task.objects.all().using(request.database).filter(id__in=args)
             else:
-                msg = "retrieving task status of all running tasks"
+                msg = "Error retrieving task status of all running tasks"
                 tasks = (
                     Task.objects.all()
                     .using(request.database)
@@ -311,7 +312,7 @@ def APITask(request, action):
             response = {}
             with transaction.atomic(using=request.database):
                 args = request.GET.getlist("id")
-                msg = "canceling task %s" % ",".join(args)
+                msg = "Error canceling task %s" % ",".join(args)
                 for t in (
                     Task.objects.all()
                     .using(request.database)
@@ -339,7 +340,7 @@ def APITask(request, action):
             if taskid is None:
                 return HttpResponseNotFound("No task argument passed")
             try:
-                msg = f"retrieving task log of {taskid}"
+                msg = f"Error retrieving task log of {taskid}"
                 task = (
                     Task.objects.all().using(request.database).filter(id=taskid).first()
                 )
@@ -358,7 +359,7 @@ def APITask(request, action):
                             % (request.database, taskid),
                         },
                     )
-            except Exception as e:
+            except Exception:
                 return HttpResponseNotFound("Task or log file not found")
         else:
             msg = "launching task"
@@ -368,7 +369,8 @@ def APITask(request, action):
             else:
                 response = {"message": "No task was launched"}
     except Exception:
-        response = {"message": "Exception %s" % msg}
+        if msg:
+            response = {"message": msg}
     return HttpResponse(json.dumps(response), content_type="application/json")
 
 

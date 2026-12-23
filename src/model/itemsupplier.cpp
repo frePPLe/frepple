@@ -109,32 +109,30 @@ PyObject* ItemSupplier::create(PyTypeObject*, PyObject*, PyObject* kwds) {
 
     // Iterate over extra keywords, and set attributes.   @todo move this
     // responsibility to the readers...
-    if (l) {
-      PyObject *key, *value;
-      Py_ssize_t pos = 0;
-      while (PyDict_Next(kwds, &pos, &key, &value)) {
-        PythonData field(value);
-        const char* key_utf8 = PyUnicode_AsUTF8(key);
-        if (!key_utf8) {
-          delete l;
-          return nullptr;
-        }
-        DataKeyword attr(key_utf8);
-        if (!attr.isA(Tags::effective_end) &&
-            !attr.isA(Tags::effective_start) && !attr.isA(Tags::supplier) &&
-            !attr.isA(Tags::item) && !attr.isA(Tags::type) &&
-            !attr.isA(Tags::priority) && !attr.isA(Tags::action)) {
-          const MetaFieldBase* fmeta = l->getType().findField(attr.getHash());
-          if (!fmeta && l->getType().category)
-            fmeta = l->getType().category->findField(attr.getHash());
-          if (fmeta)
-            // Update the attribute
-            fmeta->setField(l, field);
-          else
-            l->setProperty(attr.getName(), value);
-        }
-      };
-    }
+    PyObject *key, *value;
+    Py_ssize_t pos = 0;
+    while (PyDict_Next(kwds, &pos, &key, &value)) {
+      PythonData field(value);
+      const char* key_utf8 = PyUnicode_AsUTF8(key);
+      if (!key_utf8) {
+        delete l;
+        return nullptr;
+      }
+      DataKeyword attr(key_utf8);
+      if (!attr.isA(Tags::effective_end) && !attr.isA(Tags::effective_start) &&
+          !attr.isA(Tags::supplier) && !attr.isA(Tags::item) &&
+          !attr.isA(Tags::type) && !attr.isA(Tags::priority) &&
+          !attr.isA(Tags::action)) {
+        const MetaFieldBase* fmeta = l->getType().findField(attr.getHash());
+        if (!fmeta && l->getType().category)
+          fmeta = l->getType().category->findField(attr.getHash());
+        if (fmeta)
+          // Update the attribute
+          fmeta->setField(l, field);
+        else
+          l->setProperty(attr.getName(), value);
+      }
+    };
 
     // Return the object
     Py_INCREF(l);

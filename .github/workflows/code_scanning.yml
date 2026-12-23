@@ -43,6 +43,14 @@ jobs:
           # packs: githubsecuritylab/codeql-${{ matrix.language }}-queries
           # config: |
           #   threat-models: local
+          config: |
+            paths-ignore:
+              - '**/*.min.js'
+              - '**/main.js'
+              - '**/shared.js'
+              - '**/exprtk.h'
+              - '**/jquery.jqgrid.src.js'
+              - '**/vue.js'
 
       - if: matrix.language == 'cpp'
         name: Compile C++

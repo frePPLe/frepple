@@ -528,7 +528,7 @@ Buffer::~Buffer() {
 
 void Buffer::followPegging(PeggingIterator& iter, FlowPlan* curflowplan,
                            double qty, double offset, short lvl) {
-  if (!curflowplan->getOperationPlan()->getQuantity() ||
+  if (curflowplan->getOperationPlan()->getQuantity() == 0.0 ||
       curflowplan->getBuffer()->getTool())
     // Flowplans with quantity 0 have no pegging.
     // Flowplans for buffers representing tools have no pegging either.

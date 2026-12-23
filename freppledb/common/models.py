@@ -1898,8 +1898,7 @@ class Attribute(AuditModel):
                 attr.pk = None
                 try:
                     attr.save(using=db.name)
-                except Exception as e:
-                    print("eee", e)
+                except Exception:
                     pass
 
     class Meta:

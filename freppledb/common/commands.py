@@ -300,6 +300,7 @@ class PlanTaskSequence(PlanTask):
             res = i._find(sequence)
             if res:
                 return res
+        return None
 
     def _remove(self, sequence):
         for i in self.steps:

@@ -20,17 +20,17 @@ function displayFilters() {
     let [fieldName, lookupExpr] = key.split('__');
     if (!lookupExpr) lookupExpr = 'exact';
     if (fieldName in fields) {
-      for (fltr of fields[fieldName].filters) {
+      for (var fltr of fields[fieldName].filters) {
         if (fltr.lookup_expr === lookupExpr) {
           if (index > 0) {
             $('#curfilter').append($('<span class="ps-1 pe-1">{% trans "and" %}</span>'));
           }
           const badge = $('<span class="badge dropdown filter pe-2"></span>');
           badge.attr("data-index", index);
-          fld = $('<span></span>').text(fieldName);
+          var fld = $('<span></span>').text(fieldName);
           fld.on("click", function() {
             showFieldList($(this));
-          })
+          });
           badge.append(fld);
           const oper = $('<span class="ps-1 pe-1"></span>');
           oper.text(lookupExpr);
@@ -49,7 +49,7 @@ function displayFilters() {
             window.location.href = url.toString();
           });
           badge.append(input);
-          remove = $('<span class="ps-1 fa fa-times"></span>');
+          var remove = $('<span class="ps-1 fa fa-times"></span>');
           remove.on("click", function() {
             // Remove an existing filter
             index = $(this).parent().data("index");
@@ -60,7 +60,7 @@ function displayFilters() {
               if (i !== index) url.searchParams.append(entry[0], entry[1]);
             });
             window.location.href = url.toString();
-          })
+          });
           badge.append(remove);
           $('#curfilter').append(badge);
           break;
@@ -188,7 +188,7 @@ function resetFilter() {
         <span id="filterform" class="ps-2 pe-2">
           <span id="curfilter"></span>
           <div data-index="-1" class="input-group d-inline-flex w-auto ps-2" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-offset="0,5">
-            <input id="addfilter" size="15" style="width: auto !important" class="form-control" placeholder="{% trans 'Filter' %}" role="searchbox" type="text" size="15" oninput="showFieldList($('#filterform .input-group').first())" onkeydown="showFilterList(event)">
+            <input id="addfilter" size="15" style="width: auto !important" class="form-control" placeholder="{% trans 'Filter' %}" role="searchbox" type="text" oninput="showFieldList($('#filterform .input-group').first())" onkeydown="showFilterList(event)">
             <button class="input-group-text">
               <i class="fa fa-filter"></i>
             </button>

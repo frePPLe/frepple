@@ -19,7 +19,7 @@ jobs:
     steps:
       - name: Checking out source code
         if: github.repository != 'frePPLe/frepple'
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
         with:
           fetch-depth: 0
           persist-credentials: false

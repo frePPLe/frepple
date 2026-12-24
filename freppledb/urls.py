@@ -41,7 +41,7 @@ for app in settings.INSTALLED_APPS:
         if "urls" not in str(e):
             raise e
 
-# Old /spa/* URLs redirect to the same path without the prefix.
+# Old /spa/* URLs redirect to the same path without the prefix.  TODO REMOVE THIS?
 urlpatterns += [
     path("spa/", RedirectView.as_view(url="/")),
     path("spa/<path:subpath>", spa_views.spa_redirect_view, name="spa_redirect"),

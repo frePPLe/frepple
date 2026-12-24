@@ -10,7 +10,12 @@ from django.contrib import messages as django_messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.admin.views.decorators import staff_member_required
 from django.db import DEFAULT_DB_ALIAS
-from django.http import HttpResponseNotAllowed, HttpResponseRedirect, JsonResponse
+from django.http import (
+    HttpResponseNotAllowed,
+    HttpResponseRedirect,
+    HttpResponseServerError,
+    JsonResponse,
+)
 from django.shortcuts import render
 from django.utils.translation import gettext_lazy as _
 
@@ -771,9 +776,5 @@ def public_shell_view(request, subpath=None):
 
 
 def spa_redirect_view(request, subpath=None):
-    prefix = getattr(request, "prefix", "") or ""
-    target = "%s/%s" % (prefix, (subpath or "").lstrip("/"))
-    qs = request.META.get("QUERY_STRING", "")
-    if qs:
-        target += "?%s" % qs
-    return HttpResponseRedirect(target)
+    # TODO Remove this view entirely once confirmed
+    return HttpResponseServerError("SPA redirect is removed")

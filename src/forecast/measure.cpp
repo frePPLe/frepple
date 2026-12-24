@@ -817,7 +817,7 @@ double ForecastMeasureAggregated::disaggregateOverride(
            bckt->getDates().between(enddate))) {
         for (auto ch = fcst->getLeaves(true, this); ch; ++ch) {
           auto childfcstdata = ch->getData();
-          lock_guard<recursive_mutex> exclusive(childfcstdata->lock);
+          lock_guard<recursive_mutex> exclusiveChild (childfcstdata->lock);
           auto tmp = getValue(childfcstdata->getBuckets()[bckt->getIndex()]);
           auto base = override_measure->getValue(
               childfcstdata->getBuckets()[bckt->getIndex()]);

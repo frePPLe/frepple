@@ -9,7 +9,7 @@ a stale version gets only the changed top-level keys.
 """
 
 from copy import deepcopy
-from hashlib import sha1, sha256
+from hashlib import sha256
 import json
 
 from django.core.cache import cache
@@ -34,7 +34,7 @@ def _document_key(request, report_key, version, database=None):
     user_id = getattr(getattr(request, "user", None), "pk", None) or ""
     db = database or getattr(request, "database", DEFAULT_DB_ALIAS)
     raw = "%s|%s|%s|%s" % (user_id, db, report_key, version)
-    return "spa_preferences_doc_" + sha1(raw.encode("utf-8")).hexdigest()
+    return "spa_preferences_doc_" + sha256(raw.encode("utf-8")).hexdigest()
 
 
 def cache_preference_document(request, report_key, prefs, database=None):

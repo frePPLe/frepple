@@ -227,9 +227,9 @@ double Duration::parse2double(const char* s) {
   // the string can also be formatted as a numeric value
   if (*c != 'P') {
     char* endptr;
-    double value = strtod(s, &endptr);
+    auto v = strtod(s, &endptr);
     if (*endptr) throw DataException("Invalid time string '" + string(s) + "'");
-    return value;
+    return v;
   }
   ++c;
 

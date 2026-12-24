@@ -239,11 +239,11 @@ void ForecastSolver::computeBaselineForecast(const Forecast* fcst) {
     if (best_error == DBL_MAX) {
       qualifiedmethods[0] = &moving_avg;
       best_method = 0;
-      Metrics res = moving_avg.generateForecast(fcst, data->getBuckets(),
+      Metrics res_mvg_avg = moving_avg.generateForecast(fcst, data->getBuckets(),
                                                 bckt_start->getIndex(),
                                                 timeseries, historycount, this);
-      best_error = res.smape;
-      const_cast<Forecast*>(fcst)->setDeviation(res.standarddeviation);
+      best_error = res_mvg_avg.smape;
+      const_cast<Forecast*>(fcst)->setDeviation(res_mvg_avg.standarddeviation);
     }
   }
 

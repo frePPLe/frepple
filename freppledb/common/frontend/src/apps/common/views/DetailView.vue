@@ -188,9 +188,9 @@ function onLoad() {
       const href = a.getAttribute('href');
       if (
         !href ||
-        href.startsWith('#') ||
-        href.startsWith('javascript:') ||
-        href.startsWith('mailto:')
+        ['#', 'javascript:', 'data:', 'vbscript:', 'mailto:'].some((prefix) =>
+          href.startsWith(prefix),
+        )
       )
         return;
       try {

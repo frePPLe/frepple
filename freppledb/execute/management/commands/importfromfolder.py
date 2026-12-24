@@ -353,9 +353,8 @@ class Command(BaseCommand):
 
             # Retrieve the header line of the file
             tableName = model._meta.db_table
-            f = file_open(ifile, "rt")
-            firstLine = f.readline().rstrip()
-            f.close()
+            with file_open(ifile, "rt") as f:
+                firstLine = f.readline().rstrip()
 
             # Validate the data fields in the header
             headers = []
@@ -387,12 +386,12 @@ class Command(BaseCommand):
             countBefore = cursor.fetchone()[0]
 
             # Load the data records
-            copyFile = file_open(ifile)
-            cursor.copy_expert(
-                "copy %s (%s) from STDIN with delimiter ',' csv header"
-                % (tableName, ",".join(headers)),
-                copyFile,
-            )
+            with file_open(ifile) as copyFile:
+                cursor.copy_expert(
+                    "copy %s (%s) from STDIN with delimiter ',' csv header"
+                    % (tableName, ",".join(headers)),
+                    copyFile,
+                )
 
             # count how many records in table after the copy operation
             cursor.execute("select count(*) from %s" % tableName)
@@ -424,15 +423,17 @@ class Command(BaseCommand):
         else:
             file_open = open
         try:
-            with connections[
-                (
-                    self.database
-                    if f"{self.database}_report" not in get_databases(True)
-                    else f"{self.database}_report"
-                )
-            ].cursor() as cursor:
-                cursor.execute(file_open(ifile, "rt").read())
-
+            with (
+                connections[
+                    (
+                        self.database
+                        if f"{self.database}_report" not in get_databases(True)
+                        else f"{self.database}_report"
+                    )
+                ].cursor() as cursor,
+                file_open(ifile, "rt") as fp,
+            ):
+                cursor.execute(fp.read())
             return 0
         except Exception as e:
             logger.error("Error executing SQL: %s" % e)

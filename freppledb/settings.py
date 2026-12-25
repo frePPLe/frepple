@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2007-2013 frePPLe bv
+# SPDX-FileCopyrightText: 2007-2013 Frepple bv
 # SPDX-License-Identifier: MIT
 
 r"""
@@ -268,7 +268,7 @@ INTERNAL_IPS = ("127.0.0.1",)
 # manually specified.
 DEFAULT_CHARSET = "utf-8"
 
-BRANDING = "frePPLe"
+BRANDING = "Frepple"
 
 # Default characterset for writing and reading CSV files.
 # We are assuming here that the default encoding of clients is the same as the server.

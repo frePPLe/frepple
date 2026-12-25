@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2023 frePPLe bv
+# SPDX-FileCopyrightText: 2023 Frepple bv
 # SPDX-License-Identifier: MIT
 
 import base64
@@ -28,7 +28,7 @@ from channels.sessions import CookieMiddleware, SessionMiddleware
 
 from .urls import svcpatterns
 
-# Assure frePPLe is found in the Python path.
+# Assure Frepple is found in the Python path.
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 
 os.environ["LC_ALL"] = "en_US.UTF-8"

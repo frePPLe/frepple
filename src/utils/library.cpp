@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2007-2015 frePPLe bv
+ * SPDX-FileCopyrightText: 2007-2015 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -171,7 +171,7 @@ void Environment::setLogFile(const string& x) {
   logger.rdbuf(&logfile);
 
   // Print a nice header
-  logger << "Start logging frePPLe " << PACKAGE_VERSION << " (" << __DATE__
+  logger << "Start logging Frepple " << PACKAGE_VERSION << " (" << __DATE__
          << ") at " << Date::now() << '\n';
 }
 

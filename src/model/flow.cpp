@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2007-2015 frePPLe bv
+ * SPDX-FileCopyrightText: 2007-2015 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -24,7 +24,7 @@ int Flow::initialize() {
   // Initialize the Flow type
   auto& x = FreppleCategory<Flow>::getPythonType();
   x.setName("flow");
-  x.setDoc("frePPLe flow");
+  x.setDoc("Frepple flow");
   x.supportgetattro();
   x.supportsetattro();
   x.supportcreate(create);

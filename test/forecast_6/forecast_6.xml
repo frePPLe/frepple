@@ -211,7 +211,7 @@ buckets_history = []
 buckets_future = []
 prev = None
 for d in frepple.calendar(name="planningbuckets").buckets:
-  if prev:   
+  if prev:
     if d.start > frepple.settings.current:
       buckets_future.append([prev, d.start])
     else:
@@ -285,7 +285,7 @@ def measure(param, loglevel):
     # Evaluate the sMAPE error in the future buckets
     smape = 0
     cnt = 0
-    results = ['frePPLe', row[0], row[2]]
+    results = ['Frepple', row[0], row[2]]
     for i in test:
       val = fcst.get(buckets_future[cnt][0], "forecastbaseline")
       results.append("%.2f" % val)

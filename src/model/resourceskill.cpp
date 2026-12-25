@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2007-2015 frePPLe bv
+ * SPDX-FileCopyrightText: 2007-2015 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -24,7 +24,7 @@ int ResourceSkill::initialize() {
   // Initialize the Python class
   auto& x = FreppleCategory<ResourceSkill>::getPythonType();
   x.setName("resourceskill");
-  x.setDoc("frePPLe resourceskill");
+  x.setDoc("Frepple resourceskill");
   x.supportgetattro();
   x.supportsetattro();
   x.supportcreate(create);

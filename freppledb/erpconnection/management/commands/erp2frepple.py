@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2017 frePPLe bv
+# SPDX-FileCopyrightText: 2017 Frepple bv
 # SPDX-License-Identifier: MIT
 
 import csv
@@ -47,7 +47,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--database",
             default=DEFAULT_DB_ALIAS,
-            help="Nominates the frePPLe database to load",
+            help="Nominates the Frepple database to load",
         )
         parser.add_argument(
             "--task",
@@ -68,7 +68,7 @@ class Command(BaseCommand):
             <td style="vertical-align:top; padding: 15px">
                <button  class="btn btn-primary"  type="submit" value="{% trans "launch"|capfirst %}">{% trans "launch"|capfirst %}</button>
             </td>
-            <td  style="padding: 0px 15px;">{% trans "Import erp data into frePPLe." %}
+            <td  style="padding: 0px 15px;">{% trans "Import erp data into Frepple." %}
             </td>
           </tr>
         </table>
@@ -79,7 +79,7 @@ class Command(BaseCommand):
             return None
 
     def handle(self, **options):
-        # Select the correct frePPLe scenario database
+        # Select the correct Frepple scenario database
         self.database = options["database"]
         if self.database not in get_databases().keys():
             raise CommandError("No database settings known for '%s'" % self.database)
@@ -214,8 +214,8 @@ class Command(BaseCommand):
 
     def extractLocation(self):
         """
-        Straightforward mapping JobBOSS locations to frePPLe locations.
-        Only the SHOP location is actually used in the frePPLe model.
+        Straightforward mapping JobBOSS locations to Frepple locations.
+        Only the SHOP location is actually used in the Frepple model.
         """
         outfilename = os.path.join(self.destination, "location.%s" % self.ext)
         print("Start extracting locations to %s" % outfilename)
@@ -231,7 +231,7 @@ class Command(BaseCommand):
 
     def extractCustomer(self):
         """
-        Straightforward mapping JobBOSS customers to frePPLe customers.
+        Straightforward mapping JobBOSS customers to Frepple customers.
         """
         outfilename = os.path.join(self.destination, "customer.%s" % self.ext)
         print("Start extracting customers to %s" % outfilename)
@@ -247,7 +247,7 @@ class Command(BaseCommand):
 
     def extractItem(self):
         """
-        Map active JobBOSS jobs into frePPLe items.
+        Map active JobBOSS jobs into Frepple items.
         """
         outfilename = os.path.join(self.destination, "item.%s" % self.ext)
         print("Start extracting items to %s" % outfilename)
@@ -265,7 +265,7 @@ class Command(BaseCommand):
 
     def extractSupplier(self):
         """
-        Map active JobBOSS vendors into frePPLe suppliers.
+        Map active JobBOSS vendors into Frepple suppliers.
         """
         outfilename = os.path.join(self.destination, "supplier.%s" % self.ext)
         print("Start extracting suppliers to %s" % outfilename)
@@ -281,7 +281,7 @@ class Command(BaseCommand):
 
     def extractResource(self):
         """
-        Map JobBOSS work centers into frePPLe resources.
+        Map JobBOSS work centers into Frepple resources.
         Only take the top-level workcenters, and skip the inactive ones.
         """
         outfilename = os.path.join(self.destination, "resource.%s" % self.ext)
@@ -312,7 +312,7 @@ class Command(BaseCommand):
 
     def extractSalesOrder(self):
         """
-        Map JobBOSS top level jobs into frePPLe sales orders.
+        Map JobBOSS top level jobs into Frepple sales orders.
         """
         outfilename = os.path.join(self.destination, "demand.%s" % self.ext)
         print("Start extracting demand to %s" % outfilename)
@@ -348,7 +348,7 @@ class Command(BaseCommand):
 
     def extractOperation(self):
         """
-        Map JobBOSS jobs into frePPLe operations.
+        Map JobBOSS jobs into Frepple operations.
         We extract a routing operation and their suboperations.
         SQL contains an ugly trick to avoid duplicate job-sequence combinations.
         """
@@ -412,7 +412,7 @@ class Command(BaseCommand):
 
     def extractOperationResource(self):
         """
-        Map JobBOSS joboperation workcenters into frePPLe operation-resources.
+        Map JobBOSS joboperation workcenters into Frepple operation-resources.
         """
         outfilename = os.path.join(self.destination, "operationresource.%s" % self.ext)
         print("Start extracting operationresource to %s" % outfilename)
@@ -443,7 +443,7 @@ class Command(BaseCommand):
 
     def extractOperationMaterial(self):
         """
-        Map JobBOSS joboperation workcenters into frePPLe operation-materials.
+        Map JobBOSS joboperation workcenters into Frepple operation-materials.
         """
         outfilename = os.path.join(self.destination, "operationmaterial.%s" % self.ext)
         print("Start extracting operationmaterial to %s" % outfilename)
@@ -485,7 +485,7 @@ class Command(BaseCommand):
 
     def extractBuffer(self):
         """
-        Map JobBOSS operation completed into frePPLe buffer onhand.
+        Map JobBOSS operation completed into Frepple buffer onhand.
         """
         outfilename = os.path.join(self.destination, "buffer.%s" % self.ext)
         print("Start extracting buffer to %s" % outfilename)

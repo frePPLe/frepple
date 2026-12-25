@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2015 frePPLe bv
+ * SPDX-FileCopyrightText: 2015 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -24,7 +24,7 @@ int ItemDistribution::initialize() {
   // Initialize the Python class
   auto& x = FreppleCategory<ItemDistribution>::getPythonType();
   x.setName("itemdistribution");
-  x.setDoc("frePPLe itemdistribution");
+  x.setDoc("Frepple itemdistribution");
   x.supportgetattro();
   x.supportsetattro();
   x.supportcreate(create);
@@ -142,7 +142,7 @@ int OperationItemDistribution::initialize() {
   // Initialize the Python class
   auto& x = FreppleCategory<OperationItemDistribution>::getPythonType();
   x.setName("operation_itemdistribution");
-  x.setDoc("frePPLe operation_itemdistribution");
+  x.setDoc("Frepple operation_itemdistribution");
   x.supportgetattro();
   x.supportsetattro();
   x.addMethod("decoupledLeadTime", &getDecoupledLeadTimePython, METH_VARARGS,

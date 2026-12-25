@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2016 frePPLe bv
+# SPDX-FileCopyrightText: 2016 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from datetime import datetime
@@ -15,7 +15,7 @@ from freppledb.execute.models import Task
 
 
 class Command(BaseCommand):
-    help = "Loads data from an Odoo instance into the frePPLe database"
+    help = "Loads data from an Odoo instance into the Frepple database"
 
     requires_system_checks = []
 
@@ -27,7 +27,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--database",
             default=DEFAULT_DB_ALIAS,
-            help="Nominates the frePPLe database to load",
+            help="Nominates the Frepple database to load",
         )
         parser.add_argument(
             "--task",

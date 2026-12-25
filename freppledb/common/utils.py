@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2024 frePPLe bv
+# SPDX-FileCopyrightText: 2024 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from email.mime.image import MIMEImage
@@ -129,13 +129,13 @@ def sendEmail(to, subject, body, body_html=None, send=True, **context):
         logo_html = (
             f'<a href="{ctx["url"]}" target="_blank">'
             '<img height="40" style="display:block; width:auto; height:40px" '
-            'src="cid:logo" alt="frePPLe logo">'
+            'src="cid:logo" alt="Frepple logo">'
             "</a>"
         )
     else:
         logo_html = (
             '<img height="40" style="display:block; width:auto; height:40px" '
-            'src="cid:logo" alt="frePPLe logo">'
+            'src="cid:logo" alt="Frepple logo">'
         )
     msg.attach_alternative(
         "<html>"

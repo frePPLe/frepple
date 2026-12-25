@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2011-2016 frePPLe bv
+# SPDX-FileCopyrightText: 2011-2016 Frepple bv
 # SPDX-License-Identifier: MIT
 
 import codecs
@@ -38,7 +38,7 @@ def timesince(st):
 
 class Command(BaseCommand):
     help = """
-    Loads CSV files from the configured FILEUPLOADFOLDER folder into the frePPLe database.
+    Loads CSV files from the configured FILEUPLOADFOLDER folder into the Frepple database.
     The data files should have the extension .csv or .csv.gz, and the file name should
     start with the name of the data model.
     """

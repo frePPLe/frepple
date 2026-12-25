@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2017 frePPLe bv
+# SPDX-FileCopyrightText: 2017 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from datetime import datetime
@@ -21,7 +21,7 @@ from ...utils import getERPconnection
 
 class Command(BaseCommand):
     help = """
-      Update the ERP system with frePPLe planning information.
+      Update the ERP system with Frepple planning information.
       """
 
     # For the display in the execution screen
@@ -40,7 +40,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--database",
             default=DEFAULT_DB_ALIAS,
-            help="Nominates the frePPLe database to load",
+            help="Nominates the Frepple database to load",
         )
         parser.add_argument(
             "--task",
@@ -61,7 +61,7 @@ class Command(BaseCommand):
             <td style="vertical-align:top; padding: 15px">
                <button  class="btn btn-primary"  type="submit" value="{% trans "launch"|capfirst %}">{% trans "launch"|capfirst %}</button>
             </td>
-            <td  style="padding: 0px 15px;">{% trans "Export erp data to frePPLe." %}
+            <td  style="padding: 0px 15px;">{% trans "Export erp data to Frepple." %}
             </td>
           </tr>
         </table>
@@ -76,7 +76,7 @@ class Command(BaseCommand):
         Uploads approved operationplans to the ERP system.
         """
 
-        # Select the correct frePPLe scenario database
+        # Select the correct Frepple scenario database
         self.database = options["database"]
         if self.database not in get_databases().keys():
             raise CommandError("No database settings known for '%s'" % self.database)

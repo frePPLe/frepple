@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2007-2015 frePPLe bv
+ * SPDX-FileCopyrightText: 2007-2015 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -25,7 +25,7 @@ int OperationPlanDependency::initialize() {
   // Initialize the Python class
   auto& x = FreppleCategory<OperationPlanDependency>::getPythonType();
   x.setName("operationplandependency");
-  x.setDoc("frePPLe operationplan dependency");
+  x.setDoc("Frepple operationplan dependency");
   x.supportgetattro();
   x.supportsetattro();
   x.addMethod("toXML", toXML, METH_VARARGS, "return a XML representation");
@@ -46,7 +46,7 @@ int OperationDependency::initialize() {
   // Initialize the Python class
   auto& x = FreppleCategory<OperationDependency>::getPythonType();
   x.setName("operationdependency");
-  x.setDoc("frePPLe operation dependency");
+  x.setDoc("Frepple operation dependency");
   x.supportgetattro();
   x.supportsetattro();
   x.supportcreate(create);

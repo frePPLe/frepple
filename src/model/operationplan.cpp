@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2007-2015 frePPLe bv
+ * SPDX-FileCopyrightText: 2007-2015 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -41,7 +41,7 @@ int OperationPlan::initialize() {
   // Initialize the Python type
   auto& x = FreppleCategory<OperationPlan>::getPythonType();
   x.setName("operationplan");
-  x.setDoc("frePPLe operationplan");
+  x.setDoc("Frepple operationplan");
   x.supportgetattro();
   x.supportsetattro();
   x.supportstr();
@@ -2453,7 +2453,7 @@ int OperationPlan::InterruptionIterator::intitialize() {
   auto& x =
       PythonExtension<OperationPlan::InterruptionIterator>::getPythonType();
   x.setName("interruption");
-  x.setDoc("frePPLe operationplan interruption");
+  x.setDoc("Frepple operationplan interruption");
   x.supportgetattro();
   x.supportstr();
   x.addMethod("toXML", toXML, METH_VARARGS, "return a XML representation");
@@ -2816,7 +2816,7 @@ int SetupEvent::initialize() {
   // Initialize the Python type
   auto& x = FreppleCategory<SetupEvent>::getPythonType();
   x.setName("setupevent");
-  x.setDoc("frePPLe setup event");
+  x.setDoc("Frepple setup event");
   x.supportgetattro();
   x.supportsetattro();
   metadata->setPythonClass(x);

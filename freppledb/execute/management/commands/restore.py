@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2007-2013 frePPLe bv
+# SPDX-FileCopyrightText: 2007-2013 Frepple bv
 # SPDX-License-Identifier: MIT
 
 import os.path
@@ -17,7 +17,7 @@ from freppledb import __version__
 
 class Command(BaseCommand):
     help = """
-    This command restores a database dump of the frePPLe database.
+    This command restores a database dump of the Frepple database.
     """
 
     requires_system_checks = []

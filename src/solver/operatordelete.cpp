@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2007-2015 frePPLe bv
+ * SPDX-FileCopyrightText: 2007-2015 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -20,7 +20,7 @@ int OperatorDelete::initialize() {
   // Initialize the Python class
   auto& x = FreppleClass<OperatorDelete, Solver>::getPythonType();
   x.setName("solver_delete");
-  x.setDoc("frePPLe solver_delete");
+  x.setDoc("Frepple solver_delete");
   x.supportgetattro();
   x.supportsetattro();
   x.supportcreate(create);

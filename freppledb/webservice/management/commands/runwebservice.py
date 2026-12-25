@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2016-2019 frePPLe bv
+# SPDX-FileCopyrightText: 2016-2019 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from datetime import datetime
@@ -22,7 +22,7 @@ from ...utils import waitTillRunning, checkRunning
 
 
 class Command(BaseCommand):
-    help = "This command starts the frePPLe web service."
+    help = "This command starts the Frepple web service."
 
     requires_system_checks = []
 

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2007-2015 frePPLe bv
+ * SPDX-FileCopyrightText: 2007-2015 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -49,7 +49,7 @@ int CalendarBucket::initialize() {
   // Initialize the Python class
   auto& x = FreppleCategory<CalendarBucket>::getPythonType();
   x.setName(metadata->type);
-  x.setDoc("frePPLe " + metadata->type);
+  x.setDoc("Frepple " + metadata->type);
   x.supportgetattro();
   x.supportsetattro();
   x.supportstr();
@@ -692,7 +692,7 @@ int CalendarEventIterator::initialize() {
   // Initialize the type
   auto& x = PythonExtension<CalendarEventIterator>::getPythonType();
   x.setName("calendarEventIterator");
-  x.setDoc("frePPLe iterator for calendar events");
+  x.setDoc("Frepple iterator for calendar events");
   x.supportiter();
   return x.typeReady();
 }

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2007-2015 frePPLe bv
+ * SPDX-FileCopyrightText: 2007-2015 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -60,7 +60,7 @@ int Problem::initialize() {
   // Initialize the Python type
   auto& x = PythonExtension<Problem>::getPythonType();
   x.setName("problem");
-  x.setDoc("frePPLe problem");
+  x.setDoc("Frepple problem");
   x.supportgetattro();
   x.supportstr();
   x.addMethod("toXML", toXML, METH_VARARGS, "return a XML representation");

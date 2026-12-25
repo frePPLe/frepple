@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 frePPLe bv
+# SPDX-FileCopyrightText: 2026 Frepple bv
 # SPDX-License-Identifier: MIT
 
 # SPA per-scenario context contributed by the odoo app.

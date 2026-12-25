@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2007-2013 frePPLe bv
+# SPDX-FileCopyrightText: 2007-2013 Frepple bv
 # SPDX-License-Identifier: MIT
 
 import os
@@ -25,7 +25,7 @@ from freppledb import __version__
 
 class Command(BaseCommand):
     help = """
-    This command empties the contents of all data tables in the frePPLe database.
+    This command empties the contents of all data tables in the Frepple database.
 
     The following data tables are not emptied:
     - users

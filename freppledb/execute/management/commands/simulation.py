@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2016 frePPLe bv
+# SPDX-FileCopyrightText: 2016 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from datetime import datetime, timedelta
@@ -56,10 +56,10 @@ class Command(BaseCommand):
      a. Advance the current date
      b. Call a custom function "start_bucket"
      c. Open new sales orders from customers
-     d. Generate a constrained frePPLe plan
-     e. Confirm new purchase orders from the frePPLe plan
-     f. Confirm new production orders from the frePPLe plan
-     g. Confirm new distribution orders from the frePPLe plan
+     d. Generate a constrained Frepple plan
+     e. Confirm new purchase orders from the Frepple plan
+     f. Confirm new production orders from the Frepple plan
+     g. Confirm new distribution orders from the Frepple plan
      h. Receive material from purchase orders
      i. Finish production from manufacturing orders
      j. Receive material from distribution orders

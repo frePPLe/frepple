@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2013 frePPLe bv
+# SPDX-FileCopyrightText: 2013 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from selenium.webdriver.support.ui import WebDriverWait

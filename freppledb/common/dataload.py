@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2017 frePPLe bv
+# SPDX-FileCopyrightText: 2017 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from datetime import timedelta, datetime

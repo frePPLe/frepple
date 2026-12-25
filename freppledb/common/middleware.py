@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2010-2013 frePPLe bv
+# SPDX-FileCopyrightText: 2010-2013 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from asgiref.sync import sync_to_async
@@ -80,7 +80,7 @@ _db_ctxvar = contextvars.ContextVar("database", default=None)
 class LocaleMiddleware(DjangoLocaleMiddleware):
     """
     This middleware extends the Django default locale middleware with the user
-    preferences used in frePPLe:
+    preferences used in Frepple:
     - language choice to override the browser default
     - user interface theme to be used
     """

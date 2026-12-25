@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2007-2013 frePPLe bv
+# SPDX-FileCopyrightText: 2007-2013 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from datetime import datetime, timedelta
@@ -1124,34 +1124,34 @@ class Comment(models.Model):
             body_html = None
         if self.type == "add":
             return (
-                "frePPLe: Added %s '%s'" % (self.content_type.model, self.object_repr),
+                "Frepple: Added %s '%s'" % (self.content_type.model, self.object_repr),
                 body_text,
                 "".join(body_html) if body_html else None,
             )
         elif self.type == "change":
             return (
-                "frePPLe: Changed %s '%s'"
+                "Frepple: Changed %s '%s'"
                 % (self.content_type.model, self.object_repr),
                 body_text,
                 "".join(body_html) if body_html else None,
             )
         elif self.type == "delete":
             return (
-                "frePPLe: Deleted %s '%s'"
+                "Frepple: Deleted %s '%s'"
                 % (self.content_type.model, self.object_repr),
                 body_text,
                 "".join(body_html) if body_html else None,
             )
         elif self.type == "comment":
             return (
-                "frePPLe: New comment on %s '%s'"
+                "Frepple: New comment on %s '%s'"
                 % (self.content_type.model, self.object_repr),
                 body_text,
                 "".join(body_html) if body_html else None,
             )
         else:
             return (
-                "frePPLe: %s %s" % (self.content_type.model, self.object_repr),
+                "Frepple: %s %s" % (self.content_type.model, self.object_repr),
                 body_text,
                 body_html,
             )

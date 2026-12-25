@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# SPDX-FileCopyrightText: 2007-2013 frePPLe bv
+# SPDX-FileCopyrightText: 2007-2013 Frepple bv
 # SPDX-License-Identifier: MIT
 
 """
-This test shows how we can use Python to create a frePPLe model: we can
+This test shows how we can use Python to create a Frepple model: we can
 create objects, access existing objects and change objects.
 
-All other tests are running the Python interpreter embedded in the frePPLe
+All other tests are running the Python interpreter embedded in the Frepple
 executable.
 """
 
-# Add the frePPLe directory to the Python module search path
+# Add the Frepple directory to the Python module search path
 import os
 import site
 
@@ -534,7 +534,7 @@ with open("output.3.xml", "wt") as output:
         i.toXML("P", output)
 
 ###
-print("\nDocumenting all available Python entities defined by frePPLe:")
+print("\nDocumenting all available Python entities defined by Frepple:")
 printExtensions()
 
 ###

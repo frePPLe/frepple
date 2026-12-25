@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 #
-# frePPLe documentation build configuration file, created by
+# Frepple documentation build configuration file, created by
 # sphinx-quickstart on Sat Nov 22 23:39:31 2014.
 #
 # This file is execfile()d with the current directory set to its
@@ -53,8 +53,8 @@ html_copy_source = False
 master_doc = "index"
 
 # General information about the project.
-project = "frePPLe"
-copyright = "2020, frePPLe bv"
+project = "Frepple"
+copyright = "2020, Frepple bv"
 
 # The version info for the project you're documenting, acts as replacement for
 # |version| and |release|, also used in various other places throughout the
@@ -212,7 +212,7 @@ latex_elements = {
 # (source start file, target name, title,
 #  author, documentclass [howto, manual, or own class]).
 latex_documents = [
-    ("index", "frePPLe.tex", "frePPLe Documentation", "frePPLe bv", "manual")
+    ("index", "Frepple.tex", "Frepple Documentation", "Frepple bv", "manual")
 ]
 
 # The name of an image file (relative to this directory) to place at the top of
@@ -240,7 +240,7 @@ latex_documents = [
 
 # One entry per manual page. List of tuples
 # (source start file, name, description, authors, manual section).
-man_pages = [("index", "frepple", "frePPLe Documentation", ["frePPLe bv"], 1)]
+man_pages = [("index", "frepple", "Frepple Documentation", ["Frepple bv"], 1)]
 
 # If true, show URL addresses after external links.
 # man_show_urls = False
@@ -253,10 +253,10 @@ man_pages = [("index", "frepple", "frePPLe Documentation", ["frePPLe bv"], 1)]
 texinfo_documents = [
     (
         "index",
-        "frePPLe",
-        "frePPLe Documentation",
-        "frePPLe bv",
-        "frePPLe",
+        "Frepple",
+        "Frepple Documentation",
+        "Frepple bv",
+        "Frepple",
         "One line description of project.",
         "Miscellaneous",
     )

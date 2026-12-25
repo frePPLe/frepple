@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2011-2013 frePPLe bv
+# SPDX-FileCopyrightText: 2011-2013 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from django.core.management.base import BaseCommand
@@ -79,7 +79,7 @@ class Command(BaseCommand):
     #     task.save(using=database)
     #
     #     # Execute
-    #     # TODO: if frePPLe is available as a module, we don't really need to spawn another process.
+    #     # TODO: if Frepple is available as a module, we don't really need to spawn another process.
     #     os.environ['FREPPLE_HOME'] = settings.FREPPLE_HOME.replace('\\', '\\\\')
     #     os.environ['FREPPLE_APP'] = settings.FREPPLE_APP
     #     os.environ['FREPPLE_DATABASE'] = database

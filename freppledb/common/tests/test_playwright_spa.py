@@ -1,8 +1,8 @@
-# SPDX-FileCopyrightText: 2024 frePPLe bv
+# SPDX-FileCopyrightText: 2024 Frepple bv
 # SPDX-License-Identifier: MIT
 
 """
-Playwright end-to-end tests for the frePPLe Vue single-page application.
+Playwright end-to-end tests for the Frepple Vue single-page application.
 
 Run with:
     ./frepplectl.py test freppledb.common.tests.test_playwright_spa --keepdb -v 2

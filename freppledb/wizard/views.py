@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2019 frePPLe bv
+# SPDX-FileCopyrightText: 2019 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from datetime import timedelta
@@ -100,7 +100,7 @@ def getWizardSteps(request, mode):
            <ol>
            <li style="list-style-type: disc">
            <p>It <b>will take you considerable time</b> before you get valid planning results
-           with frePPLe. You will need to read through quite a bit of documentation,
+           with Frepple. You will need to read through quite a bit of documentation,
            collect quite some data file and more forward by trial and error.</p>
            </li>
            <li style="list-style-type: disc">
@@ -251,7 +251,7 @@ def getWizardSteps(request, mode):
          want to forecast for next year, you will need to load 2 to 3 years of historical sales data.
          If your demand presents seasonal patterns, you should also provide at least 3 past
          cycles so that we can correctly forecast the next cycle.
-         The forecasting algorithms in frePPLe are able to generate a forecast with less historical
+         The forecasting algorithms in Frepple are able to generate a forecast with less historical
          data than the rules of thumb described above, but the statistical accuracy will then obviously
          be somewhat lower.</p>
 
@@ -482,7 +482,7 @@ def getWizardSteps(request, mode):
          </tr>
          </tbody>
          </table>
-         <p class="mt-3">Congratulations! You are now able to use the forecasting capabilities of frePPLe.</p>
+         <p class="mt-3">Congratulations! You are now able to use the forecasting capabilities of Frepple.</p>
          """.format(
                     **context
                 ),
@@ -1299,7 +1299,7 @@ def getWizardSteps(request, mode):
          <tr>
          <td style="text-align: center">2<br>{label_analysis}</td>
          <td><p><b><a href="{prefix}/data/input/demand/" class="text-decoration-underline" target="_blank">Sales order</a></b></p>
-         <p>At the start of the planning run, you loaded the sales orders in frePPLe. The constrained
+         <p>At the start of the planning run, you loaded the sales orders in Frepple. The constrained
          planning run you have just completed has 1) computed the planned delivery date for all sales
          orders and 2) collected the reasons why a certain demand was planned short or late.</p>
          <p><span class="circle">A</span> Review the list of
@@ -1326,7 +1326,7 @@ def getWizardSteps(request, mode):
          </td></tr>
          </tbody>
          </table>
-         <p>Congratulations! You are now able to use the production planning capabilities of frePPLe.</p>
+         <p>Congratulations! You are now able to use the production planning capabilities of Frepple.</p>
          """.format(
                     **context
                 ),
@@ -1434,7 +1434,7 @@ def getWizardSteps(request, mode):
               <textarea id='textarea' class="form-control" style="width: 100%" rows=10
                 placeholder="We're eager to hear how well you found your way around.
 
-Choose a smiley and share your comments to help us improve frePPLe!"></textarea>
+Choose a smiley and share your comments to help us improve Frepple!"></textarea>
             </td>
           </tr>
           <tr>

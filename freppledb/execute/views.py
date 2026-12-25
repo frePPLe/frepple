@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2007-2020 frePPLe bv
+# SPDX-FileCopyrightText: 2007-2020 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from datetime import datetime
@@ -807,7 +807,7 @@ def DeleteLogFile(request, taskid):
 @never_cache
 def logfile(request, taskid):
     """
-    This view shows the frePPLe log file of the last planning run in this database.
+    This view shows the Frepple log file of the last planning run in this database.
     """
     filesize = None
     try:

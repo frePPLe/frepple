@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2024 frePPLe bv
+# SPDX-FileCopyrightText: 2024 Frepple bv
 # SPDX-License-Identifier: MIT
 
 # The allauth python package is NOT installed by default in frepple.

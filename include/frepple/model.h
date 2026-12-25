@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2007-2015 frePPLe bv
+ * SPDX-FileCopyrightText: 2007-2015 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -825,7 +825,7 @@ class Problem::List {
 };
 
 /* This class is an implementation of the "visitor" design pattern.
- * It is intended as a basis for different algorithms processing the frePPLe
+ * It is intended as a basis for different algorithms processing the Frepple
  * data.
  *
  * The goal is to decouple the solver/algorithms from the model/data

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2007-2015 frePPLe bv
+ * SPDX-FileCopyrightText: 2007-2015 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -60,7 +60,7 @@ int OperationInventory::initialize() {
   // Initialize the Python class
   auto& x = FreppleCategory<OperationInventory>::getPythonType();
   x.setName("operation_inventory");
-  x.setDoc("frePPLe operation_inventory");
+  x.setDoc("Frepple operation_inventory");
   x.supportgetattro();
   x.supportsetattro();
   x.addMethod("decoupledLeadTime", &getDecoupledLeadTimePython, METH_VARARGS,

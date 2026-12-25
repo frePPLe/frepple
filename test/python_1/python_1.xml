@@ -5,7 +5,7 @@
     It verifies:
     - Executing Python code during the initialization.
     - Executing Python code as XML processing instruction.
-    - Catching of exceptions thrown in frePPLe C++ code.
+    - Catching of exceptions thrown in Frepple C++ code.
     - Performance comparison of data loading in different ways.
   </description>
   <current>2009-01-01T00:00:00</current>
@@ -56,7 +56,7 @@ def my_function(a):
     print("in my function with argument %s" % a, end="")
     return "OK"
 
-print("0. Initialization frePPLe version:", frepple.version)
+print("0. Initialization Frepple version:", frepple.version)
 myvariable = 4
 print('1. defining my variable:', myvariable)
 ?>
@@ -76,7 +76,7 @@ except Exception as e:
 # achieving exactly the same final result:
 #  1) FrePPle C++ to read a XML-datafile.
 #  2) Python to read a CSV-datafile, which is reformatted in memory
-#     into XML and passed to frePPLe as a string.
+#     into XML and passed to Frepple as a string.
 #  3) Python to read a CSV-datafile, which then the calls the C++ API
 #     directly.
 # The relative performance is pretty interesting:

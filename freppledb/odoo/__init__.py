@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2007-2016 frePPLe bv
+# SPDX-FileCopyrightText: 2007-2016 Frepple bv
 # SPDX-License-Identifier: MIT
 
 # Mark this app as an ERP integration module.

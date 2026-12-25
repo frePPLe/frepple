@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2007-2013 frePPLe bv
+# SPDX-FileCopyrightText: 2007-2013 Frepple bv
 # SPDX-License-Identifier: MIT
 
 import sys
@@ -11,7 +11,7 @@ from freppledb.common.utils import get_databases
 
 class Command(BaseCommand):
     help = """
-    Create the PostgreSQL databases for frePPLe.
+    Create the PostgreSQL databases for Frepple.
     """
 
     def add_arguments(self, parser):
@@ -26,7 +26,7 @@ class Command(BaseCommand):
             action="store_false",
             dest="interactive",
             default=True,
-            help="Tells frePPLe to NOT prompt the user for input of any kind.",
+            help="Tells Frepple to NOT prompt the user for input of any kind.",
         )
         parser.add_argument(
             "--skip-if-exists",

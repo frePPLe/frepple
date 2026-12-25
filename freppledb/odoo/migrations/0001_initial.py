@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2015 frePPLe bv
+# SPDX-FileCopyrightText: 2015 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from django.core.management import call_command

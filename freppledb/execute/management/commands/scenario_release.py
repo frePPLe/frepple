@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2010-2019 frePPLe bv
+# SPDX-FileCopyrightText: 2010-2019 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from datetime import datetime
@@ -100,8 +100,8 @@ class Command(BaseCommand):
             with connections[DEFAULT_DB_ALIAS].cursor() as cursor:
                 cursor.execute(
                     """
-                    update common_user 
-                    set databases = array_remove(databases, %s) 
+                    update common_user
+                    set databases = array_remove(databases, %s)
                     where %s = any(databases)
                     """,
                     (database, database),

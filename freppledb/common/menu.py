@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2013 frePPLe bv
+# SPDX-FileCopyrightText: 2013 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from django.conf import settings
@@ -147,7 +147,7 @@ menu.addItem(
     "website",
     url="https://frepple.com",
     window=True,
-    label=_("frePPLe website"),
+    label=_("Frepple website"),
     prefix=False,
     index=500,
 )
@@ -162,5 +162,5 @@ menu.addItem(
 )
 
 menu.addItem(
-    "help", "about", javascript="about_show()", label=_("About frePPLe"), index=600
+    "help", "about", javascript="about_show()", label=_("About Frepple"), index=600
 )

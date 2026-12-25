@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2022 frePPLe bv
+# SPDX-FileCopyrightText: 2022 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from datetime import datetime

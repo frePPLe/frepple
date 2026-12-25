@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2013 frePPLe bv
+# SPDX-FileCopyrightText: 2013 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from freppledb.common.tests.frepplePages.freppleelement import (

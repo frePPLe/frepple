@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2016 frePPLe bv
+# SPDX-FileCopyrightText: 2016 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from datetime import datetime
@@ -17,7 +17,7 @@ from freppledb.webservice.utils import checkRunning, waitTillNotRunning
 
 
 class Command(BaseCommand):
-    help = "This command stops the frePPLe web service if it is running."
+    help = "This command stops the Frepple web service if it is running."
 
     requires_model_validation = False
 

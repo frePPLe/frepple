@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2018 frePPLe bv
+ * SPDX-FileCopyrightText: 2018 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -28,7 +28,7 @@ int Cache::initialize() {
   // Initialize the Python type
   auto& x = FreppleCategory<Cache>::getPythonType();
   x.setName("cache");
-  x.setDoc("frePPLe object cache");
+  x.setDoc("Frepple object cache");
   x.supportgetattro();
   x.supportsetattro();
   x.addMethod("flush", pythonFlush, METH_NOARGS,

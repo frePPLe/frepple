@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2007-2015 frePPLe bv
+ * SPDX-FileCopyrightText: 2007-2015 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -47,7 +47,7 @@ int SolverCreate::initialize() {
   // Initialize the Python class
   auto& x = FreppleClass<SolverCreate, Solver>::getPythonType();
   x.setName("solver_mrp");
-  x.setDoc("frePPLe solver_mrp");
+  x.setDoc("Frepple solver_mrp");
   x.supportgetattro();
   x.supportsetattro();
   x.supportcreate(create);
@@ -1050,7 +1050,7 @@ int SolverPropagateStatus::initialize() {
   // Initialize the Python class
   auto& x = FreppleClass<SolverPropagateStatus, Solver>::getPythonType();
   x.setName("solver_propagateStatus");
-  x.setDoc("frePPLe solver_propagateStatus");
+  x.setDoc("Frepple solver_propagateStatus");
   x.supportgetattro();
   x.supportsetattro();
   x.supportcreate(create);

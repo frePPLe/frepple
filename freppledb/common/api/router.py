@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 frePPLe bv
+# SPDX-FileCopyrightText: 2026 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from django.db import connections
@@ -10,7 +10,7 @@ from rest_framework.routers import DynamicRoute, Route, SimpleRouter
 
 class BulkCompatibleRouter(SimpleRouter):
     """
-    Keep frePPLe's collection-level PUT/PATCH/DELETE support while using routers.
+    Keep Frepple's collection-level PUT/PATCH/DELETE support while using routers.
     """
 
     routes = [

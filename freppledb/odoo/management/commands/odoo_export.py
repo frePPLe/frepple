@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2016 frePPLe bv
+# SPDX-FileCopyrightText: 2016 Frepple bv
 # SPDX-License-Identifier: MIT
 
 import base64
@@ -46,7 +46,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--database",
             default=DEFAULT_DB_ALIAS,
-            help="Nominates the frePPLe database to export",
+            help="Nominates the Frepple database to export",
         )
         parser.add_argument(
             "--task",
@@ -316,7 +316,7 @@ class Command(BaseCommand):
                 1 if self.firstPage else 3
             ),  # 3 is for incremental export with a skip of quantity aggregation in inbound.py
             "--%s\r" % self.boundary,
-            'Content-Disposition: file; name="frePPLe plan"; filename="frepple_plan.xml"\r',
+            'Content-Disposition: file; name="Frepple plan"; filename="frepple_plan.xml"\r',
             "Content-Type: application/xml\r",
             "\r",
             '<?xml version="1.0" encoding="UTF-8" ?>',

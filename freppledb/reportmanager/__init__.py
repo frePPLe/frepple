@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2023 frePPLe bv
+# SPDX-FileCopyrightText: 2023 Frepple bv
 # SPDX-License-Identifier: MIT
 
 # Metadata as a frepple app
@@ -8,7 +8,7 @@ frepple_app = {
         <p>This app allows you to define customize reports.</p>
         <p>A custom report is written as an SQL query, and it supports all
         sorting, filtering and export features available in the standard
-        frePPLe reports.</p>
+        Frepple reports.</p>
         """,
     "documentation_url": "/apps/reportmanager.html",
 }

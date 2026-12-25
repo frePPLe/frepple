@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2007-2015 frePPLe bv
+ * SPDX-FileCopyrightText: 2007-2015 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -405,7 +405,7 @@ PyObject* printModelSize(PyObject*, PyObject*) {
     size_t count, memsize;
 
     // Intro
-    logger << "\nSize information of frePPLe " << PACKAGE_VERSION << " ("
+    logger << "\nSize information of Frepple " << PACKAGE_VERSION << " ("
            << __DATE__ << ")\n\n";
 
     // Print the number of clusters

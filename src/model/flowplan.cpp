@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2007-2015 frePPLe bv
+ * SPDX-FileCopyrightText: 2007-2015 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -19,7 +19,7 @@ int FlowPlan::initialize() {
   // Initialize the Python type
   auto& x = FreppleCategory<FlowPlan>::getPythonType();
   x.setName("flowplan");
-  x.setDoc("frePPLe flowplan");
+  x.setDoc("Frepple flowplan");
   x.supportgetattro();
   x.supportsetattro();
   x.supportcreate(create);
@@ -313,7 +313,7 @@ int FlowPlanIterator::initialize() {
   // Initialize the type
   auto& x = PythonExtension<FlowPlanIterator>::getPythonType();
   x.setName("flowplanIterator");
-  x.setDoc("frePPLe iterator for flowplan");
+  x.setDoc("Frepple iterator for flowplan");
   x.supportiter();
   return x.typeReady();
 }

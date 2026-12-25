@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2015-2026 frePPLe bv
+# SPDX-FileCopyrightText: 2015-2026 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from rest_framework.renderers import BrowsableAPIRenderer

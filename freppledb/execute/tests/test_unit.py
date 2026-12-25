@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2007-2013 frePPLe bv
+# SPDX-FileCopyrightText: 2007-2013 Frepple bv
 # SPDX-License-Identifier: MIT
 
 import base64
@@ -59,7 +59,7 @@ class execute_with_commands(TransactionTestCaseWithReportDatabases):
         self.assertNotEqual(input.models.Calendar.objects.count(), 0)
         self.assertNotEqual(input.models.Demand.objects.count(), 0)
 
-        # Run frePPLe on the test database.
+        # Run Frepple on the test database.
         # Since the random model generator is not generating the same model
         # across different version and platforms, we can only do a rough
         # check on the output.

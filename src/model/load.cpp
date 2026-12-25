@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2007-2015 frePPLe bv
+ * SPDX-FileCopyrightText: 2007-2015 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -23,7 +23,7 @@ int Load::initialize() {
   // Initialize the Python class
   auto& x = FreppleCategory<Load>::getPythonType();
   x.setName("load");
-  x.setDoc("frePPLe load");
+  x.setDoc("Frepple load");
   x.supportgetattro();
   x.supportsetattro();
   x.supportcreate(create);

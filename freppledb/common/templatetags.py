@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2007-2013 frePPLe bv
+# SPDX-FileCopyrightText: 2007-2013 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from datetime import time
@@ -366,14 +366,14 @@ def get_following(parser, token):
 register.tag("following", get_following)
 
 #
-# A simple tag returning the frePPLe version
+# A simple tag returning the Frepple version
 #
 
 
 @register.simple_tag
 def version():
     """
-    A simple tag returning the version of the frePPLe application.
+    A simple tag returning the version of the Frepple application.
     """
     return __version__
 
@@ -381,7 +381,7 @@ def version():
 @register.simple_tag
 def version_short():
     """
-    A simple tag returning the version of the frePPLe application.
+    A simple tag returning the version of the Frepple application.
     """
     try:
         versionnumber = __version__.split(".", 2)

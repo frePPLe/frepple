@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2017 frePPLe bv
+# SPDX-FileCopyrightText: 2017 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from django.db import DEFAULT_DB_ALIAS
@@ -13,9 +13,9 @@ def getERPconnection(database=DEFAULT_DB_ALIAS):
     connection strings.
 
     To improve configurability of the connector we can use either:
-      a) Parameters stored in the frePPLe parameter table.
+      a) Parameters stored in the Frepple parameter table.
          Benefit is that end user can then easily change these.
-      b) Settings in the frePPLe djangosettings file.
+      b) Settings in the Frepple djangosettings file.
          For storing password and other security sensitive information this file is better.
     """
     import adodbapi

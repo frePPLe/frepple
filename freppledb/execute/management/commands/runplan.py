@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2007-2013 frePPLe bv
+# SPDX-FileCopyrightText: 2007-2013 Frepple bv
 # SPDX-License-Identifier: MIT
 
 import os
@@ -56,7 +56,7 @@ def constraintString(val):
 
 
 class Command(BaseCommand):
-    help = "Runs frePPLe to generate a plan"
+    help = "Runs Frepple to generate a plan"
 
     requires_system_checks = []
 

@@ -157,7 +157,7 @@
       <location name="Local DC 2b"/>
       <origin name="Central WH"/>
     </operationplan>
-	
+
 	<!-- Testing intransit with blank source or destination location. -->
 	<operationplan ordertype="DO" end="2015-06-05T00:00:00"
       quantity="100" status="confirmed">
@@ -174,7 +174,7 @@
       quantity="100" status="confirmed">
       <item name="In transit product"/>
       <origin name="Source"/>
-    </operationplan>	
+    </operationplan>
   </operationplans>
 
 <?python
@@ -209,7 +209,7 @@ print("ERASE PLAN DATA")
 frepple.erase(False)
 
 print("ERASE ALL DATA")
-# This delete erases all frePPLe objects. Some of these objects
+# This delete erases all Frepple objects. Some of these objects
 # are still referenced in the above Python. This will give some
 # errors in the output, which we can ignore in this case.
 frepple.erase(True)

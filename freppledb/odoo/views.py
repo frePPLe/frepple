@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2016 frePPLe bv
+# SPDX-FileCopyrightText: 2016 Frepple bv
 # SPDX-License-Identifier: MIT
 
 import base64
@@ -121,7 +121,7 @@ def Upload(request):
                 "",
                 request.user.username,
                 "--%s" % boundary,
-                'Content-Disposition: file; name="frePPLe plan"; filename="frepple_plan.xml"',
+                'Content-Disposition: file; name="Frepple plan"; filename="frepple_plan.xml"',
                 "Content-Type: application/xml",
                 "",
                 '<?xml version="1.0" encoding="UTF-8" ?>',

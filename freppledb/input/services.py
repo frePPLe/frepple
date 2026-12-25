@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2023-2026 frePPLe bv
+# SPDX-FileCopyrightText: 2023-2026 Frepple bv
 # SPDX-License-Identifier: MIT
 
 import frepple

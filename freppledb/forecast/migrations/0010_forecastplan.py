@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2025 frePPLe bv
+# SPDX-FileCopyrightText: 2025 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from django.db import migrations, connections

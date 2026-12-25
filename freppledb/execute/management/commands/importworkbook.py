@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2011-2013 frePPLe bv
+# SPDX-FileCopyrightText: 2011-2013 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from datetime import datetime
@@ -34,7 +34,7 @@ EXCLUDE_FROM_BULK_OPERATIONS = (Group, User, Comment)
 
 
 class Command(BaseCommand):
-    # help = "Loads XLS workbook file into the frePPLe database"
+    # help = "Loads XLS workbook file into the Frepple database"
     help = "command not implemented yet"
 
     requires_system_checks = []

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2007-2015 frePPLe bv
+ * SPDX-FileCopyrightText: 2007-2015 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -145,7 +145,7 @@ PyObject* PythonInterpreter::createModule() {
   static struct PyModuleDef frepplemodule = {
       PyModuleDef_HEAD_INIT,
       "frepple",
-      "Bindings for the frePPLe production planning application",
+      "Bindings for the Frepple production planning application",
       -1,
       freppleMethods,
       nullptr,
@@ -162,7 +162,7 @@ void PythonInterpreter::initialize() {
     // Running as a module in existing interpreter
     PythonInterpreter::createModule();
   else {
-    // Embedding a python interpreter in frePPLe.
+    // Embedding a python interpreter in Frepple.
     PyImport_AppendInittab("frepple", &PythonInterpreter::createModule);
     // The arg 0 indicates that the interpreter doesn't
     // implement its own signal handler
@@ -217,7 +217,7 @@ void PythonInterpreter::initialize() {
 
   // Redirect the stderr and stdout streams of Python
   registerGlobalMethod("log", python_log, METH_VARARGS,
-                       "Prints a string to the frePPLe log file.", false);
+                       "Prints a string to the Frepple log file.", false);
 
   // Release the lock
   if (init) PyGILState_Release(pythonstate);

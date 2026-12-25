@@ -1,10 +1,10 @@
-# SPDX-FileCopyrightText: 2026 frePPLe bv
+# SPDX-FileCopyrightText: 2026 Frepple bv
 # SPDX-License-Identifier: MIT
 
 import os
 import sys
 
-# Assure frePPLe is found in the Python path.
+# Assure Frepple is found in the Python path.
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 os.environ["LC_ALL"] = "en_US.UTF-8"
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "freppledb.settings")

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2007-2015 frePPLe bv
+ * SPDX-FileCopyrightText: 2007-2015 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -88,7 +88,7 @@ int CommandManager::initialize() {
   // Initialize the Python class
   auto& x = FreppleCategory<CommandManager>::getPythonType();
   x.setName(metadata->type);
-  x.setDoc("frePPLe " + metadata->type);
+  x.setDoc("Frepple " + metadata->type);
   x.supportgetattro();
   x.addMethod("commit", commit, METH_NOARGS, "commit the plan changes");
   x.addMethod("rollback", rollback, METH_NOARGS, "rollback the plan changes");

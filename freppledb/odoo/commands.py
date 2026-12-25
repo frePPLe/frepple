@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2007-2016 frePPLe bv
+# SPDX-FileCopyrightText: 2007-2016 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from datetime import datetime, timedelta
@@ -49,7 +49,7 @@ class OdooReadData(PlanTask):
     """
     This function connects to a URL, authenticates itself using HTTP basic
     authentication, and then reads data from the URL.
-    The data from the source must adhere to frePPLe's official XML schema,
+    The data from the source must adhere to Frepple's official XML schema,
     as defined in the schema files bin/frepple.xsd.
 
     The mode is pass as an argument:
@@ -162,7 +162,7 @@ class OdooReadData(PlanTask):
         # but take the odoo data as input.
         frepple.settings.suppressFlowplanCreation = True
 
-        # Set the environment variable ODOO_FOLDER if you want frePPLe
+        # Set the environment variable ODOO_FOLDER if you want Frepple
         # to read that file rather than the data at url.
         odoo_folder = getOdooFolder(database)
         if (
@@ -311,7 +311,7 @@ class OdooReadData(PlanTask):
 
                     class OdooMsgParser(HTMLParser):
                         def handle_data(self, data):
-                            if "Error generating frePPLe XML data" in data:
+                            if "Error generating Frepple XML data" in data:
                                 self.echo = True
                                 print("Odoo stack trace:")
                             elif hasattr(self, "echo"):

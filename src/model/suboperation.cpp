@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2015 frePPLe bv
+ * SPDX-FileCopyrightText: 2015 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -24,7 +24,7 @@ int SubOperation::initialize() {
   // Initialize the Python class
   auto& x = FreppleCategory<SubOperation>::getPythonType();
   x.setName("suboperation");
-  x.setDoc("frePPLe suboperation");
+  x.setDoc("Frepple suboperation");
   x.supportgetattro();
   x.supportsetattro();
   x.supportcreate(create);

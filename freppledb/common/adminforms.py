@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2007-2013 frePPLe bv
+# SPDX-FileCopyrightText: 2007-2013 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from functools import update_wrapper
@@ -309,7 +309,7 @@ class MultiDBModelAdmin(admin.ModelAdmin):
         """
         opts = obj._meta
         preserved_filters = self.get_preserved_filters(request)
-        # frePPLe specific: prepend the url prefix
+        # Frepple specific: prepend the url prefix
         obj_url = request.prefix + reverse(
             "admin:%s_%s_change" % (opts.app_label, opts.model_name),
             args=(quote(obj.pk),),
@@ -372,7 +372,7 @@ class MultiDBModelAdmin(admin.ModelAdmin):
                 **msg_dict,
             )
             self.message_user(request, msg, messages.SUCCESS)
-            # frePPLe specific: prepend the url prefix
+            # Frepple specific: prepend the url prefix
             redirect_url = request.prefix + request.path
             redirect_url = add_preserved_filters(
                 {"preserved_filters": preserved_filters, "opts": opts}, redirect_url
@@ -393,7 +393,7 @@ class MultiDBModelAdmin(admin.ModelAdmin):
         """
         opts = self.model._meta
         if self.has_view_or_change_permission(request):
-            # frePPLe specific: prepend the url prefix
+            # Frepple specific: prepend the url prefix
             post_url = request.prefix + reverse(
                 "admin:%s_%s_changelist" % (opts.app_label, opts.model_name),
                 current_app=self.admin_site.name,
@@ -403,7 +403,7 @@ class MultiDBModelAdmin(admin.ModelAdmin):
                 {"preserved_filters": preserved_filters, "opts": opts}, post_url
             )
         else:
-            # frePPLe specific: prepend the url prefix
+            # Frepple specific: prepend the url prefix
             post_url = request.prefix
         return HttpResponseRedirect(post_url)
 
@@ -488,7 +488,7 @@ class MultiDBModelAdmin(admin.ModelAdmin):
                 **msg_dict,
             )
             self.message_user(request, msg, messages.SUCCESS)
-            # frePPLe specific: prepend the url prefix
+            # Frepple specific: prepend the url prefix
             redirect_url = request.prefix + request.path
             redirect_url = add_preserved_filters(
                 {"preserved_filters": preserved_filters, "opts": opts}, redirect_url
@@ -503,7 +503,7 @@ class MultiDBModelAdmin(admin.ModelAdmin):
                 **msg_dict,
             )
             self.message_user(request, msg, messages.SUCCESS)
-            # frePPLe specific: prepend the url prefix
+            # Frepple specific: prepend the url prefix
             redirect_url = request.prefix + reverse(
                 "admin:%s_%s_change" % (opts.app_label, opts.model_name),
                 args=(obj.pk,),
@@ -522,7 +522,7 @@ class MultiDBModelAdmin(admin.ModelAdmin):
                 **msg_dict,
             )
             self.message_user(request, msg, messages.SUCCESS)
-            # frePPLe specific: prepend the url prefix
+            # Frepple specific: prepend the url prefix
             redirect_url = request.prefix + reverse(
                 "admin:%s_%s_add" % (opts.app_label, opts.model_name),
                 current_app=self.admin_site.name,
@@ -658,7 +658,7 @@ class MultiDBModelAdmin(admin.ModelAdmin):
         )
 
         try:
-            # frePPLe specific: Delete delete-confirmation and edit pages from the crumbs
+            # Frepple specific: Delete delete-confirmation and edit pages from the crumbs
             # Lastcrumb has a URL like /data/input/customer/B/delete/
             # Editing page of this object is /data/input/customer/B/change/
             # Detail page of this object is /detail/input/customer/B/
@@ -674,7 +674,7 @@ class MultiDBModelAdmin(admin.ModelAdmin):
         except Exception:
             pass
 
-        # frePPLe specific: Redirect to previous url
+        # Frepple specific: Redirect to previous url
         try:
             return HttpResponseRedirect(
                 "%s%s"
@@ -685,7 +685,7 @@ class MultiDBModelAdmin(admin.ModelAdmin):
 
     @csrf_protect_m
     def delete_view(self, request, object_id, extra_context=None):
-        # frePPLe specific: use database specified on the request instead of the router
+        # Frepple specific: use database specified on the request instead of the router
         with transaction.atomic(using=request.database):
             return self._delete_view(request, object_id, extra_context)
 
@@ -719,7 +719,7 @@ class MultiDBModelAdmin(admin.ModelAdmin):
             protected,
         ) = self.get_deleted_objects([obj], request)
 
-        # frePPLe specific: Update the links to the related objects.
+        # Frepple specific: Update the links to the related objects.
         if request.prefix:
 
             def replace_url(a):

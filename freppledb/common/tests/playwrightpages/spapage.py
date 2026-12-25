@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2024 frePPLe bv
+# SPDX-FileCopyrightText: 2024 Frepple bv
 # SPDX-License-Identifier: MIT
 
 """Page object for the Vue single-page application shell and its reports."""

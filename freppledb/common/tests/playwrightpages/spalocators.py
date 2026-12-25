@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2024 frePPLe bv
+# SPDX-FileCopyrightText: 2024 Frepple bv
 # SPDX-License-Identifier: MIT
 
 """Locators for the Vue SPA screens."""

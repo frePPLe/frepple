@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2023 frePPLe bv
+# SPDX-FileCopyrightText: 2023 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from asgiref.sync import async_to_sync, sync_to_async

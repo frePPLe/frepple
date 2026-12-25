@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2014 frePPLe bv
+ * SPDX-FileCopyrightText: 2014 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 

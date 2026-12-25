@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2007-2015 frePPLe bv
+ * SPDX-FileCopyrightText: 2007-2015 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -20,7 +20,7 @@ int Plan::initialize() {
   // Initialize the Python type
   auto& x = FreppleCategory<Plan>::getPythonType();
   x.setName("parameters");
-  x.setDoc("frePPLe global settings");
+  x.setDoc("Frepple global settings");
   x.supportgetattro();
   x.supportsetattro();
   x.addMethod("setBaseClass", setBaseClass, METH_VARARGS,

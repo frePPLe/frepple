@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2009 frePPLe bv
+ * SPDX-FileCopyrightText: 2009 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -20,7 +20,7 @@ int Solver::initialize() {
   // Initialize the Python class
   auto& x = FreppleCategory<Solver>::getPythonType();
   x.setName("solver");
-  x.setDoc("frePPLe solver");
+  x.setDoc("Frepple solver");
   x.supportgetattro();
   x.supportsetattro();
   x.addMethod("solve", solve, METH_NOARGS, "run the solver");

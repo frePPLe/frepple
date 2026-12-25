@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 frePPLe bv
+# SPDX-FileCopyrightText: 2026 Frepple bv
 # SPDX-License-Identifier: MIT
 
 """Sync report preference documents with data GET responses.

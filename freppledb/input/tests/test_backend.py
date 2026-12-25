@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2007-2019 frePPLe bv
+# SPDX-FileCopyrightText: 2007-2019 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from datetime import date
@@ -993,7 +993,7 @@ class ManufacturingDemoTest(TransactionTestCase):
         from freppledb.forecast.models import ForecastPlan
         from freppledb.input.models import OperationPlan
 
-        # Run frePPLe on the test database.
+        # Run Frepple on the test database.
         with connections[DEFAULT_DB_ALIAS].cursor() as cursor:
             cursor.execute("truncate table forecastplan")
         OperationPlan.objects.filter(status="proposed").delete()

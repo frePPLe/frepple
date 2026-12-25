@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2007-2015 frePPLe bv
+ * SPDX-FileCopyrightText: 2007-2015 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -365,7 +365,7 @@ int Resource::PlanIterator::initialize() {
   // Initialize the type
   auto& x = PythonExtension<Resource::PlanIterator>::getPythonType();
   x.setName("resourceplanIterator");
-  x.setDoc("frePPLe iterator for resourceplan");
+  x.setDoc("Frepple iterator for resourceplan");
   x.supportiter();
   return x.typeReady();
 }
@@ -1010,7 +1010,7 @@ int Resource::UnavailableIterator::initialize() {
   PythonType& x =
       PythonExtension<Resource::UnavailableIterator>::getPythonType();
   x.setName("unavailableIterator");
-  x.setDoc("frePPLe iterator for unavailable periods of a resource");
+  x.setDoc("Frepple iterator for unavailable periods of a resource");
   x.supportgetattro();
   x.supportiter();
   Resource::UnavailableIterator::metadata->setPythonClass(x);

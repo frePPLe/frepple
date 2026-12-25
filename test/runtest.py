@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-# SPDX-FileCopyrightText: 2009-2013 frePPLe bv
+# SPDX-FileCopyrightText: 2009-2013 Frepple bv
 # SPDX-License-Identifier: MIT
 
 # This python script uses the module unittest to run a series of tests.
@@ -254,8 +254,8 @@ class freppleTest(unittest.TestCase):
                         )
                 else:
                     self.assertFalse(
-                        "Missing frePPLe output file " + str(nr),
-                        "Missing frePPLe output file " + str(nr),
+                        "Missing Frepple output file " + str(nr),
+                        "Missing Frepple output file " + str(nr),
                     )
                 nr += 1
         except Exception as e:

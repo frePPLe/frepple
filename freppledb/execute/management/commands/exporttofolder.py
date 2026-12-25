@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2016 frePPLe bv
+# SPDX-FileCopyrightText: 2016 Frepple bv
 # SPDX-License-Identifier: MIT
 
 import os
@@ -44,7 +44,7 @@ def timesince(st):
 
 class Command(BaseCommand):
     help = """
-    Exports tables from the frePPLe database to CSV files in a folder
+    Exports tables from the Frepple database to CSV files in a folder
     """
 
     requires_system_checks = []

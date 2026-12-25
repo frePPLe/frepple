@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2007-2015 frePPLe bv
+ * SPDX-FileCopyrightText: 2007-2015 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -21,7 +21,7 @@ int PeggingIterator::initialize() {
   // Initialize the Python type
   auto& x = PythonExtension<PeggingIterator>::getPythonType();
   x.setName("peggingIterator");
-  x.setDoc("frePPLe iterator for operationplan pegging");
+  x.setDoc("Frepple iterator for operationplan pegging");
   x.supportgetattro();
   x.supportiter();
   PeggingIterator::metadata->setPythonClass(x);
@@ -38,7 +38,7 @@ int PeggingDemandIterator::initialize() {
   // Initialize the Python type
   auto& x = PythonExtension<PeggingDemandIterator>::getPythonType();
   x.setName("peggingDemandIterator");
-  x.setDoc("frePPLe iterator for demand pegging");
+  x.setDoc("Frepple iterator for demand pegging");
   x.supportgetattro();
   x.supportiter();
   PeggingDemandIterator::metadata->setPythonClass(x);

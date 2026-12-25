@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2007-2013 frePPLe bv
+# SPDX-FileCopyrightText: 2007-2013 Frepple bv
 # SPDX-License-Identifier: MIT
 
 import os
@@ -23,7 +23,7 @@ from freppledb import __version__
 
 class Command(BaseCommand):
     help = """
-      This command creates a database dump of the frePPLe database.
+      This command creates a database dump of the Frepple database.
 
       It also removes dumps older than a month to limit the disk space usage.
       If you want to keep dumps for a longer period of time, you'll need to
@@ -206,7 +206,7 @@ class Command(BaseCommand):
             _db_ctxvar.reset(database_token)
 
     # accordion template
-    title = _("Contact frePPLe support")
+    title = _("Contact Frepple support")
     index = 3100
 
     help_url = "command-reference.html#backup"

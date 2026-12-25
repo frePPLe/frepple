@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2024 frePPLe bv
+# SPDX-FileCopyrightText: 2024 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from datetime import datetime, timedelta
@@ -26,7 +26,7 @@ from freppledb.input.models import (
 
 
 class Command(BaseCommand):
-    help = "Imports all the Odoo demand history into frePPLe."
+    help = "Imports all the Odoo demand history into Frepple."
 
     requires_system_checks = []
 
@@ -44,7 +44,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--database",
             default=DEFAULT_DB_ALIAS,
-            help="Nominates the frePPLe database to export",
+            help="Nominates the Frepple database to export",
         )
         parser.add_argument(
             "--task",

@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2022 frePPLe bv
+# SPDX-FileCopyrightText: 2022 Frepple bv
 # SPDX-License-Identifier: MIT
 
 try:
@@ -345,7 +345,7 @@ except ImportError:
                     for odoo_poline in self.odooRPC(
                         "purchase.order.line",
                         [
-                            ("order_id.origin", "=", "frePPLe"),
+                            ("order_id.origin", "=", "Frepple"),
                             ("order_id.state", "=", "draft"),
                         ],
                         {"limit": 1, "order": "create_date desc"},
@@ -370,7 +370,7 @@ except ImportError:
                 if produce_rec:
                     for odoo_moline in self.odooRPC(
                         "mrp.production",
-                        [("origin", "=", "frePPLe"), ("state", "=", "draft")],
+                        [("origin", "=", "Frepple"), ("state", "=", "draft")],
                         {"limit": 1, "order": "create_date desc"},
                     ):
                         self.assertEqual(
@@ -500,7 +500,7 @@ except ImportError:
             cnt = 0
             for odoo_mo in self.odooRPC(
                 "mrp.production",
-                [("origin", "=", "frePPLe"), ("state", "=", "draft")],
+                [("origin", "=", "Frepple"), ("state", "=", "draft")],
                 {"limit": 1, "order": "write_date desc"},
             ):
                 self.assertEqual(
@@ -524,7 +524,7 @@ except ImportError:
             cnt = 0
             for odoo_poline in self.odooRPC(
                 "purchase.order.line",
-                [("order_id.origin", "=", "frePPLe"), ("order_id.state", "=", "draft")],
+                [("order_id.origin", "=", "Frepple"), ("order_id.state", "=", "draft")],
                 {"limit": 1, "order": "write_date desc"},
             ):
                 self.assertEqual(
@@ -585,7 +585,7 @@ except ImportError:
                     )
                     for odoo_po in self.odooRPC(
                         "purchase.order",
-                        [("origin", "=", "frePPLe"), ("state", "=", "draft")],
+                        [("origin", "=", "Frepple"), ("state", "=", "draft")],
                         {"limit": 1, "order": "write_date desc"},
                     ):
                         self.assertEqual(

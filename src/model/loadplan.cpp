@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2007-2015 frePPLe bv
+ * SPDX-FileCopyrightText: 2007-2015 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -20,7 +20,7 @@ int LoadPlan::initialize() {
   // Initialize the Python type
   auto& x = FreppleCategory<LoadPlan>::getPythonType();
   x.setName("loadplan");
-  x.setDoc("frePPLe loadplan");
+  x.setDoc("Frepple loadplan");
   x.supportgetattro();
   x.supportsetattro();
   x.supportcreate(create);
@@ -628,7 +628,7 @@ int LoadPlanIterator::initialize() {
   // Initialize the type
   auto& x = PythonExtension<LoadPlanIterator>::getPythonType();
   x.setName("loadplanIterator");
-  x.setDoc("frePPLe iterator for loadplan");
+  x.setDoc("Frepple iterator for loadplan");
   x.supportiter();
   return x.typeReady();
 }

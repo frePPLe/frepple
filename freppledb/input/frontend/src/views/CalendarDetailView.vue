@@ -1,5 +1,5 @@
 <!--
-  SPDX-FileCopyrightText: 2026 frePPLe bv
+  SPDX-FileCopyrightText: 2026 Frepple bv
   SPDX-License-Identifier: MIT
 -->
 
@@ -59,7 +59,9 @@
                 id="add_start_date"
                 v-model="addStartDate"
               />
-              <div class="mt-1 help-block">{{ capfirst(ttt('start date')) }}</div>
+              <div class="mt-1 help-block">
+                {{ capfirst(ttt('start date')) }}
+              </div>
             </div>
             <div class="d-inline-block me-2">
               <input
@@ -107,7 +109,9 @@
                 id="add_start_time"
                 v-model="addStartTime"
               />
-              <div class="mt-1 help-block">{{ capfirst(ttt('start time')) }}</div>
+              <div class="mt-1 help-block">
+                {{ capfirst(ttt('start time')) }}
+              </div>
             </div>
             <div class="d-inline-block">
               <input
@@ -127,13 +131,7 @@
 
 <script setup>
 import { ref, computed } from 'vue';
-import {
-  FreppleGrid,
-  useD3Chart,
-  useSpaStore,
-  apiFetch,
-  capfirst,
-} from '@spa';
+import { FreppleGrid, useD3Chart, useSpaStore, apiFetch, capfirst } from '@spa';
 import { interpolate, ttt } from '@spa/common/vueI18n.js';
 import { clearScopedSvgs } from '@spa';
 
@@ -401,9 +399,7 @@ function createCalendarDetailRenderer({
           graph &&
             graph.showTooltip(
               interpolate(
-                ttt(
-                  'Between %s<br>and %s<br>the entry %s<br>sets value %s',
-                ),
+                ttt('Between %s<br>and %s<br>the entry %s<br>sets value %s'),
                 [fmtDate(ev[0]), fmtDate(ev[1]), ev[4], ev[5]],
               ),
               d.event,

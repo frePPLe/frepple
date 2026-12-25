@@ -4842,7 +4842,7 @@ rect.ok, rect.nok {
               ]),
               s("p", null, " FrePPLe is an advanced planning and scheduling tool for your supply chain. "),
               s("p", null, " FrePPLe manages your planning process from sales forecasting, inventory planning, purchasing and production planning. All integrated in a single application. "),
-              s("p", null, " Frustrated with your Excel spreadsheets? Explore frePPLe to boost your planning process to the next level! ")
+              s("p", null, " Frustrated with your Excel spreadsheets? Explore Frepple to boost your planning process to the next level! ")
             ])
           ])
         ], -1)),
@@ -5103,7 +5103,7 @@ rect.ok, rect.nok {
                     R(" Visit the "),
                     s("a", {
                       class: "text-decoration-underline",
-                      href: "https://github.com/frePPLe/frepple/discussions",
+                      href: "https://github.com/frepple/frepple/discussions",
                       rel: "noopener",
                       target: "_blank"
                     }, [

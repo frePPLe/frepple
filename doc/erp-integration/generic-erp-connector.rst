@@ -5,11 +5,11 @@ Generic ERP connector
 This represents a skeleton addon app for a two-way integration to an ERP system.
 
 The application is structured to keep the code structure clean and simple, making it
-an ideal starting point for integration frePPLe in your IT landscape.
+an ideal starting point for integration Frepple in your IT landscape.
 
 The technical implementation uses an SQL connection the ERP database
 to read and write the relevant information. The ERP data are extracted as a
-set of CSV files that can be loaded in frePPLe. Variations can easily be
+set of CSV files that can be loaded in Frepple. Variations can easily be
 created to use different technologies.
 
 
@@ -22,7 +22,7 @@ How to use the connector?
   in the import folder. When using the Cloud Edition you can upload
   files you have extracted locally from your ERP.
 
-* Now you can import the data in frePPLe. During the data loading
+* Now you can import the data in Frepple. During the data loading
   all data will be validated and any data errors will be reported.
 
 * Now you can generate your plan.
@@ -97,12 +97,12 @@ own code:
 	     outcsv.writerow(['name', 'subcategory', 'description', 'category', 'lastmodified'])
 	     outcsv.writerows(self.cursor.fetchall())
 
-  Depending on the modelled frePPLe functionalities additional fields may be
-  required. The skeleton is based on a minimal set of frePPLe fields required
+  Depending on the modelled Frepple functionalities additional fields may be
+  required. The skeleton is based on a minimal set of Frepple fields required
   to build a basic model.
 
 * A next step is to **customize the SQL statements to feed the planning results**
-  **from frePPLe back into your ERP system**. This code is in the file
+  **from Frepple back into your ERP system**. This code is in the file
   freppledb/erpconnection/management/commands/frepple2erp.py
 
   For each data export, you'll find a method following the pattern from this example.
@@ -127,7 +127,7 @@ own code:
 
 
 * A final step is to **customize are the SQL statements to incrementally**
-  **export individual approved transactions from frePPLe to the ERP system**.
+  **export individual approved transactions from Frepple to the ERP system**.
   This code is in the file freppledb/erpconnection/views.py
 
   ::

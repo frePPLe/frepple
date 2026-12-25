@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# SPDX-FileCopyrightText: 2007-2015 frePPLe bv
+# SPDX-FileCopyrightText: 2007-2015 Frepple bv
 # SPDX-License-Identifier: MIT
 
 import os

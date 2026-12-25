@@ -2,9 +2,9 @@
 Manufacturing orders
 ====================
 
-This table contains the manufacturing orders of your supply chain, either proposed by frePPLe or confirmed.
+This table contains the manufacturing orders of your supply chain, either proposed by Frepple or confirmed.
 
-This table is populated with new proposed manufacturing orders when frePPLe generates a plan.
+This table is populated with new proposed manufacturing orders when Frepple generates a plan.
 It is also possible to load manufacturing orders that are already approved or confirmed in your ERP
 system.
 
@@ -14,7 +14,7 @@ Field              Type              Description
 reference          string            | Unique identifier for the manufacturing order.
                                      | For approved or confirmed manufacturing orders that are imported from your ERP system this field should be
                                        populated with the identifier the ERP generated.
-                                     | For manufacturing orders newly proposed by frePPLe, a unique numeric identifier will automatically be generated.
+                                     | For manufacturing orders newly proposed by Frepple, a unique numeric identifier will automatically be generated.
 operation          operation         The operation to perform.
 start date         DateTime          The date when the operation is starting.
 end date           DateTime          The date when the operation is ending.
@@ -26,16 +26,16 @@ batch              string            | Blank/unused for make-to-stock items.
 status             non-empty string  This field should have one of the following values:
 
                                      * | proposed:
-                                       | The manufacturing order is proposed by frePPLe to meet the plan (optimization output).
+                                       | The manufacturing order is proposed by Frepple to meet the plan (optimization output).
 
                                      * | approved:
-                                       | The manufacturing order is present in the ERP system but can still be rescheduled by frePPLe (optimization input).
-                                       | It will be rescheduled if it violates the lead time, material or capacity 
+                                       | The manufacturing order is present in the ERP system but can still be rescheduled by Frepple (optimization input).
+                                       | It will be rescheduled if it violates the lead time, material or capacity
                                          constraints.
 
                                      * | confirmed:
                                        | The manufacturing order is confirmed, it has been populated in your ERP system (optimization input).
-                                       | It can not be changed by frepple, even if it violates the lead time, material or capacity 
+                                       | It can not be changed by frepple, even if it violates the lead time, material or capacity
                                          constraints. It is considered completely locked and frozen.
 
                                      * | completed:
@@ -67,5 +67,5 @@ criticality        number            | The criticality is a read-only field, cal
                                      | Note that the criticality is independent of whether the customer demand will be shipped on time or not.
 delay              duration          | The delay is a read-only field, calculated by the planning engine.
                                      | It compares the end data of the manufacturing order with the latest possible end date to ship all demands it feeds on time.
-remark             string            | A free text field for additional information.                                   
+remark             string            | A free text field for additional information.
 ================== ================= =================================================================================================================================

@@ -1,6 +1,6 @@
-[![Continous integration](https://github.com/frePPLe/frepple/actions/workflows/ubuntu24.yml/badge.svg)](https://github.com/frePPLe/frepple/actions/workflows/ubuntu24.yml)
+[![Continous integration](https://github.com/frepple/frepple/actions/workflows/ubuntu24.yml/badge.svg)](https://github.com/frepple/frepple/actions/workflows/ubuntu24.yml)
 
-# frePPLe
+# Frepple
 
 ## Open source supply chain planning
 
@@ -8,7 +8,7 @@ FrePPLe is an easy-to-use and easy-to-implement open source **demand forecasting
 **advanced planning and scheduling** tool for manufacturing companies.
 
 When spreadsheets doesn't suffice any longer to adequately plan and schedule your
-production, frePPLe allows an easy and cost-efficient way to generate a more optimized plan.
+production, Frepple allows an easy and cost-efficient way to generate a more optimized plan.
 
 FrePPLe implements time series forecasting algorithms to analyze the sales history and compute the forecasted sales for the future.
 
@@ -20,10 +20,10 @@ such as **theory of constraints** (ie *plan around the bottleneck*), **pull-base
 ## Download
 
 The **Community Edition** can be downloaded as container image from
-[ghcr.io/frepple/frepple-community](https://github.com/frePPLe/frepple/pkgs/container/frepple-community).
+[ghcr.io/frepple/frepple-community](https://github.com/frepple/frepple/pkgs/container/frepple-community).
 
 The **Enterprise Edition** can be downloaded as container image from
-[ghcr.io/frepple/frepple-enterprise](https://github.com/frePPLe/frepple/pkgs/container/frepple-enterprise).
+[ghcr.io/frepple/frepple-enterprise](https://github.com/frepple/frepple/pkgs/container/frepple-enterprise).
 This download requires a github account and authorized access to the package.
 
 The **Cloud Edition** of the sofware makes it even easier... No worries on installing,
@@ -37,8 +37,8 @@ Visit [https://frepple.com](https://frepple.com) for documentation, screencasts 
 
 The *Community Edition* is released under the [MIT licence](https://opensource.org/license/mit/).
 
-The *Enterprise Edition* can be purchased from frePPLe bv. It provides additional functionality
+The *Enterprise Edition* can be purchased from Frepple bv. It provides additional functionality
 and professional support.
 
 The *Cloud Edition* provides the same capabilities as the Enterprise Edition, but is
-hosted as a service in the cloud: fully supported and maintained by frePPLe bv.
+hosted as a service in the cloud: fully supported and maintained by Frepple bv.

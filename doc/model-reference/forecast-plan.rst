@@ -28,7 +28,7 @@ Manual forecast upload
 ----------------------
 
 It's not uncommon that a planner uploads a manual forecast file
-to override the statistical forecast calculated by frePPLe.
+to override the statistical forecast calculated by Frepple.
 
 The format of the file that will be uploaded into the forecast report (or forecast editor) screen
 needs to follow some conventions that we are explaining in this document.
@@ -49,7 +49,7 @@ As you can see on the above screenshot, 4 different formats are proposed:
 - CSV list: same as spreadsheet list but in csv format
 
 Files in csv format are perfectly handled but we recommend Excel file to avoid any problem related to the
-decimal/thousand separator or date format that could be different in the planner locale and in frePPLe.
+decimal/thousand separator or date format that could be different in the planner locale and in Frepple.
 
 The file that has just been downloaded can be uploaded back into the forecast report using the upload icon.
 

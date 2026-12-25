@@ -2,7 +2,7 @@
 Modeling concepts
 =================
 
-Before you start your journey to load your data in frePPLe, we need to 
+Before you start your journey to load your data in Frepple, we need to
 explain you a few modeling basics.
 
 Concepts as items, locations, customers, demands... don't need a much of
@@ -20,9 +20,9 @@ There are three different ways to replenishing a buffer:
 2. The item can be transferred from another location
 3. The item can be manufactured
 
-It is possible to define multiple replenishment methods for a buffer: for 
-instance "buy from supplier X or supplier Y", "make the item or buy the item". 
-In such a case the planning algorithm will automatically choose the appropriate 
+It is possible to define multiple replenishment methods for a buffer: for
+instance "buy from supplier X or supplier Y", "make the item or buy the item".
+In such a case the planning algorithm will automatically choose the appropriate
 method.
 
 **Buy: Replenishing with a purchase order**
@@ -35,7 +35,7 @@ can be replenished with a purchase order to a specific vendor.
 .. image:: _images/modeling-purchase.png
    :alt: Modeling - Purchase operation
    :align: center
-  
+
 **Transfer: Replenishing with a distribution order**
 
 The :doc:`distribution/index` section of this wizard will guide you through this.
@@ -50,14 +50,14 @@ order) from another location.
    :align: center
 
 **Make: Replenishing with a manufacturing order**
- 
+
 The :doc:`manufacturing-bom/index` and :doc:`manufacturing-capacity/index`
 sections of this wizard will guide through this.
 
 A number of tables are required to define the operation, its
 produced materials, its consumed materials and its capacity usage.
 The diagram below shows the buffers as a triangle, operations as a rectangle
-and resources as a circle. 
+and resources as a circle.
 
 .. image:: _images/modeling-make.png
    :alt: Modeling - Manufacturing operation
@@ -73,8 +73,8 @@ The picture below shows a simple network with 3 levels.
 
 .. important::
 
-   Drawing this type of schematic network of your environment is extremely 
-   useful before you start entering data in frePPLe. It will help you in
+   Drawing this type of schematic network of your environment is extremely
+   useful before you start entering data in Frepple. It will help you in
    getting the data ready for the next steps of this wizard.
 
 .. image:: _images/modeling-network.png
@@ -82,7 +82,7 @@ The picture below shows a simple network with 3 levels.
    :width: 100%
    :align: center
 
-Once you will have populate your data in frePPLe, you can verify the 
+Once you will have populate your data in Frepple, you can verify the
 correctness of your model by visualizing the network you have defined.
 This is done with the :doc:`../user-interface/plan-analysis/supply-path-where-used`
 report.
@@ -94,4 +94,3 @@ in any of the demo models:
 * Select any sales order from the list by clicking on the triangle next
   to its name.
 * Select "supply path" from the available tabs.
- 

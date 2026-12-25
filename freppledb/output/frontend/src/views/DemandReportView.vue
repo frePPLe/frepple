@@ -1,5 +1,5 @@
 <!--
-  SPDX-FileCopyrightText: 2026 frePPLe bv
+  SPDX-FileCopyrightText: 2026 Frepple bv
   SPDX-License-Identifier: MIT
 -->
 
@@ -300,7 +300,11 @@ function createDemandRenderer({
 
         const legend = svg.append('g');
         const codes = [
-          [1, cap(ttt('sales orders')), 'var(--frepple-color-consumed, #F6BD0F)'],
+          [
+            1,
+            cap(ttt('sales orders')),
+            'var(--frepple-color-consumed, #F6BD0F)',
+          ],
           [2, cap(ttt('supply')), 'var(--frepple-color-produced, #2B95EC)'],
           [3, cap(ttt('backlog')), 'var(--frepple-color-backlog, #000000)'],
         ];

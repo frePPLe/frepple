@@ -26,9 +26,9 @@ A couple of notes on the CSV-format:
   will use a semicolon (;) as delimiter. Otherwise a comma (,) is used.
   See http://en.wikipedia.org/wiki/Decimal_mark
 
-* The date format exported and imported by frePPLe is 'YYYY-MM-DD HH:MM:SS'.
+* The date format exported and imported by Frepple is 'YYYY-MM-DD HH:MM:SS'.
   Microsoft Excel tends to export dates in your local format, which can cause
-  problems when you save the file again and try to importing it back in frePPLe.
+  problems when you save the file again and try to importing it back in Frepple.
   The best approach is to import the cells as text to avoid any conversion.
 
 * The export process will encode the data file in the encoding defined by the
@@ -63,7 +63,7 @@ The data source URL can be pasted in any kind of reporting software supporting t
 This is pretty convenient if you are exporting the page you are visiting on a regular basis as refreshing your data in your software
 will take no longer than a click.
 
-The video below demonstrates how to pull frePPLe data in an Excel spreadsheet.
+The video below demonstrates how to pull Frepple data in an Excel spreadsheet.
 
 .. raw:: html
 
@@ -73,7 +73,7 @@ Below are the steps to configure a data source URL in Excel:
 
 * Select the scenarios you wish to export (by default, only current scenario is selected).
 
-* Click on the "Copy to clipboard" button so that frePPLe copies the data source URL into your clipboard. Note that this functionality
+* Click on the "Copy to clipboard" button so that Frepple copies the data source URL into your clipboard. Note that this functionality
   is also available for the reports created with the `report manager <../../user-interface/report-manager.html>`_.
 
 * Open a new spreadsheet in Excel, move to the "Data" menu and select "New Query", then "From Other Sources" and finally "From Web".
@@ -87,14 +87,14 @@ Below are the steps to configure a data source URL in Excel:
 .. image:: ../_images/excel-data-source-url-2.png
    :alt: Exporting data
 
-* Your credentials need to be populated in Excel so that it can connect to your frePPLe instance.
-  Choose the "basic" option and enter your frePPLe username and password. Note that, as long as the connection uses the https protocol
-  (which is always the case for the frePPLe cloud users), the credentials are encrypted.
+* Your credentials need to be populated in Excel so that it can connect to your Frepple instance.
+  Choose the "basic" option and enter your Frepple username and password. Note that, as long as the connection uses the https protocol
+  (which is always the case for the Frepple cloud users), the credentials are encrypted.
 
 .. image:: ../_images/excel-data-source-url-3.png
    :alt: Exporting data
 
-* If Excel has been able to connect to your frePPLe instance, Excel should display data from your report in a dedicated window:
+* If Excel has been able to connect to your Frepple instance, Excel should display data from your report in a dedicated window:
 
 .. image:: ../_images/excel-data-source-url-4.png
    :alt: Exporting data
@@ -102,10 +102,10 @@ Below are the steps to configure a data source URL in Excel:
 * At this point, you have the choice to either load your data or most likely transform your data to select which columns to display,
   in which order and possibly add calculated columns. Note that all the columns of the view are available before transformation and all crosses
   also in case of a pivot report (reports where time bucket is a column such as inventory or capacity reports) so exporting
-  your data using the data source URL will differ from the columns selection you have on frePPLe. Once transformed, you can then load your data.
+  your data using the data source URL will differ from the columns selection you have on Frepple. Once transformed, you can then load your data.
 
-* The magic happens when the report you have exported using the data source URL is modified in frePPLe, you have the possibility in Excel to
-  refresh your data in a simple click using the "refresh" option. This will automatically create a connection to your frePPLe instance and update
+* The magic happens when the report you have exported using the data source URL is modified in Frepple, you have the possibility in Excel to
+  refresh your data in a simple click using the "refresh" option. This will automatically create a connection to your Frepple instance and update
   the data in the spreadsheet.
 
 .. image:: ../_images/excel-data-source-url-5.png

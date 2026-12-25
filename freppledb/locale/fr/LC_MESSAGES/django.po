@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2013-2016 frePPLe bv
+# SPDX-FileCopyrightText: 2013-2016 Frepple bv
 # SPDX-License-Identifier: MIT
 msgid ""
 msgstr ""
@@ -929,12 +929,12 @@ msgid "REST API help"
 msgstr "REST API help"
 
 #: common/menu.py:136
-msgid "frePPLe website"
-msgstr "site web frePPLe"
+msgid "Frepple website"
+msgstr "site web Frepple"
 
 #: common/menu.py:141
-msgid "About frePPLe"
-msgstr "A propos de frePPLe"
+msgid "About Frepple"
+msgstr "A propos de Frepple"
 
 #: common/middleware.py:234 common/middleware.py:240
 msgid "Your session has expired. Please login again to continue."
@@ -2155,8 +2155,8 @@ msgid ""
 "<a class=\"text-decoration-underline\" target=\"_blank\" rel=\"noopener\" "
 "href=\"https://en.wikipedia.org/wiki/Representational_state_transfer\">REST</"
 "a>\n"
-"API of frePPLe.<br>\n"
-"This API allows your application to exchange information with frePPLe.<br>\n"
+"API of Frepple.<br>\n"
+"This API allows your application to exchange information with Frepple.<br>\n"
 "<br>\n"
 "The \"list API\" link takes you to the object list page.<br>\n"
 "And the \"detail API\" link takes you to a specific object when you enter "
@@ -2199,9 +2199,9 @@ msgstr ""
 "<a class=\"text-decoration-underline\" target=\"_blank\" rel=\"noopener\" "
 "href=\"https://en.wikipedia.org/wiki/Representational_state_transfer\">REST</"
 "a>\n"
-"l'API de frePPLe.<br>\n"
+"l'API de Frepple.<br>\n"
 "Cette API permet à votre application d'échanger de l'information avec "
-"frePPLe de façon directe et efficace.<br>\n"
+"Frepple de façon directe et efficace.<br>\n"
 "<br>\n"
 "Le lien \"list API\" vous dirige vers la page de l'objet.<br>\n"
 "Et le lien \"detail API\" vous dirige vers un objet spécifique lorsque vous "
@@ -2390,8 +2390,8 @@ msgid "News"
 msgstr "Nouvelles"
 
 #: common/widget.py:86
-msgid "Show the latest news items from the frePPLe website"
-msgstr "Voir les dernières nouvelles du site web frePPLe"
+msgid "Show the latest news items from the Frepple website"
+msgstr "Voir les dernières nouvelles du site web Frepple"
 
 #: common/widget.py:99
 msgid "Unread messages from your inbox"
@@ -2439,8 +2439,8 @@ msgstr ""
 "et la production."
 
 #: execute/management/commands/backup.py:213
-msgid "Contact frePPLe support"
-msgstr "Contacter le support frePPLe"
+msgid "Contact Frepple support"
+msgstr "Contacter le support Frepple"
 
 #: execute/management/commands/createbuckets.py:298
 msgid "Generate buckets"
@@ -2566,11 +2566,11 @@ msgstr "lancer"
 
 #: execute/templates/commands/backup.html:6
 msgid ""
-"Your data will be written to a file that has to be sent to the frePPLe "
+"Your data will be written to a file that has to be sent to the Frepple "
 "support team."
 msgstr ""
 "Vos données seront écrites dans un fichier qui devra être envoyé à l'équipe "
-"support de frePPLe."
+"support de Frepple."
 
 #: execute/templates/commands/createbuckets.html:10
 msgid "create time buckets for reporting."
@@ -6036,10 +6036,10 @@ msgstr "libérer"
 
 #: openbravo/management/commands/openbravo_import.py:3698
 msgid ""
-"Import data changes in the last {{ delta }} days from the ERP into frePPLe."
+"Import data changes in the last {{ delta }} days from the ERP into Frepple."
 msgstr ""
 "Import des données modifiées au cours des {{ delta }} derniers jours depuis "
-"l'ERP dans frePPLe."
+"l'ERP dans Frepple."
 
 #: output/models.py:17 output/models.py:41 output/views/constraint.py:105
 #: output/views/problem.py:68

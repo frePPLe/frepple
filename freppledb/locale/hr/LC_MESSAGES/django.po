@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2007-2012 frePPLe bv
+# SPDX-FileCopyrightText: 2007-2012 Frepple bv
 # SPDX-License-Identifier: MIT
 # Blago Čuljak <blago.culjak@hotmail.com>, 2015, 2016.
 msgid ""
@@ -886,11 +886,11 @@ msgid "REST API help"
 msgstr "Rest API pomoć"
 
 #: common/menu.py:136
-msgid "frePPLe website"
+msgid "Frepple website"
 msgstr "posjetite stranicu"
 
 #: common/menu.py:141
-msgid "About frePPLe"
+msgid "About Frepple"
 msgstr "O Frepple"
 
 #: common/middleware.py:234 common/middleware.py:240
@@ -2032,8 +2032,8 @@ msgid ""
 "<a class=\"text-decoration-underline\" target=\"_blank\" rel=\"noopener\" "
 "href=\"https://en.wikipedia.org/wiki/Representational_state_transfer\">REST</"
 "a>\n"
-"API of frePPLe.<br>\n"
-"This API allows your application to exchange information with frePPLe.<br>\n"
+"API of Frepple.<br>\n"
+"This API allows your application to exchange information with Frepple.<br>\n"
 "<br>\n"
 "The \"list API\" link takes you to the object list page.<br>\n"
 "And the \"detail API\" link takes you to a specific object when you enter "
@@ -2190,7 +2190,7 @@ msgid "News"
 msgstr "Vijesti"
 
 #: common/widget.py:86
-msgid "Show the latest news items from the frePPLe website"
+msgid "Show the latest news items from the Frepple website"
 msgstr "Prikaži najnovije vijesti s web stranice FrePPLe."
 
 #: common/widget.py:99
@@ -2360,7 +2360,7 @@ msgstr "lansiraj"
 
 #: execute/templates/commands/backup.html:6
 msgid ""
-"Your data will be written to a file that has to be sent to the frePPLe "
+"Your data will be written to a file that has to be sent to the Frepple "
 "support team."
 msgstr ""
 
@@ -5687,8 +5687,8 @@ msgstr "Puštanje"
 
 #: openbravo/management/commands/openbravo_import.py:3698
 msgid ""
-"Import data changes in the last {{ delta }} days from the ERP into frePPLe."
-msgstr "Uvezi promjene podataka u zadnjih %(delta)s dana iz ERP-a u frePPLe."
+"Import data changes in the last {{ delta }} days from the ERP into Frepple."
+msgstr "Uvezi promjene podataka u zadnjih %(delta)s dana iz ERP-a u Frepple."
 
 #: output/models.py:17 output/models.py:41 output/views/constraint.py:105
 #: output/views/problem.py:68

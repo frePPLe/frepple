@@ -1,5 +1,5 @@
 <!--
-  SPDX-FileCopyrightText: 2026 frePPLe bv
+  SPDX-FileCopyrightText: 2026 Frepple bv
   SPDX-License-Identifier: MIT
 -->
 
@@ -12,7 +12,7 @@
       >
         <img
           :src="'/static/img/frepple.svg'"
-          alt="frePPLe"
+          alt="Frepple"
           style="max-width: 100%; height: auto"
         />
       </div>
@@ -72,7 +72,9 @@
           <div class="mb-3 text-center">
             <a
               :href="prefix + '/reset_password/'"
-              @click.prevent="$router.push(routeUrl('/reset_password/', store.prefix))"
+              @click.prevent="
+                $router.push(routeUrl('/reset_password/', store.prefix))
+              "
               ><u>Forgot your password?</u></a
             >
           </div>

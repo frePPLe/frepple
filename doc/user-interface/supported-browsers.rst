@@ -2,7 +2,7 @@
 Supported browsers
 ==================
 
-The frePPLe user interface is browser based.
+The Frepple user interface is browser based.
 
 Recent versions of the following web browsers are supported:
 

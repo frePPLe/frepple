@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 
-# SPDX-FileCopyrightText: 2007-2013 frePPLe bv
+# SPDX-FileCopyrightText: 2007-2013 Frepple bv
 # SPDX-License-Identifier: MIT
 
 r"""
-This command is the wrapper for all administrative actions on frePPLe.
+This command is the wrapper for all administrative actions on Frepple.
 """
 
 import os

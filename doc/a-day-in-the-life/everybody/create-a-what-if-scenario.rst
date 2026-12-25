@@ -23,7 +23,7 @@ See :doc:`/user-interface/what-if-scenarios` for a quick introduction.
    | These changes are isolated & sandboxed to this scenario.
 6) | At some point you'll want to compare some planning results between the scenario and the
      original dataset.
-   | You do this by exporting any frePPLe report as an excel. The popup dialog for the
+   | You do this by exporting any Frepple report as an excel. The popup dialog for the
      export allows you to select which scenarios you want to export. Once the export has
      finished, you can create a pivot table in the excel spreadsheet to summarize, filter and
      compare the data of the selected scenarios.

@@ -1,5 +1,5 @@
 ===============================
-frePPLe |release| documentation
+Frepple |release| documentation
 ===============================
 
 **Explore before you get started**

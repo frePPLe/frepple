@@ -4,7 +4,7 @@ Creating an extension app
 
 This page outlines the steps involved in creating a custom app.
 It walks you through the technical step and explores the capabilities
-custom apps provide to tailor frePPLe to your business needs.
+custom apps provide to tailor Frepple to your business needs.
 
 * :ref:`app_prerequisites`
 * :ref:`app_folder`
@@ -34,10 +34,10 @@ You will need to be familiar with the
 `Python programming language <http://python.org/>`_ to complete this tutorial.
 
 Knowledge of HTML and SQL is also needed to fully understand how your
-app works within the frePPLe framework.
+app works within the Frepple framework.
 
 In this tutorial we'll be using a `docker container <https://www.docker.com/>`_
-to package and deploy your customized version of frePPLe. While there are other
+to package and deploy your customized version of Frepple. While there are other
 methods to install and deploy, we highly recommend using a container: it's the
 maintable, clean and modern way to manage your application.
 
@@ -236,7 +236,7 @@ on the command line:
    frepplectl migrate
 
 This command will incrementally bring the database schema up to date. The database
-schema migration allows upgrading between different versions of frePPLe (or your ap)
+schema migration allows upgrading between different versions of Frepple (or your ap)
 without loss of data and without recreating the database from scratch.
 
 Migration scripts are Python scripts, located in the **migrations** folder. The scripts
@@ -619,7 +619,7 @@ The code for a unit test looks as follows:
      def test_basic_addition(self):
          self.assertEqual(1 + 1, 2)    # Just making sure
 
-You can find more detailed information on https://docs.djangoproject.com/en/4.2/topics/testing/overview/
+You can find more detailed information on https://docs.djangoproject.com/en/5.2/topics/testing/overview/
 
 .. _app_more_info:
 
@@ -630,6 +630,6 @@ FrePPLe is based on django web application framework. You can dig deeper
 by visiting https://www.djangoproject.com, checking out the full documentation
 and follow a tutorial.
 
-Another good approach is to study the way the standard apps in frePPLe
+Another good approach is to study the way the standard apps in Frepple
 are structured. The full source code of the Community Edition is on
-https://github.com/frePPLe/frepple/tree/master/freppledb
+https://github.com/frepple/frepple/tree/master/freppledb

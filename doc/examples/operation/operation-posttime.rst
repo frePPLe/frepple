@@ -2,7 +2,7 @@
 Post-operation safety time
 ==========================
 
-In frePPLe you can define a time gap after the operation has finished. This time
+In Frepple you can define a time gap after the operation has finished. This time
 gap adds some safety time in your plan, which can absorb variability or unforeseen events.
 
 This feature is typically used for key operations in your plant. This can be at a
@@ -40,7 +40,7 @@ have a plan with rushed operations planned to follow each other quicker.
   .. image:: _images/operation-posttime-2.png
      :alt: Sales orders
 
-* | The first demand is overdue. When you review 
+* | The first demand is overdue. When you review
     `its delivery plan <https://demo.frepple.com/operation-posttime/demandpegging/Demand%201/>`_,
     you notice that we planned to consume the material from the decoupling buffer as soon
     as it is produced. We violate the 3 day safety time, because it would only delay the
@@ -50,7 +50,7 @@ have a plan with rushed operations planned to follow each other quicker.
   .. image:: _images/operation-posttime-3.png
      :alt: Sales order 1
 
-* | The 
+* | The
     `second demand <https://demo.frepple.com/operation-posttime/demandpegging/Demand%202/>`_
     has a due date that is later. In its delivery plan you can
     already see a safety time of 8 hours that we can plan in the decoupling buffer.

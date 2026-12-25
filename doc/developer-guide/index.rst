@@ -2,7 +2,7 @@ Developer guide
 ###############
 
 This chapter discusses some topics of interest to developers working on
-extending, customizing or maintaining frePPLe.
+extending, customizing or maintaining Frepple.
 
 .. toctree::
    :maxdepth: 3

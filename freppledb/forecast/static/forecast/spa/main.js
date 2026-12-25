@@ -17013,10 +17013,7 @@ const BE = {
 }, qE = {
   __name: "PathReportView",
   setup(e) {
-    function n({
-      prefix: E = "",
-      d3: M = null
-    } = {}) {
+    function n({ prefix: E = "", d3: M = null } = {}) {
       let k = [], I = [], G = {}, nt = {}, U = {}, Z = {}, $ = 0, D = 0, J = 150, F = null, it = null, et = null, H = null, V = null, dt = null, lt = null, st = null, ht = { translate: [0, 0], scale: 1 }, Mt = null, Ct = null, It = null, Dt = null, ue = !1;
       const Se = {}, oe = {}, Kt = {};
       let te = null;

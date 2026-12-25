@@ -23,5 +23,5 @@ attrs == 26.1.0
 daphne == 4.2.2
 uvicorn == 0.54.0
 Twisted[tls,http2]
-https://github.com/frePPLe/django/archive/refs/tags/frepple-10.0.tar.gz
+https://github.com/frepple/django/archive/refs/tags/frepple-10.0.tar.gz
 django-allauth == 65.23.0

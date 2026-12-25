@@ -30,7 +30,7 @@ External authentication
 FrePPLe includes
 `django-allauth <https://docs.allauth.org/en/latest/>`_ for integrating external
 identity providers. The bundled ``freppledb.external_auth`` package supplies
-frePPLe-specific authentication and account adapters.
+Frepple-specific authentication and account adapters.
 
 The example below outlines an Auth0 OAuth2 integration. Microsoft and other
 providers require their corresponding allauth provider and settings. Verify
@@ -107,7 +107,7 @@ the configuration against the allauth version bundled with your image.
 
 #. Create the ``Planner`` group and assign the minimum permissions that new
    users should receive. Do this before allowing external users to sign in.
-   The standard frePPLe configuration can grant superuser access to new
+   The standard Frepple configuration can grant superuser access to new
    users when no effective default group is configured.
 
 #. Test with a non-administrator account. Verify login, logout, group
@@ -120,7 +120,7 @@ adapter in a derived image.
 
 Use the HTTPS configuration in :ref:`configure-https`. Don't relax
 frame policies or same-site cookies simply because OAuth is enabled. If
-embedding frePPLe in another application requires cross-site cookies,
+embedding Frepple in another application requires cross-site cookies,
 review those settings explicitly and require secure cookies over HTTPS.
 
 
@@ -129,12 +129,12 @@ review those settings explicitly and require secure cookies over HTTPS.
 Kubernetes and other orchestrators
 ----------------------------------
 
-Throughout this guide we used docker compose to define and run the frePPLe container.
+Throughout this guide we used docker compose to define and run the Frepple container.
 Many companies use Kubernetes or other orchestrators to manage containerized
 applications at scale.
 
 The frepple repository contains
-`example Kubernetes manifests <https://github.com/frePPLe/frepple/tree/master/contrib/kubernetes>`_.
+`example Kubernetes manifests <https://github.com/frepple/frepple/tree/master/contrib/kubernetes>`_.
 This kubernetes configuration is not actively maintained and is a bit dated. We'll be happy to
 include your contributions to improve it.
 

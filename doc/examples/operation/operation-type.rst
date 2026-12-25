@@ -2,7 +2,7 @@
 Operation Type
 ==============
 
-When creating operations in frePPLe, different operation types are available and should be 
+When creating operations in Frepple, different operation types are available and should be
 selected wisely depending on the expected behavior:
 
 .. image:: _images/operation-type-operations.png
@@ -20,7 +20,7 @@ selected wisely depending on the expected behavior:
 
   | The duration of the operation increases linearly with the planned quantity. The total
     duration takes the form of 'A + B * quantity', where A and B are constants. The A value
-    corresponds to the *Duration* field 
+    corresponds to the *Duration* field
     while the B value corresponds to the *Duration Per Unit* field.
 
   | A typical example is a production operation: there is a fixed overhead of machine
@@ -30,8 +30,8 @@ selected wisely depending on the expected behavior:
 
   | This operation type plans the demand proportionally over a number of operations, based
     on pre-defined percentages. The operations for which the split should occur should define
-    in the *Owner* column the split operation :samp:`À`. The percentage should be put in the 
-    *Priority* column :samp:`B`. There is no need that the percentages sum up to 100, frePPLe
+    in the *Owner* column the split operation :samp:`À`. The percentage should be put in the
+    *Priority* column :samp:`B`. There is no need that the percentages sum up to 100, Frepple
     will compute a percentage in the background based on the weight of each operation.
 
 * **Routing**
@@ -43,11 +43,11 @@ selected wisely depending on the expected behavior:
 
   | This operation type represent the choice between alternate operations to achieve the
     same result. Another `example <operation-alternate.html>`_ is dedicated to this.
-  | In the majority of models you don't have to explicitly use alternate operations 
+  | In the majority of models you don't have to explicitly use alternate operations
     in your model. FrePPLe will automatically create them as soon as there are multiple
     replenishment methods.
-    
-  | The alternate operation should be set as *Owner* :samp:`C` for the different alternate 
+
+  | The alternate operation should be set as *Owner* :samp:`C` for the different alternate
     operations. The priority can be used to have the solver pick an operation over another one.
 
 Note that the actual duration for the operation respects the working hours and holidays periods.
@@ -62,25 +62,25 @@ will then be extended with any unavailable time.
 
 .. image:: _images/operation-type-mo.png
    :alt: Types of operations.
-   
+
 * **Fixed_time**
 
   | Fixed time operations take the same amount of time regardless of the produced quantity.
-    We can see in above screenshot that it took 6 hours :samp:`1` which is the *Duration* of the 
+    We can see in above screenshot that it took 6 hours :samp:`1` which is the *Duration* of the
     operation to produce 10 units of product B.
-  
+
 * **Time_per**
 
   | To produce 10 units of product A, the operation duration is equal to the *Duration* + 10 * *Duration Per Unit*.
     This gives 1 hour + 10 * 10 minutes = 2 hours and 40 minutes :samp:`2`.
-  
+
 * **Split**
 
   | Order 4 for product D has a quantity of 12. The split defined in the operation table is 25% for *make product D (option 1),
     25% for *make product D (option 2) and 50% *make product D (option 3)*.
     We can see in the manufacturing orders that the split is respected as the first 2 operations plan a quantity of 3 when the
     last operation plans a quantity of 6 :samp:`3`.
-  
+
 * **Alternate**
 
   | There are two alternate operations to produce *product C*. Operation *make product C (option 1)* has a priority of 1 and has

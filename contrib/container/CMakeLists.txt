@@ -24,7 +24,7 @@ if(docker)
     --tag "ghcr.io/frepple/frepple-${PROJECT_BRANCH}:${PROJECT_VERSION}"
     --label "org.opencontainers.image.title=frepple ${PROJECT_EDITION} ${PROJECT_VERSION}"
     --label "org.opencontainers.image.description=Docker image for frepple ${PROJECT_EDITION} ${PROJECT_VERSION}"
-    --label "org.opencontainers.image.url=https://github.com/frePPLe/frepple/pkgs/container/frepple-${PROJECT_BRANCH}"
+    --label "org.opencontainers.image.url=https://github.com/frepple/frepple/pkgs/container/frepple-${PROJECT_BRANCH}"
     --label "org.opencontainers.image.ref.name=frepple ${PROJECT_EDITION}"
     --label "org.opencontainers.image.version=${PROJECT_VERSION}"
     VERBATIM

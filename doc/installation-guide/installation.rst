@@ -156,17 +156,17 @@ Configure HTTPS
 The internet is a mad world. Securing your network traffic
 is a must for any serious web application.
 
-To configure HTTPS on your frePPLe deployment, you have 2 options.
-Either you configure HTTPS directly in the frePPLe container, or
-you use a reverse proxy in front of the frePPLe container.
+To configure HTTPS on your Frepple deployment, you have 2 options.
+Either you configure HTTPS directly in the Frepple container, or
+you use a reverse proxy in front of the Frepple container.
 
-If you want to configure HTTPS directly in the frePPLe container, you
+If you want to configure HTTPS directly in the Frepple container, you
 need to customize the configuration of the nginx web server that is
 included in the frepple container. You find the configuration file at
 ``/etc/frepple/nginx.conf``. You'll find enough documentation on the web
 for configuring HTTPS with nginx.
 
-Terminating HTTPS at a reverse proxy in front of the frePPLe container
+Terminating HTTPS at a reverse proxy in front of the Frepple container
 is the second approach. The frepple container then only handles
 unencrypted traffic from the proxy.
 Pass the extra environment variables on the frepple service as shown below.
@@ -285,7 +285,7 @@ Here is an example ``Dockerfile``:
    ENV POSTGRES_PASSWORD   "my_postgres_password"
    ENV POSTGRES_DBNAME    "my_postgres_database"
 
-Build the image, using your chosen frePPLe release:
+Build the image, using your chosen Frepple release:
 
 .. code-block:: bash
 

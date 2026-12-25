@@ -1,5 +1,5 @@
 <!--
-  SPDX-FileCopyrightText: 2026 frePPLe bv
+  SPDX-FileCopyrightText: 2026 Frepple bv
   SPDX-License-Identifier: MIT
 -->
 
@@ -26,7 +26,9 @@
                 :class="{ 'd-none': !busy }"
               ></span>
               {{
-                capfirst(action === 'install' ? ttt('install') : ttt('uninstall'))
+                capfirst(
+                  action === 'install' ? ttt('install') : ttt('uninstall'),
+                )
               }}
             </button>
           </div>

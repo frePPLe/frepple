@@ -3,9 +3,9 @@ Purchase orders
 ===============
 
 This table contains the purchase orders of your supply chain (replenishment you are purchasing from your
-suppliers), either proposed by frePPLe or confirmed.
+suppliers), either proposed by Frepple or confirmed.
 
-This table is populated with new proposed purchase orders when frePPLe generates a plan.
+This table is populated with new proposed purchase orders when Frepple generates a plan.
 It is also possible to load purchase orders that are already approved or confirmed in your ERP
 system.
 
@@ -15,7 +15,7 @@ Field            Type              Description
 reference        string            | Unique identifier for the purchase order.
                                    | For approved or confirmed purchase orders that are imported from your ERP system this field should be
                                      populated with the identifier the ERP generated.
-                                   | For purchase orders newly proposed by frePPLe, a unique numeric identifier will automatically be generated.
+                                   | For purchase orders newly proposed by Frepple, a unique numeric identifier will automatically be generated.
 item             item              The item being purchased.
 location         location          The location receiving the purchase order.
 supplier         supplier          The supplier shipping the purchase order.
@@ -29,10 +29,10 @@ batch            string            | Blank/unused for make-to-stock items.
 status           string            This field should have one of the following keywords:
 
                                    * | proposed:
-                                     | The purchase order is proposed by frePPLe to meet the plan (optimization output).
+                                     | The purchase order is proposed by Frepple to meet the plan (optimization output).
 
                                    * | approved:
-                                     | The purchase order is present in the ERP system but can still be rescheduled by frePPLe (optimization input).
+                                     | The purchase order is present in the ERP system but can still be rescheduled by Frepple (optimization input).
 
                                    * | confirmed:
                                      | The purchase order is confirmed, it has been populated in your ERP system (optimization input).
@@ -63,5 +63,5 @@ delay            duration          | The delay is a read-only field, calculated 
                                    | It compares the end data of the purchase order with the latest possible end date to ship all demands it feeds on time.
 period of cover  duration          | This is a computed field that shows how long the material of a purchase order is expected to stay in your inventory.
                                    | The period of cover represents how long it will last until the last material of the purchase order will be consumed.
-remark           string            | A free text field for additional information.                                   
+remark           string            | A free text field for additional information.
 ================ ================= =================================================================================================================================

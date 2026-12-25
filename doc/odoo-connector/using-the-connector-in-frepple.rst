@@ -1,11 +1,11 @@
 ==============================
-Using the connector in frePPLe
+Using the connector in Frepple
 ==============================
 
-The Odoo integration brings new functionality to the frePPLe user interface.
+The Odoo integration brings new functionality to the Frepple user interface.
 
 * | **Plan generation options to "import Odoo data" and "send recommendations to odoo"**
-  | These options are used to assure the frePPLe is based on the latest Odoo data, and
+  | These options are used to assure the Frepple is based on the latest Odoo data, and
     will publish a list of recommendations to odoo.
 
   .. image:: _images/plan_generation.png
@@ -13,7 +13,7 @@ The Odoo integration brings new functionality to the frePPLe user interface.
 
 * | **Task "Import data from Odoo"**
   | The execute screen has an *import data from Odoo* command that
-    allows to import the Odoo data in frePPLe database.
+    allows to import the Odoo data in Frepple database.
 
   .. image:: _images/odoo_import.png
    :alt: Import data from Odoo
@@ -39,7 +39,7 @@ The Odoo integration brings new functionality to the frePPLe user interface.
 
   | The plan exported to Odoo is a subset of the plan which passes
     certain filter conditions. The remaining part of the plan can
-    only be exported manually from frePPLe to Odoo: see below.
+    only be exported manually from Frepple to Odoo: see below.
 
   | We no longer recommend using this task. Instead, you use the "send recommendations to odoo"
     checkbox in the plan generation task to publish back planning results to odoo.
@@ -60,7 +60,7 @@ The Odoo integration brings new functionality to the frePPLe user interface.
   | In practice we have seen that implementation projects have different requirements,
     and this command very often needs to be customized.
 
-* | **An incremental export from the frePPLe user interface for
+* | **An incremental export from the Frepple user interface for
     individual purchase, manufacturing and distribution
     orders.**
 
@@ -73,7 +73,7 @@ The Odoo integration brings new functionality to the frePPLe user interface.
 
   | A typical usage is to automatically export the proposed purchase for
     cheap or fast moving items, and let the planner review and approve
-    the proposed plan in frePPLe for expensive or slow moving items.
+    the proposed plan in Frepple for expensive or slow moving items.
 
   .. image:: _images/odoo-approve-export.png
    :alt: Exporting individual transactions to odoo

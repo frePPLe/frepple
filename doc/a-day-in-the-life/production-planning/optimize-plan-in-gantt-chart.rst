@@ -15,7 +15,7 @@ schedule when it comes close to the current date.
 3) You can pick an alternate operation when possible.
 4) You can select an alternate resource when possible.
 
-Any of the above change will trigger a plan update, frePPLe will make sure that the plan remains feasible.
+Any of the above change will trigger a plan update, Frepple will make sure that the plan remains feasible.
 
 .. raw:: html
 

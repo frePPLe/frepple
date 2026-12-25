@@ -29,5 +29,5 @@ FrePPLe has a 3-tier architecture, typical for most web applications.
 
 A special use case is to use frePPle as a **backend planning engine without user interface**.
 In this case the planning engine can be embedded in another system. Users
-use the other system as the front-end, and frePPLe's algorithms are used in
+use the other system as the front-end, and Frepple's algorithms are used in
 the back-end to generate the plans.

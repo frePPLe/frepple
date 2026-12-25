@@ -5,7 +5,7 @@ Sales orders
 The sales orders table contains all the orders placed by your customers.
 Orders in the status "open" will be planned.
 
-You should also add sales order history to this table if you want frePPLe
+You should also add sales order history to this table if you want Frepple
 to generate a statistical forecast. The sales history should be included
 using the "closed" status.
 
@@ -22,7 +22,7 @@ due            dateTime          Due date of the demand.
 customer       customer          Customer placing the demand.
 status         string            | Status of the demand.
                                  | Possible values are "open", "closed".
-============== ================= ===========================================================               
+============== ================= ===========================================================
 
 .. rubric:: Advanced topics
 

@@ -7,10 +7,10 @@ The plan generation screen can be found under the Admin/Execute menu.
 .. image:: _images/create_a_plan.png
    :alt: Generate a plan
 
-This option runs the frePPLe planning engine with the input data from the
+This option runs the Frepple planning engine with the input data from the
 database. The planning results are exported back into the database.
 
-Optionally, on the Enterprise edition, the forecast and 
+Optionally, on the Enterprise edition, the forecast and
 inventory planning modules can be run independently prior to the plan generation.
 
 The supply plan generation box has to be ticked to generate purchase orders.
@@ -40,7 +40,7 @@ are considered during plan creation.
 The forecast calculated by the forecast solver is displayed in the forecast report
 and in the forecast editor.
 
-The reorder quantity and safety stock values calculated by the inventory planning solver can be 
+The reorder quantity and safety stock values calculated by the inventory planning solver can be
 found in the Inventory Planning screen under Inventory/Inventory Planning menu.
 
 The generated distribution orders (when applicable) can be found under the Inventory/Distribution Orders menu.
@@ -49,7 +49,7 @@ The generated manufacturing orders (when applicable) can be found under the Manu
 
 The generated purchase orders (when applicable) can be found under the Purchasing/Purchase Orders menu.
 
-Note that all the generated orders (purchase, distribution and manufacturing) will have status equal to "proposed" 
+Note that all the generated orders (purchase, distribution and manufacturing) will have status equal to "proposed"
 as they still have to be approved by the planner to be sent to your ERP system.
 
 

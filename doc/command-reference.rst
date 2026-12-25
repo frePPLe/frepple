@@ -66,7 +66,7 @@ Planning workflows
 Generate a plan
 ---------------
 
-This option runs the frePPLe planning engine with the input data from the
+This option runs the Frepple planning engine with the input data from the
 database. The planning results are exported back into the database.
 
 Two main plan types can be distinguished, based on whether you want to
@@ -340,7 +340,7 @@ all data imports, in addition to any data errors identified during their process
 The data files to be imported must meet the following criteria:
 
 * | The name must match the data object they store: eg demand.csv, item.csv, item.xlsx, item.csv.gz
-  | This is important for frePPLe to understand the correct processing order of the files.
+  | This is important for Frepple to understand the correct processing order of the files.
 
 * | Multiple files for the same entity can be provided. They will be processed in alphabetical order:
     eg "demand (1).xlsx", "demand (2).csv", "demand.1.csv", "demand.2.csv", "demand.extra.xlsx", "demand.postprocessing.sql"
@@ -362,7 +362,7 @@ The following file formats are accepted:
       will use a semicolon (;) as delimiter. Otherwise a comma (,) is used.
       See http://en.wikipedia.org/wiki/Decimal_mark
 
-    * | The date format expected by frePPLe is 'YYYY-MM-DD hh\:mm\:ss' (international style).
+    * | The date format expected by Frepple is 'YYYY-MM-DD hh\:mm\:ss' (international style).
       | Using the DATE_STYLE setting in the djangosettings.py file this can be changed
         to 'DD-MM-YYYY hh\:mm\:ss' (European style) or 'MM-DD-YYYY HH\:mm\:ss' (US style).
 
@@ -565,10 +565,10 @@ The destination measure can be either a new measure or an existing measure (that
 
 .. _backup:
 
-Contact frePPLe support
+Contact Frepple support
 -----------------------
 
-This task should be used to share your data with the frePPLe support team.
+This task should be used to share your data with the Frepple support team.
 
 This task dumps the contents of the current database schema to a backup file.
 
@@ -577,9 +577,9 @@ be used by the frepple developers solely for the purpose of analysing issues. Th
 is not shared with any third party and will be destroyed after the issue analysis.
 
 The file is created in the log folder configured in the configuration files
-djangosettings.py. It can be downloaded from the browser and sent to the frePPLe support team.
+djangosettings.py. It can be downloaded from the browser and sent to the Frepple support team.
 
-For security reasons the command is only available to frePPLe superusers.
+For security reasons the command is only available to Frepple superusers.
 
 When executed, the command also removes dumps older than a month to limit the disk space usage.
 If you want to keep dumps for a longer period of time, you'll need to copy the backup files
@@ -645,7 +645,7 @@ Import data from odoo
 ---------------------
 
 This command is only active when the Odoo integration app is installed. It brings
-all planning relevant data from Odoo into the frePPLe database.
+all planning relevant data from Odoo into the Frepple database.
 
 See :doc:`/odoo-connector/using-the-connector-in-frepple`
 
@@ -674,7 +674,7 @@ Pull demand history from odoo
 -----------------------------
 
 This command is only active when the Odoo integration app is installed. It pulls all
-the demand history in Odoo into the frePPLe database using the XML RPC API of Odoo.
+the demand history in Odoo into the Frepple database using the XML RPC API of Odoo.
 
 See :doc:`/odoo-connector/using-the-connector-in-frepple`
 
@@ -744,7 +744,7 @@ Administrator commands
 Load a dataset in the database
 ------------------------------
 
-A number of demo datasets are packaged with frePPLe. Using this action you can
+A number of demo datasets are packaged with Frepple. Using this action you can
 load one of those in the database.
 
 By default, the dataset is loaded incrementally in the database, **without** erasing any
@@ -854,7 +854,7 @@ The following arguments are used:
 Create the PostgreSQL database(s)
 ---------------------------------
 
-This command will create the PostgreSQl databases for frePPLe.
+This command will create the PostgreSQl databases for Frepple.
 
 If the database already exists you will be prompted to confirm whether you
 really to loose all data in the existing database. When confirmed that database
@@ -1151,10 +1151,10 @@ steps in each period:
 3. | Open new sales orders from customers
    | Custom code can be added here to represent the typical ordering pattern
      of customers, and the occasional rush orders.
-4. Generate a constrained frePPLe plan
-5. Confirm new purchase orders from the frePPLe plan
-6. Confirm new production orders from the frePPLe plan
-7. Confirm new distribution orders from the frePPLe plan
+4. Generate a constrained Frepple plan
+5. Confirm new purchase orders from the Frepple plan
+6. Confirm new production orders from the Frepple plan
+7. Confirm new distribution orders from the Frepple plan
 8. | Receive material from purchase orders
    | Custom code can be added here to simulate late or early deliveries
      from your suppliers.

@@ -84,7 +84,7 @@ FrePPLe supports 3 methods for authentication of your user:
   | With curl you use the argument ``--header 'Authorization: Bearer APIK_KEY'``
     on the command line.
 
-HTTPS encryption of the web traffic to the frePPLe server is essential in each
+HTTPS encryption of the web traffic to the Frepple server is essential in each
 of these authentication methods. Without it your data and authentication credentials
 are sent unencrypted over the internet.
 
@@ -93,13 +93,13 @@ Example
 -------
 
 To illustrate the above concepts, this section shows a common workflow to upload
-new data in the frePPLe database and generate a new plan.
+new data in the Frepple database and generate a new plan.
 
 * Delete previous data files.
 
 * Upload data files (in csv or excel format).
 
-* Import the data files into frePPLe.
+* Import the data files into Frepple.
 
 * Regenerate the plan with the new data.
 

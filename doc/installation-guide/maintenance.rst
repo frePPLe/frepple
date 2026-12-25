@@ -112,7 +112,7 @@ and should be adapted to your specific environment and requirements.
 
 .. _upgrade:
 
-Upgrade frePPLe
+Upgrade Frepple
 ---------------
 
 Frepple release are smooth and easy to apply. You have no excuse not to upgrade

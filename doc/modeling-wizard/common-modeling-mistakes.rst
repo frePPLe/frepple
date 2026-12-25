@@ -9,7 +9,7 @@ On this page we want to share our learnings on the most common modeling
 mistakes made by first-time frepple users.
 
 Want to share your own learning and add it to this list? We'd be happy to hear
-your feedback on https://github.com/frePPLe/frepple/discussions
+your feedback on https://github.com/frepple/frepple/discussions
 
 Here's our shortlist:
 

@@ -10,7 +10,7 @@ SQL execution screen
 
      Database administrators can grant additional permissions, if required.
 
-This screen allows you to run SQL statements on the frePPLe database.
+This screen allows you to run SQL statements on the Frepple database.
 
 .. image:: _images/executesql.png
    :alt: SQL execution screen

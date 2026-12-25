@@ -9,7 +9,7 @@ A production planner can update this priority for important and critical sales o
 
 1) Navigate to Sales Orders in the Sales menu.
 2) Click on the search icon in the upper right corner and filter for the sales orders you want to prioritize.
-3) Update the priority column and save. Note that top priority is 1 in frePPLe.
+3) Update the priority column and save. Note that top priority is 1 in Frepple.
 
 .. raw:: html
 

@@ -11,13 +11,13 @@ Optionally, this concept is further extended with an automatically computed
 release fence that is based on confirmed supply.
 
 Imagine a situation where the lead time is 7 days, and we have a confirmed
-purchase order coming in on day 10. Do you want that frePPLe can propose a new
+purchase order coming in on day 10. Do you want that Frepple can propose a new
 purchase order earlier than day 10? Probably not, and you'll prefer to await
 the existing purchase order (eventually calling the supplier to expedite
 the delivery).
 
 Imagine the same situation but the confirmed purchase order is coming in
-after 40 days. Do you want that frePPLe can propose a new purchase order
+after 40 days. Do you want that Frepple can propose a new purchase order
 earlier than day 40?  Probably yes.
 
 `Check this feature on a live example <https://demo.frepple.com/operation-autofence/>`_
@@ -63,7 +63,7 @@ Here is a step by step guide to explore the example:
   .. image:: _images/autofence.png
      :alt: Illustration of autofence parameter
 
-* | For item "widget B", frePPLe chooses to wait for the incoming shipment
+* | For item "widget B", Frepple chooses to wait for the incoming shipment
     from our subcontractor. The difference between the requirement date of Jan 8th
     and the arrival of the supply on Jan 16th is within the allowed delay of 12 days.
 
@@ -75,7 +75,7 @@ Here is a step by step guide to explore the example:
   .. image:: _images/operation-autofence-4.png
      :alt: Purchase order widget B
 
-* | For the item "widget A" the supply arrives much later, and frePPLe proposes to
+* | For the item "widget A" the supply arrives much later, and Frepple proposes to
     launch a new in-house manufacturing order.
 
   | The sales order is now delivered a bit earlier. However, the incoming purchase

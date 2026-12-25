@@ -3,7 +3,7 @@ Execute SQL
 ===========
 
 This app gives you a screen where you can run SQL
-commands on the frePPLe database.
+commands on the Frepple database.
 
 Recommended to use only in development environments.
 

@@ -36,7 +36,7 @@ Status            Status of the operation:
                   - proposed: newly proposed by the planning tool
                   - approved: approved by the planner, but not yet launched in the ERP system
                   - confirmed: ongoing transaction, controlled by the ERP system and not changeable
-                    in frePPLe
+                    in Frepple
                   - closed: operation has finished
 Reference         Reference of the manufacturing order, distribution order, purchase order or
                   delivery ordre causing the inventory movement.

@@ -1,5 +1,5 @@
 =================================
-Overview frePPLe-Odoo integration
+Overview Frepple-Odoo integration
 =================================
 
 FrePPLe is an advanced planning and scheduling (APS) software.
@@ -13,7 +13,7 @@ decision-making process reflected in the transactional system of Odoo (or any ER
 for that matter).
 
 And when the planning problem grows even more complex, planners need to use a dedicated
-planning and scheduling software like frePPLe. It's a powerful tool for optimizing
+planning and scheduling software like Frepple. It's a powerful tool for optimizing
 complex production, inventory planning, purchasing operations in your supply chain.
 
 It is designed to help businesses improve their operational efficiency, reduce costs, and
@@ -30,7 +30,7 @@ and why advanced planning is required for complex environments.
 FrePPLe has a long history of working with Odoo. Our Odoo integration provides:
 
 - | All master data and transactions are managed by Odoo.
-  | The frepple connector brings synchronizes all planning data to frePPLe to
+  | The frepple connector brings synchronizes all planning data to Frepple to
     assure your plan is always based on the latest information.
 
 - | Publish the plan easily back to Odoo.
@@ -39,7 +39,7 @@ FrePPLe has a long history of working with Odoo. Our Odoo integration provides:
   | After review by the planner, this plan can easily be published back to Odoo.
 
 - | User interface integration.
-  | A single sign-on allows users to access frePPLe screens from the Odoo interface, without
+  | A single sign-on allows users to access Frepple screens from the Odoo interface, without
     logging in a second application.
 
 - | Open source software.

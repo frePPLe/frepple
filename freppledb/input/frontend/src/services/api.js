@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2025 frePPLe bv
+ * SPDX-FileCopyrightText: 2025 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -17,8 +17,7 @@ function syncHeaders() {
     if (store && store.menuVersion != null) {
       headers['X-Menu-Version'] = String(store.menuVersion);
     }
-    const reportKey =
-      typeof window !== 'undefined' ? window.reportkey : null;
+    const reportKey = typeof window !== 'undefined' ? window.reportkey : null;
     const version =
       reportKey &&
       store &&

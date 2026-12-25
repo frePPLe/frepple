@@ -95,7 +95,7 @@ the following actions:
   |
 
 - | The fourth tab shows the **planned and ongoing transactions** that are
-    currently ongoing or proposed by frePPLe. The list shows purchase orders,
+    currently ongoing or proposed by Frepple. The list shows purchase orders,
     incoming distribution orders, outgoing distribution orders and open
     sales orders.
 

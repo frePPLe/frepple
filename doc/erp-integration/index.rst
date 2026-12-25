@@ -2,7 +2,7 @@
 ERP integration
 ===============
 
-This chapter describe frePPLe's capabilities to integrate with
+This chapter describe Frepple's capabilities to integrate with
 external ERP systems. As of today, connectors exist with Odoo, Openbravo,
 ERPNext and uzERP.
 

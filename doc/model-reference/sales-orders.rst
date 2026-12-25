@@ -31,7 +31,7 @@ priority       integer           | Priority of the demand relative to the other 
                                  | A lower number indicates higher priority.
                                  | The default value is 0.
 operation      operation         | Operation to be plan to satisfy the demand.
-                                 | When left unspecified, frePPLe will automatically create
+                                 | When left unspecified, Frepple will automatically create
                                    a delivery operation for the item and location combination.
 customer       customer          Customer placing the demand.
 status         string            Status of the demand.

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 frePPLe bv
+ * SPDX-FileCopyrightText: 2026 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -82,7 +82,12 @@ export function preferenceVersionHeaders(store, preferenceKey) {
   return headers;
 }
 
-export function applyPreferenceEnvelope(store, preferenceKey, data, options = {}) {
+export function applyPreferenceEnvelope(
+  store,
+  preferenceKey,
+  data,
+  options = {},
+) {
   if (!preferenceKey || !data || typeof data !== 'object') return null;
   const changed = Object.prototype.hasOwnProperty.call(data, 'preferences');
   const patch = changed ? data.preferences : undefined;

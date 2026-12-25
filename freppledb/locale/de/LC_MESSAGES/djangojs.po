@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2007-2012 frePPLe bv
+# SPDX-FileCopyrightText: 2007-2012 Frepple bv
 # SPDX-License-Identifier: MIT
 msgid ""
 msgstr ""
@@ -138,8 +138,8 @@ msgid "Data source URL"
 msgstr "URL Datenquelle"
 
 #: common/static/js/frepple.js:1198 common/static/js/frepple.js:1229
-msgid "Using this link external applications can pull data from frePPLe"
-msgstr "Über diesen Link können externe Anwendungen Daten von frePPLe abrufen"
+msgid "Using this link external applications can pull data from Frepple"
+msgstr "Über diesen Link können externe Anwendungen Daten von Frepple abrufen"
 
 #: common/static/js/frepple.js:1204 common/static/js/frepple.js:1235
 #: common/static/js/frepple.js:2789

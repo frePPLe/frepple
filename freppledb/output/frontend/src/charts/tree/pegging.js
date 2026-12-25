@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 frePPLe bv
+ * SPDX-FileCopyrightText: 2026 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -168,8 +168,7 @@ export function createPeggingRenderer({ prefix = '' } = {}) {
     else thedelay = 'on time';
     if (attr('description'))
       extra += ttt('description') + ': ' + attr('description') + '<br>';
-    if (attr('batch'))
-      extra += ttt('batch') + ': ' + attr('batch') + '<br>';
+    if (attr('batch')) extra += ttt('batch') + ': ' + attr('batch') + '<br>';
     const type = attr('type');
     const fmtNum = (v) => (window.grid ? window.grid.formatNumber(v) : v);
     const common = (kindLabel) =>

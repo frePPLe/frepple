@@ -1,9 +1,9 @@
 {
   "name": "frepplejs",
   "version": "4.0.0",
-  "description": "Javascript package for the frePPLe user interface.",
+  "description": "Javascript package for the Frepple user interface.",
   "homepage": "https://frepple.com",
-  "author": "frePPLe bv",
+  "author": "Frepple bv",
   "license": "UNLICENSED",
   "private": true,
   "keywords": [],
@@ -52,6 +52,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/frePPLe/frePPLe.git"
+    "url": "git+https://github.com/frepple/Frepple.git"
   }
 }

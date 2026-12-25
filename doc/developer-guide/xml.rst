@@ -4,7 +4,7 @@ XML API
 
 The planning engine natively reads XML documents.
 
-Here's a simple annotated example of a data file in frePPLe's format:
+Here's a simple annotated example of a data file in Frepple's format:
 
   .. code-block:: XML
 
@@ -69,7 +69,7 @@ Here's a simple annotated example of a data file in frePPLe's format:
         </flows>
       </plan>
 
-The XML format is defined in `XML schema`_ format in https://raw.githubusercontent.com/frePPLe/frePPLe/master/bin/frepple.xsd
+The XML format is defined in `XML schema`_ format in https://raw.githubusercontent.com/frepple/frepple/master/bin/frepple.xsd
 (use master to see the development version, or replace it with the version number you're using)
 or the file /usr/share/frepple/frepple.xsd in a local install.
 The engine can optionally validate the incoming documents against this schema and reject
@@ -82,14 +82,14 @@ and Windows-1252. UTF-8 will be the best choice in most situations.
 There are plenty of sample XML-files available:
 
 - | The planning engine has a lot of its unit tests written as XML files.
-  | See the .xml files in the folders under https://github.com/frePPLe/frePPLe/tree/master/test
+  | See the .xml files in the folders under https://github.com/frepple/frepple/tree/master/test
 
 - | The connector with the Odoo ERP system is implemented as a web service that collects all
-    ERP in frePPLe's XML format. The frePPLe planning engine connects to this URL, retrieves
+    ERP in Frepple's XML format. The Frepple planning engine connects to this URL, retrieves
     the XML data and parses it in-memory to construct the planning model.
   | While it may be hard to read without known the Odoo API and data model, it may still be
     worth to have a look at `that code`_ and get a flavor of how that looks.
 
 .. _`XML schema`: https://en.wikipedia.org/wiki/XML_schema
 
-.. _`that code`: https://github.com/frePPLe/odoo/blob/16.0/frepple/controllers/outbound.py
+.. _`that code`: https://github.com/frepple/odoo/blob/16.0/frepple/controllers/outbound.py

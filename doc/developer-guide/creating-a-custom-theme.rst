@@ -23,7 +23,7 @@ Proceed with the following steps to compile a custom theme:
       npm install grunt-cli pnpm -g
 
 #. | **Install the javascript dependencies**:
-   | Compiling the frePPLe and bootstrap styles requires a number of
+   | Compiling the Frepple and bootstrap styles requires a number of
      javascript libraries. Install these with the following command:
 
    ::
@@ -32,11 +32,11 @@ Proceed with the following steps to compile a custom theme:
 
 #. | **Design the SASS files**:
    | The styles are defined in the following files. Check out
-     https://getbootstrap.com/docs/5.2/customize/overview/ to learn more about 
+     https://getbootstrap.com/docs/5.2/customize/overview/ to learn more about
      customizing the bootstrap CSS styles.
 
        - | *freppledb/common/static/css/frepple.scss*:
-         | Defines the frePPLe specific CSS styles.
+         | Defines the Frepple specific CSS styles.
 
        - | *freppledb/common/static/css/THEME/theme.scss*:
          | Optionally, you can create files with theme-specific styles that can't

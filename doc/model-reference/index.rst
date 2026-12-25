@@ -2,7 +2,7 @@
 Table description
 =================
 
-This chapter describe the frePPLe data entities, their fields and relationships.
+This chapter describe the Frepple data entities, their fields and relationships.
 
 Before diving into the details, have a look at the first page. It provides
 a high level overview of the model objects and their relationships.

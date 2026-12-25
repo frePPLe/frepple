@@ -38,7 +38,7 @@ Status                      Status of the operation:
                             - proposed: newly proposed by the planning tool
                             - approved: approved by the planner, but not yet launched in the ERP system
                             - confirmed: ongoing transaction, controlled by the ERP system and not
-                              changeable in frePPLe.
+                              changeable in Frepple.
                             - closed: operation has finished
 Setup                       Setup of the resource during this loading.
 Reference                   Reference of the manufacturing order or distribution order plan loading the resource.

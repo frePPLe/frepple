@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2016 frePPLe bv
+# SPDX-FileCopyrightText: 2016 Frepple bv
 # SPDX-License-Identifier: MIT
 
 from django.conf import settings
@@ -37,7 +37,7 @@ class WelcomeWidget(Widget):
 How to get started?
 <ol>
 <li>Check out the <span class="text-decoration-underline"><a href="/static/doc/index.html" target="_blank" rel="noopener">documentation</a></span></li>
-<li>Visit and join the <span class="text-decoration-underline"><a href="https://github.com/frePPLe/frepple/discussions" target="_blank" rel="noopener">user community</a></span></li>
+<li>Visit and join the <span class="text-decoration-underline"><a href="https://github.com/frepple/frepple/discussions" target="_blank" rel="noopener">user community</a></span></li>
 <li><span class="text-decoration-underline"><a href="https://frepple.com/company/#contact" target="_blank" rel="noopener">Contact us</a></span></li>
 </ol>
 """

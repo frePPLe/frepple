@@ -1229,7 +1229,7 @@ var grid = {
         '</div>' +
         '<p class="fw-bold mt-3">' + gettext("Data source URL") + '&nbsp;&nbsp;' +
         '<a href="/static/doc/user-interface/getting-around/exporting-data.html" target="_blank" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="' +
-        gettext("Using this link external applications can pull data from frePPLe") + '">' +
+        gettext("Using this link external applications can pull data from Frepple") + '">' +
         '<span class="fa fa-question-circle"></span>' +
         '</a><p>' +
         '<div class="input-group">' +
@@ -1260,7 +1260,7 @@ var grid = {
         '</div>' +
         '<p class="fw-bold mt-3">' + gettext("Data source URL") + '&nbsp;&nbsp;' +
         '<a href="/static/doc/user-interface/getting-around/exporting-data.html" target="_blank" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="' +
-        gettext("Using this link external applications can pull data from frePPLe") + '">' +
+        gettext("Using this link external applications can pull data from Frepple") + '">' +
         '<span class="fa fa-question-circle"></span>' +
         '</a><p>' +
         '<div class="input-group">' +
@@ -2541,7 +2541,7 @@ var ERPconnection = {
             )
           );
 
-          // Build a map of frePPLe reference -> new reference.
+          // Build a map of Frepple reference -> new reference.
           // These are the ones that need to be approved and their reference changed
           var renamedReferenceMap = {};
           if (isNewStyleResponse) {
@@ -3312,7 +3312,7 @@ function about_show() {
   content = '<div class="modal-dialog">' +
     '<div class="modal-content">' +
     '<div class="modal-header">' +
-    '<h5 class="modal-title">About frePPLe</h5>' +
+    '<h5 class="modal-title">About Frepple</h5>' +
     '<button type="button" class="btn-close" data-bs-dismiss="modal"></button>' +
     '</div>' +
     '<div class="modal-body" style="min-height: 280px">' +
@@ -3332,7 +3332,7 @@ function about_show() {
       content = '<div class="modal-dialog">' +
         '<div class="modal-content">' +
         '<div class="modal-header">' +
-        '<h5 class="modal-title">About frePPLe</h5>' +
+        '<h5 class="modal-title">About Frepple</h5>' +
         '<button type="button" class="btn-close" data-bs-dismiss="modal"></button>' +
         '</div>' +
         '<div class="modal-body">' +

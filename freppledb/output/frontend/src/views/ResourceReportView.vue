@@ -1,5 +1,5 @@
 <!--
-  SPDX-FileCopyrightText: 2026 frePPLe bv
+  SPDX-FileCopyrightText: 2026 Frepple bv
   SPDX-License-Identifier: MIT
 -->
 
@@ -385,7 +385,11 @@ function createResourceRenderer({
             'var(--frepple-color-capacity-unavailable, #F6BD0F)',
             1,
           ],
-          [cap(ttt('setup')), 'var(--frepple-color-capacity-setup, #2B95EC)', 2],
+          [
+            cap(ttt('setup')),
+            'var(--frepple-color-capacity-setup, #2B95EC)',
+            2,
+          ],
           [cap(ttt('load')), 'var(--frepple-color-capacity-load, #AFD8F8)', 3],
           [
             cap(ttt('load confirmed')),

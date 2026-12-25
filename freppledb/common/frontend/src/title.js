@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 frePPLe bv
+ * SPDX-FileCopyrightText: 2026 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -10,7 +10,7 @@
  * (`admin/base_site.html`: "{{title|capfirst}} - BRANDING", home
  * overrides to just BRANDING). The SPA shell serves a single document, so
  * without updates every history entry keeps the shell title and the
- * browser's long-press Back list shows only "frePPLe".
+ * browser's long-press Back list shows only "Frepple".
  *
  * This module mirrors the legacy format client-side. Callers pass the same
  * raw title they push as a breadcrumb; report titles arrive translated from
@@ -19,7 +19,7 @@
 
 import { capfirst } from './i18n';
 
-const FALLBACK_BRANDING = 'frePPLe';
+const FALLBACK_BRANDING = 'Frepple';
 
 export function getBranding(store) {
   try {

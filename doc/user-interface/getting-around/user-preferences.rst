@@ -6,7 +6,7 @@ For each user frePPle stores a number of personal settings and preferences.
 
 * | **Language**:
   | Specifies the language of the user interface.
-  | By default frePPLe will detect the preferred language of your web browser
+  | By default Frepple will detect the preferred language of your web browser
     and use that.
   | You can override this and force a particular language.
 

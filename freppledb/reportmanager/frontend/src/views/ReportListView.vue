@@ -1,5 +1,5 @@
 <!--
-  SPDX-FileCopyrightText: 2026 frePPLe bv
+  SPDX-FileCopyrightText: 2026 Frepple bv
   SPDX-License-Identifier: MIT
 -->
 
@@ -60,11 +60,7 @@
 
 <script setup>
 import { provide } from 'vue';
-import {
-  GridReportView,
-  FormatterCreatorKey,
-  useSpaStore,
-} from '@spa';
+import { GridReportView, FormatterCreatorKey, useSpaStore } from '@spa';
 import { ttt } from '@spa/common/vueI18n.js';
 import { routeUrl } from '@spa/router/routeTitle.js';
 import { escapeHtml } from '@common/utils.js';

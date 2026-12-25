@@ -73,7 +73,7 @@ jobs:
           ./test/runtest.py
           ./frepplectl.py test freppledb --verbosity=2
           grep -rl --include="*.json" '"day-month-year"' . | xargs sed -i 's/"day-month-year"/"year-month-day"/g'
-  
+
       - name: Test uninstalling apps
         working-directory: ${{github.workspace}}
         run: |
@@ -96,21 +96,21 @@ jobs:
           retention-days: 1
 
       - name: Get the version
-        if: startsWith(github.ref, 'refs/tags/') && github.repository == 'frePPLe/frepple'
+        if: startsWith(github.ref, 'refs/tags/') && github.repository == 'frepple/frepple'
         working-directory: ${{github.workspace}}/build
         run: |
           echo "frepple_version=${GITHUB_REF/refs\/tags\//}" >> $GITHUB_ENV
           echo `cmake --system-information | grep 'CMAKE_PROJECT_VERSION:STATIC' | sed 's/CMAKE_PROJECT_VERSION:STATIC/project_version/g'` >> $GITHUB_ENV
 
       - name: Check the version
-        if: startsWith(github.ref, 'refs/tags/') && github.repository == 'frePPLe/frepple-enterprise-dev'
+        if: startsWith(github.ref, 'refs/tags/') && github.repository == 'frepple/frepple-enterprise-dev'
         run: |
           if [ "${{ env.frepple_version }}" != "${{ env.project_version }}" ]; then
             exit 1
           fi
 
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/') && github.repository == 'frePPLe/frepple'
+        if: startsWith(github.ref, 'refs/tags/') && github.repository == 'frepple/frepple'
         uses: softprops/action-gh-release@v3.1.0
         with:
           name: "${{ env.frepple_version }} Community Edition"
@@ -131,9 +131,9 @@ jobs:
           from: '"frepple devops" <devops@frepple.com>'
           to: '"frepple devops" <devops@frepple.com>'
           body: |
-            Please check the logs at https://github.com/frePPLe/frepple/actions/runs/${{ github.run_id }}
+            Please check the logs at https://github.com/frepple/frepple/actions/runs/${{ github.run_id }}
           html_body: |
-            <p>Please check <a href="https://github.com/frePPLe/frepple/actions/runs/${{ github.run_id }}">the logs</a>.</p>
+            <p>Please check <a href="https://github.com/frepple/frepple/actions/runs/${{ github.run_id }}">the logs</a>.</p>
 
   # Build the runtime image natively on each architecture and push it under an
   # architecture-specific tag. A native arm64 runner avoids QEMU emulation,
@@ -142,10 +142,10 @@ jobs:
   #
   # The image name is taken from the tag the build produces, so these jobs
   # work unchanged for the enterprise edition once
-  # `frePPLe/frepple-enterprise-dev` is added to the `if:` guards below.
+  # `frepple/frepple-enterprise-dev` is added to the `if:` guards below.
   docker:
     needs: build
-    if: startsWith(github.ref, 'refs/tags/') && github.repository == 'frePPLe/frepple'
+    if: startsWith(github.ref, 'refs/tags/') && github.repository == 'frepple/frepple'
     strategy:
       fail-fast: false
       matrix:
@@ -205,7 +205,7 @@ jobs:
   # published as the :<version> and :latest tags.
   merge:
     needs: [build, docker]
-    if: startsWith(github.ref, 'refs/tags/') && github.repository == 'frePPLe/frepple'
+    if: startsWith(github.ref, 'refs/tags/') && github.repository == 'frepple/frepple'
     runs-on: ubuntu-24.04
     steps:
       - name: Checking out source code

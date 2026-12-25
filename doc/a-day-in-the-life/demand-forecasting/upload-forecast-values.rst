@@ -10,7 +10,7 @@ You can easily upload a spreadsheet with these forecast data.
 1) Navigate to Forecast Report in the Sales menu.
 2) Export the forecast report by clicking on the down arrow icon in the upper right corner.
 3) Populate the file you have just exported with your own forecast data.
-4) Import your file back into "Forecast Report" to override the forecast in frePPLe.
+4) Import your file back into "Forecast Report" to override the forecast in Frepple.
 
 .. raw:: html
 

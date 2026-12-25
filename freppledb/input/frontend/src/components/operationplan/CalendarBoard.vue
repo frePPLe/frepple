@@ -1,5 +1,5 @@
 <!--
-  SPDX-FileCopyrightText: 2026 frePPLe bv
+  SPDX-FileCopyrightText: 2026 Frepple bv
   SPDX-License-Identifier: MIT
 -->
 
@@ -884,9 +884,7 @@ function onPreferencesSynced(e) {
   }
   if (Object.prototype.hasOwnProperty.call(patch, 'calendarmode')) {
     calendarmode.value =
-      prefs.calendarmode ||
-      props.defaultCalendarmode ||
-      'duration';
+      prefs.calendarmode || props.defaultCalendarmode || 'duration';
   }
 }
 

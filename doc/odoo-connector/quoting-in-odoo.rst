@@ -2,17 +2,17 @@
 Quoting in Odoo
 ===============
 
-Starting from Odoo 17, the connectors also allow the planner to use the frePPLe quoting
+Starting from Odoo 17, the connectors also allow the planner to use the Frepple quoting
 module from Odoo.
 
-To activate this functionality for an Odoo user, this user needs to be part of the *frePPLe quoting user*
+To activate this functionality for an Odoo user, this user needs to be part of the *Frepple quoting user*
 group.
 
 .. image:: _images/frepple-quoting-user.png
     :alt: FrePPLe quoting user group
 
-| Note that the quoting capabilities are only available in the Enterprise Edition of frePPLe.
-  When using the frePPLe Community Edition these links will result in a
+| Note that the quoting capabilities are only available in the Enterprise Edition of Frepple.
+  When using the Frepple Community Edition these links will result in a
   page-not-found error message.
 
 * | The quoting capabilities brought by the connectors offer 2 distinct possibilities:
@@ -40,9 +40,9 @@ group.
   2. Addition of a *FrePPLe Quotes* view accessible with a menu.
 
      .. image:: _images/frepple-quotes-menuitem.png
-        :alt: An additional menu for the frePPLe quotes
+        :alt: An additional menu for the Frepple quotes
 
-     The *frePPLe Quotes* screen allows the planner to get in a matter of seconds a promised date for
+     The *Frepple Quotes* screen allows the planner to get in a matter of seconds a promised date for
      a product.
 
      The planner needs to fill the quote information (product, quantity, warehouse...) and hit the *quote*

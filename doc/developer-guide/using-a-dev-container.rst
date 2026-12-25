@@ -5,7 +5,7 @@ Using a Dev-Container
 The instructions on this page describe how to start developing from a Dev-Container
 in your host machine.
 
-This is the recommended and fastest way to start developing in frePPLe.
+This is the recommended and fastest way to start developing in Frepple.
 
 In the folder ".devcontainer" you will find the devcontainer json file.
 This file points to a Dockerfile where the container image is defined.
@@ -26,7 +26,7 @@ This file points to a Dockerfile where the container image is defined.
 #. Pick up the latest code from the repository:
    ::
 
-     git clone https://github.com/frePPLe/frePPLe.git <project_directory>
+     git clone https://github.com/frepple/Frepple.git <project_directory>
 
 #. Initialize the build environment
 
@@ -79,7 +79,7 @@ This file points to a Dockerfile where the container image is defined.
    in your "djangosettings.py" DB settings or, even better, in a "localsettings.py"
    file where you can override the default djangosettings values.
 
-#. Start frePPLe server:
+#. Start Frepple server:
 
    If the DB tables are already present you can start the development server:
 

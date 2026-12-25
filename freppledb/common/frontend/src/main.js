@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 frePPLe bv
+ * SPDX-FileCopyrightText: 2026 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -92,7 +92,7 @@ async function start() {
       // Must only run after the navigation is confirmed (afterEach): any
       // write before pushState would rewrite the previous history entry's
       // label to the new page's title (or branding), which is exactly the
-      // "every Back entry reads frePPLe" symptom. Async pages deliberately
+      // "every Back entry reads Frepple" symptom. Async pages deliberately
       // do nothing here; their meta/iframe watcher sets the title once it
       // arrives, while the new entry is current.
       function applyStaticTitle(to) {

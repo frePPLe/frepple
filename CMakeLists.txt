@@ -128,7 +128,7 @@ configure_file(
 )
 
 # Generic packaging
-# set(CPACK_PACKAGE_VENDOR "frePPLe")
+# set(CPACK_PACKAGE_VENDOR "Frepple")
 # set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "FrePPLe is an open sourcels production planning and scheduling application.")
 set(CPACK_PACKAGE_VERSION ${PROJECT_VERSION})
 set(CPACK_PACKAGE_VERSION_MAJOR ${PROJECT_VERSION_MAJOR})

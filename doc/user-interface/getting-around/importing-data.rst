@@ -13,14 +13,14 @@ the data object you're uploading. A message is shown when you don't have
 this permission.
 
 To get a sample of the input format you can first create a export:
-the format of the export file is such that it can be reread into frePPLe.
+the format of the export file is such that it can be reread into Frepple.
 
 The first line of a CSV data file should contain the field names (not case
 sensitive).
 
 The first line of an Excel data file should contain the field names (not case
 sensitive). Alternatively, you can define an autofilter data table on the worksheet.
-If it's present frePPLe skips all data rows above the row where the autofilter
+If it's present Frepple skips all data rows above the row where the autofilter
 data table starts.
 
 The dialog screen shows a checkbox *First delete all existing records AND ALL RELATED TABLES*
@@ -30,7 +30,7 @@ e.g. if you select this option when uploading the *resource* table, also the *op
 table will be erased since the second table references the first one.
 
 .. Caution::
-   If you're not very familiar with the relation between the objects in frePPLe's
+   If you're not very familiar with the relation between the objects in Frepple's
    data model, you probably shouldn't use the *First delete all existing records AND ALL RELATED TABLES* option.
 
 After the upload, the number of data rows loaded will be displayed.
@@ -44,7 +44,7 @@ A couple of notes on the CSV-format:
   will use a semicolon (;) as delimiter. Otherwise a comma (,) is used.
   See http://en.wikipedia.org/wiki/Decimal_mark
 
-* The date format expected by frePPLe is 'YYYY-MM-DD HH\:MM\:SS'.
+* The date format expected by Frepple is 'YYYY-MM-DD HH\:MM\:SS'.
 
 * The data file is expected to be encoded in the character encoding defined by
   the setting CSV_CHARSET (default UTF-8).

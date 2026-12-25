@@ -7,7 +7,7 @@ This section provides step by step instructions on how to translate the user int
 .. Hint::
 
    We are very keen on receiving translations for additional languages. And it's an easy way for you to contribute
-   back to the frePPLe community.
+   back to the Frepple community.
 
 For translators
 ---------------
@@ -23,20 +23,20 @@ For translators
   Pick up file the translation file of the language you wish to update from the github
   source code repository. All terms to be translated are collected in this single file.
 
-   - French: https://raw.githubusercontent.com/frePPLe/frepple/master/freppledb/locale/fr/fr.po
-   - German: https://raw.githubusercontent.com/frePPLe/frepple/master/freppledb/locale/de/de.po
-   - Hebrew: https://raw.githubusercontent.com/frePPLe/frepple/master/freppledb/locale/he/he.po
-   - Croatian: https://raw.githubusercontent.com/frePPLe/frepple/master/freppledb/locale/hr/hr.po
-   - Italian: https://raw.githubusercontent.com/frePPLe/frepple/master/freppledb/locale/it/it.po
-   - Japanese: https://raw.githubusercontent.com/frePPLe/frepple/master/freppledb/locale/ja/ja.po
-   - Dutch: https://raw.githubusercontent.com/frePPLe/frepple/master/freppledb/locale/nl/nl.po
-   - Portuguese: https://raw.githubusercontent.com/frePPLe/frepple/master/freppledb/locale/pt/pt.po
-   - Brazilian Portuguese: https://raw.githubusercontent.com/frePPLe/frepple/master/freppledb/locale/pt_BR/pt_BR.po
-   - Russian: https://raw.githubusercontent.com/frePPLe/frepple/master/freppledb/locale/ru/ru.po
-   - Spanish: https://raw.githubusercontent.com/frePPLe/frepple/master/freppledb/locale/es/es.po
-   - Simplified Chinese: https://raw.githubusercontent.com/frePPLe/frepple/master/freppledb/locale/zh_Hans/zh_Hans.po
-   - Traditional Chinese: https://raw.githubusercontent.com/frePPLe/frepple/master/freppledb/locale/zh_Hant/zh_Hant.po
-   - Ukrainian: https://raw.githubusercontent.com/frePPLe/frepple/master/freppledb/locale/uk/uk.po
+   - French: https://raw.githubusercontent.com/frepple/frepple/master/freppledb/locale/fr/fr.po
+   - German: https://raw.githubusercontent.com/frepple/frepple/master/freppledb/locale/de/de.po
+   - Hebrew: https://raw.githubusercontent.com/frepple/frepple/master/freppledb/locale/he/he.po
+   - Croatian: https://raw.githubusercontent.com/frepple/frepple/master/freppledb/locale/hr/hr.po
+   - Italian: https://raw.githubusercontent.com/frepple/frepple/master/freppledb/locale/it/it.po
+   - Japanese: https://raw.githubusercontent.com/frepple/frepple/master/freppledb/locale/ja/ja.po
+   - Dutch: https://raw.githubusercontent.com/frepple/frepple/master/freppledb/locale/nl/nl.po
+   - Portuguese: https://raw.githubusercontent.com/frepple/frepple/master/freppledb/locale/pt/pt.po
+   - Brazilian Portuguese: https://raw.githubusercontent.com/frepple/frepple/master/freppledb/locale/pt_BR/pt_BR.po
+   - Russian: https://raw.githubusercontent.com/frepple/frepple/master/freppledb/locale/ru/ru.po
+   - Spanish: https://raw.githubusercontent.com/frepple/frepple/master/freppledb/locale/es/es.po
+   - Simplified Chinese: https://raw.githubusercontent.com/frepple/frepple/master/freppledb/locale/zh_Hans/zh_Hans.po
+   - Traditional Chinese: https://raw.githubusercontent.com/frepple/frepple/master/freppledb/locale/zh_Hant/zh_Hant.po
+   - Ukrainian: https://raw.githubusercontent.com/frepple/frepple/master/freppledb/locale/uk/uk.po
 
   Open the file with the editor you installed in step 1, and start translating. The terms will
   already "pre-translated" with an automated translation engine. Your job as a translator is to
@@ -54,7 +54,7 @@ For translators
 **3. Submit your translation**
 
   You can submit your translation a) either with a pull request on github, or b) by posting the file to the
-  `Github Discussions <https://github.com/frePPLe/frepple/discussions>`_.
+  `Github Discussions <https://github.com/frepple/frepple/discussions>`_.
 
 For developers
 --------------

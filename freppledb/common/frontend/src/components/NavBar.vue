@@ -1,5 +1,5 @@
 <!--
-  SPDX-FileCopyrightText: 2026 frePPLe bv
+  SPDX-FileCopyrightText: 2026 Frepple bv
   SPDX-License-Identifier: MIT
 -->
 
@@ -27,7 +27,7 @@
                   ? '/static/img/frepple.dark.svg'
                   : '/static/img/frepple.svg'
               "
-              :alt="'frePPLe ' + version"
+              :alt="'Frepple ' + version"
             />
           </a>
         </slot>

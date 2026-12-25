@@ -62,7 +62,7 @@ see `Resource alternate <../resource/resource-alternate.html>`_ example for more
 .. image:: _images/operationresources.png
    :alt: Operation resources table.
 
-When executing a constrained supply planning, frePPLe will create 2 manufacturing orders
+When executing a constrained supply planning, Frepple will create 2 manufacturing orders
 to plan the 2 sales orders (one sales order for 250 square tables and another one for 250 round tables).
 
 Both resources will be used and we can now have a look at the manufacturing order durations in the

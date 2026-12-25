@@ -2,7 +2,7 @@
 Attribute
 =========
 
-This table allows users to add custom attribute fields to the frePPLe data models.
+This table allows users to add custom attribute fields to the Frepple data models.
 
 The attribute fields are automatically defined in the database. They behave
 exactly like any other field: editing, exporting, importing, sorting, filtering...

@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2007-2012 frePPLe bv
+# SPDX-FileCopyrightText: 2007-2012 Frepple bv
 # SPDX-License-Identifier: MIT
 msgid ""
 msgstr ""
@@ -918,12 +918,12 @@ msgid "REST API help"
 msgstr "API אתחל עזרה"
 
 #: common/menu.py:136
-msgid "frePPLe website"
-msgstr "frePPLe אתר"
+msgid "Frepple website"
+msgstr "Frepple אתר"
 
 #: common/menu.py:141
-msgid "About frePPLe"
-msgstr ".frePPLe על"
+msgid "About Frepple"
+msgstr ".Frepple על"
 
 #: common/middleware.py:234 common/middleware.py:240
 msgid "Your session has expired. Please login again to continue."
@@ -2121,8 +2121,8 @@ msgid ""
 "<a class=\"text-decoration-underline\" target=\"_blank\" rel=\"noopener\" "
 "href=\"https://en.wikipedia.org/wiki/Representational_state_transfer\">REST</"
 "a>\n"
-"API of frePPLe.<br>\n"
-"This API allows your application to exchange information with frePPLe.<br>\n"
+"API of Frepple.<br>\n"
+"This API allows your application to exchange information with Frepple.<br>\n"
 "<br>\n"
 "The \"list API\" link takes you to the object list page.<br>\n"
 "And the \"detail API\" link takes you to a specific object when you enter "
@@ -2283,8 +2283,8 @@ msgid "News"
 msgstr "חדשות"
 
 #: common/widget.py:86
-msgid "Show the latest news items from the frePPLe website"
-msgstr "הצג את החדשות האחרונות מאתר frePPLe"
+msgid "Show the latest news items from the Frepple website"
+msgstr "הצג את החדשות האחרונות מאתר Frepple"
 
 #: common/widget.py:99
 msgid "Unread messages from your inbox"
@@ -2330,7 +2330,7 @@ msgid ""
 msgstr ""
 
 #: execute/management/commands/backup.py:213
-msgid "Contact frePPLe support"
+msgid "Contact Frepple support"
 msgstr ""
 
 #: execute/management/commands/createbuckets.py:298
@@ -2457,7 +2457,7 @@ msgstr "השקה"
 
 #: execute/templates/commands/backup.html:6
 msgid ""
-"Your data will be written to a file that has to be sent to the frePPLe "
+"Your data will be written to a file that has to be sent to the Frepple "
 "support team."
 msgstr ""
 
@@ -5850,8 +5850,8 @@ msgstr "שחרור"
 
 #: openbravo/management/commands/openbravo_import.py:3698
 msgid ""
-"Import data changes in the last {{ delta }} days from the ERP into frePPLe."
-msgstr ".frePPLe. אל ERP ימים האחרונים {{ delta }} ייבא שינויים בנתונים מה."
+"Import data changes in the last {{ delta }} days from the ERP into Frepple."
+msgstr ".Frepple. אל ERP ימים האחרונים {{ delta }} ייבא שינויים בנתונים מה."
 
 #: output/models.py:17 output/models.py:41 output/views/constraint.py:105
 #: output/views/problem.py:68

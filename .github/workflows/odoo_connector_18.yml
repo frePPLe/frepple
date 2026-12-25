@@ -94,6 +94,6 @@ jobs:
           from: '"frepple devops" <devops@frepple.com>'
           to: '"frepple devops" <devops@frepple.com>'
           body: |
-            Please check the logs at https://github.com/frePPLe/frepple/actions/runs/${{ github.run_id }}
+            Please check the logs at https://github.com/frepple/frepple/actions/runs/${{ github.run_id }}
           html_body: |
-            <p>Please check <a href="https://github.com/frePPLe/frepple/actions/runs/${{ github.run_id }}">the logs</a>.</p>
+            <p>Please check <a href="https://github.com/frepple/frepple/actions/runs/${{ github.run_id }}">the logs</a>.</p>

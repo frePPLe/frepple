@@ -1,5 +1,5 @@
 <!--
-  SPDX-FileCopyrightText: 2026 frePPLe bv
+  SPDX-FileCopyrightText: 2026 Frepple bv
   SPDX-License-Identifier: MIT
 -->
 
@@ -685,7 +685,11 @@ function layoutPayload() {
 async function persist() {
   try {
     const rowsPayload = layoutPayload().rows;
-    const result = await apiPost('/spa/api/cockpit/', { rows: rowsPayload }, store);
+    const result = await apiPost(
+      '/spa/api/cockpit/',
+      { rows: rowsPayload },
+      store,
+    );
     if (store) {
       store.preferences = {
         ...(store.preferences || {}),

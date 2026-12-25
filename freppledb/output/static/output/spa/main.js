@@ -4512,7 +4512,11 @@ const ea = {
             const F = d.svg.axis().scale(z).tickValues(I).orient("bottom");
             st.append("g").attr("class", "x axis").attr("transform", "translate(0," + K + ")").call(F);
             const H = st.append("g"), tt = [
-              [1, et(S("sales orders")), "var(--frepple-color-consumed, #F6BD0F)"],
+              [
+                1,
+                et(S("sales orders")),
+                "var(--frepple-color-consumed, #F6BD0F)"
+              ],
               [2, et(S("supply")), "var(--frepple-color-produced, #2B95EC)"],
               [3, et(S("backlog")), "var(--frepple-color-backlog, #000000)"]
             ];
@@ -4904,7 +4908,10 @@ const ea = {
                 et(S("approved and confirmed starts")),
                 "var(--frepple-color-produced-confirmed, #113C5E)"
               ],
-              [et(S("proposed starts")), "var(--frepple-color-produced, #2B95EC)"],
+              [
+                et(S("proposed starts")),
+                "var(--frepple-color-produced, #2B95EC)"
+              ],
               [
                 et(S("approved and confirmed ends")),
                 "var(--frepple-color-consumed-confirmed, #7B5E08)"
@@ -5291,7 +5298,11 @@ const ea = {
                 "var(--frepple-color-capacity-unavailable, #F6BD0F)",
                 1
               ],
-              [et(S("setup")), "var(--frepple-color-capacity-setup, #2B95EC)", 2],
+              [
+                et(S("setup")),
+                "var(--frepple-color-capacity-setup, #2B95EC)",
+                2
+              ],
               [et(S("load")), "var(--frepple-color-capacity-load, #AFD8F8)", 3],
               [
                 et(S("load confirmed")),

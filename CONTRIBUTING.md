@@ -2,14 +2,14 @@
 
 ### **Questions? Have some enhancement ideas?**
 
-- The [discussion forum](https://github.com/frePPLe/frepple/discussions) is to best place to post any question and ideas.
+- The [discussion forum](https://github.com/frepple/frepple/discussions) is to best place to post any question and ideas.
 
 ### **Found something unclear or incorrect in the documentation?**
 
-- A pull request to improve the documentation (even just fixing a typo) is one of the easiest ways to contribute to frePPLe.
+- A pull request to improve the documentation (even just fixing a typo) is one of the easiest ways to contribute to Frepple.
 
   All [online documentation pages](https://frepple.com/docs/current/) have an "edit on github" link that links to the
-  page in [this repository](https://github.com/frePPLe/frepple/tree/master/doc). It can't be simpler than this...
+  page in [this repository](https://github.com/frepple/frepple/tree/master/doc). It can't be simpler than this...
 
 ### **Found something funny or incorrect in the translations?**
 
@@ -19,16 +19,16 @@
 
   [Updating a translation](https://frepple.com/docs/current/developer-guide/translating-the-user-interface.html)
   is and easy and clear process. It's a single file to edit and submit as a pull request.
-  It's also an easy way to contribute to frePPLe.
+  It's also an easy way to contribute to Frepple.
 
 ### **Did you find a bug?**
 
 - **Do not open up a GitHub issue if the bug is a security vulnerability**, and instead to refer to
-  our [security policy](https://github.com/frePPLe/frepple/security/policy).
+  our [security policy](https://github.com/frepple/frepple/security/policy).
 
-- **Ensure the bug was not already reported by searching the [Issues](https://github.com/frePPLe/frepple/issues).
+- **Ensure the bug was not already reported by searching the [Issues](https://github.com/frepple/frepple/issues).
 
-- If you're unable to find an open issue addressing the problem, [open a new one](https://github.com/frePPLe/frepple/issues/new).
+- If you're unable to find an open issue addressing the problem, [open a new one](https://github.com/frepple/frepple/issues/new).
   Be sure to include a **title and clear description** and as much information as possible (such as version, operating system,
   screenshots, steps to reproduce, small datasets...) demonstrating the expected behavior that is not occurring.
 

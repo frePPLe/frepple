@@ -10,7 +10,7 @@ Extensions can be installed and uninstalled interactively by users in the
 are required. Installed apps are always active across all scenarios.
 
 Extensions can be provided by the frepple team,
-`the frepple user community <https://github.com/frePPLe/frepple/discussions/>`_
+`the frepple user community <https://github.com/frepple/frepple/discussions/>`_
 or `developed by yourself <../developer-guide/creating-an-extension-app.html>`_.
 
 .. toctree::

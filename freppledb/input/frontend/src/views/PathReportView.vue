@@ -1,5 +1,5 @@
 <!--
-  SPDX-FileCopyrightText: 2026 frePPLe bv
+  SPDX-FileCopyrightText: 2026 Frepple bv
   SPDX-License-Identifier: MIT
 -->
 
@@ -35,10 +35,7 @@ import { ttt } from '@spa/common/vueI18n.js';
 import { clearScopedSvgs } from '@spa/d3/scoped.js';
 import { escapeHtml } from '@common/utils.js';
 
-function createPathRenderer({
-  prefix = '',
-  d3: injectedD3 = null,
-} = {}) {
+function createPathRenderer({ prefix = '', d3: injectedD3 = null } = {}) {
   let nodes = [];
   let links = [];
   let operations = {};

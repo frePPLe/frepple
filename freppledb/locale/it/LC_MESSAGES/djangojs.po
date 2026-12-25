@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2007-2012 frePPLe bv
+# SPDX-FileCopyrightText: 2007-2012 Frepple bv
 # SPDX-License-Identifier: MIT
 # Joao Ranita <jranita@frepple.com>, 2015, 2016.
 msgid ""
@@ -138,7 +138,7 @@ msgid "Data source URL"
 msgstr ""
 
 #: common/static/js/frepple.js:1198 common/static/js/frepple.js:1229
-msgid "Using this link external applications can pull data from frePPLe"
+msgid "Using this link external applications can pull data from Frepple"
 msgstr ""
 
 #: common/static/js/frepple.js:1204 common/static/js/frepple.js:1235

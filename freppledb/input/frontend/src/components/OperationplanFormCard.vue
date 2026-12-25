@@ -1,6 +1,6 @@
 <!--
-  SPDX-FileCopyrightText: 2025 frePPLe bv
-  SPDX-License-Identifier: MIT AND LicenseRef-frePPLe-Commercial
+  SPDX-FileCopyrightText: 2025 Frepple bv
+  SPDX-License-Identifier: MIT AND LicenseRef-Frepple-Commercial
 -->
 
 <script setup lang="js">

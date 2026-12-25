@@ -2,7 +2,7 @@
 Forecasting
 ===========
 
-A number of features are specifically linked to the forecasting functionality of frePPLe. 
+A number of features are specifically linked to the forecasting functionality of Frepple.
 This section demonstrates these functionalities.
 
 .. toctree::

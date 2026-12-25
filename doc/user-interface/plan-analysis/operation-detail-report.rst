@@ -32,7 +32,7 @@ Status            Status of the manufacturing order:
                   - proposed: newly proposed by the planning tool
                   - approved: approved by the planner, but not yet launched in the ERP system
                   - confirmed: ongoing transaction, controlled by the ERP system and not changeable
-                    in frePPLe
+                    in Frepple
                   - closed: operation has finished
 Unavailable       | Total unavailable time over the duration of the manufacturing order.
                   | Continuing on the above example, the unavailable time would be 2 days.

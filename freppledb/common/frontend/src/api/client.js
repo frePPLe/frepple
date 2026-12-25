@@ -1,10 +1,10 @@
 /*
- * SPDX-FileCopyrightText: 2026 frePPLe bv
+ * SPDX-FileCopyrightText: 2026 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
 /*
- * Thin fetch wrapper for the frePPLe backend.
+ * Thin fetch wrapper for the Frepple backend.
  *
  * Handles the scenario URL prefix, CSRF headers, the X-Requested-With
  * marker, JSON/text content negotiation and session-expiry redirects.

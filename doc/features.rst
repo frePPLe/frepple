@@ -73,7 +73,7 @@ Production planning & scheduling
 |                                         | bottlenecks, giving you the opportunity to evaluate different scenarios.   | - Video                                                                       |
 |                                         | As such, it can be used in mid-term capacity planning processes.           |   :doc:`a-day-in-the-life/production-planning/identify-bottleneck-resources`  |
 +-----------------------------------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+
-| **Production scheduling**               | Use frePPLe to generate detailed short-term production schedules. You can  | - Doc :doc:`user-interface/plan-analysis/plan-editor`                         |
+| **Production scheduling**               | Use Frepple to generate detailed short-term production schedules. You can  | - Doc :doc:`user-interface/plan-analysis/plan-editor`                         |
 |                                         | then visualize your plan in an interactive Gantt chart and make final      | - `Live demo <https://demo.frepple.com/planningboard/>`__                     |
 |                                         | adjustments.                                                               | - Video                                                                       |
 |                                         |                                                                            |   :doc:`a-day-in-the-life/production-planning/optimize-plan-in-gantt-chart`   |
@@ -153,7 +153,7 @@ Odoo integration
 +=========================================+============================================================================+===============================================================================+
 | **Maintain all data in odoo**           | All master data and transactions are managed by Odoo.                      | - Doc :doc:`odoo-connector/overview`                                          |
 |                                         | The frepple connector is an Odoo addon that synchronizes all planning      |                                                                               |
-|                                         | to frePPLe.                                                                |                                                                               |
+|                                         | to Frepple.                                                                |                                                                               |
 +-----------------------------------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+
 | **Publish manufacturing orders          | Publish planning results back to odoo.                                     | - Doc :doc:`odoo-connector/overview`                                          |
 | and purchase orders**                   | With a simple click the planners can create manufacturing orders and       |                                                                               |
@@ -330,13 +330,13 @@ Integration
 +-----------------------------------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+
 | Feature                                 | Description                                                                | Read more                                                                     |
 +=========================================+============================================================================+===============================================================================+
-| **Integrated data maintenance**         | Data that is not maintained in external systems can be managed in frePPLe. | - Doc :doc:`user-interface/data-maintenance`                                  |
+| **Integrated data maintenance**         | Data that is not maintained in external systems can be managed in Frepple. | - Doc :doc:`user-interface/data-maintenance`                                  |
 +-----------------------------------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+
 | **Excel import and export**             | Import and export Excel data files for all reports.                        | - Doc :doc:`user-interface/getting-around/importing-data`                     |
 +-----------------------------------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+
 | **CSV import and export**               | Import and export CSV data files for all reports.                          | - Doc :doc:`user-interface/getting-around/importing-data`                     |
 +-----------------------------------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+
-| **REST API**                            | A web-based JSON-REST API allows frePPLe to be integrated online with      | - `Live demo <https://demo.frepple.com/api/>`__                               |
+| **REST API**                            | A web-based JSON-REST API allows Frepple to be integrated online with      | - `Live demo <https://demo.frepple.com/api/>`__                               |
 |                                         | other applications.                                                        |                                                                               |
 +-----------------------------------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+
 | **Packaged connectors                   | Generic standard connectors for Odoo, Openbravo and Etendo are available.  |                                                                               |
@@ -358,7 +358,7 @@ Deployment
 | **Cloud deployment**                    | Our secure cloud infrastructure allows to get up and running in a fast     |                                                                               |
 |                                         | and scalable way. The majority of our customers use the Cloud Edition.     |                                                                               |
 +-----------------------------------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+
-| **On-site deployment**                  | For security or policy reasons, you can install frePPLe on your own        |                                                                               |
+| **On-site deployment**                  | For security or policy reasons, you can install Frepple on your own        |                                                                               |
 |                                         | servers.                                                                   |                                                                               |
 +-----------------------------------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+
 | **Monthly release                       | The frequency of major releases is about one per year.                     | - :doc:`release-notes`                                                        |

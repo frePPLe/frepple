@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 version = "10.0.0"
-description = "frePPLe - open source Production PLanning"
+description = "Frepple - open source Production PLanning"
 name = "freppledb"
 authors = [{ name = "frepple.com", email = "info@frepple.com" }]
 license = "MIT"

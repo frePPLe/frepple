@@ -1,5 +1,5 @@
 <!--
-  SPDX-FileCopyrightText: 2026 frePPLe bv
+  SPDX-FileCopyrightText: 2026 Frepple bv
   SPDX-License-Identifier: MIT
 -->
 
@@ -611,8 +611,7 @@ function displayGrid() {
       if (prefPatch) {
         try {
           const fullPrefs =
-            (store.preferences &&
-              store.preferences[props.meta.reportkey]) ||
+            (store.preferences && store.preferences[props.meta.reportkey]) ||
             mergedPrefs ||
             {};
           const applied = applyGridPreferenceChanges(
@@ -671,8 +670,7 @@ function displayGrid() {
       if (prefPatch) {
         try {
           const fullPrefs =
-            (store.preferences &&
-              store.preferences[props.meta.reportkey]) ||
+            (store.preferences && store.preferences[props.meta.reportkey]) ||
             mergedPrefs ||
             {};
           const applied = applyGridPreferenceChanges(

@@ -324,7 +324,7 @@ const wr = Rp("spa", {
     isAuthenticated: (r) => !!(r.user && r.user.username),
     scenarios: (r) => r.scenario && r.scenario.available || [],
     currentScenario: (r) => r.scenario && r.scenario.current || {},
-    /** Absolute base URL used to reach the frePPLe C++ planning engine. */
+    /** Absolute base URL used to reach the Frepple C++ planning engine. */
     serviceUrl: (r) => r.webservice.proxied ? `${r.prefix}/svc/${r.database}/` : `${location.protocol}//${r.webservice.port}/`
   },
   actions: {
@@ -5187,7 +5187,7 @@ async function S3() {
     }, document.head.appendChild(f);
   }), go.value += 1);
 }
-const Ff = "frePPLe";
+const Ff = "Frepple";
 function Of(r) {
   try {
     const i = r && r.ui && typeof r.ui.branding == "string" ? r.ui.branding.trim() : "";
@@ -11827,10 +11827,7 @@ const nr = {
           E[L].history ? "svgheaderhistory" : "svgheadertext"
         ).attr("x", j).attr("y", "12").attr("data-bucket", L).text(E[L].name).on("mouseenter", function() {
           const B = parseInt(f(this).attr("data-bucket")), q = "&nbsp;" + E[B].startdate + " - " + E[B].enddate + "&nbsp;";
-          nr.showTooltip(
-            q.replaceAll(" 00:00:00", ""),
-            Ie.event
-          );
+          nr.showTooltip(q.replaceAll(" 00:00:00", ""), Ie.event);
         }).on("mouseleave", function() {
           nr.hideTooltip(Ie.event);
         }).on("mousemove", function() {

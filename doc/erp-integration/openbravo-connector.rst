@@ -19,12 +19,12 @@ The connector provides the following functionality:
 
 * Two-way integration:
 
-  * Synchronizes the frePPLe database with items, locations, bill of materials,
+  * Synchronizes the Frepple database with items, locations, bill of materials,
     routings, resources, sales orders, customers, inventory, production orders,
     purchase orders from Openbravo/Etendo.
 
   * Uploads new production requirements, purchase requisitions and expected
-    delivery date of sales orders from frePPLe to Openbravo/Etendo.
+    delivery date of sales orders from Frepple to Openbravo/Etendo.
 
 * Uses the standard web services API to access Openbravo/Etendo.
   No changes are required on Openbravo/Etendo side.
@@ -33,8 +33,8 @@ The connector provides the following functionality:
   objects that have been created or changed in Openbravo/Etendo within a certain time
   frame are extracted.
 
-* You can still maintain additional data in the frePPLe user interface. I.e.
-  Openbravo/Etendo doesn't need to be the only source of data for your frePPLe model.
+* You can still maintain additional data in the Frepple user interface. I.e.
+  Openbravo/Etendo doesn't need to be the only source of data for your Frepple model.
 
 * | Easy to customize.
   | The connector uses the standard Openbravo/Etendo web services (see
@@ -52,12 +52,12 @@ The connector provides the following functionality:
 
 .. _openbravo_import:
 
-Importing data from Openbravo or Etendo into frePPLe
+Importing data from Openbravo or Etendo into Frepple
 ----------------------------------------------------
 
 You can run the import interface in 3 ways:
 
-* | **Interactively from the frePPLe user interface.**
+* | **Interactively from the Frepple user interface.**
   | The execute screen has a specific section where you can launch the import
     connector.
   | You can specify the number of days of recent changes you want to extract
@@ -78,7 +78,7 @@ You can run the import interface in 3 ways:
     frepplectl openbravo_import --delta=7
 
 * | **Through a web API.**
-  | The web API is the proper method to automate the integration on the frePPLe
+  | The web API is the proper method to automate the integration on the Frepple
     cloud servers.
 
   ::
@@ -88,20 +88,20 @@ You can run the import interface in 3 ways:
 
 .. _openbravo_export:
 
-Exporting data from frePPLe to Openbravo or Etendo
+Exporting data from Frepple to Openbravo or Etendo
 --------------------------------------------------
 
 You can bring the planning results to Openbravo/Etendo in 4 ways:
 
-* | **Incremental export from the frePPLe user interface**
+* | **Incremental export from the Frepple user interface**
   | User can select proposed purchase orders, distribution orders or manufacturing
-    orders in the frePPLe screens, and then use the action menu to bring them
+    orders in the Frepple screens, and then use the action menu to bring them
     immediately to Openbravo/Etendo.
 
   .. image:: _images/openbravo-export-incremental.png
      :alt: Export to Openbravo/Etendo
 
-* | **Bulk export from the frePPLe user interface.**
+* | **Bulk export from the Frepple user interface.**
   | The execute screen has a specific section where you can launch the export
     connector. This allows to export all proposed transactions meeting certain
     criteria to Openbravo/Etendo.
@@ -120,23 +120,23 @@ You can bring the planning results to Openbravo/Etendo in 4 ways:
      frepplectl openbravo_export
 
 * | **Bulk export through a web API.**
-  | The web API is the proper method to automate the integration on the frePPLe
+  | The web API is the proper method to automate the integration on the Frepple
     cloud servers.
 
   ::
 
     POST /execute/api/openbravo_export/
 
-It is possible to combine both the incremental and bulk export in the same frePPLe
+It is possible to combine both the incremental and bulk export in the same Frepple
 instance. For instance, proposed purchase orders for a total value less than a certain
 dollar threshold can be exported automatically to Openbravo/Etendo. Proposed purchase orders
-above the threshold are then reviewed in frePPLe by the planner, and export
+above the threshold are then reviewed in Frepple by the planner, and export
 incrementally upon the planners' approval.
 
 Installation and configuration
 ------------------------------
 
-Most of the configuration is happening on frePPLe side.
+Most of the configuration is happening on Frepple side.
 
 * **Configuring the connector - Openbravo/Etendo side**
 
@@ -144,9 +144,9 @@ Most of the configuration is happening on frePPLe side.
 
   * | The connector uses the `standard XML REST web services <http://wiki.openbravo.com/wiki/XML_REST_Web_Services>`_
       and a user that has correct access rights to the organization you want to
-      integrate into frePPLe.
+      integrate into Frepple.
 
-* **Configuring the connector - frePPLe side**
+* **Configuring the connector - Frepple side**
 
   * | **Edit the configuration file djangosettings.py**
     | The file is found under /etc/frepple.
@@ -154,7 +154,7 @@ Most of the configuration is happening on frePPLe side.
       INSTALLED_APPS which defines the enabled extensions. By default
       it is not enabled.
 
-  * | **Migrate your frePPLe database**
+  * | **Migrate your Frepple database**
     | Run the migrate command to add some extra fields in the database, and load the
       connector parameters.
 
@@ -163,7 +163,7 @@ Most of the configuration is happening on frePPLe side.
        frepplectl migrate
 
   * | **Configure the following parameters**
-    | In the frePPLe user interface, the menu item 'admin/parameters' opens a
+    | In the Frepple user interface, the menu item 'admin/parameters' opens a
       data table to edit these.
 
     * openbravo.host: host where the Openbravo/Etendo web service is running
@@ -198,8 +198,8 @@ Data mapping details
 --------------------
 
 The connector doesn't cover all possible configurations of Openbravo/Etendo and
-frePPLe. The connector is quite likely to require some customization to fit
-the particular setup of the Openbravo/Etendo and the planning requirements in frePPLe.
+Frepple. The connector is quite likely to require some customization to fit
+the particular setup of the Openbravo/Etendo and the planning requirements in Frepple.
 
 :download:`Download mapping documentation as SVG <_images/openbravo-integration.svg>`
 

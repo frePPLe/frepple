@@ -4,28 +4,28 @@ Installation and configuration
 The connector has 2 components:
 
 * | An Odoo addon:
-  | All mapping logic between the Odoo and frePPLe data models is in this
+  | All mapping logic between the Odoo and Frepple data models is in this
     module. The results are accessible on the URL http://odoo_host/frepple/xml
     from which the planning engine will read data in its native XML data format
     and to which it will post the results.
 
-* | A frePPLe addon:
-  | This module gives frePPLe the capability to connect to Odoo, read the data
+* | A Frepple addon:
+  | This module gives Frepple the capability to connect to Odoo, read the data
     from it, and publish back the results.
-  | It also activates additional menus in the frePPLe user interface.
+  | It also activates additional menus in the Frepple user interface.
 
 The section below describes the installation and configuration of these.
 
 * **Configuring the connector - Odoo side**
 
   * | **Install the Odoo addon**
-    | The addon code is found in the github repository https://github.com/frePPLe/odoo.
+    | The addon code is found in the github repository https://github.com/frepple/odoo.
       Use the branch from the subfolder matching your Odoo version.
     | The addon is also available from the `odoo app store <https://apps.odoo.com/apps/modules/20.0/frepple/>`_
 
   * | **Configure the Odoo server**
     | If your Odoo instance is running in multi-database mode you need to
-      add the frePPLe addon as a server wide module. This is achieved by updating an
+      add the Frepple addon as a server wide module. This is achieved by updating an
       option in the Odoo configuration file odoo.conf: "server_wide_modules = web,frepple"
     | You can skip this step for single-database Odoo configurations.
 
@@ -36,7 +36,7 @@ The section below describes the installation and configuration of these.
 
     * | Webtoken key:
       | A secret random string used to sign web tokens for a single signon between
-        the Odoo and frePPLe web applications. Choose a string that is long enough,
+        the Odoo and Frepple web applications. Choose a string that is long enough,
         random and contains a mix of lower case characters, upper case characters
         and numbers.
 
@@ -61,10 +61,10 @@ The section below describes the installation and configuration of these.
         that any reservations will be unreserved in Odoo when needed.
 
     * | Frepple interface user:
-      | The user authorized to import data from Odoo into frePPLe. If left empty,
-        any Odoo user can pull data from Odoo into frePPLe.
+      | The user authorized to import data from Odoo into Frepple. If left empty,
+        any Odoo user can pull data from Odoo into Frepple.
       | The frepple interface user should be the same user declared in the odoo.user
-        parameter in frePPLe.
+        parameter in Frepple.
       | It is highly recommended for security reasons not to leave this field empty.
 
     .. image:: _images/odoo-settings.png
@@ -79,7 +79,7 @@ The section below describes the installation and configuration of these.
       http\://<host>:<port>/frepple/xml?database=<db>&language=<language>&company=<company>.
       The parameters db and company determine which Odoo database to connect to.
     | After providing the login details, an XML document will be displayed with
-      the data that frePPLe will read from Odoo.
+      the data that Frepple will read from Odoo.
     | Note that sometimes, for large Odoo dataset, the above link can return an error because of a timeout
       issue. If that is happening, you need to update parameters *limit_time_cpu* and *limit_time_real*
       in the Odoo configuration file and increase their value.
@@ -110,16 +110,16 @@ The section below describes the installation and configuration of these.
 
     | To enable this option, you need to uncomment and edit two sections in the frepplexml.py file.
 
-    * https://github.com/frePPLe/odoo/blob/db24d8b4f882e594b02840f549532e356da4e1dd/frepple/controllers/frepplexml.py#L274
-    * https://github.com/frePPLe/odoo/blob/db24d8b4f882e594b02840f549532e356da4e1dd/frepple/controllers/frepplexml.py#L351
+    * https://github.com/frepple/odoo/blob/db24d8b4f882e594b02840f549532e356da4e1dd/frepple/controllers/frepplexml.py#L274
+    * https://github.com/frepple/odoo/blob/db24d8b4f882e594b02840f549532e356da4e1dd/frepple/controllers/frepplexml.py#L351
 
     | You should enable this option with github repositories you can trust 100%. Using it with
       repositories you don't control is a big security risk, since it allows anyone to run arbitrary
       code on your Odoo server.
 
-* **Configuring the connector - frePPLe side**
+* **Configuring the connector - Frepple side**
 
-  * | **Edit the frePPLe configuration file /etc/frepple/djangosettings.py**
+  * | **Edit the Frepple configuration file /etc/frepple/djangosettings.py**
 
     * | Assure that the "freppledb.odoo" is included in the setting
         INSTALLED_APPS which defines the enabled extensions. By default
@@ -168,7 +168,7 @@ The section below describes the installation and configuration of these.
       | Only sales order lines with a write date greater than current date minus odoo.delta days will be pulled.
         Default:999 (Pull entire demand history)
       | For the first import, this parameter should be left to its default value (999) to import all the Odoo
-        sales orders into frePPLe.
+        sales orders into Frepple.
       | The value of parameter odoo.delta can then be reduced to only import sales orders with a last modified
         date within the last odoo.delta days.
       | The usage of this parameter can significantly shorten the duration of the import Odoo workflow for

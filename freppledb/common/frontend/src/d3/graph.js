@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 frePPLe bv
+ * SPDX-FileCopyrightText: 2026 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -67,10 +67,7 @@ export const graph = {
               ' - ' +
               timebuckets[bucket].enddate +
               '&nbsp;';
-            graph.showTooltip(
-              tiptext.replaceAll(' 00:00:00', ''),
-              d3.event,
-            );
+            graph.showTooltip(tiptext.replaceAll(' 00:00:00', ''), d3.event);
           })
           .on('mouseleave', function () {
             graph.hideTooltip(d3.event);

@@ -12,4 +12,4 @@ If the container is "fresh" you must compile the frepple C++ code first.
 
 If the DB is fresh you must run "frepplectl migrate" in the container to create the tables.
 
-After these steps are done you should have a working frePPLe setup.
+After these steps are done you should have a working Frepple setup.

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2015 frePPLe bv
+ * SPDX-FileCopyrightText: 2015 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -42,8 +42,8 @@ function themeconfig(themefolder, themename) {
     options: {
       implementation: sass,
       includePaths: [
-        themefolder + '/static/css/' + themename, // frePPLe theme folder
-        'freppledb/common/static/css', //, // frePPLe folder
+        themefolder + '/static/css/' + themename, // Frepple theme folder
+        'freppledb/common/static/css', //, // Frepple folder
       ],
       outputStyle: 'compressed',
       functions: {
@@ -53,7 +53,7 @@ function themeconfig(themefolder, themename) {
     files: {},
   };
   cfg.files[themefolder + '/static/css/' + themename + '/bootstrap.min.css'] = [
-    'freppledb/common/static/css/frepple.scss', // Generic frePPLe styles
+    'freppledb/common/static/css/frepple.scss', // Generic Frepple styles
     themefolder + '/static/css/' + themename + '/frepple.scss', // Theme specific styles
   ];
   return cfg;
@@ -108,7 +108,7 @@ module.exports = function (grunt) {
       options: {
         sourceMap: true,
         banner: `/*!
- * Copyright 2007-2026 frePPLe bv
+ * Copyright 2007-2026 Frepple bv
  * MIT license
  *
  * Permission is hereby granted, free of charge, to any person obtaining

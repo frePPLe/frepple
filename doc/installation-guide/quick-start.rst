@@ -2,7 +2,7 @@
 Quick Start
 ===========
 
-This guide starts a frePPLe and PostgreSQL container on your machine using
+This guide starts a Frepple and PostgreSQL container on your machine using
 Docker Compose.
 
 It is intended for evaluation. For production, continue with :doc:`installation`

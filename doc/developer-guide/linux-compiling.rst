@@ -2,7 +2,7 @@
 Compiling on Linux
 ==================
 
-The instructions on this page describe how you compile the frePPLe source code
+The instructions on this page describe how you compile the Frepple source code
 into binaries. After compilation you need to return to the installation and
 configuration steps outlined on the previous page.
 
@@ -13,7 +13,7 @@ or even reuse these containers.
 #. Pick up the latest code from the repository:
    ::
 
-     git clone https://github.com/frePPLe/frePPLe.git <project_directory>
+     git clone https://github.com/frepple/Frepple.git <project_directory>
 
 #. Initialize the build environment
 

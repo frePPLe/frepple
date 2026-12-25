@@ -1,0 +1,19 @@
+Findings security scan vue:
+
+Findings
+High — Stored XSS through custom report names. The SQL report name is stored as a normal
+text field (models.py:15), and public reports are visible to other users (views.py:138).
+The Vue list formatter inserts that name into HTML without escaping it (ReportListView.vue:75).
+A user permitted to create a public report could store markup that executes for users
+viewing the list. Escape the displayed name before building the link.
+
+High — Stored XSS through resource names in report formatters. The path report formatter
+interpolates a resource name directly into returned HTML (PathReportView.vue:184); the backend
+supplies resource names in that field (utils.py:1529). The output pegging formatter repeats
+the pattern (pegging.js:149). Escape the visible names in both formatters, not just the URL portion.
+
+Medium — CSRF checks are disabled on the staff upload endpoint. uploadFiletoFolder is
+@csrf_exempt but accepts POSTs that write uploaded files (views.py:941). The Vue client
+sends a CSRF token (useExecuteCommands.js:616), but the exemption means Django does not
+validate it. Remove the exemption and retain the token check; otherwise protection depends
+on deployment cookie settings.

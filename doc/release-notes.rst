@@ -189,7 +189,7 @@ Some configuration files and settings also have changed.  Read the section
 .. rubric:: Odoo integration
 
 - | The frepple user interface now allows comparing the planned date in odoo with the one in
-    the planned date in frePPLe.
+    the planned date in Frepple.
   | This is extremely handy for reviewing rescheduled manufacturing orders and work orders.
 
 - | 17, 18, 19: Possibility to specify a scrap rate at Bill of Material level. A Manufacturing order
@@ -361,7 +361,7 @@ Some configuration files and settings also have changed.  Read the section
 .. rubric:: Odoo integration
 
 - | 18, 19: The default behavior for bringing draft purhase orders (aka RFQs) into
-    frePPLe has been adjusted.
+    Frepple has been adjusted.
   | Earlier releases didn't bring them in.
   | Now we bring them in to reduce the risk of re-proposing a new, duplicate RFQ.
 
@@ -407,8 +407,8 @@ Some configuration files and settings also have changed.  Read the section
     single column called "Related data".
 
 - | 17, 18, 19: For security reasons, a new field called "frepple interface user" was added
-    to the frePPLe settings in Odoo. Only that user can run an "import from Odoo" task
-    in frePPLe.
+    to the Frepple settings in Odoo. Only that user can run an "import from Odoo" task
+    in Frepple.
 
 - | 18, 19: Refined logic to get the due date of a sales order line.
   | We now use in order of preference the date of the delivery stock move, the committed
@@ -472,7 +472,7 @@ Some configuration files and settings also have changed.  Read the section
 
 - | A link back to Odoo is now displayed in the upper right corner.
 
-- | When exporting manufacturing orders from frePPLe to Odoo, the connectors are
+- | When exporting manufacturing orders from Frepple to Odoo, the connectors are
     now sending the consumed and produced items. This can be useful in situations
     where alternate materials exist.
 
@@ -775,14 +775,14 @@ Some configuration files and settings also have changed.  Read the section
 
 .. rubric:: Odoo integration
 
-- | All Odoo versions. When exporting POs, MOs or DOs from the sales order table of frePPLe to Odoo,
+- | All Odoo versions. When exporting POs, MOs or DOs from the sales order table of Frepple to Odoo,
   | the supplier, end date and quantity can be updated in the export dialog before sending the records
   | to Odoo.
 
 - | 17, 18: Improved support for kit (aka phantom) bill of materials.
 
 - | 17, 18: New field "post operation time" on Odoo BOM operations.
-  | This field maps into the post-operation time field in frePPLe, which defines a time
+  | This field maps into the post-operation time field in Frepple, which defines a time
     gap frepple tries to leave between the operations.
 
 - | 17, 18: New field "workcenter quantity" on Odoo BOM operations.
@@ -804,7 +804,7 @@ Some configuration files and settings also have changed.  Read the section
 
 .. rubric:: User interface
 
-- | In version 8.3 of frePPLe, we introduced the possibility to filter MOs/POs/DOs using
+- | In version 8.3 of Frepple, we introduced the possibility to filter MOs/POs/DOs using
     the clock icon. Only MOs/POs/DOs in the time horizon were displayed.
   | This led to some confusion so we are removing this feature.
 
@@ -899,7 +899,7 @@ Some configuration files and settings also have changed.  Read the section
 - | 17, 18: Support for routes that produce or consume items
     from different warehouses.
 
-- | 17, 18: The customer names are replaced with their Odoo IDs in frePPLe.
+- | 17, 18: The customer names are replaced with their Odoo IDs in Frepple.
     The name of the customer can be found in the description field.
 
 9.5.0 (2024-12-27)
@@ -980,7 +980,7 @@ You can already check out a `preview <https://demo-preview.frepple.com>`_.
     manufacturing orders, distribution orders or purchase orders.
   | The remark shows up in the "source" field in odoo.
 
-- | 17, 18: Blanket order is now populated in Odoo when exporting purchase orders from frePPLe.
+- | 17, 18: Blanket order is now populated in Odoo when exporting purchase orders from Frepple.
 
 - | 17, 18: Various bug fixes to support configurations where Odoo schedules work orders,
     while frepple only plans at the manufacturing order level.
@@ -1061,7 +1061,7 @@ You can already check out a `preview <https://demo-preview.frepple.com>`_.
 
 .. rubric:: System performance
 
-- | Various performance improvements for frePPLe server under heavy load.
+- | Various performance improvements for Frepple server under heavy load.
 
 9.2.0 (2024-08-30)
 ==================
@@ -1069,7 +1069,7 @@ You can already check out a `preview <https://demo-preview.frepple.com>`_.
 .. rubric:: System administration
 
 - | Administrators can now set a quota to limit the `disk space usage <installation-guide/setting-disk-space-quotas.html>`_
-    of frePPLe.
+    of Frepple.
 
 .. rubric:: User interface
 
@@ -1124,9 +1124,9 @@ and we couldn't stay behind :-)
 
 .. rubric:: Demand forecasting
 
-- | Introduction of machine learning forecasting capabilities to frePPLe with the addition of a
+- | Introduction of machine learning forecasting capabilities to Frepple with the addition of a
     new app based on the `orbit library <https://orbit-ml.readthedocs.io/en/latest/>`_.
-  | The machine learning forecast app is still in beta-testing and would require the frePPLe team to
+  | The machine learning forecast app is still in beta-testing and would require the Frepple team to
     help to make it production ready.
 
 - | The comment window of the forecast editor screen is removed. You can still enter comments
@@ -1154,11 +1154,11 @@ and we couldn't stay behind :-)
   | Installing the dependency frequently created trouble or confusion.
 
 - | 15, 16, 17: Addition of the expiry dates management. Lot expiry dates and product expiration time
-    are retrieved by the connectors in frePPLe. This functionality requires the
-    `shelf life <apps/shelflife.html>`_ app to be installed on the frePPLe side.
-    Note that the shelf life app is only available in the enterprise version of frePPLe.
+    are retrieved by the connectors in Frepple. This functionality requires the
+    `shelf life <apps/shelflife.html>`_ app to be installed on the Frepple side.
+    Note that the shelf life app is only available in the enterprise version of Frepple.
 
-- | 15, 16, 17: The product category in Odoo is now used to build the item hierarchy in frePPLe.
+- | 15, 16, 17: The product category in Odoo is now used to build the item hierarchy in Frepple.
     This is very useful in forecast editor to navigate the forecast by category.
 
 - | 17: Fix for the lunch periods in calendars that were incorrectly considered as working time.
@@ -1340,19 +1340,19 @@ and we couldn't stay behind :-)
 .. rubric:: Odoo integration
 
 - | Switching work orders to alternate work centers in a pool is now fully supported.
-  | Existing assignment were already sent from Odoo to frePPLe. When reassiging
-    in frePPLe the new assignment is communicated back to odoo.
+  | Existing assignment were already sent from Odoo to Frepple. When reassiging
+    in Frepple the new assignment is communicated back to odoo.
 
 - | 15, 16, 17: The mapping of calendars now includes the Odoo identifier.
   | This is needed to guarantuee uniquess of the calendars.
 
-- | 15, 16, 17: The frePPLe item name is now mapped to the Odoo product internal reference,
+- | 15, 16, 17: The Frepple item name is now mapped to the Odoo product internal reference,
     unless the internal reference is not unique in Odoo.
 
-- | 15, 16, 17: Allow export of approved and confirmed purchase orders from frePPLe to Odoo to
+- | 15, 16, 17: Allow export of approved and confirmed purchase orders from Frepple to Odoo to
     update various fields of the Odoo purchase order lines (quantity, receipt date, item...).
 
-- | 15, 16, 17: Creation of purchase orders in Odoo (upon export from frePPLe) uses generic
+- | 15, 16, 17: Creation of purchase orders in Odoo (upon export from Frepple) uses generic
     Odoo code so that fields such as tax, unit_price, description... are standard.
 
 - | The XMLRPC version of the connector is deprecated.
@@ -1625,7 +1625,7 @@ and we couldn't stay behind :-)
 .. rubric:: Odoo integration
 
 - | The approval button to export a proposed purchase order, distribution order
-    or manufacturing order from frePPLe to Odoo is now a button rather than a
+    or manufacturing order from Frepple to Odoo is now a button rather than a
     dropdown. Saves you a click.
 
 - | 15 & 16: Handle the corner case where a purchase order has an ordering
@@ -1644,8 +1644,8 @@ and we couldn't stay behind :-)
 .. rubric:: System administration
 
 - | The command to `back up the database <command-reference.html#backup>`_ is renamed
-    to `contact frePPLe support <command-reference.html#backup>`_ as this is the official way
-    for sharing a database dump with the frePPLe support.
+    to `contact Frepple support <command-reference.html#backup>`_ as this is the official way
+    for sharing a database dump with the Frepple support.
   | This command used to be available for users defined in the SUPPORT_USERS variable.
     The SUPPORT_USERS variable disappears as the command is now available to all super users.
 
@@ -1814,7 +1814,7 @@ and ask us any questions you may have.
 - | Improved level-loading logic for assigning resources to approved and
     confirmed manufacturing orders.
   | When approved and confirmed manufacturing orders are loaded from your
-    ERP without any assigned resources, frePPLe automatically assign resources.
+    ERP without any assigned resources, Frepple automatically assign resources.
     In previous releases we always assigned the most efficient resource from a pool of
     possible resources. With this enhancement we consider also the loading of each
     resource to come up with a level-loaded utilization of the resources
@@ -2341,10 +2341,10 @@ and ask us any questions you may have.
     first routing step. With the extra mapping we can now consume some components
     at other steps.
 
-- | V14: Changed naming convention for operations in frePPLe. With the Odoo id at the end, the
+- | V14: Changed naming convention for operations in Frepple. With the Odoo id at the end, the
     new name "item @ location id" is more readable than "id item @ location".
 
-- | V14: Changed naming convention for customers in frePPLe. With the Odoo id at the end, the
+- | V14: Changed naming convention for customers in Frepple. With the Odoo id at the end, the
     new name "name id" is more readable than "id name".
 
 .. rubric:: Supported operating systems
@@ -2408,7 +2408,7 @@ and ask us any questions you may have.
     `X-Frame-Options <https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Frame-Options>`_
     header. Both headers can be configured with a setting in your djangosettings.py
     file.
-  | Unless you're embedding frePPLe web pages as an iframe in your application
+  | Unless you're embedding Frepple web pages as an iframe in your application
     this change doesn't impact you.
 
 .. rubric:: Odoo integration
@@ -2475,11 +2475,11 @@ and ask us any questions you may have.
 
 - | The `old frepple-user group <https://groups.google.com/g/frepple-users>`_ has
     been closed.
-  | `Github Discussions <https://github.com/frePPLe/frepple/discussions>`_ are the
+  | `Github Discussions <https://github.com/frepple/frepple/discussions>`_ are the
     new forum for any questions and discussion.
 
 - | The Continuous Integration (CI) software building process is now fully transparent
-    run on `Github Actions <https://github.com/frePPLe/frepple/actions>`_.
+    run on `Github Actions <https://github.com/frepple/frepple/actions>`_.
 
 - | With the above changes, the source code, software builds, tests, and user forum
     are now all living next to each other on github.
@@ -2495,7 +2495,7 @@ and ask us any questions you may have.
   | They have been experimental for a while already, and we have now brought forward the
     code, tests and documentation.
   | The images for the Community Edition can be pulled from the
-    `Github Container Registry <https://github.com/orgs/frePPLe/packages/container/package/frepple-community>`_.
+    `Github Container Registry <https://github.com/orgs/frepple/packages/container/package/frepple-community>`_.
   | The images for the Enterprise Edition can be downloaded from our portal.
 
 .. rubric:: Production planning
@@ -2506,7 +2506,7 @@ and ask us any questions you may have.
     the resource skill priority as a tie breaker.
 
 - | Bug fix: A solver issue with unconstrained resource has been corrected. See
-    https://github.com/frePPLe/frepple/issues/381
+    https://github.com/frepple/frepple/issues/381
 
 .. rubric:: User interface
 
@@ -2662,7 +2662,7 @@ and ask us any questions you may have.
 
 - | FrePPLe's user interface has quite some nice capabilities that are generic and reusable
     in other domains.
-  | We have copied these out into a separate project https://github.com/frePPLe/frepple-data-admin.
+  | We have copied these out into a separate project https://github.com/frepple/frepple-data-admin.
   | We believe that a larger community to build on the data-admin product will also be
     beneficial for our planning product.
 
@@ -2826,7 +2826,7 @@ and ask us any questions you may have.
     field can now be performed with less clicks.
 
 - | Addition of the `data source URL <user-interface/getting-around/exporting-data.html>`__ in the export dialog
-    for easier export of frePPLe data into Excel. External applications can now directly pull frePPLe
+    for easier export of Frepple data into Excel. External applications can now directly pull Frepple
     data online from a URL, which bypasses the export-import steps you do manually now.
 
 - | Updated `demand gantt report <user-interface/plan-analysis/demand-gantt-report.html>`_
@@ -2837,7 +2837,7 @@ and ask us any questions you may have.
 - | Authentication to all URLs of the application is now possible with
     `a JSON web token <https://jwt.io/introduction/>`_ or
     `basic authentication with user&password <https://en.wikipedia.org/wiki/Basic_access_authentication>`_.
-    This feature makes it easy for other applications to pull data or embed frePPLe.
+    This feature makes it easy for other applications to pull data or embed Frepple.
   | This feature can be disabled by commenting out the HTTPAuthentication middleware
     in your djangosettings.py file.
 
@@ -2875,7 +2875,7 @@ and ask us any questions you may have.
 
 .. rubric:: Odoo integration
 
-- The Odoo addon is moved to its own github repository: https://github.com/frePPLe/odoo
+- The Odoo addon is moved to its own github repository: https://github.com/frepple/odoo
   We hope this makes it easier for Odoo implementation partners to install the addon and
   contribute enhancements.
 
@@ -3079,7 +3079,7 @@ and ask us any questions you may have.
     The password reset form could be tricked to send the new password to a wrong email address.
   | The same patch can be applied to earlier releases. Contact us if you need help for this.
   | See https://www.djangoproject.com/weblog/2019/dec/18/security-releases/ for full details.
-  | By default frePPLe doesn't configure an SMTP mail server. The password reset functionality
+  | By default Frepple doesn't configure an SMTP mail server. The password reset functionality
     isn't active then, and you are NOT impacted by this issue.
 
 
@@ -3210,13 +3210,13 @@ and ask us any questions you may have.
 
 .. rubric:: User interface
 
-- | The modelling wizard that guides new users in loading their first data in frePPLe is completely
+- | The modelling wizard that guides new users in loading their first data in Frepple is completely
     redesigned. It now provides a more complete, more structured and deeper guidance for getting
-    started with frePPLe.
+    started with Frepple.
   | Currently this new wizard is not available in the Community Edition.
 
 - A new guided tour is available. Previous guided tour was a journey around the different pages
-  and features of frePPLe. New guided tour is composed of use case questions, illustrated in
+  and features of Frepple. New guided tour is composed of use case questions, illustrated in
   a short video.
 
 - Filters for a report can now be updated easier. Rather than opening the search dialog
@@ -3282,7 +3282,7 @@ and ask us any questions you may have.
   the size and number of decimals in the number to be shown.
 
 - | The login form now offers the option to remember me the login credentials. This avoids that
-    a user has to login every time a browser session on frePPLe is started.
+    a user has to login every time a browser session on Frepple is started.
   | The user session information is persisted in a cookie in your browser. The session cookie will
     expire after a period of inactivity (configurable with the setting SESSION_COOKIE_AGE), after
     which the user has to log in again.
@@ -3351,7 +3351,7 @@ and ask us any questions you may have.
 - Workcenters assigned manufacturing orders are now also imported.
 
 - Bug fix: Manufacturing orders in the state "ready to produce" were not being sent to
-  frePPLe as work-in-progress.
+  Frepple as work-in-progress.
 
 4.5.0 (2019/01/25)
 ==================

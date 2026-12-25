@@ -4,7 +4,7 @@ Adding or customizing a report
 
 This section describes the different steps to add a new report (or update an
 existing one) in the user interface. We'll describe both the general case
-as well as the generic view provided by frePPLe.
+as well as the generic view provided by Frepple.
 
 The steps outline here are a short and very brief summary of how screens
 are developed in the Django web application framework. Check out
@@ -106,7 +106,7 @@ in your model.
       menu.addItem("admin", "statistics", url="/statistics.html",
         label=_('Model statistics'), index=900)
 
-Using the frePPLe generic report
+Using the Frepple generic report
 --------------------------------
 
 FrePPLe uses a standard view for displaying data in a list or grid layout,

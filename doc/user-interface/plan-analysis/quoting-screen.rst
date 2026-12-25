@@ -24,7 +24,7 @@ and all other constraints.
 
 Note that it is also possible to interact with the quoting service from
 external systems. In this way you can provide the same functionality
-from other systems to business users, without using this frePPLe screen.
+from other systems to business users, without using this Frepple screen.
 
 .. image:: ../_images/quoting-screen.png
    :alt: Order quoting screen

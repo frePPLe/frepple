@@ -21,7 +21,7 @@ This feature has 2 specific planning behavior:
     the total inventory of the item across all locations is above the
     sum of the safety stock of the item across all locations.
 
-* | By default frePPLe *only* plans a demand on the location where it is
+* | By default Frepple *only* plans a demand on the location where it is
     pointing at.
   | When the global_purchase flag for the item is set, the
     planning algorithm will first plan at the demand location. If the

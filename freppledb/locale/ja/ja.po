@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2010-2016 frePPLe bv
+# SPDX-FileCopyrightText: 2010-2016 Frepple bv
 # SPDX-License-Identifier: MIT
 msgid ""
 msgstr ""
@@ -137,7 +137,7 @@ msgid "Data source URL"
 msgstr ""
 
 #: common/static/js/frepple.js:1198 common/static/js/frepple.js:1229
-msgid "Using this link external applications can pull data from frePPLe"
+msgid "Using this link external applications can pull data from Frepple"
 msgstr ""
 
 #: common/static/js/frepple.js:1204 common/static/js/frepple.js:1235
@@ -1320,11 +1320,11 @@ msgid "REST API help"
 msgstr "REST API ヘルプ"
 
 #: common/menu.py:136
-msgid "frePPLe website"
-msgstr "frePPLe ウェブサイト"
+msgid "Frepple website"
+msgstr "Frepple ウェブサイト"
 
 #: common/menu.py:141
-msgid "About frePPLe"
+msgid "About Frepple"
 msgstr "frePPLeについて"
 
 #: common/middleware.py:234 common/middleware.py:240
@@ -2458,8 +2458,8 @@ msgid ""
 "<a class=\"text-decoration-underline\" target=\"_blank\" rel=\"noopener\" "
 "href=\"https://en.wikipedia.org/wiki/Representational_state_transfer\">REST</"
 "a>\n"
-"API of frePPLe.<br>\n"
-"This API allows your application to exchange information with frePPLe.<br>\n"
+"API of Frepple.<br>\n"
+"This API allows your application to exchange information with Frepple.<br>\n"
 "<br>\n"
 "The \"list API\" link takes you to the object list page.<br>\n"
 "And the \"detail API\" link takes you to a specific object when you enter "
@@ -2620,7 +2620,7 @@ msgid "News"
 msgstr "ニュース"
 
 #: common/widget.py:86
-msgid "Show the latest news items from the frePPLe website"
+msgid "Show the latest news items from the Frepple website"
 msgstr ""
 
 #: common/widget.py:99
@@ -2667,7 +2667,7 @@ msgid ""
 msgstr ""
 
 #: execute/management/commands/backup.py:213
-msgid "Contact frePPLe support"
+msgid "Contact Frepple support"
 msgstr ""
 
 #: execute/management/commands/createbuckets.py:298
@@ -2794,7 +2794,7 @@ msgstr "起動"
 
 #: execute/templates/commands/backup.html:6
 msgid ""
-"Your data will be written to a file that has to be sent to the frePPLe "
+"Your data will be written to a file that has to be sent to the Frepple "
 "support team."
 msgstr ""
 
@@ -6132,7 +6132,7 @@ msgstr "解除"
 
 #: openbravo/management/commands/openbravo_import.py:3698
 msgid ""
-"Import data changes in the last {{ delta }} days from the ERP into frePPLe."
+"Import data changes in the last {{ delta }} days from the ERP into Frepple."
 msgstr ""
 
 #: output/models.py:17 output/models.py:41 output/views/constraint.py:105

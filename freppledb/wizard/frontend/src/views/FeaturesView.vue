@@ -1,5 +1,5 @@
 <!--
-  SPDX-FileCopyrightText: 2026 frePPLe bv
+  SPDX-FileCopyrightText: 2026 Frepple bv
   SPDX-License-Identifier: MIT
 -->
 
@@ -70,7 +70,7 @@
               integrated in a single application.
             </p>
             <p>
-              Frustrated with your Excel spreadsheets? Explore frePPLe to boost
+              Frustrated with your Excel spreadsheets? Explore Frepple to boost
               your planning process to the next level!
             </p>
           </div>
@@ -339,7 +339,7 @@
                   Visit the
                   <a
                     class="text-decoration-underline"
-                    href="https://github.com/frePPLe/frepple/discussions"
+                    href="https://github.com/frepple/frepple/discussions"
                     rel="noopener"
                     target="_blank"
                     >user discussion forum <i class="fa fa-external-link"></i

@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2007-2012 frePPLe bv
+# SPDX-FileCopyrightText: 2007-2012 Frepple bv
 # SPDX-License-Identifier: MIT
 msgid ""
 msgstr ""
@@ -138,8 +138,8 @@ msgid "Data source URL"
 msgstr "URL Datenquelle"
 
 #: common/static/js/frepple.js:1198 common/static/js/frepple.js:1229
-msgid "Using this link external applications can pull data from frePPLe"
-msgstr "Über diesen Link können externe Anwendungen Daten von frePPLe abrufen"
+msgid "Using this link external applications can pull data from Frepple"
+msgstr "Über diesen Link können externe Anwendungen Daten von Frepple abrufen"
 
 #: common/static/js/frepple.js:1204 common/static/js/frepple.js:1235
 #: common/static/js/frepple.js:2789
@@ -1322,11 +1322,11 @@ msgid "REST API help"
 msgstr "REST-API Hilfe"
 
 #: common/menu.py:136
-msgid "frePPLe website"
+msgid "Frepple website"
 msgstr "Zur FrePPLe Webseite"
 
 #: common/menu.py:141
-msgid "About frePPLe"
+msgid "About Frepple"
 msgstr "Über Frepple"
 
 #: common/middleware.py:234 common/middleware.py:240
@@ -2463,8 +2463,8 @@ msgid ""
 "<a class=\"text-decoration-underline\" target=\"_blank\" rel=\"noopener\" "
 "href=\"https://en.wikipedia.org/wiki/Representational_state_transfer\">REST</"
 "a>\n"
-"API of frePPLe.<br>\n"
-"This API allows your application to exchange information with frePPLe.<br>\n"
+"API of Frepple.<br>\n"
+"This API allows your application to exchange information with Frepple.<br>\n"
 "<br>\n"
 "The \"list API\" link takes you to the object list page.<br>\n"
 "And the \"detail API\" link takes you to a specific object when you enter "
@@ -2507,8 +2507,8 @@ msgstr ""
 "<a class=\"text-decoration-underline\" target=\"_blank\" rel=\"noopener\" "
 "href=\"https://en.wikipedia.org/wiki/Representational_state_transfer\">REST</"
 "a>\n"
-"API von frePPLe.<br>\n"
-"Mit dieser API kann Ihre Anwendung Informationen mit frePPLe austauschen."
+"API von Frepple.<br>\n"
+"Mit dieser API kann Ihre Anwendung Informationen mit Frepple austauschen."
 "<br>\n"
 "<br>\n"
 "Der Link \"Listen-API\" führt Sie zur Objektlistenseite.<br>Und der Link "
@@ -2695,7 +2695,7 @@ msgid "News"
 msgstr "Neuigkeiten"
 
 #: common/widget.py:86
-msgid "Show the latest news items from the frePPLe website"
+msgid "Show the latest news items from the Frepple website"
 msgstr "Zeigen Sie die neuesten Nachrichten von der FrePPLe Webseite"
 
 #: common/widget.py:99
@@ -2742,7 +2742,7 @@ msgid ""
 msgstr ""
 
 #: execute/management/commands/backup.py:213
-msgid "Contact frePPLe support"
+msgid "Contact Frepple support"
 msgstr ""
 
 #: execute/management/commands/createbuckets.py:298
@@ -2869,7 +2869,7 @@ msgstr "Ausführen"
 
 #: execute/templates/commands/backup.html:6
 msgid ""
-"Your data will be written to a file that has to be sent to the frePPLe "
+"Your data will be written to a file that has to be sent to the Frepple "
 "support team."
 msgstr ""
 
@@ -6256,7 +6256,7 @@ msgstr "Freigabe"
 
 #: openbravo/management/commands/openbravo_import.py:3698
 msgid ""
-"Import data changes in the last {{ delta }} days from the ERP into frePPLe."
+"Import data changes in the last {{ delta }} days from the ERP into Frepple."
 msgstr "Import der Datenänderungen der letzten %(delta)s Tage von ERP."
 
 #: output/models.py:17 output/models.py:41 output/views/constraint.py:105

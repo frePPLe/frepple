@@ -1,5 +1,5 @@
 <!--
-  SPDX-FileCopyrightText: 2026 frePPLe bv
+  SPDX-FileCopyrightText: 2026 Frepple bv
   SPDX-License-Identifier: MIT
 -->
 
@@ -472,7 +472,10 @@ function createOperationRenderer({
             cap(ttt('approved and confirmed starts')),
             'var(--frepple-color-produced-confirmed, #113C5E)',
           ],
-          [cap(ttt('proposed starts')), 'var(--frepple-color-produced, #2B95EC)'],
+          [
+            cap(ttt('proposed starts')),
+            'var(--frepple-color-produced, #2B95EC)',
+          ],
           [
             cap(ttt('approved and confirmed ends')),
             'var(--frepple-color-consumed-confirmed, #7B5E08)',

@@ -6,9 +6,9 @@ A work order is a detailed step within a manufacturing order.
 The owner of a work order is a manufacturing order whose operation is of type "routing".
 The routing operation defines a list of step suboperations that need to be executed.
 
-This table contains the work orders of your supply chain, either proposed by frePPLe or confirmed.
+This table contains the work orders of your supply chain, either proposed by Frepple or confirmed.
 
-This table is populated with new proposed work orders when frePPLe generates a plan.
+This table is populated with new proposed work orders when Frepple generates a plan.
 It is also possible to load work orders that are already approved or confirmed in your ERP
 system.
 
@@ -18,7 +18,7 @@ Field              Type              Description
 reference          string            | Unique identifier for the work order.
                                      | For approved or confirmed work orders that are imported from your ERP system this field should be
                                        populated with the identifier the ERP generated.
-                                     | For work orders newly proposed by frePPLe, a unique numeric identifier will automatically be generated.
+                                     | For work orders newly proposed by Frepple, a unique numeric identifier will automatically be generated.
 owner              number            | The reference of the manufacturing order this work order belongs to.
 operation          operation         The operation to perform.
 start date         DateTime          The date when the operation is starting.
@@ -31,10 +31,10 @@ batch              string            | Blank/unused for make-to-stock items.
 status             non-empty string  This field should have one of the following values:
 
                                      * | proposed:
-                                       | The work order is proposed by frePPLe to meet the plan (optimization output).
+                                       | The work order is proposed by Frepple to meet the plan (optimization output).
 
                                      * | approved:
-                                       | The work order is present in the ERP system but can still be rescheduled by frePPLe (optimization input).
+                                       | The work order is present in the ERP system but can still be rescheduled by Frepple (optimization input).
                                        | It will be rescheduled if it violates the lead time, material or capacity
                                          constraints.
 

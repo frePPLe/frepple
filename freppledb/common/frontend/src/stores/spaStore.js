@@ -1,5 +1,5 @@
 3; /*
- * SPDX-FileCopyrightText: 2026 frePPLe bv
+ * SPDX-FileCopyrightText: 2026 Frepple bv
  * SPDX-License-Identifier: MIT
  */
 
@@ -184,7 +184,7 @@ export const useSpaStore = defineStore('spa', {
     isAuthenticated: (s) => !!(s.user && s.user.username),
     scenarios: (s) => (s.scenario && s.scenario.available) || [],
     currentScenario: (s) => (s.scenario && s.scenario.current) || {},
-    /** Absolute base URL used to reach the frePPLe C++ planning engine. */
+    /** Absolute base URL used to reach the Frepple C++ planning engine. */
     serviceUrl: (s) =>
       s.webservice.proxied
         ? `${s.prefix}/svc/${s.database}/`

@@ -3,7 +3,7 @@ Reference
 =========
 
 This page complements the quick-start and installation guides by providing detailed reference
-information for the frePPLe container and its settings.
+information for the Frepple container and its settings.
 
 * :ref:`image-information`
 * :ref:`volumes`

@@ -15,9 +15,9 @@ make-to-order and configure-to-order products).
 
 3. | There is a period in the planning horizon where **sales orders and forecast
      both exist**. This is where the forecast netting process plays an important role.
-   | Planning the *"sales orders + gross forecast"* would double-count some demand 
+   | Planning the *"sales orders + gross forecast"* would double-count some demand
      (since it ignores the fact that sales orders are already anticipated in the
-     gross forecast). 
+     gross forecast).
    | Instead we want to plan the *"sales orders + the remaining part of the forecast
      not realized yet as sales orders"*. The calculation of this "remaining forecast"
      is called forecast netting or forecasting consumption.
@@ -34,7 +34,7 @@ can use to plan across the complete planning horizon.
 
 :download:`Download an Excel spreadsheet with the data for this example<forecast-netting.xlsx>`
 
-We can see from above picture that actual sales orders are consuming from the 
+We can see from above picture that actual sales orders are consuming from the
 gross forecast and that results in the net forecast.
 
 +------------------------+------------+-----------+-----------+
@@ -66,8 +66,8 @@ Below is a screenshot of the forecast report where net forecast details can be f
 
 .. image:: _images/round-table-forecast-report.png
    :alt: Forecast report for the round table.
-   
-From April month, no sales orders have been received so far and the solver only has the net forecast 
+
+From April month, no sales orders have been received so far and the solver only has the net forecast
 (which is equal to the forecast total as no sales order consumes the forecast) to plan.
 
 .. rubric:: **Advanced example of a square table**
@@ -94,7 +94,7 @@ This is controlled by 2 parameters:
 
 .. image:: _images/net_parameters.png
    :alt: Parameters controlling how late/early to consumed from.
-   
+
 The default value for these parameters is 0 but if we set them to 30 and regenerate the plan,
 the algorithm can consume forecast from previous or next time bucket.
 
@@ -120,9 +120,9 @@ Let's take a step by step analysis of the calculation:
    +------------------------+------------+-----------+-----------+-----------+
 
 
-2. | Then the netting process will net the sales from February 2019. 
+2. | Then the netting process will net the sales from February 2019.
 
-   | Because there is more sales orders than gross forecast for that month, frePPLe
+   | Because there is more sales orders than gross forecast for that month, Frepple
      will consume first the 350 from February 2019, then (as parameters forecast.Net_NetEarly
      and forecast.Net_NetLate allow it) the 50 from January 2019 and finally 100
      from March 2019, ending in this situation:

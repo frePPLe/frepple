@@ -92,7 +92,7 @@ left corner to change the color method.
      instance, if all manufacturing order for a demand are planned in a just-in-time
      sequence without gaps they will be considered critical, ie red by the
      criticality criterion. The manufacturing order still deliver the demand on
-     time so they will show up as on time, ie gree by the delay citerion.
+     time so they will show up as on time, ie gree by the delay criterion.
 
  - | **Color by priority**
    | This feature visualizes the plan by the priority of the sales orders they

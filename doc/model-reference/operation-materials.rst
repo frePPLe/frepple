@@ -60,7 +60,7 @@ quantity        double            | Material quantity being consumed or produced
 quantity_fixed  double            | Fixed material consumption or production per manufacturing
                                     order, independent of the size of the manufacturing order.
                                   | This is useful to model a constant scrap rate for calibration
-                                    or testing, modeling a throw-away prodcution tool, etc...
+                                    or testing, modeling a throw-away production tool, etc...
                                   | Default value is 0.0.
 offset          duration          | Time offset relative to the start or end date of the manufacturing
                                     order for the material production or consumption.

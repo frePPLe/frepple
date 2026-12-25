@@ -7,7 +7,7 @@ dilemma: Accepting the rush order will make you a hero with the sales representa
 but it can significantly delay the delivery of other sales order.
 
 Frepple allows you to simulate the new rush order and quickly evaluate its impact
-on the plan. This provides production planners with a powerful ananlysis tool
+on the plan. This provides production planners with a powerful analysis tool
 to answer the dilemma.
 
 1) Navigate to Execute in the Admin menu.

@@ -12,7 +12,7 @@ The algorithm solves demand per demand. All demands are first sorted based on
 a) their priority (lower values first) and b) their due date (earlier due dates
 first). When planning a single demand, the algorithm basically consists of a
 set of recursive functions structured in a ask-reply pattern, as illustrated
-in the example below. The indention is such that the ask and its matching
+in the example below. The indentation is such that the ask and its matching
 reply are represented at the same level.
 
 The ask in each of the above steps consists of 1) ask-quantity and 2) ask-date.

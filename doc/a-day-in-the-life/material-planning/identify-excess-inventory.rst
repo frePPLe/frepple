@@ -6,7 +6,7 @@ Inevitably you'll have situations where a certain item-location has an excessive
 inventory.
 
 These can be identified by their "period of cover": an item-location that has
-enough inventory to cover the expected demand for the next 2 years is definetely
+enough inventory to cover the expected demand for the next 2 years is definitely
 overstocked, isn't it?
 
 A material planner will monitor such overstock situations, and eventually take

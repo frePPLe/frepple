@@ -135,7 +135,7 @@ applications at scale.
 
 The frepple repository contains
 `example Kubernetes manifests <https://github.com/frePPLe/frepple/tree/master/contrib/kubernetes>`_.
-This kubernete configuration is not actively maintained and is a bit dated. We'll be happy to
+This kubernetes configuration is not actively maintained and is a bit dated. We'll be happy to
 include your contributions to improve it.
 
 

@@ -29,7 +29,7 @@ been performed with a 100% efficiency resource).
 
 The modeling outlined in this example applies only to situations where **the same
 efficiency factor is applicable for all operations** the resource can perform.
-When the **effiency varies by product**, you should use an alternate operation
+When the **efficiency varies by product**, you should use an alternate operation
 instead (see example on `alternate operations <../operation/operation-alternate.html>`_).
 
 .. rubric:: Example

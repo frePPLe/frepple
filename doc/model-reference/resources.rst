@@ -155,7 +155,7 @@ The available time per capacity bucket is computed using:
 
 * its size, as specified by the maximum or the maximum_calendar field.
 
-* its working hours, as specfied by its available calendar field and its
+* its working hours, as specified by its available calendar field and its
   location's available calendar field
 
 A manufacturing order will consume the required capacity in the capacity

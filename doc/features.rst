@@ -184,7 +184,7 @@ Capacity modeling
 | **Working hours and vacations**         | Define calendars based on working hours, shifts, factory shutdowns,        | - Example :doc:`examples/calendar/calendar-working-hours`                     |
 |                                         | holiday periods, etc.                                                      | - Video :doc:`a-day-in-the-life/production-planning/define-operator-shifts`   |
 +-----------------------------------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+
-| **Resource pools**                      | Group identical/similar resources (machines or operators) in an aggegrated | - Example :doc:`examples/resource/resource-alternate`                         |
+| **Resource pools**                      | Group identical/similar resources (machines or operators) in an aggregated | - Example :doc:`examples/resource/resource-alternate`                         |
 |                                         | pool of resources.                                                         |                                                                               |
 +-----------------------------------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+
 | **Resource skills**                     | Assign skills to machines and operators and set them as necessary to       | - Example :doc:`examples/resource/resource-skills`                            |
@@ -280,7 +280,7 @@ User interface
 |                                         | traditional Chinese.                                                       |                                                                               |
 |                                         |                                                                            |                                                                               |
 |                                         | The language is detected automatically from the user's browser, and can be |                                                                               |
-|                                         | overriden as a user preference.                                            |                                                                               |
+|                                         | overridden as a user preference.                                            |                                                                               |
 |                                         |                                                                            |                                                                               |
 |                                         | Our user community often contribute translations for other languages.      |                                                                               |
 +-----------------------------------------+----------------------------------------------------------------------------+-------------------------------------------------------------------------------+

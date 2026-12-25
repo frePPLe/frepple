@@ -2,7 +2,7 @@
 Distribution order summary
 ==========================
 
-The report sumarizes the shipments between locations per time bucket.
+The report summarizes the shipments between locations per time bucket.
 
 A drilldown report is also available to show the detailed data as a list.
 

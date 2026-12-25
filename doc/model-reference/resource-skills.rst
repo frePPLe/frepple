@@ -19,7 +19,7 @@ priority        integer           | Priority of this resource among all resource
                                     skill.
                                   | A lower number indicates that this resource is preferred
                                     when the skill is required. This field is used when the
-                                    search policy of the load is PRIORITIY.
+                                    search policy of the load is PRIORITY.
                                   | When the priority is 0, the resource is not automatically
                                     assigned to use the skill. Only a planner can manually
                                     assign manufacturing orders to the resource.

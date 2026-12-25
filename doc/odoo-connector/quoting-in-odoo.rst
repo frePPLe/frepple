@@ -17,7 +17,7 @@ group.
 
 * | The quoting capabilities brought by the connectors offer 2 distinct possibilities:
 
-  1. Addtion of a **quote** button at the bottom of the *other info* tab of the quotations in the sales app.
+  1. Addition of a **quote** button at the bottom of the *other info* tab of the quotations in the sales app.
 
       .. image:: _images/quotations-quote-button.png
         :alt: Extra quote button in the quotations
@@ -37,7 +37,7 @@ group.
      .. image:: _images/quotation-message.png
         :alt: Messages contain planning details
 
-  2. Addtion of a *FrePPLe Quotes* view accesible with a menu.
+  2. Addition of a *FrePPLe Quotes* view accessible with a menu.
 
      .. image:: _images/frepple-quotes-menuitem.png
         :alt: An additional menu for the frePPLe quotes

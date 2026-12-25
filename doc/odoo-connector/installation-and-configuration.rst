@@ -87,7 +87,7 @@ The section below describes the installation and configuration of these.
   * | **Odoo tuning**
     | The frepple connector is an atypical addon that may require some adjustments on your
       Odoo configuration. It can run for a few minutes and return a large output to the client.
-    | To accomodate this traffic, you'll need to review:
+    | To accommodate this traffic, you'll need to review:
 
     * | Assure the limit_memory_soft and limit_memory_hard are high enough in your Odoo config file.
         If the threshold is too low, the connector aborts with a memory error.
@@ -133,7 +133,7 @@ The section below describes the installation and configuration of these.
     | Some parameters need to be configured in the "admin / parameters" screen. The
       first 5 parameters absolutely need editing, while the remaining parameters optionally
       need modification.
-    | To ease deployments and improved security these settings can be configurated in the
+    | To ease deployments and improved security these settings can be configured in the
       djangosettings.py file or passed as environment environments to the docker container.
 
     * | odoo.url:
@@ -191,5 +191,5 @@ The section below describes the installation and configuration of these.
   * | These Odoo users are added to the "odoo users" group in frepple. The members of
       that group get complete permissions in frepple.
     | You can change the default permissions of the group.
-    | You can also grant additional priviliges to a user beyond the privileges of the group.
+    | You can also grant additional privileges to a user beyond the privileges of the group.
     | The permissions are only synchronized in the default, main scenario in frepple.

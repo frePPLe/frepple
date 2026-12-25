@@ -2,10 +2,10 @@
 How can I optimize my plan in the GANTT chart plan editor?
 ==========================================================
 
-FrePPLe's planning algorithm automaticaly generates a production plan. The production
+FrePPLe's planning algorithm automatically generates a production plan. The production
 planner can review the plan and manually override some details in the plan.
 
-Typcially, these changes are done only for the schedule in the next few days. You'll want
+Typically, these changes are done only for the schedule in the next few days. You'll want
 leave the plan further out in the future as a proposal only - that part of the plan will
 continue to evolve as demand and supply change over time, and you'll only commit to that
 schedule when it comes close to the current date.

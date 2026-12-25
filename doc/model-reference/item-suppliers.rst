@@ -60,7 +60,7 @@ priority              integer           | Priority of this supplier among all su
                                           this item can be procured.
                                         | A lower number indicates that this supplier is preferred
                                           when the item is required. This field is used when the
-                                          search policy is PRIORITIY.
+                                          search policy is PRIORITY.
                                         | When the priority is 0, the item supplier is not
                                           automatically used during planning. Only a planner can
                                           manually create purchase orders on it.

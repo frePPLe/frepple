@@ -44,7 +44,7 @@ the concept of capacity.
   as a total available resource-hours per capacity bucket.
 
   The available hours per capacity bucket are computed using the resource
-  size and its availabile working hours.
+  size and its available working hours.
 
   This resource model is typically used for mid term master planning.
 
@@ -76,7 +76,7 @@ The third resource represent a work center that is capable of producing
 10000 units per week. The plan of the resource doesn't bother at all during
 which days of the week we plan the production.
 
-The fourth and fith resource mirror the loading of the second resource. 
+The fourth and fifth resource mirror the loading of the second resource. 
 Resource D does this with monthly capacity buckets. Resource E does it in a
 fully unconstrained way.
 

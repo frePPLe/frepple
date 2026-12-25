@@ -32,7 +32,7 @@ Here is a step by step guide to explore the example:
      :alt: Supply path
 
 * | The machine parks consists of "machine A", "machine B" and "machine C". Only machine A and machine B
-    can assemble a round table. Machine A is prefered over machine B as it is faster (efficiency set at 120%).
+    can assemble a round table. Machine A is preferred over machine B as it is faster (efficiency set at 120%).
 
   | "Antonio", "Carl" and "Philippe" are the three operators. Only "Antonio" and "Carl" can make a round table. 
   
@@ -64,7 +64,7 @@ Here is a step by step guide to explore the example:
     
     When search mode is set to *minimum cost*, frePPLe will pick the resource that minimizes the cost of production.
     Each upstream cost, whether it is at operation, resource, item supplier or item distribution 
-    level is included in the total calulated cost and multiplied by the number of parts produced, purchased, shipped.
+    level is included in the total calculated cost and multiplied by the number of parts produced, purchased, shipped.
     
   * **Minimum penalty**
     

@@ -18,7 +18,7 @@ type            string            Type of item:
                                   * | make to order:
                                     | Inventory, production and consumption of this item is
                                       managed per batch. Material of different batches is
-                                      planned seperately and can't be mixed. A batch can
+                                      planned separately and can't be mixed. A batch can
                                       represent a sales order, a serial number, or an item
                                       attribute (such as color).
 
@@ -28,7 +28,7 @@ type            string            Type of item:
                                     in make-to-stock mode.
                                   | For instance, end items can be planned in make-to-stock
                                     mode while the manufacturing operations is planned in
-                                    make-to-order mode with serialzed batch numbers
+                                    make-to-order mode with serialized batch numbers
                                     that move between production stages.
                                   | For instance, the final production stages of a product
                                     can be make-to-order that configure the product, while

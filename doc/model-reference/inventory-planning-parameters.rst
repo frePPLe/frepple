@@ -38,7 +38,7 @@ push mode                              boolean           | Indicates whether exc
                                                          | Possible values are: 
                                                          | "TRUE": Push excess inventory downstream.
                                                          | "FALSE": Keep excess inventory at this item-location.
-segment\_\*                            number            This values in these columns are not editible by the user. They represent the 
+segment\_\*                            number            This values in these columns are not editable by the user. They represent the 
                                                          parameter values computed by the system based on the business rules.
                                                          
                                                          When both a user-specified and computed value are provided for a parameter, the

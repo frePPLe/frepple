@@ -7,7 +7,7 @@ The output of the plan is a set of newly proposed manufacturing orders (MO),
 purchase orders (PO) and distribution orders (DO).
 
 The material planner will review these proposals. When approved, the proposed
-MO, PO and DO need to transfered to the ERP system for execution.
+MO, PO and DO need to transferred to the ERP system for execution.
 
 1) | In the PO/MO/DO screen, the planner needs to filter for the records with a proposed status.
 2) | Indeed, records with a confirmed or approved status means that this MO/PO/DO is already in the ERP.

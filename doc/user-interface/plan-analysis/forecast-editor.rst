@@ -24,8 +24,8 @@ The panel is split in two areas:
 - | The bottom of the screen has 4 tabs.
   | The Attributes tab will present additional information about the current selections of
     the top panels.
-  | The Forecast tab displays the graphic of the selected forecast, a table where forecasts can be tunned (fields are
-    described bellow), and a dropdown where the forecast method can be selected.
+  | The Forecast tab displays the graphic of the selected forecast, a table where forecasts can be tuned (fields are
+    described below), and a dropdown where the forecast method can be selected.
   | The Comments tab allows comments to be added for the currently selected Item, or Location, or Customer
     or Item-Location.
   | The History tab shows the changes that were made to the current selections.
@@ -42,7 +42,7 @@ The panel is split in two areas:
   .. image:: ../_images/ forecast-editor-tabHistory.png
      :alt: History of changes in selection
 
-The table in the forecast tab is for forecast tunning. Adjustments can be made and will have
+The table in the forecast tab is for forecast tuning. Adjustments can be made and will have
 an immediate impact on the graph above the table.
 
 Here is a description of the standard measures that are available on the forecast table. You can add
@@ -59,7 +59,7 @@ Open Orders                Quantity of open orders in the time bucket.
 Open Orders Value          Value of open orders in the time bucket.
 Orders Adjustment          | Manual adjustment added to the total order quantity.
                            | This adjustment can be applicable for a) removing exceptional demand
-                             outliers from the demand history, or b) intializing the forecast for a new
+                             outliers from the demand history, or b) initializing the forecast for a new
                              product with the demand history of a similar, existing product.
                            | The forecast calculations add the order adjustment and the total orders
                              as the demand history input for the calculation.

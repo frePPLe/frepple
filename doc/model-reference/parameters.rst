@@ -19,9 +19,9 @@ Parameter                            Description
 currentdate                          | Current date of the plan, preferred format is YYYY-MM-DD HH:MM:SS
                                        but most known formats to represent a date and/or time are accepted.
                                      | When the parameter is set to "today", we use today 00:00 / midnight
-                                       as the currrent date.
+                                       as the current date.
                                      | When the parameter is set to "now", we use the system time as current date.
-                                     | If the parameter is missing, empty or has an uncognized format, the system
+                                     | If the parameter is missing, empty or has an unrecognized format, the system
                                        time is also used as current date.
 currency                             | Currency symbol.
                                      | This parameter may be only set on the default database and will be
@@ -40,7 +40,7 @@ loading_time_units                   | Time units to be used for the resource re
                                      | Accepted values are: hours, days, weeks.
 excel_duration_in_days               | Determines whether numbers in spreadsheets are considered
                                        as days or seconds. Default is true for days.
-                                     | This parameter is only useful for backward compability.
+                                     | This parameter is only useful for backward compatibility.
 plan.administrativeLeadtime          | Specifies an administrative lead time in days.
                                      | FrePPLe will plan the sales orders this amount of time ahead of their
                                        due date. This creates extra safety in the delivery schedule and also
@@ -60,7 +60,7 @@ plan.move_approved_early             | The planning algorithm by default will le
                                        to dates where they are feasible.
                                      | By setting this parameter to true, the algorithm can also try to reschedule
                                        them to earlier dates if there are earlier requirements.
-                                     | This parameter has thre possible values:
+                                     | This parameter has three possible values:
                                      | - 0: Inactive. Don't move approved operationplans early. This is the default.
                                      | - 1: Active, and preserve existing resource assignments.
                                      | - 2: Active, and re-evaluate all resource assignments.
@@ -263,7 +263,7 @@ Parameter                                            Description
 ==================================================== ===========================================================================
 report_download_limit                                | The maximum number of rows that are allowed to be downloaded with a
                                                        custom report. The limit protects against inefficient SQL report queries
-                                                       that download excessive ammounts of data.
+                                                       that download excessive amounts of data.
                                                      | Default value: 20000
 ==================================================== ===========================================================================
 

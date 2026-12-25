@@ -40,7 +40,7 @@ If the search mode is left blank, frePPLe will assume that search mode is *prior
 
   .. rubric:: Priority search mode
   
-  FrePPLe will pick the operation with highest priority to generate a manufaturing order. 
+  FrePPLe will pick the operation with highest priority to generate a manufacturing order. 
   In our example, *Assemble round table with new machine* will be picked (as a reminder, priority 1 is more important than priority 2 in frePPLe).
   
   To be accurate, frePPLe will pick the operation with the highest priority as long as no demand is planned late. In below screenshot, we have 3 demands of 250 units for *round table* item with due date far in the future:
@@ -64,7 +64,7 @@ If the search mode is left blank, frePPLe will assume that search mode is *prior
   .. rubric:: Minimum cost search mode
   
   When search mode is set to *minimum cost*, frePPLe will pick the operation that minimizes the cost of production.
-  Each upstream cost, whether it is at operation, resource, item supplier or item distribution level is included in the total calulated cost and multiplied by
+  Each upstream cost, whether it is at operation, resource, item supplier or item distribution level is included in the total calculated cost and multiplied by
   the number of parts produced, purchased, shipped.
   
   .. rubric:: Minimum penalty

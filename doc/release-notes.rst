@@ -157,7 +157,7 @@ Some configuration files and settings also have changed.  Read the section
 9.18.1 (2026-08-31)
 ===================
 
-.. rubric:: Sytem administration
+.. rubric:: System administration
 
 - | Bug fix: Migrations didn't run on scenarios in 9.18.0.
 
@@ -289,7 +289,7 @@ Some configuration files and settings also have changed.  Read the section
     the corresponding operation in the graph.
 
 - | Supply path: Complex supply paths with many items and levels will now open much faster.
-  |  Switch paramater pathreport_optimization to true to activate this feature.
+  |  Switch parameter pathreport_optimization to true to activate this feature.
 
 - | Fix for the filters on duration fields that now accept multiple formats ("D HH:MM:SS","HH:MM:SS","MM:SS"
     and "SS").
@@ -660,7 +660,7 @@ Some configuration files and settings also have changed.  Read the section
 - | Bug fix: Approved and confirmed manufacturing orders were not correctly distributed
     over the available resources on the pool for bucketized resources.
 
-- | Bug fix: Some corner cases where the algorith couldn't plan a demand have been resolved.
+- | Bug fix: Some corner cases where the algorithm couldn't plan a demand have been resolved.
   | If your plan has unpexplainable unplanned demands, you could be impacted by this bug.
 
 - | Bug fix: Correct engine crash when objects are deleted in customized planning scripts.
@@ -699,7 +699,7 @@ Some configuration files and settings also have changed.  Read the section
 - | It's now allowed any longer that a user isn't active in the default scenario.
   | In earlier releases, this condition needed to be met before the user could log in.
   | The new condition is that the user must be active in any scenario.
-  | This is useful in configurations where different business units work indepently in different
+  | This is useful in configurations where different business units work independently in different
     scenarios, and the default scenario had to be left unused.
 
 - | Planners can now add `extra scenarios <user-interface/what-if-scenarios.html#scenario-management>`_
@@ -764,7 +764,7 @@ Some configuration files and settings also have changed.  Read the section
 .. rubric:: System administration
 
 - | The automatically keep the disk space for log files within acceptable boundaries, frepple
-    automatically deletes old log files when they exceed the size specificied with the
+    automatically deletes old log files when they exceed the size specified with the
     setting MAXTOTALLOGFILESIZE.
   | In previous releases, this limit only applied to ".log" files. From this release onwards
     we also include ".dump" files in this size.
@@ -1007,7 +1007,7 @@ You can already check out a `preview <https://demo-preview.frepple.com>`_.
 - | Updated rules for default permissions of new users.
   | If no default permissions are defined (using the "DEFAULT_USER_GROUP" setting in
     your djangosettings.py file), new users are automatically marked as superusers.
-  | The new behavior makes the first steps in frepple after an initial intallation
+  | The new behavior makes the first steps in frepple after an initial installation
     easier and smoother. For broader deployments, the configuration of the correct
     default permissions remains important.
 
@@ -1340,7 +1340,7 @@ and we couldn't stay behind :-)
 .. rubric:: Odoo integration
 
 - | Switching work orders to alternate work centers in a pool is now fully supported.
-  | Existing assigment were already sent from Odoo to frePPLe. When reassiging
+  | Existing assignment were already sent from Odoo to frePPLe. When reassiging
     in frePPLe the new assignment is communicated back to odoo.
 
 - | 15, 16, 17: The mapping of calendars now includes the Odoo identifier.
@@ -1361,7 +1361,7 @@ and we couldn't stay behind :-)
 .. rubric:: System administration
 
 - | Scheduled tasks are now also possible in docker containers.
-  | The automated scheduling of tasks on a time schedul no longer uses the at-command.
+  | The automated scheduling of tasks on a time schedule no longer uses the at-command.
 
 - | Bug fix: sending an email when executing a task group fails didn't work.
 
@@ -1636,7 +1636,7 @@ and we couldn't stay behind :-)
 
 - | 15 & 16: Addition of parameter odoo.delta that prevents the connectors from reading
     the entire sales order history. The usage of this parameter should reduce
-    the duration of the Odoo import task for companies with a signifiant number of sales
+    the duration of the Odoo import task for companies with a significant number of sales
     order records.
 
 - | Bug fix: Reordering rules on zero-stock buffers were incorrectly ignored.
@@ -1796,7 +1796,7 @@ and ask us any questions you may have.
     customers that rely on the old format. The new format is the default,
     but if set to false we stick with the old format.
 
-- Bug fix: Occassionally the user screen didn't open and showed an error.
+- Bug fix: Occasionally the user screen didn't open and showed an error.
 
 .. rubric:: Production planning
 
@@ -1817,7 +1817,7 @@ and ask us any questions you may have.
     ERP without any assigned resources, frePPLe automatically assign resources.
     In previous releases we always assigned the most efficient resource from a pool of
     possible resources. With this enhancement we consider also the loading of each
-    resource to come up with a level-loaded utlization of the resources
+    resource to come up with a level-loaded utilization of the resources
     in the pool.
 
 - Bug fix: Various corrections and enhancements to the operation dependency functionality.
@@ -1925,7 +1925,7 @@ and ask us any questions you may have.
 
 - | Minor improvement when loading data Excel files with autofilter tables.
   | Since quite often excel spreadsheet contain real data outside of the table,
-    we somehwat relaxed our logic to strictly read only the data from the
+    we somewhat relaxed our logic to strictly read only the data from the
     autofilter table.
 
 .. rubric:: Production planning
@@ -2157,7 +2157,7 @@ and ask us any questions you may have.
     delays.
 
 - | Infinite buffers no longer peg consumer and producers.
-  | The FIFO assocation between consumers and producers makes sense for regular buffers,
+  | The FIFO association between consumers and producers makes sense for regular buffers,
     but only gives confusing results in infinite buffers.
 
 - | Bug fix: The planning algorithm created a plan with unnecessary lateness in
@@ -2475,7 +2475,7 @@ and ask us any questions you may have.
 
 - | The `old frepple-user group <https://groups.google.com/g/frepple-users>`_ has
     been closed.
-  | `Github Dicussions <https://github.com/frePPLe/frepple/discussions>`_ are the
+  | `Github Discussions <https://github.com/frePPLe/frepple/discussions>`_ are the
     new forum for any questions and discussion.
 
 - | The Continuous Integration (CI) software building process is now fully transparent
@@ -3246,7 +3246,7 @@ and ask us any questions you may have.
 
 - Performance improvements in the solver algorithm.
 
-- Operations loading multiple bucketized resource now use the effiency of that resources.
+- Operations loading multiple bucketized resource now use the efficiency of that resources.
   In earlier releases we used the minimum efficiency of all resources that operation loads,
   which is the correct behavior for resources of type default but not for bucketized resources.
 

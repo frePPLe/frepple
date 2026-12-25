@@ -13,10 +13,10 @@ Use the field *operation.location* to stretch the duration of an operation to co
 Use the field *resource.location* to represent the off-shift hours on the resources.
 
 When resources or operations with different working hours exist within the same location, you can
-use the *operation.avaiable* or *resource.location* fields to define the working hours on a more
+use the *operation.available* or *resource.location* fields to define the working hours on a more
 detailed level.
 
-It is fine to leave theses fields empty, which indicates 24 by 7 availability.
+It is fine to leave these fields empty, which indicates 24 by 7 availability.
 If the fields are populated, you should populate them consistently. You'll run into strange situations when planning
 an operation in location A that loads a resource in location B using another calendar.
 

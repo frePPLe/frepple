@@ -12,7 +12,7 @@ Field        Type              Description
 ============ ================= ===========================================================
 name         non-empty string  Unique name of the customer.
 description  string            Free format description.
-owner        location name     Hierachical parent of the location.
+owner        location name     Hierarchical parent of the location.
 ============ ================= ===========================================================
 
 .. rubric:: Customer hierarchy

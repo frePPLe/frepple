@@ -120,7 +120,7 @@ Volumes and their content
          | Attachments uploaded by users in the application.
 
    * - ``/usr/share/frepple/python_packages``
-     - | A volumne to store custom Python packages. This folder is added to the Python
+     - | A volume to store custom Python packages. This folder is added to the Python
          path of the web application and planning engine.
        | Simple customizations can be copied here.
        | For complex customizations, consider creating a derived image with the necessary

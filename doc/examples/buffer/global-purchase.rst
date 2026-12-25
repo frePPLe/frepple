@@ -8,7 +8,7 @@ This logic is based on the local needs at the buffer.
 
 In a distribution network with inventory at multiple locations,
 considering the inventory across the entire network for the purchasing
-decisions can significantly reduce the inventory and obsolesence costs.
+decisions can significantly reduce the inventory and obsolescence costs.
 
 Using the global purchase flag we can prevent a new purchase order
 to be created when sufficient inventory is still available at other

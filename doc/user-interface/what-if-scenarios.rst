@@ -11,7 +11,7 @@ Scenarios are commonly used:
 - | Simulate different business scenarios:
   | What happens if demand is increased?
   | What is the impact of an extra machine?
-  | How will a big new customer impact other demands and resouce loading?
+  | How will a big new customer impact other demands and resource loading?
 
 - | Separate different planning process:
   | Long-term planning and short-term scheduling scenarios

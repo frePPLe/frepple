@@ -13,7 +13,7 @@ Note that you don't need to put in the location table your supplier or customer 
 Field        Type              Description
 ============ ================= ===========================================================
 name         non-empty string  Unique name of the location.
-owner        location name     Hierachical parent of the location.
+owner        location name     Hierarchical parent of the location.
 ============ ================= ===========================================================
 
 .. rubric:: Location hierarchy

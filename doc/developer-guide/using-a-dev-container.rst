@@ -10,7 +10,7 @@ This is the recommended and fastest way to start developing in frePPLe.
 In the folder ".devcontainer" you will find the devcontainer json file.
 This file points to a Dockerfile where the container image is defined.
 
-#. As a prerequisite, you must be familar with:
+#. As a prerequisite, you must be familiar with:
 
    - | `Docker containers <https://www.docker.com/>`_
      | You will need to install this on your machine.

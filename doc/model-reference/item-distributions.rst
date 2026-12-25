@@ -36,10 +36,10 @@ priority        integer           | Priority of this shipment among all other me
                                     replenish a buffer.
                                   | A lower number indicates that this shipment is preferred
                                     when the item is required. This field is used when the
-                                    search policy is PRIORITIY.
+                                    search policy is PRIORITY.
                                   | When the priority is 0, the item distribution is not
                                     automatically used during planning. Only a planner can
-                                    manually create distribtion orders on it.
+                                    manually create distribution orders on it.
 resource        resource          | Optionally, it refers to a resource that represents the
                                     distribution capacity.
                                   | The referenced resource will typically be of type

@@ -5,7 +5,7 @@ Extensions to the Odoo data model
 Some manufacturing concepts do not exist in standard Odoo. The frepple connector
 also adds some new objects and fields to Odoo.
 
-The philosphy of the frepple-odoo connector is to use Odoo as the single source of truth
+The philosophy of the frepple-odoo connector is to use Odoo as the single source of truth
 for all master data.
 
 

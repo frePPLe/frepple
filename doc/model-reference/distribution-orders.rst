@@ -48,7 +48,7 @@ origin           location          | The model location where the item is transf
 destination      location          | The model location where the item will be received.
                                    | When specified, the inventory at this destination location will be incremented
                                      with the specified quantity.
-                                   | When left empty, the stock in the destionation location isn't decremented. We
+                                   | When left empty, the stock in the destination location isn't decremented. We
                                      assume that the material is being shipped outside of our supply chain.
 quantity         number            The quantity delivered.
 shipping date    dateTime          The date when the distribution order is leaving the origin location.
@@ -76,7 +76,7 @@ status           string            This field should have one of the following k
 
 demands          list              | The demand(s) (and quantity) pegged to the distribution order.
                                    | This is a read-only computed field.
-end items        list              | The end item(s) (and quantity) pegged to the distirbution order.
+end items        list              | The end item(s) (and quantity) pegged to the distribution order.
                                    | This is a read-only computed field.
 inventory status number            | The inventory status is a calculated field that highlights the urgency of the purchase order.
                                    | The cells have a background color that can be green, orange or red. Sorting

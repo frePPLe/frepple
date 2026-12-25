@@ -90,7 +90,7 @@ Correction:
     where the resource is unavailable. We will just extend the duration of the
     manufacturing order to account for the unavailable time.
   | E.g. If the resource is unavailable every weekday between 18:00 and 24:00, we
-    can plan a job to start on Monday and finish on Tuesday. The 6 unavaible hours
+    can plan a job to start on Monday and finish on Tuesday. The 6 unavailable hours
     aren't counted as production time.
 
 .. _supply_path_loops:

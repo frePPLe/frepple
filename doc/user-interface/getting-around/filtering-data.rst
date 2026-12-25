@@ -13,7 +13,7 @@ to the title.
      
 - | Existing values are displayed next to the title. Filter values can
     be edited, which allows quick re-filtering.
-  | When the filter value is empty, that filter is inactivate.
+  | When the filter value is empty, that filter is deactivate.
  
 .. image:: ../_images/filtering.png
    :alt: Filtering data

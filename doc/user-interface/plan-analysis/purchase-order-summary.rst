@@ -2,7 +2,7 @@
 Purchase order summary
 ======================
 
-The report sumarizes the purchase for each item, location and supplier per time bucket. This
+The report summarizes the purchase for each item, location and supplier per time bucket. This
 report is typically used to provide a purchasing forecast to suppliers.
 
 A drilldown report is also available to show the detailed data as a list.

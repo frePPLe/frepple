@@ -2,7 +2,7 @@
 Operation resources
 ===================
 
-This table defines which resources are required to perfrom an operation.
+This table defines which resources are required to perform an operation.
 
 .. rubric:: Key Fields
 

@@ -28,7 +28,7 @@ The Odoo integration brings new functionality to the frePPLe user interface.
     that can be used from a fresh frepple database to pull all the demand history
     from Odoo. Note that the above *Import data from Odoo* command will also pull all
     the demand history among all other master and transactional data. As the demand
-    history can be a very large dataset, it could be convinient to first use the
+    history can be a very large dataset, it could be convenient to first use the
     *Pull all demand history from Odoo* command and then use the *odoo.delta* parameter
     with the regular *Import data from Odoo* command.
 

@@ -26,7 +26,7 @@ In this example we demonstrate some typical examples:
     
 * The item E shows an **attribute-based** supply path. The finished item
   can be sold in different colors (or size, or any other attribute) and the
-  supply paths per color need to be kept seperate.
+  supply paths per color need to be kept separate.
 
 * | There is yet more functionality that is not shown in this example!
   | Make to order items can also have generic supply that can be allocated
@@ -55,7 +55,7 @@ Here is a step by step guide to explore the example:
       can be set to "make to order" or "make to stock".
     | The type is set to "make to order" for all items where inventory, production and
       consumption is managed per batch. Material of different batches is planned 
-      seperately and can't be mixed.
+      separately and can't be mixed.
     | The type is set to to "make to stock" when the inventory, production and is
       managed aggregated across all demands.
         
@@ -99,7 +99,7 @@ Here is a step by step guide to explore the example:
  
   | Material cannot be shared/exchanged between batches. In the buffer table you can 
     see there is inventory of component 1, but it can't be used because it's reserved
-    for another order "B - order X". (Excercise: change the batch number to one of the 
+    for another order "B - order X". (Exercise: change the batch number to one of the 
     sales orders of this end item, regenerate the plan, and verify that this time the
     stock can be used and we have one less purchase order).
   

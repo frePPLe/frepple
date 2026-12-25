@@ -119,7 +119,7 @@ compute expression       string       For computed measures, this expression def
 
                                       * Equality & Inequality operators: =, ==, <>, !=, <, <=, >, >=
 
-                                      * Logic operators: and, mand, mor, nand, nor, not, or, shl, shr,
+                                      * Logic operators: and, mand, more, nand, nor, not, or, shl, shr,
                                         xnor, xor, true, false
 
                                       * Mathematical functions: abs, avg, ceil, clamp, equal, exp, floor,

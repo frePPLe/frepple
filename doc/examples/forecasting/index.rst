@@ -3,7 +3,7 @@ Forecasting
 ===========
 
 A number of features are specifically linked to the forecasting functionality of frePPLe. 
-This section demonstrates these funcationalities.
+This section demonstrates these functionalities.
 
 .. toctree::
    :maxdepth: 1

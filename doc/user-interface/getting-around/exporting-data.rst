@@ -89,7 +89,7 @@ Below are the steps to configure a data source URL in Excel:
 
 * Your credentials need to be populated in Excel so that it can connect to your frePPLe instance.
   Choose the "basic" option and enter your frePPLe username and password. Note that, as long as the connection uses the https protocol
-  (which is always the case for the frePPLe cloud users), the crendentials are encrypted.
+  (which is always the case for the frePPLe cloud users), the credentials are encrypted.
 
 .. image:: ../_images/excel-data-source-url-3.png
    :alt: Exporting data

@@ -54,7 +54,7 @@ For translators
 **3. Submit your translation**
 
   You can submit your translation a) either with a pull request on github, or b) by posting the file to the
-  `Github Dicussions <https://github.com/frePPLe/frepple/discussions>`_.
+  `Github Discussions <https://github.com/frePPLe/frepple/discussions>`_.
 
 For developers
 --------------

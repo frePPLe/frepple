@@ -17,7 +17,7 @@ Total Orders         Quantity of orders in the time bucket, includes both open a
 Open Orders          Quantity of open orders in the time bucket.
 Orders Adjustment    | Manual adjustment added to the total order quantity.
                      | This adjustment can be applicable for a) removing exceptional demand
-                       outliers from the demand history, or b) intializing the forecast for a new
+                       outliers from the demand history, or b) initializing the forecast for a new
                        product with the demand history of a similar, existing product.
                      | The forecast calculations add the order adjustment and the total orders
                        as the demand history input for the calculation.

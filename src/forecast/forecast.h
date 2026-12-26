@@ -5,15 +5,7 @@
 
 #pragma once
 
-// Configure the expression parser
-#define exprtk_disable_comments
-#define exprtk_disable_break_continue
-#define exprtk_disable_return_statement
-#define exprtk_disable_superscalar_unroll
-#define exprtk_disable_rtl_io_file
-#define exprtk_disable_rtl_vecops
-#define exprtk_disable_caseinsensitivity
-#include "exprtk.h"
+#include "expression.h"
 
 // frepple headers
 #include "frepple/model.h"
@@ -407,9 +399,9 @@ class ForecastMeasureComputed : public ForecastMeasureAggregated {
  private:
   void appendDependents(list<const ForecastMeasureComputed*>& l) const;
 
-  exprtk::expression<double> compute_expression;
+  ForecastExpression compute_expression;
   string compute_expression_string;
-  exprtk::expression<double> update_expression;
+  ForecastExpression update_expression;
   string update_expression_string;
 
   static double newvalue;
@@ -417,15 +409,12 @@ class ForecastMeasureComputed : public ForecastMeasureAggregated {
   static const Keyword tag_update_expression;
 
   // Global stuff
-  static exprtk::symbol_table<double> symboltable;
+  static ForecastExpressionContext symboltable;
   static double cost;
   static ForecastBucket* fcstbckt;
-  struct ItemAttribute;
-  static ForecastMeasureComputed::ItemAttribute functionItemAttribute;
-  struct LocationAttribute;
-  static ForecastMeasureComputed::LocationAttribute functionLocationAttribute;
-  struct CustomerAttribute;
-  static ForecastMeasureComputed::CustomerAttribute functionCustomerAttribute;
+  static double itemAttribute(const string&);
+  static double locationAttribute(const string&);
+  static double customerAttribute(const string&);
 };
 
 /* Identical to an computed measure, but the lowest level where data is

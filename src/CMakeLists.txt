@@ -78,6 +78,8 @@ add_dependencies(solver model)
 
 add_library(forecast OBJECT
   "forecast/exprtk.h"
+  "forecast/expression.cpp"
+  "forecast/expression.h"
   "forecast/forecast.cpp"
   "forecast/forecast.h"
   "forecast/forecastsolver.cpp"

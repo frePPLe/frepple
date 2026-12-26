@@ -13,7 +13,8 @@ const Keyword ForecastMeasureComputed::tag_compute_expression(
     "compute_expression");
 double ForecastMeasureComputed::newvalue = 0.0;
 
-exprtk::symbol_table<double> ForecastMeasureComputed::symboltable;
+ForecastExpressionContext ForecastMeasureComputed::symboltable(
+    itemAttribute, locationAttribute, customerAttribute);
 double ForecastMeasureComputed::cost;
 ForecastBucket* ForecastMeasureComputed::fcstbckt;
 
@@ -48,63 +49,24 @@ int ForecastMeasureComputedPlanned::initialize() {
                       ForecastMeasure>::initialize();
 }
 
-struct ForecastMeasureComputed::ItemAttribute final
-    : public exprtk::igeneric_function<double> {
-  typedef exprtk::igeneric_function<double> igenfunct_t;
-  typedef typename igenfunct_t::parameter_list_t parameter_list_t;
-  typedef typename igenfunct_t::generic_type::string_view string_t;
+double ForecastMeasureComputed::itemAttribute(const string& attr) {
+  if (attr == "cost")
+    return fcstbckt->getItem()->getCost();
+  else if (attr == "volume")
+    return fcstbckt->getItem()->getVolume();
+  else if (attr == "weight")
+    return fcstbckt->getItem()->getWeight();
+  else
+    return fcstbckt->getItem()->getDoubleProperty(attr, 0);
+}
 
-  ItemAttribute() : igenfunct_t("S") {}
+double ForecastMeasureComputed::locationAttribute(const string& attr) {
+  return fcstbckt->getLocation()->getDoubleProperty(attr, 0);
+}
 
-  inline double operator()(parameter_list_t parameters) override {
-    auto attr = to_str(string_t(parameters[0]));
-    if (attr == "cost")
-      return fcstbckt->getItem()->getCost();
-    else if (attr == "volume")
-      return fcstbckt->getItem()->getVolume();
-    else if (attr == "weight")
-      return fcstbckt->getItem()->getWeight();
-    else
-      return fcstbckt->getItem()->getDoubleProperty(attr, 0);
-  }
-};
-
-ForecastMeasureComputed::ItemAttribute
-    ForecastMeasureComputed::functionItemAttribute;
-
-struct ForecastMeasureComputed::LocationAttribute final
-    : public exprtk::igeneric_function<double> {
-  typedef exprtk::igeneric_function<double> igenfunct_t;
-  typedef typename igenfunct_t::parameter_list_t parameter_list_t;
-  typedef typename igenfunct_t::generic_type::string_view string_t;
-
-  LocationAttribute() : igenfunct_t("S") {}
-
-  inline double operator()(parameter_list_t parameters) override {
-    auto attr = to_str(string_t(parameters[0]));
-    return fcstbckt->getLocation()->getDoubleProperty(attr, 0);
-  }
-};
-
-ForecastMeasureComputed::LocationAttribute
-    ForecastMeasureComputed::functionLocationAttribute;
-
-struct ForecastMeasureComputed::CustomerAttribute final
-    : public exprtk::igeneric_function<double> {
-  typedef exprtk::igeneric_function<double> igenfunct_t;
-  typedef typename igenfunct_t::parameter_list_t parameter_list_t;
-  typedef typename igenfunct_t::generic_type::string_view string_t;
-
-  CustomerAttribute() : igenfunct_t("S") {}
-
-  inline double operator()(parameter_list_t parameters) override {
-    auto attr = to_str(string_t(parameters[0]));
-    return fcstbckt->getCustomer()->getDoubleProperty(attr, 0);
-  }
-};
-
-ForecastMeasureComputed::CustomerAttribute
-    ForecastMeasureComputed::functionCustomerAttribute;
+double ForecastMeasureComputed::customerAttribute(const string& attr) {
+  return fcstbckt->getCustomer()->getDoubleProperty(attr, 0);
+}
 
 void ForecastMeasureComputed::appendDependents(
     list<const ForecastMeasureComputed*>& l) const {
@@ -125,20 +87,13 @@ PyObject* ForecastMeasureComputed::compileMeasuresPython(PyObject*, PyObject*) {
 
 void ForecastMeasureComputed::compileMeasures() {
   short errors = 0;
-  static exprtk::parser<double> parser;
-  parser.dec().collect_variables() = true;
-  parser.dec().collect_assignments() = true;
-
   // Fill the symbol table and reset previous compilation results
   symboltable.clear();
-  symboltable.add_variable("cost", cost);
-  symboltable.add_function("item", functionItemAttribute);
-  symboltable.add_function("location", functionLocationAttribute);
-  symboltable.add_function("customer", functionCustomerAttribute);
-  symboltable.add_variable("newvalue", newvalue);
+  symboltable.addVariable("cost", cost);
+  symboltable.addVariable("newvalue", newvalue);
   for (auto& m : all()) {
     if (!m.isTemporary())
-      symboltable.add_variable(m.getName(), m.expressionvalue);
+      symboltable.addVariable(m.getName(), m.expressionvalue);
     m.alldependents.clear();
     m.dependents.clear();
     m.assignments.clear();
@@ -151,41 +106,33 @@ void ForecastMeasureComputed::compileMeasures() {
     auto c = static_cast<ForecastMeasureComputed*>(&m);
 
     // Compile the compute-expression
-    c->compute_expression.register_symbol_table(symboltable);
-    if (!parser.compile(c->compute_expression_string, c->compute_expression)) {
+    vector<string> symbols;
+    if (!symboltable.compile(c->compute_expression_string,
+                             c->compute_expression, symbols)) {
       logger << c->getName() << " error compiling expression \""
              << c->compute_expression_string << "\"\n";
       ++errors;
     } else {
       // Get all dependent measures
-      deque<exprtk::parser<double>::dependent_entity_collector::symbol_t>
-          symbol_list;
-      parser.dec().symbols(symbol_list);
-      for (const auto& i : symbol_list) {
-        if (i.second == exprtk::parser<double>::e_st_variable) {
-          auto m = const_cast<ForecastMeasure*>(find(i.first));
-          if (m) m->dependents.push_back(c);
-        }
+      for (const auto& i : symbols) {
+        auto m = const_cast<ForecastMeasure*>(find(i));
+        if (m) m->dependents.push_back(c);
       }
     }
 
     // Compile the update-expression
     if (!c->update_expression_string.empty()) {
-      c->update_expression.register_symbol_table(symboltable);
-      if (!parser.compile(c->update_expression_string, c->update_expression)) {
+      symbols.clear();
+      if (!symboltable.compile(c->update_expression_string,
+                               c->update_expression, symbols, true)) {
         logger << c->getName() << " error compiling update expression \""
                << c->update_expression_string << "\"\n";
         ++errors;
       } else {
         // Get all assignments
-        deque<exprtk::parser<double>::dependent_entity_collector::symbol_t>
-            symbol_list;
-        parser.dec().assignment_symbols(symbol_list);
-        for (const auto& i : symbol_list) {
-          if (i.second == exprtk::parser<double>::e_st_variable) {
-            auto m = const_cast<ForecastMeasure*>(find(i.first));
-            if (m) c->assignments.push_back(m);
-          }
+        for (const auto& i : symbols) {
+          auto m = const_cast<ForecastMeasure*>(find(i));
+          if (m) c->assignments.push_back(m);
         }
       }
     }
@@ -219,10 +166,9 @@ void ForecastMeasure::evalExpression(const string& formula, ForecastBase* fcst,
                                   Location::getRoot());
 
   // Compile the expression
-  exprtk::parser<double> parser;
-  exprtk::expression<double> expression;
-  expression.register_symbol_table(ForecastMeasureComputed::symboltable);
-  if (!parser.compile(formula, expression))
+  ForecastExpression expression;
+  if (!ForecastMeasureComputed::symboltable.compileTemporary(formula,
+                                                             expression))
     throw DataException("Error compiling expression");
 
   // Evaluate the expression for all leaf forecast buckets

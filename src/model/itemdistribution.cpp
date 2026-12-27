@@ -34,8 +34,6 @@ int ItemDistribution::initialize() {
 }
 
 ItemDistribution::ItemDistribution() {
-  initType(metadata);
-
   // Trigger level and cluster recomputation
   HasLevel::triggerLazyRecomputation();
 }
@@ -56,42 +54,22 @@ PyObject* ItemDistribution::create(PyTypeObject* , PyObject* ,
                                    PyObject* kwds) {
   try {
     // Pick up the item
-    PyObject* it = PyDict_GetItemString(kwds, "item");
+    PyObject* it = kwds ? PyDict_GetItemString(kwds, "item") : nullptr;
     if (!it) throw DataException("missing item on ItemDistribution");
-    if (!PyObject_TypeCheck(it, Item::metadata->pythonClass))
+    if (!PythonObject::checkType(it, Item::metadata->pythonClass))
       throw DataException("ItemDistribution item must be of type item");
-
-    /* XXX
-    // Pick up the priority
-    PyObject* q1 = PyDict_GetItemString(kwds,"priority");
-    int q2 = q1 ? PythonData(q1).getInt() : 1;
-
-    // Pick up the effective dates
-    DateRange eff;
-    PyObject* eff_start = PyDict_GetItemString(kwds,"effective_start");
-    if (eff_start)
-    {
-      PythonData d(eff_start);
-      eff.setStart(d.getDate());
-    }
-    PyObject* eff_end = PyDict_GetItemString(kwds,"effective_end");
-    if (eff_end)
-    {
-      PythonData d(eff_end);
-      eff.setEnd(d.getDate());
-    }
-    */
+    auto* cpp_item = PythonObject::cast<Item>(it);
 
     // Create the ItemDistribution
     auto* l = new ItemDistribution();
-    l->setItem(static_cast<Item*>(it));
+    l->setItem(cpp_item);
 
     // Iterate over extra keywords, and set attributes.   @todo move this
     // responsibility to the readers...
     if (l) {
       PyObject *key, *value;
       Py_ssize_t pos = 0;
-      while (PyDict_Next(kwds, &pos, &key, &value)) {
+      while (kwds && PyDict_Next(kwds, &pos, &key, &value)) {
         PythonData field(value);
         const char* key_utf8 = PyUnicode_AsUTF8(key);
         if (!key_utf8) {
@@ -114,8 +92,9 @@ PyObject* ItemDistribution::create(PyTypeObject* , PyObject* ,
     }
 
     // Return the object
-    Py_INCREF(l);
-    return static_cast<PyObject*>(l);
+    PyObject* result = l->getPythonObject();
+    if (!result) delete l;
+    return result;
   } catch (...) {
     PythonType::evalException();
     return nullptr;
@@ -222,7 +201,6 @@ OperationItemDistribution::OperationItemDistribution(ItemDistribution* i,
   setHidden(true);
   if (dest) new FlowEnd(this, dest, 1);
   if (src) new FlowStart(this, src, -1);
-  initType(metadata);
 
   // Optionally, create a load
   if (i->getResource())

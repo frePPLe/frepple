@@ -312,7 +312,7 @@ void CommandMoveOperationPlan::restore(bool del) {
 //
 
 CommandDeleteOperationPlan::CommandDeleteOperationPlan(OperationPlan* o)
-    : opplan(o) {
+    : opplan(o), demand(o ? o->getDemand() : nullptr) {
   // Validate input
   if (!o) return;
 

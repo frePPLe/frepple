@@ -40,7 +40,7 @@ PyObject* OperatorDelete::create(PyTypeObject*, PyObject*, PyObject* kwds) {
     if (kwds) {
       PyObject *key, *value;
       Py_ssize_t pos = 0;
-      while (PyDict_Next(kwds, &pos, &key, &value)) {
+      while (kwds && PyDict_Next(kwds, &pos, &key, &value)) {
         PythonData field(value);
         const char* key_utf8 = PyUnicode_AsUTF8(key);
         if (!key_utf8) {
@@ -63,9 +63,10 @@ PyObject* OperatorDelete::create(PyTypeObject*, PyObject*, PyObject* kwds) {
       };
     }
 
-    // Return the object
-    Py_INCREF(s);
-    return static_cast<PyObject*>(s);
+    // Return the object to Python ownership.
+    auto* result = PythonObject::createOwned(*s);
+    if (!result) delete s;
+    return result;
   } catch (...) {
     delete s;
     PythonType::evalException();
@@ -396,29 +397,39 @@ void OperatorDelete::solve(const Buffer* b, void*) {
 PyObject* OperatorDelete::solve(PyObject* self, PyObject* args) {
   // Parse the argument
   PyObject* obj = nullptr;
+  Object* cpp_obj = nullptr;
+  OperatorDelete* sol;
   short objtype = 0;
   if (args && !PyArg_ParseTuple(args, "|O:solve", &obj)) return nullptr;
-  if (obj) {
-    if (PyObject_TypeCheck(obj, Demand::metadata->pythonClass))
-      objtype = 1;
-    else if (PyObject_TypeCheck(obj, Buffer::metadata->pythonClass))
-      objtype = 2;
-    else if (PyObject_TypeCheck(obj, Resource::metadata->pythonClass))
-      objtype = 3;
-    else if (PyObject_TypeCheck(obj, OperationPlan::metadata->pythonClass))
-      objtype = 4;
-    else {
-      PyErr_SetString(PythonDataException,
-                      "solve(d) argument must be a demand, buffer, resource or "
-                      "operationplan");
-      return nullptr;
+  try {
+    sol = PythonObject::cast<OperatorDelete>(self);
+    if (obj) {
+      if (PythonObject::checkType(obj, Demand::metadata->pythonClass))
+        objtype = 1;
+      else if (PythonObject::checkType(obj, Buffer::metadata->pythonClass))
+        objtype = 2;
+      else if (PythonObject::checkType(obj, Resource::metadata->pythonClass))
+        objtype = 3;
+      else if (PythonObject::checkType(obj,
+                                       OperationPlan::metadata->pythonClass))
+        objtype = 4;
+      else {
+        PyErr_SetString(
+            PythonDataException,
+            "solve(d) argument must be a demand, buffer, resource or "
+            "operationplan");
+        return nullptr;
+      }
+      cpp_obj = PythonObject::cast(obj);
     }
+  } catch (...) {
+    PythonType::evalException();
+    return nullptr;
   }
 
   // Free Python interpreter for other threads
   Py_BEGIN_ALLOW_THREADS;
   try {
-    auto* sol = static_cast<OperatorDelete*>(self);
     switch (objtype) {
       case 0:
         // Delete all excess
@@ -426,19 +437,19 @@ PyObject* OperatorDelete::solve(PyObject* self, PyObject* args) {
         break;
       case 1:
         // Delete upstream of a single demand
-        sol->solve(static_cast<Demand*>(obj));
+        sol->solve(static_cast<Demand*>(cpp_obj));
         break;
       case 2:
         // Delete upstream of a single buffer
-        sol->solve(static_cast<Buffer*>(obj));
+        sol->solve(static_cast<Buffer*>(cpp_obj));
         break;
       case 3:
         // Delete upstream of a single resource
-        sol->solve(static_cast<Resource*>(obj));
+        sol->solve(static_cast<Resource*>(cpp_obj));
         break;
       case 4:
         // Delete an operationplan
-        sol->solve(static_cast<OperationPlan*>(obj));
+        sol->solve(static_cast<OperationPlan*>(cpp_obj));
     }
   } catch (...) {
     Py_BLOCK_THREADS;

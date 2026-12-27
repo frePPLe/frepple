@@ -48,7 +48,13 @@ int Cache::initialize() {
 }
 
 PyObject* Cache::pythonFlush(PyObject* self, PyObject*) {
-  auto c = static_cast<Cache*>(self);
+  Cache* c;
+  try {
+    c = PythonObject::cast<Cache>(self);
+  } catch (...) {
+    PythonType::evalException();
+    return nullptr;
+  }
   Py_BEGIN_ALLOW_THREADS;
   try {
     c->flush();
@@ -77,7 +83,13 @@ void Cache::flush() {
 }
 
 PyObject* Cache::pythonClear(PyObject* self, PyObject*) {
-  auto c = static_cast<Cache*>(self);
+  Cache* c;
+  try {
+    c = PythonObject::cast<Cache>(self);
+  } catch (...) {
+    PythonType::evalException();
+    return nullptr;
+  }
   Py_BEGIN_ALLOW_THREADS;
   try {
     c->clear();
@@ -237,7 +249,13 @@ void AbstractCacheEntry::removeFromCache() const {
 }
 
 PyObject* Cache::pythonPrintStatus(PyObject* self, PyObject*) {
-  auto c = static_cast<Cache*>(self);
+  Cache* c;
+  try {
+    c = PythonObject::cast<Cache>(self);
+  } catch (...) {
+    PythonType::evalException();
+    return nullptr;
+  }
   Py_BEGIN_ALLOW_THREADS;
   try {
     c->printStatus();

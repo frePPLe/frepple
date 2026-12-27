@@ -125,7 +125,7 @@ PyObject* Resource::inspectPython(PyObject* self, PyObject* args) {
     Resource* res = nullptr;
     PythonData c(self);
     if (c.check(Resource::metadata))
-      res = static_cast<Resource*>(self);
+      res = PythonObject::cast<Resource>(self);
     else
       throw LogicException("Invalid resource type");
 
@@ -343,7 +343,13 @@ void Resource::setOwner(Resource* o) {
 
 extern "C" PyObject* Resource::plan(PyObject* self, PyObject* args) {
   // Get the resource model
-  auto* resource = static_cast<Resource*>(self);
+  Resource* resource;
+  try {
+    resource = PythonObject::cast<Resource>(self);
+  } catch (...) {
+    PythonType::evalException();
+    return nullptr;
+  }
 
   // Parse the Python arguments
   PyObject* buckets = nullptr;
@@ -358,7 +364,26 @@ extern "C" PyObject* Resource::plan(PyObject* self, PyObject* args) {
   }
 
   // Return the iterator
-  return new Resource::PlanIterator(resource, iter);
+  Resource::PlanIterator* iterator = nullptr;
+  try {
+    iterator = new Resource::PlanIterator(resource, iter);
+    if (PyErr_Occurred()) {
+      delete iterator;
+      return nullptr;
+    }
+    auto* wrapper = PythonObject::createOwned(
+        *iterator,
+        PythonExtension<Resource::PlanIterator>::getPythonType().type_object());
+    if (!wrapper) delete iterator;
+    return wrapper;
+  } catch (...) {
+    if (iterator)
+      delete iterator;
+    else
+      Py_DECREF(iter);
+    PythonType::evalException();
+    return nullptr;
+  }
 }
 
 int Resource::PlanIterator::initialize() {
@@ -375,81 +400,87 @@ Resource::PlanIterator::PlanIterator(Resource* r, PyObject* o)
   // Start date of the first bucket
   end_date = PyIter_Next(bucketiterator);
   if (!end_date) {
-    logger << "Warning: No valid buckets for exporting resource plan on '" << r
-           << "'" << '\n';
-    bucketiterator = nullptr;
+    if (!PyErr_Occurred())
+      logger << "Warning: No valid buckets for exporting resource plan on '"
+             << r << "'" << '\n';
+    Py_CLEAR(bucketiterator);
     return;
   }
 
-  // Collect all subresources
-  if (!r) {
-    bucketiterator = nullptr;
-    throw LogicException(
-        "Creating resource plan iterator for nullptr resource");
-  } else if (r->isGroup()) {
-    for (Resource::memberRecursiveIterator i(r); !i.empty(); ++i)
-      if (!i->isGroup()) {
-        _res tmp;
-        tmp.res = &*i;
-        res_list.push_back(tmp);
-      }
-  } else {
-    _res tmp;
-    tmp.res = r;
-    res_list.push_back(tmp);
-  }
-
-  // Initialize the iterator for all resources
-  for (auto& i : res_list) {
-    i.ldplaniter =
-        Resource::loadplanlist::iterator(i.res->getLoadPlans().begin());
-    i.bucketized = i.res->hasType<ResourceBuckets>();
-    i.bucket_zero_capacity = false;
-    i.cur_date = PythonData(end_date).getDate();
-    i.prev_date = i.cur_date;
-    i.cur_size = 0.0;
-    i.cur_load = 0.0;
-    i.cur_load_confirmed = 0.0;
-
-    if (i.bucketized) {
-      // Scan forward to the first relevant bucket
-      while (i.ldplaniter != i.res->getLoadPlans().end() &&
-             (i.ldplaniter->getEventType() != 2 ||
-              i.ldplaniter->getDate() < i.cur_date))
-        ++(i.ldplaniter);
-    } else {
-      // Initialize unavailability iterators
-      i.prev_value = true;
-      if (i.res->getLocation() && i.res->getLocation()->getAvailable()) {
-        i.unavailLocIter = Calendar::EventIterator(
-            i.res->getLocation()->getAvailable(), i.cur_date);
-        i.prev_value =
-            (i.unavailLocIter.getCalendar()->getValue(i.cur_date) != 0);
-      }
-      if (i.res->getAvailable()) {
-        i.unavailIter =
-            Calendar::EventIterator(i.res->getAvailable(), i.cur_date);
-        if (i.prev_value)
-          i.prev_value =
-              (i.unavailIter.getCalendar()->getValue(i.cur_date) != 0);
-      }
-
-      // Advance loadplan iterator just beyond the starting date
-      i.cur_load_confirmed = 0.0;
-      while (i.ldplaniter != i.res->getLoadPlans().end() &&
-             i.ldplaniter->getDate() <= i.cur_date) {
-        unsigned short tp = i.ldplaniter->getEventType();
-        if (tp == 4)
-          // New max size
-          i.cur_size = i.ldplaniter->getMax();
-        else if (tp == 1) {
-          i.cur_load = i.ldplaniter->getOnhand();
-          if (!i.ldplaniter->getOperationPlan()->getProposed())
-            i.cur_load_confirmed += i.ldplaniter->getQuantity();
+  try {
+    // Collect all subresources
+    if (!r) {
+      bucketiterator = nullptr;
+      throw LogicException(
+          "Creating resource plan iterator for nullptr resource");
+    } else if (r->isGroup()) {
+      for (Resource::memberRecursiveIterator i(r); !i.empty(); ++i)
+        if (!i->isGroup()) {
+          _res tmp;
+          tmp.res = &*i;
+          res_list.push_back(tmp);
         }
-        ++(i.ldplaniter);
+    } else {
+      _res tmp;
+      tmp.res = r;
+      res_list.push_back(tmp);
+    }
+
+    // Initialize the iterator for all resources
+    for (auto& i : res_list) {
+      i.ldplaniter =
+          Resource::loadplanlist::iterator(i.res->getLoadPlans().begin());
+      i.bucketized = i.res->hasType<ResourceBuckets>();
+      i.bucket_zero_capacity = false;
+      i.cur_date = PythonData(end_date).getDate();
+      i.prev_date = i.cur_date;
+      i.cur_size = 0.0;
+      i.cur_load = 0.0;
+      i.cur_load_confirmed = 0.0;
+
+      if (i.bucketized) {
+        // Scan forward to the first relevant bucket
+        while (i.ldplaniter != i.res->getLoadPlans().end() &&
+               (i.ldplaniter->getEventType() != 2 ||
+                i.ldplaniter->getDate() < i.cur_date))
+          ++(i.ldplaniter);
+      } else {
+        // Initialize unavailability iterators
+        i.prev_value = true;
+        if (i.res->getLocation() && i.res->getLocation()->getAvailable()) {
+          i.unavailLocIter = Calendar::EventIterator(
+              i.res->getLocation()->getAvailable(), i.cur_date);
+          i.prev_value =
+              (i.unavailLocIter.getCalendar()->getValue(i.cur_date) != 0);
+        }
+        if (i.res->getAvailable()) {
+          i.unavailIter =
+              Calendar::EventIterator(i.res->getAvailable(), i.cur_date);
+          if (i.prev_value)
+            i.prev_value =
+                (i.unavailIter.getCalendar()->getValue(i.cur_date) != 0);
+        }
+
+        // Advance loadplan iterator just beyond the starting date
+        i.cur_load_confirmed = 0.0;
+        while (i.ldplaniter != i.res->getLoadPlans().end() &&
+               i.ldplaniter->getDate() <= i.cur_date) {
+          unsigned short tp = i.ldplaniter->getEventType();
+          if (tp == 4)
+            // New max size
+            i.cur_size = i.ldplaniter->getMax();
+          else if (tp == 1) {
+            i.cur_load = i.ldplaniter->getOnhand();
+            if (!i.ldplaniter->getOperationPlan()->getProposed())
+              i.cur_load_confirmed += i.ldplaniter->getQuantity();
+          }
+          ++(i.ldplaniter);
+        }
       }
     }
+  } catch (...) {
+    Py_CLEAR(end_date);
+    throw;
   }
 }
 
@@ -836,20 +867,25 @@ Duration Resource::getAvailable(Date start, Date end) const {
 
 extern "C" PyObject* ResourceBuckets::computeBucketAvailability(
     PyObject* self, PyObject* args) {
-  // Get the resource model
-  auto* res = static_cast<ResourceBuckets*>(self);
-
   // Parse the Python arguments
   PyObject* pycal = nullptr;
   int debug = false;
   if (!PyArg_ParseTuple(args, "O|p:computeAvailability", &pycal, &debug))
     return nullptr;
-  if (!PyObject_TypeCheck(pycal, CalendarDefault::metadata->pythonClass)) {
-    PyErr_SetString(PythonDataException, "argument must be of type calendar");
+  ResourceBuckets* res;
+  Calendar* cal;
+  try {
+    res = PythonObject::cast<ResourceBuckets>(self);
+    if (!PythonObject::checkType(pycal,
+                                 CalendarDefault::metadata->pythonClass)) {
+      PyErr_SetString(PythonDataException, "argument must be of type calendar");
+      return nullptr;
+    }
+    cal = PythonObject::cast<Calendar>(pycal);
+  } catch (...) {
+    PythonType::evalException();
     return nullptr;
   }
-  auto* cal = static_cast<Calendar*>(pycal);
-
   // Mark as changed
   res->setChanged();
 
@@ -1018,7 +1054,6 @@ int Resource::UnavailableIterator::initialize() {
 }
 
 Resource::UnavailableIterator::UnavailableIterator(const Resource* res) {
-  initType(metadata);
   if (!res) return;
 
   if (res->getAvailable()) {

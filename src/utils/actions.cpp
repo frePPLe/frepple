@@ -97,10 +97,17 @@ int CommandManager::initialize() {
 }
 
 PyObject* CommandManager::commit(PyObject* self, PyObject*) {
+  CommandManager* manager;
+  try {
+    manager = PythonObject::cast<CommandManager>(self);
+  } catch (...) {
+    PythonType::evalException();
+    return nullptr;
+  }
   // Free Python interpreter for other threads
   Py_BEGIN_ALLOW_THREADS;
   try {
-    static_cast<CommandManager*>(self)->commit();
+    manager->commit();
   } catch (...) {
     Py_BLOCK_THREADS;
     PythonType::evalException();
@@ -112,10 +119,17 @@ PyObject* CommandManager::commit(PyObject* self, PyObject*) {
 }
 
 PyObject* CommandManager::rollback(PyObject* self, PyObject*) {
+  CommandManager* manager;
+  try {
+    manager = PythonObject::cast<CommandManager>(self);
+  } catch (...) {
+    PythonType::evalException();
+    return nullptr;
+  }
   // Free Python interpreter for other threads
   Py_BEGIN_ALLOW_THREADS;
   try {
-    static_cast<CommandManager*>(self)->rollback();
+    manager->rollback();
   } catch (...) {
     Py_BLOCK_THREADS;
     PythonType::evalException();

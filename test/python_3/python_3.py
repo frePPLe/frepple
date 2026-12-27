@@ -679,3 +679,35 @@ print("fence duration: ", oper1.fence)
 print("fence fence date: ", oper1.getFence())
 if oper1.fence != 7 * 3600 * 24 or oper1.getFence() != datetime.datetime(2009, 1, 8):
     raise AssertionError("Wrong fence")
+
+
+def test_deleted_operation_references():
+    operation = frepple.operation_fixed_time(name="deleted operation references")
+    operationplan = frepple.operationplan(
+        operation=operation, quantity=1, end=frepple.settings.current
+    )
+    assert operationplan.operation is operation
+    frepple.operation(name=operation.name, action="R")
+    return operationplan
+
+
+def test_deleted_operationplan_access():
+    operation = frepple.operation_fixed_time(name="deleted operationplan access")
+    operationplan = frepple.operationplan(
+        operation=operation, quantity=1, end=frepple.settings.current
+    )
+    assert operationplan.operation is operation
+    frepple.operation(name=operation.name, action="R")
+    return operationplan
+
+
+test_deleted_operation_references()
+print("Python references to deleted C++ object were safely garbage collected")
+
+opplan = test_deleted_operationplan_access()
+try:
+    opplan.quantity
+except frepple.RuntimeException:
+    print("Python usage of a deleted C++ object throws an exception")
+else:
+    raise AssertionError("Deleted operationplan remained accessible")

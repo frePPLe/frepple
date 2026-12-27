@@ -179,6 +179,8 @@ int ForecastBucket::initialize() {
 
   ProblemOutlier::metadata =
       MetaClass::registerClass<ProblemOutlier>("problem", "outlier", true);
+  ProblemOutlier::metadata->setPythonClass(
+      PythonExtension<Problem>::getPythonType());
 
   // Initialize the Python class
   auto& x = FreppleClass<ForecastBucket, Demand>::getPythonType();
@@ -250,9 +252,9 @@ PyObject* ForecastBucket::create(PyTypeObject*, PyObject*, PyObject* kwds) {
   try {
     // Pick up the forecast. An error is reported if it's missing or has a
     // wrong data type.
-    PyObject* pyfcst = PyDict_GetItemString(kwds, "forecast");
+    PyObject* pyfcst = kwds ? PyDict_GetItemString(kwds, "forecast") : nullptr;
     if (!pyfcst) throw DataException("missing forecast on forecastbucket");
-    if (!PyObject_TypeCheck(pyfcst, Forecast::metadata->pythonClass))
+    if (!PythonObject::checkType(pyfcst, Forecast::metadata->pythonClass))
       throw DataException("forecastbucket forecast must be of type forecast");
 
     // Pick up the start date
@@ -262,7 +264,7 @@ PyObject* ForecastBucket::create(PyTypeObject*, PyObject*, PyObject* kwds) {
 
     // Initialize the forecast.
     {
-      auto* fcst = static_cast<Forecast*>(pyfcst);
+      auto* fcst = PythonObject::cast<Forecast>(pyfcst);
       auto data = fcst->getData();
       lock_guard<recursive_mutex> exclusive(data->lock);
 
@@ -277,7 +279,7 @@ PyObject* ForecastBucket::create(PyTypeObject*, PyObject*, PyObject* kwds) {
           // Iterate over extra keywords, and set attributes.
           PyObject *key, *value;
           Py_ssize_t pos = 0;
-          while (PyDict_Next(kwds, &pos, &key, &value)) {
+          while (kwds && PyDict_Next(kwds, &pos, &key, &value)) {
             PythonData field(value);
             const char* key_utf8 = PyUnicode_AsUTF8(key);
             if (!key_utf8) return nullptr;
@@ -298,8 +300,7 @@ PyObject* ForecastBucket::create(PyTypeObject*, PyObject*, PyObject* kwds) {
           };
 
           // Return the object
-          Py_INCREF(fcstbckt);
-          return fcstbckt;
+          return fcstbckt->getPythonObject();
         }
       }
     }
@@ -371,7 +372,6 @@ ForecastBucket::ForecastBucket(Forecast* f, const DateRange& b, short i)
   if (f->getOperation()) setOperation(f->getOperation());
   setLocation(f->getLocation());
   setBatch(f->getBatch());
-  initType(metadata);
 }
 
 void ForecastBucket::writeProperties(Serializer& o) const {
@@ -1505,6 +1505,7 @@ PyObject* Forecast::setValuePython(PyObject* self, PyObject* args,
                                    PyObject* kwdict) {
   // TODO Can this method be merged with the next one?
   try {
+    auto* forecast = PythonObject::cast<Forecast>(self);
     // Parse the arguments
     PyObject* pystartdate = nullptr;
     PyObject* pyenddate = nullptr;
@@ -1518,15 +1519,14 @@ PyObject* Forecast::setValuePython(PyObject* self, PyObject* args,
     // Update the forecast with each keyword argument
     PyObject *pykey, *pyvalue;
     Py_ssize_t pos = 0;
-    while (PyDict_Next(kwdict, &pos, &pykey, &pyvalue)) {
+    while (kwdict && PyDict_Next(kwdict, &pos, &pykey, &pyvalue)) {
       PythonData key(pykey);
       PythonData value(pyvalue);
       auto msr = ForecastMeasure::find(key.getString());
       if (!msr)
         // TODO is auto-creation of measures really useful?
         msr = new ForecastMeasureAggregated(PooledString(key.getString()));
-      msr->disaggregate(static_cast<Forecast*>(self), startdate, enddate,
-                        value.getDouble());
+      msr->disaggregate(forecast, startdate, enddate, value.getDouble());
     }
   } catch (...) {
     PythonType::evalException();
@@ -1546,21 +1546,19 @@ PyObject* Forecast::setValuePython2(PyObject*, PyObject*, PyObject* kwargs) {
   Date enddate = Date::infiniteFuture;
   bool date_ok = false;
   try {
-    auto py_val = PyDict_GetItemString(kwargs, "item");
-    if (!PyObject_TypeCheck(py_val, Item::metadata->pythonClass))
+    auto py_val = kwargs ? PyDict_GetItemString(kwargs, "item") : nullptr;
+    if (!PythonObject::checkType(py_val, Item::metadata->pythonClass))
       throw DataException("item argument must be of type item");
     else
-      item = static_cast<Item*>(py_val);
+      item = PythonObject::cast<Item>(py_val);
     py_val = PyDict_GetItemString(kwargs, "location");
-    if (!PyObject_TypeCheck(py_val, Location::metadata->pythonClass))
+    if (!PythonObject::checkType(py_val, Location::metadata->pythonClass))
       throw DataException("location argument must be of type location");
-    else
-      location = static_cast<Location*>(py_val);
+    location = PythonObject::cast<Location>(py_val);
     py_val = PyDict_GetItemString(kwargs, "customer");
-    if (!PyObject_TypeCheck(py_val, Customer::metadata->pythonClass))
+    if (!PythonObject::checkType(py_val, Customer::metadata->pythonClass))
       throw DataException("customer argument must be of type customer");
-    else
-      customer = static_cast<Customer*>(py_val);
+    customer = PythonObject::cast<Customer>(py_val);
     py_val = PyDict_GetItemString(kwargs, "bucket");
     if (py_val) {
       auto bucket = CalendarBucket::getByName(PythonData(py_val).getString());
@@ -1589,7 +1587,7 @@ PyObject* Forecast::setValuePython2(PyObject*, PyObject*, PyObject* kwargs) {
       auto fcst = Forecast::findForecast(item, customer, location, true);
       PyObject *pykey, *pyvalue;
       Py_ssize_t pos = 0;
-      while (PyDict_Next(kwargs, &pos, &pykey, &pyvalue)) {
+      while (kwargs && PyDict_Next(kwargs, &pos, &pykey, &pyvalue)) {
         PythonData key(pykey);
         PythonData value(pyvalue);
         const auto& keystring = key.getString();
@@ -1622,7 +1620,7 @@ PyObject* Forecast::getValuePython(PyObject* self, PyObject* args, PyObject*) {
     // Retrieve the forecast with each keyword argument
     auto msr = ForecastMeasure::find(measure);
     if (!msr) throw DataException("Unknown measure");
-    auto fcstdata = static_cast<Forecast*>(self)->getData();
+    auto fcstdata = PythonObject::cast<Forecast>(self)->getData();
     lock_guard<recursive_mutex> exclusive(fcstdata->lock);
     for (auto& bckt : fcstdata->getBuckets()) {
       if (bckt.getDates().within(thedate))
@@ -1655,7 +1653,7 @@ PyObject* Forecast::inspectPython(PyObject* self, PyObject* args) {
     char* msg = nullptr;
     if (!PyArg_ParseTuple(args, "|s:inspect", &msg)) return nullptr;
 
-    static_cast<Forecast*>(self)->inspect(msg ? msg : "");
+    PythonObject::cast<Forecast>(self)->inspect(msg ? msg : "");
 
     return Py_BuildValue("");
   } catch (...) {
@@ -1750,7 +1748,7 @@ PyObject* ForecastBucket::getMeasurePython(PyObject* self, PyObject* args,
     if (!pymeasure) return nullptr;
     auto msr = ForecastMeasure::find(pymeasure);
     if (!msr) return nullptr;
-    auto me = static_cast<ForecastBucket*>(self);
+    auto me = PythonObject::cast<ForecastBucket>(self);
     auto fcstdata = me->getForecast()->getData();
     lock_guard<recursive_mutex> exclusive(fcstdata->lock);
     return PythonData(
@@ -1768,9 +1766,9 @@ PyObject* ForecastBucket::setMeasurePython(PyObject* self, PyObject*,
     // Update the forecastbucket with each keyword argument
     PyObject *pykey, *pyvalue;
     Py_ssize_t pos = 0;
-    auto fcstbucket = static_cast<ForecastBucket*>(self);
+    auto fcstbucket = PythonObject::cast<ForecastBucket>(self);
     auto fcst = fcstbucket->getForecast();
-    while (PyDict_Next(kwdict, &pos, &pykey, &pyvalue)) {
+    while (kwdict && PyDict_Next(kwdict, &pos, &pykey, &pyvalue)) {
       PythonData key(pykey);
       PythonData value(pyvalue);
       auto msr = ForecastMeasure::find(key.getString());

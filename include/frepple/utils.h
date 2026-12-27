@@ -27,6 +27,7 @@ inline bool unused_function() { return PyDateTimeAPI == nullptr; }
 #include <list>
 #include <map>
 #include <mutex>
+#include <new>
 #include <set>
 #include <sstream>
 #include <stack>
@@ -34,6 +35,7 @@ inline bool unused_function() { return PyDateTimeAPI == nullptr; }
 #include <string>
 #include <string_view>
 #include <thread>
+#include <type_traits>
 #include <typeinfo>
 #include <unordered_map>
 #include <vector>
@@ -399,7 +401,7 @@ class PythonInterpreter {
                                    const char*, bool = true);
 
   /* Add a new object in the main extension module. */
-  static void registerGlobalObject(const char*, PyObject*, bool = true);
+  static void registerGlobalObject(const char*, Object*, bool = true);
 
   /* Return a pointer to the main extension module. */
   static PyObject* getModule() { return module; }
@@ -1257,8 +1259,8 @@ class PythonType : public NonCopyable {
    */
   static void evalException();
 
-  /* Constructor, sets the tp_base_size member. */
-  PythonType(size_t, const type_info*);
+  /* Constructor. */
+  explicit PythonType(const type_info*);
 
   /* Return a pointer to the actual Python PyTypeObject. */
   inline PyTypeObject* type_object() const {
@@ -1286,9 +1288,6 @@ class PythonType : public NonCopyable {
   /* Updates tp_base. */
   void setBase(PyTypeObject* b) { table.tp_base = b; }
 
-  /* Updates the deallocator. */
-  void supportdealloc(void (*f)(PyObject*)) { table.tp_dealloc = f; }
-
   /* Updates tp_getattro.
    * The extension class will need to define a member function with this
    * prototype:
@@ -1306,7 +1305,7 @@ class PythonType : public NonCopyable {
   /* Updates tp_richcompare.
    * The extension class will need to define a member function with this
    * prototype:
-   *   int compare(const PyObject* other) const
+   *   int compare(const Object* other) const
    */
   void supportcompare() { table.tp_richcompare = compare_handler; }
 
@@ -2536,6 +2535,11 @@ class PythonData : public DataValue {
     if (obj) Py_INCREF(obj);
   }
 
+  PythonData(PythonData&& o) noexcept
+      : obj(o.obj), result(std::move(o.result)) {
+    o.obj = nullptr;
+  }
+
   /* Constructor from an existing Python object. */
   PythonData(const PyObject* o) : obj(o ? const_cast<PyObject*>(o) : Py_None) {
     Py_INCREF(obj);
@@ -2573,9 +2577,7 @@ class PythonData : public DataValue {
   /* Check whether the Python object is of a certain type.
    * Subclasses of the argument type will also give a true return value.
    */
-  bool check(const MetaClass* c) const {
-    return obj ? PyObject_TypeCheck(obj, c->pythonClass) : false;
-  }
+  bool check(const MetaClass* c) const;
 
   /* Check whether the Python object is of a certain type.
    * Subclasses of the argument type will also give a true return value.
@@ -2847,8 +2849,12 @@ class PythonFunction : public PythonData {
   /* Call the Python function with one argument. */
   PythonData call(const PyObject*) const;
 
+  PythonData call(const Object*) const;
+
   /* Call the Python function with two arguments. */
   PythonData call(const PyObject*, const PyObject*) const;
+
+  PythonData call(const Object*, const PyObject*) const;
 
  private:
   /* A pointer to the Python object. */
@@ -2894,11 +2900,72 @@ class PythonDataValueDict : public DataValueDict {
   }
 };
 
+/* Python-owned wrapper around a C++ object.
+   The wrapper can optionally also own the C++ object.
+*/
+class PythonObject : public PyObject, private NonCopyable {
+  friend class Object;
+
+ public:
+  static bool checkType(PyObject* obj, PyTypeObject* type) {
+    if (!obj || !PyObject_TypeCheck(obj, type)) return false;
+    cast(obj);
+    return true;
+  }
+
+  /* Requires the GIL. */
+  static Object* cast(PyObject*);
+
+  template <class T>
+  static T* cast(PyObject* obj) {
+    return static_cast<T*>(cast(obj));
+  }
+
+  /*  Requires the GIL. */
+  static PythonObject* create(Object&, PyTypeObject*);
+
+  /* Wrapper takes ownership of the C++ object. */
+  static PythonObject* createOwned(Object&);
+  static PythonObject* createOwned(Object&, PyTypeObject*);
+
+  /* Keep the owner of an embedded C++ object alive. */
+  void retainOwner(PyObject* owner) {
+    if (owner == pythonOwner) return;
+    Py_XINCREF(owner);
+    Py_XSETREF(pythonOwner, owner);
+  }
+
+  /* Installed as tp_dealloc. */
+  static void deallocator(PyObject*);
+
+  /* Requires the GIL. */
+  Object* getObject() const {
+    if (!object)
+      PyErr_SetString(PythonRuntimeException,
+                      "Frepple object has been deleted");
+    return object;
+  }
+
+ private:
+  explicit PythonObject(Object&);
+  ~PythonObject();
+
+  void invalidate() { object = nullptr; }
+
+  Object* object = nullptr;
+  PyObject* pythonOwner = nullptr;
+  bool ownsObject = false;
+};
+
+inline bool PythonData::check(const MetaClass* c) const {
+  return obj && PythonObject::checkType(obj, c->pythonClass);
+}
+
 /* Object is the abstract base class for the main entities.
  *
  * It handles to following capabilities:
  * - <b>Metadata:</b> All subclasses publish metadata about their structure.
- * - <b>Python object:</b> All objects live a double life as a Python object.
+ * - <b>Python object:</b> Objects are exposed through a wrapper.
  * - <b>Callbacks:</b> When objects are created or deleted,
  *   interested classes or objects can get a callback notification.
  * - <b>Serialization:</b> Objects need to be persisted and later restored.
@@ -2907,30 +2974,34 @@ class PythonDataValueDict : public DataValueDict {
  *   Instances can be marked as hidden, which means that they are not
  *   serialized at all.
  *
- * It inherits from the PyObject C struct, defined in the Python C API.
  * These functions aren't called directly from Python. Python first calls a
  * handler C-function and the handler function will use a virtual call to
  * run the correct C++-method.
  */
-class Object : public PyObject {
+class Object {
   friend PyObject* getattro_handler(PyObject*, PyObject*);
   friend int setattro_handler(PyObject*, PyObject*, PyObject*);
+  friend class PythonObject;
 
  public:
-  /* Constructor. */
-  explicit Object() {}
+  explicit Object() = default;
 
-  /* Destructor. */
+  Object(const Object&) = delete;
+  Object& operator=(const Object&) = delete;
+
   virtual ~Object() {
-    if (PyObject::ob_refcnt > 1)
-      logger << "Warning: Deleting " << (PyObject*)(this)
-             << (PyObject::ob_type && PyObject::ob_type->tp_name
-                     ? PyObject::ob_type->tp_name
-                     : "nullptr")
-             << " object that is still referenced " << (PyObject::ob_refcnt - 1)
-             << " times\n";
+    if (!Py_IsInitialized()) return;
+    if (pythonWrapper) invalidatePythonWrapper();
     if (dict) Py_DECREF(dict);
   }
+
+  /* Return the existing wrapper without creating it or adding a reference. */
+  PythonObject* getPythonWrapper() const { return pythonWrapper; }
+
+  /* Return the (new or existing) Python wrapper.
+   * Requires the GIL.
+   */
+  PyObject* getPythonObject();
 
   /* Called while serializing the object. */
   virtual void writeElement(Serializer*, const Keyword&,
@@ -3039,17 +3110,6 @@ class Object : public PyObject {
            this->getType() == *V::metadata;
   }
 
-  /* Free the memory.
-   * Our extensions don't use the usual Python heap allocator. They are
-   * created and initialized with the regular C++ new and delete. A special
-   * deallocator is called from Python to delete objects when their reference
-   * count reaches zero.
-   */
-  template <class T>
-  static void deallocator(PyObject* o) {
-    delete static_cast<T*>(o);
-  }
-
   /* Template function that generates a factory method callable
    * from Python. */
   template <class T>
@@ -3060,6 +3120,7 @@ class Object : public PyObject {
       Object* x = T::reader(T::metadata, atts);
       // Object was deleted
       if (!x) {
+        if (PyErr_Occurred()) return nullptr;
         Py_INCREF(Py_None);
         return Py_None;
       }
@@ -3068,7 +3129,7 @@ class Object : public PyObject {
       // responsability to the readers...
       PyObject *key, *value;
       Py_ssize_t pos = 0;
-      while (PyDict_Next(kwds, &pos, &key, &value)) {
+      while (kwds && PyDict_Next(kwds, &pos, &key, &value)) {
         const char* key_utf8 = PyUnicode_AsUTF8(key);
         if (!key_utf8) return nullptr;
         DataKeyword attr(key_utf8);
@@ -3085,8 +3146,7 @@ class Object : public PyObject {
             x->setProperty(attr.getName(), value);
         }
       };
-      Py_INCREF(x);
-      return x;
+      return x->getPythonObject();
     } catch (...) {
       PythonType::evalException();
       return nullptr;
@@ -3111,23 +3171,6 @@ class Object : public PyObject {
    */
   static PyObject* toJSON(PyObject*, PyObject*);
 
-  /* A function to force an object to be destroyed by the Python garbage
-   * collection.
-   * Be very careful to use this!
-   */
-  void resetReferenceCount() { PyObject::ob_refcnt = 0; }
-
-  /* Returns the current reference count. */
-  Py_ssize_t getReferenceCount() const { return PyObject::ob_refcnt; }
-
-  /* Initialize the object to a certain Python type. */
-  inline void initType(const MetaClass* t) {
-    PyObject_INIT(this, t->pythonBaseClass);
-  }
-
-  /* Initialize the object to a certain Python type. */
-  inline void initType(PyTypeObject* t) { PyObject_INIT(this, t); }
-
   /* Default getattro method.
    * Subclasses are expected to implement an override if the type supports
    * gettattro.
@@ -3141,7 +3184,7 @@ class Object : public PyObject {
    * Subclasses are expected to implement an override if the type supports
    * compare.
    */
-  virtual int compare(const PyObject*) const {
+  virtual int compare(const Object*) const {
     throw LogicException("Missing method 'compare'");
   }
 
@@ -3176,61 +3219,51 @@ class Object : public PyObject {
   // problem.getOwner()
   static const MetaCategory* metadata;
 
-  static PythonType* registerPythonType(int, const type_info*);
+  static PythonType* registerPythonType(const type_info*);
 
  protected:
+  void invalidatePythonWrapper() {
+    if (pythonWrapper) {
+      pythonWrapper->invalidate();
+      pythonWrapper = nullptr;
+    }
+  }
+
   static vector<PythonType*> table;
 
  private:
   PyObject* dict = nullptr;
+  PythonObject* pythonWrapper = nullptr;
 };
 
-/* Template class to define Python extensions.
- *
- * The template argument should be your extension class, inheriting from
- * this template class:
- *   class MyClass : PythonExtension<MyClass>
- *
- * The structure of the C++ wrappers around the C Python API is heavily
- * inspired on the design of PyCXX.
- * More information can be found on http://cxx.sourceforge.net
- *
- * TODO This class has become somewhat redundant, and we can do without.
- */
-template <class T>
-class PythonExtension : public Object, public NonCopyable {
- public:
-  /* Constructor.
-   * The Python metadata fields always need to be set correctly.
-   */
-  explicit PythonExtension() {
-    PyObject_Init(this, getPythonType().type_object());
+inline PythonObject::PythonObject(Object& obj) : object(&obj) {
+  obj.pythonWrapper = this;
+}
+
+inline PythonObject::~PythonObject() {
+  if (object) {
+    auto* obj = object;
+    object = nullptr;
+    obj->pythonWrapper = nullptr;
+    if (ownsObject) delete obj;
   }
+  Py_XDECREF(pythonOwner);
+}
 
-  /* Destructor. */
-  ~PythonExtension() override {}
-
+/* Template class to register Python extension types. */
+template <class T>
+class PythonExtension {
+ public:
   /* This method keeps the type information object for your extension. */
   static PythonType& getPythonType() {
     static PythonType* cachedTypePtr = nullptr;
     if (cachedTypePtr) return *cachedTypePtr;
 
     // Register a new type
-    cachedTypePtr = registerPythonType(sizeof(T), &typeid(T));
-
-    // Using our own memory deallocator
-    cachedTypePtr->supportdealloc(deallocator);
+    cachedTypePtr = Object::registerPythonType(&typeid(T));
 
     return *cachedTypePtr;
   }
-
-  /* Free the memory.
-   * Our extensions don't use the usual Python heap allocator. They are
-   * created and initialized with the regular C++ new and delete. A special
-   * deallocator is called from Python to delete objects when their reference
-   * count reaches zero.
-   */
-  static void deallocator(PyObject* o) { delete static_cast<T*>(o); }
 };
 
 /* Wrapper class to expose frePPLe iterators to Python.
@@ -3255,10 +3288,7 @@ class PythonIterator : public Object {
     if (cachedTypePtr) return *cachedTypePtr;
 
     // Register a new type
-    cachedTypePtr = registerPythonType(sizeof(MYCLASS), &typeid(MYCLASS));
-
-    // Using our own memory deallocator
-    cachedTypePtr->supportdealloc(deallocator<MYCLASS>);
+    cachedTypePtr = registerPythonType(&typeid(MYCLASS));
 
     return *cachedTypePtr;
   }
@@ -3284,33 +3314,56 @@ class PythonIterator : public Object {
    * The underlying iterator must have a matching constructor.
    */
   template <class OTHER>
-  PythonIterator(const OTHER* o) : iter(o) {
-    this->initType(getPythonType().type_object());
-  }
+  PythonIterator(const OTHER* o) : iter(o) {}
 
   /* Default constructor.
    * The underlying iterator must have a matching constructor.
    */
-  PythonIterator() { this->initType(getPythonType().type_object()); }
+  PythonIterator() = default;
 
   /* Constructor from a reference.
    * The underlying iterator must have a matching constructor.
    */
   template <class OTHER>
-  PythonIterator(const OTHER& o) : iter(o) {
-    this->initType(getPythonType().type_object());
+  PythonIterator(const OTHER& o) : iter(o) {}
+
+  template <class OWNER>
+  PythonIterator(const OWNER* o, ITERCLASS (OWNER::*getf)() const)
+      : iter((o->*getf)()) {}
+
+  static PyObject* wrap(MYCLASS* iterator) {
+    try {
+      auto* result =
+          PythonObject::createOwned(*iterator, getPythonType().type_object());
+      if (!result) delete iterator;
+      return result;
+    } catch (...) {
+      delete iterator;
+      throw;
+    }
   }
 
-  static PyObject* create(PyObject*, PyObject*) { return new MYCLASS(); }
+  static PyObject* create(PyObject*, PyObject*) {
+    try {
+      return wrap(new MYCLASS());
+    } catch (...) {
+      PythonType::evalException();
+      return nullptr;
+    }
+  }
 
  private:
   ITERCLASS iter;
 
   PyObject* iternext() override {
-    PyObject* result = iter.next();
+    auto* result = iter.next();
     if (!result) return nullptr;
-    Py_INCREF(result);
-    return result;
+    auto* wrapper = result->getPythonObject();
+    if constexpr (is_same_v<ITERCLASS, DATACLASS>) {
+      if (wrapper && result == &iter)
+        static_cast<PythonObject*>(wrapper)->retainOwner(getPythonWrapper());
+    }
+    return wrapper;
   }
 };
 
@@ -3325,10 +3378,7 @@ class PythonIteratorClass : public Object {
     if (cachedTypePtr) return *cachedTypePtr;
 
     // Register a new type
-    cachedTypePtr = registerPythonType(sizeof(MYCLASS), &typeid(MYCLASS));
-
-    // Using our own memory deallocator
-    cachedTypePtr->supportdealloc(deallocator<MYCLASS>);
+    cachedTypePtr = registerPythonType(&typeid(MYCLASS));
 
     return *cachedTypePtr;
   }
@@ -3355,25 +3405,32 @@ class PythonIteratorClass : public Object {
    * The underlying iterator must have a matching constructor.
    */
   template <class OTHER>
-  PythonIteratorClass(const OTHER* o) : iter(o) {
-    this->initType(getPythonType().type_object());
-  }
+  PythonIteratorClass(const OTHER* o) : iter(o) {}
 
   /* Default constructor.
    * The underlying iterator must have a matching constructor.
    */
-  PythonIteratorClass() { this->initType(getPythonType().type_object()); }
+  PythonIteratorClass() = default;
 
   /* Constructor from a reference.
    * The underlying iterator must have a matching constructor.
    */
   template <class OTHER>
-  PythonIteratorClass(const OTHER& o) : iter(o) {
-    this->initType(getPythonType().type_object());
-  }
+  PythonIteratorClass(const OTHER& o) : iter(o) {}
 
   static PyObject* create(PyObject* self, PyObject* args) {
-    return new MYCLASS();
+    MYCLASS* iterator = nullptr;
+    try {
+      iterator = new MYCLASS();
+      auto* result =
+          PythonObject::createOwned(*iterator, getPythonType().type_object());
+      if (!result) delete iterator;
+      return result;
+    } catch (...) {
+      delete iterator;
+      PythonType::evalException();
+      return nullptr;
+    }
   }
 
  private:
@@ -4655,7 +4712,6 @@ class CommandManager : public Object {
 
   /* Constructor. */
   CommandManager() {
-    initType(metadata);
     lastBookmark = &firstBookmark;
     currentBookmark = &firstBookmark;
   }
@@ -4873,7 +4929,13 @@ class HasName : public NonCopyable, public Tree::TreeNode, public Object {
   static iterator begin() { return st.begin(); }
 
   static PyObject* createIterator(PyObject*, PyObject*) {
-    return new PythonIterator<iterator, T>(st.begin());
+    try {
+      using PyIterator = PythonIterator<iterator, T>;
+      return PyIterator::wrap(new PyIterator(st.begin()));
+    } catch (...) {
+      PythonType::evalException();
+      return nullptr;
+    }
   }
 
   /* Returns false if no named entities have been defined yet. */
@@ -4911,7 +4973,7 @@ class HasName : public NonCopyable, public Tree::TreeNode, public Object {
   PyObject* str() const override { return PythonData(getName()); }
 
   /* Comparison operator for Python. */
-  int compare(const PyObject* other) const override {
+  int compare(const Object* other) const override {
     return getName().compare(static_cast<const T*>(other)->getName());
   }
 
@@ -6695,9 +6757,13 @@ class MetaFieldIterator : public MetaFieldBase {
   void getField(Object* me, DataValue& el) const override {
     // This code is Python-specific. Only from Python can we call
     // this method. Not generic, but good enough...
-    // TODO avoid calling the copy constructor here to improve performance!
-    auto* o = new PyIter((static_cast<Cls*>(me)->*getf)());
-    el.setObject(o);
+    auto* value = dynamic_cast<PythonData*>(&el);
+    if (!value) throw LogicException("Iterator fields require Python data");
+    auto* o = new PyIter(static_cast<Cls*>(me), getf);
+    auto* wrapper = PyIter::wrap(o);
+    if (!wrapper) return;
+    *value = PythonData(wrapper);
+    Py_DECREF(wrapper);
   }
 
   void writeField(Serializer& output) const override {
@@ -6799,8 +6865,22 @@ class MetaFieldIteratorClass : public MetaFieldBase {
   void getField(Object* me, DataValue& el) const override {
     // This code is Python-specific. Only from Python can we call
     // this method. Not generic, but good enough...
+    auto* value = dynamic_cast<PythonData*>(&el);
+    if (!value) throw LogicException("Iterator fields require Python data");
     auto tmp = new Iter((static_cast<Cls*>(me)->*getf)());
-    el.setObject(tmp);
+    PythonObject* wrapper;
+    try {
+      wrapper = PythonObject::createOwned(*tmp);
+    } catch (...) {
+      delete tmp;
+      throw;
+    }
+    if (!wrapper) {
+      delete tmp;
+      return;
+    }
+    *value = PythonData(wrapper);
+    Py_DECREF(wrapper);
   }
 
   void writeField(Serializer& output) const override {

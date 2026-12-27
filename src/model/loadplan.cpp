@@ -29,9 +29,6 @@ int LoadPlan::initialize() {
 }
 
 LoadPlan::LoadPlan(OperationPlan* o, const Load* r, Resource* assigned) {
-  // Initialize the Python type
-  initType(metadata);
-
   assert(o);
   ld = const_cast<Load*>(r);
   oper = o;
@@ -112,16 +109,11 @@ LoadPlan::LoadPlan(OperationPlan* o, const Load* r, LoadPlan* lp)
   else
     throw LogicException(
         "LoadPlan creation requires either a load or a sibling LoadPlan");
-
-  // Initialize the Python type
-  initType(metadata);
 }
 
 LoadPlan::LoadPlan(OperationPlan* o, SetupEvent* e, bool start) : oper(o) {
   assert(o && e && e->getRule() && e->getRule()->getResource());
 
-  // Initialize
-  initType(metadata);
   res = e->getRule()->getResource();
   if (!start) flags |= TYPE_END;
 
@@ -457,18 +449,13 @@ PyObject* LoadPlan::create(PyTypeObject*, PyObject*, PyObject* kwds) {
       Py_INCREF(Py_None);
       return Py_None;
     }
-    Py_INCREF(ldpln);
-
     // Iterate over extra keywords, and set attributes.
     PyObject *key, *value;
     Py_ssize_t pos = 0;
-    while (PyDict_Next(kwds, &pos, &key, &value)) {
+    while (kwds && PyDict_Next(kwds, &pos, &key, &value)) {
       PythonData field(value);
       const char* key_utf8 = PyUnicode_AsUTF8(key);
-      if (!key_utf8) {
-        Py_DECREF(ldpln);
-        return nullptr;
-      }
+      if (!key_utf8) return nullptr;
       DataKeyword attr(key_utf8);
       if (!attr.isA(Tags::operationplan) && !attr.isA(Tags::resource) &&
           !attr.isA(Tags::action) && !attr.isA(Tags::status)) {
@@ -483,7 +470,7 @@ PyObject* LoadPlan::create(PyTypeObject*, PyObject*, PyObject* kwds) {
         ;
       }
     };
-    return static_cast<PyObject*>(ldpln);
+    return ldpln->getPythonObject();
   } catch (...) {
     PythonType::evalException();
     return nullptr;
@@ -634,7 +621,7 @@ int LoadPlanIterator::initialize() {
 }
 
 PyObject* LoadPlanIterator::iternext() {
-  LoadPlan* ld;
+  Object* ld;
   if (resource_or_opplan) {
     // Skip zero quantity loadplans
     while (*resiter != res->getLoadPlans().end() &&
@@ -643,16 +630,15 @@ PyObject* LoadPlanIterator::iternext() {
     if (*resiter == res->getLoadPlans().end()) return nullptr;
 
     // Return result
-    ld = const_cast<LoadPlan*>(static_cast<const LoadPlan*>(&*((*resiter)++)));
+    ld = const_cast<Resource::loadplanlist::Event*>(&*((*resiter)++));
   } else {
     while (*opplaniter != opplan->endLoadPlans() &&
            (*opplaniter)->getQuantity() == 0.0)
       ++(*opplaniter);
     if (*opplaniter == opplan->endLoadPlans()) return nullptr;
-    ld = static_cast<LoadPlan*>(&*((*opplaniter)++));
+    ld = &*((*opplaniter)++);
   }
-  Py_INCREF(ld);
-  return const_cast<LoadPlan*>(ld);
+  return ld->getPythonObject();
 }
 
 LoadPlan::AlternateIterator::AlternateIterator(const LoadPlan* o) : ldplan(o) {

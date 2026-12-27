@@ -120,9 +120,9 @@ PyObject* OperationDependency::create(PyTypeObject*, PyObject*,
                                       PyObject* kwds) {
   try {
     // Pick up the operation
-    PyObject* oper = PyDict_GetItemString(kwds, "operation");
-    if (!oper) throw DataException("Missing operation on SubOperation");
-    if (!PyObject_TypeCheck(oper, Operation::metadata->pythonClass))
+    PyObject* oper = kwds ? PyDict_GetItemString(kwds, "operation") : nullptr;
+    if (!oper) throw DataException("Missing operation on operationdependency");
+    if (!PythonObject::checkType(oper, Operation::metadata->pythonClass))
       throw DataException(
           "field 'operation' of operationdependency must be of type operation");
 
@@ -130,21 +130,21 @@ PyObject* OperationDependency::create(PyTypeObject*, PyObject*,
     PyObject* blockedby = PyDict_GetItemString(kwds, "blockedby");
     if (!blockedby)
       throw DataException("Missing blockedby on operationdependency");
-    if (!PyObject_TypeCheck(blockedby, Operation::metadata->pythonClass))
+    if (!PythonObject::checkType(blockedby, Operation::metadata->pythonClass))
       throw DataException(
           "field 'blockedby' of operationdependency must be of type operation");
 
     // Pick up the type and create the dependency
     auto l = new OperationDependency();
-    if (oper) l->setOperation(static_cast<Operation*>(oper));
-    if (blockedby) l->setBlockedBy(static_cast<Operation*>(blockedby));
+    l->setOperation(PythonObject::cast<Operation>(oper));
+    l->setBlockedBy(PythonObject::cast<Operation>(blockedby));
 
     // Iterate over extra keywords, and set attributes.   @todo move this
     // responsibility to the readers...
     if (l) {
       PyObject *key, *value;
       Py_ssize_t pos = 0;
-      while (PyDict_Next(kwds, &pos, &key, &value)) {
+      while (kwds && PyDict_Next(kwds, &pos, &key, &value)) {
         PythonData field(value);
         const char* key_utf8 = PyUnicode_AsUTF8(key);
         if (!key_utf8) {
@@ -166,8 +166,9 @@ PyObject* OperationDependency::create(PyTypeObject*, PyObject*,
     }
 
     // Return the object
-    Py_INCREF(l);
-    return static_cast<PyObject*>(l);
+    PyObject* result = l->getPythonObject();
+    if (!result) delete l;
+    return result;
   } catch (...) {
     PythonType::evalException();
     return nullptr;
@@ -196,7 +197,6 @@ OperationPlanDependency::OperationPlanDependency(OperationPlan* op1,
                                                  OperationPlan* op2,
                                                  OperationDependency* d)
     : first(op1), second(op2), dpdcy(d) {
-  initType(metadata);
   if (first) {
     first->dependencies.push_front(this);
     first->setChanged();

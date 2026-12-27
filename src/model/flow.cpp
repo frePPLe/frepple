@@ -30,6 +30,8 @@ int Flow::initialize() {
   x.supportcreate(create);
   x.addMethod("toXML", toXML, METH_VARARGS, "return a XML representation");
   metadata->setPythonClass(x);
+  FlowStart::metadata->setPythonClass(x);
+  FlowEnd::metadata->setPythonClass(x);
   return ok + x.typeReady();
 }
 
@@ -59,25 +61,26 @@ Flow::~Flow() {
 PyObject* Flow::create(PyTypeObject*, PyObject*, PyObject* kwds) {
   try {
     // Pick up the operation
-    PyObject* oper = PyDict_GetItemString(kwds, "operation");
+    PyObject* oper = kwds ? PyDict_GetItemString(kwds, "operation") : nullptr;
     if (!oper) throw DataException("missing operation on Flow");
-    if (!PyObject_TypeCheck(oper, Operation::metadata->pythonClass))
+    if (!PythonObject::checkType(oper, Operation::metadata->pythonClass))
       throw DataException("flow operation must be of type operation");
-    else if (!static_cast<Operation*>(oper)->getLocation())
+    auto* cpp_oper = PythonObject::cast<Operation>(oper);
+    if (!cpp_oper->getLocation())
       throw DataException("operation location is unspecified");
 
     // Pick up the item
     PyObject* item = PyDict_GetItemString(kwds, "item");
     if (!item) throw DataException("missing item on Flow");
-    if (!PyObject_TypeCheck(item, Item::metadata->pythonClass))
+    if (!PythonObject::checkType(item, Item::metadata->pythonClass))
       throw DataException("flow item must be of type item");
 
     // Pick up the optional location
     PyObject* location = PyDict_GetItemString(kwds, "location");
     if (location == Py_None)
       location = nullptr;
-    else if (location &&
-             !PyObject_TypeCheck(location, Location::metadata->pythonClass))
+    else if (location && !PythonObject::checkType(
+                             location, Location::metadata->pythonClass))
       throw DataException("flow location must be of type location");
 
     // Pick up the quantity
@@ -98,10 +101,10 @@ PyObject* Flow::create(PyTypeObject*, PyObject*, PyObject* kwds) {
     }
 
     // Find or create a buffer for the item at the operation location
-    Buffer* buf = Buffer::findOrCreate(
-        static_cast<Item*>(item),
-        location ? static_cast<Location*>(location)
-                 : static_cast<Operation*>(oper)->getLocation());
+    Buffer* buf =
+        Buffer::findOrCreate(PythonObject::cast<Item>(item),
+                             location ? PythonObject::cast<Location>(location)
+                                      : cpp_oper->getLocation());
 
     // Pick up the type and create the flow
     Flow* l;
@@ -109,14 +112,11 @@ PyObject* Flow::create(PyTypeObject*, PyObject*, PyObject* kwds) {
     if (t) {
       PythonData d(t);
       if (d.getString() == "flow_end")
-        l = new FlowEnd(static_cast<Operation*>(oper),
-                        static_cast<Buffer*>(buf), q2);
+        l = new FlowEnd(cpp_oper, buf, q2);
       else
-        l = new FlowStart(static_cast<Operation*>(oper),
-                          static_cast<Buffer*>(buf), q2);
+        l = new FlowStart(cpp_oper, buf, q2);
     } else
-      l = new FlowStart(static_cast<Operation*>(oper),
-                        static_cast<Buffer*>(buf), q2);
+      l = new FlowStart(cpp_oper, buf, q2);
 
     // Iterate over extra keywords, and set attributes.   @todo move this
     // responsibility to the readers...
@@ -124,7 +124,7 @@ PyObject* Flow::create(PyTypeObject*, PyObject*, PyObject* kwds) {
       l->setEffective(eff);
       PyObject *key, *value;
       Py_ssize_t pos = 0;
-      while (PyDict_Next(kwds, &pos, &key, &value)) {
+      while (kwds && PyDict_Next(kwds, &pos, &key, &value)) {
         PythonData field(value);
         const char* key_utf8 = PyUnicode_AsUTF8(key);
         if (!key_utf8) {
@@ -150,8 +150,9 @@ PyObject* Flow::create(PyTypeObject*, PyObject*, PyObject* kwds) {
     }
 
     // Return the object
-    Py_INCREF(l);
-    return static_cast<PyObject*>(l);
+    PyObject* result = l->getPythonObject();
+    if (!result) delete l;
+    return result;
   } catch (...) {
     PythonType::evalException();
     return nullptr;

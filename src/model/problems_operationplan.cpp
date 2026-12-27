@@ -244,7 +244,13 @@ bool OperationPlan::updateFeasible() {
 }
 
 PyObject* OperationPlan::updateFeasiblePython(PyObject* self, PyObject*) {
-  return PythonData(static_cast<OperationPlan*>(self)->updateFeasible());
+  try {
+    return PythonData(
+        PythonObject::cast<OperationPlan>(self)->updateFeasible());
+  } catch (...) {
+    PythonType::evalException();
+    return nullptr;
+  }
 }
 
 }  // namespace frepple

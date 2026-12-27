@@ -294,8 +294,8 @@ PyObject* SetupMatrix::calculateSetupPython(PyObject* self, PyObject* args) {
   try {
     PooledString setup_1(pysetup_1);
     PooledString setup_2(pysetup_2);
-    return PythonData(
-        static_cast<SetupMatrix*>(self)->calculateSetup(setup_1, setup_2));
+    return PythonData(PythonObject::cast<SetupMatrix>(self)->calculateSetup(
+        setup_1, setup_2));
   } catch (...) {
     PythonType::evalException();
     return nullptr;

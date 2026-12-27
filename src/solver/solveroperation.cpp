@@ -2108,10 +2108,16 @@ void SolverCreate::solve(const OperationSplit* oper, void* v) {
 }
 
 PyObject* Solver::createsBatches(PyObject* self, PyObject*) {
+  SolverCreate* me;
+  try {
+    me = PythonObject::cast<SolverCreate>(self);
+  } catch (...) {
+    PythonType::evalException();
+    return nullptr;
+  }
   // Free Python interpreter for other threads
   Py_BEGIN_ALLOW_THREADS;
   try {
-    auto* me = static_cast<SolverCreate*>(self);
     for (auto& o : Operation::all()) me->createsBatches(&o, &me->getCommands());
   } catch (...) {
     Py_BLOCK_THREADS;

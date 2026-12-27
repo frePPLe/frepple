@@ -9,9 +9,6 @@
 
 namespace frepple {
 
-// Generic Python type for timeline events
-PythonType* EventPythonType = nullptr;
-
 void LibraryModel::initialize() {
   // Initialize only once
   static bool init = false;
@@ -89,10 +86,6 @@ void LibraryModel::initialize() {
   nok += Resource::PlanIterator::initialize();
   nok += ResourceBuckets::initialize();
   nok += Plan::initialize();
-
-  EventPythonType =
-      Object::registerPythonType(sizeof(TimeLine<Flow>::EventMaxQuantity),
-                                 &typeid(TimeLine<Flow>::EventMaxQuantity));
 
   // Exit if errors were found
   if (nok) throw RuntimeException("Error registering new Python types");

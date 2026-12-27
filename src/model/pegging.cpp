@@ -64,7 +64,6 @@ PeggingIterator::PeggingIterator(const Demand* d, short maxLvl)
       firstIteration(true),
       second_pass(false),
       maxlevel(maxLvl) {
-  initType(metadata);
   const Demand::OperationPlanList& deli = d->getDelivery();
   for (auto opplaniter : deli) {
     OperationPlan* t = opplaniter->getTopOwner();
@@ -110,7 +109,6 @@ PeggingIterator::PeggingIterator(const OperationPlan* opplan, bool b,
       firstIteration(true),
       second_pass(false),
       maxlevel(maxlevel) {
-  initType(metadata);
   if (!opplan) return;
   if (opplan->getTopOwner()->getOperation()->hasType<OperationSplit>() ||
       maxlevel > 0)
@@ -128,7 +126,6 @@ PeggingIterator::PeggingIterator(const FlowPlan* fp, bool b)
       firstIteration(true),
       second_pass(false),
       maxlevel(-1) {
-  initType(metadata);
   if (!fp) return;
   if (maxlevel > 0)
     updateStack(fp->getOperationPlan(), fp->getOperationPlan()->getQuantity(),
@@ -146,7 +143,6 @@ PeggingIterator::PeggingIterator(LoadPlan* lp, bool b)
       firstIteration(true),
       second_pass(false),
       maxlevel(-1) {
-  initType(metadata);
   if (!lp) return;
   if (maxlevel > 0)
     updateStack(lp->getOperationPlan(), lp->getOperationPlan()->getQuantity(),
@@ -247,8 +243,7 @@ void PeggingIterator::followPegging(const OperationPlan* op, double qty,
           for (OperationPlan::iterator j(op); j != OperationPlan::end(); ++j) {
             updateStack(&*j, qty * j->getQuantity() / op->getQuantity(),
                         offset * j->getQuantity() / op->getQuantity(),
-                        static_cast<short>(lvl + 1),
-                        0L);
+                        static_cast<short>(lvl + 1), 0L);
             break;
           }
         }
@@ -361,8 +356,6 @@ void PeggingIterator::updateStack(const OperationPlan* op, double qty, double o,
 }
 
 PeggingDemandIterator::PeggingDemandIterator(const OperationPlan* opplan) {
-  initType(metadata);
-
   // a map to track the demands pegged to that opplan
   // for every demand we are also tracking the different delivery orders
   // in another map with the pegged offet and qty from that delivery order

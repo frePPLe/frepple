@@ -27,7 +27,7 @@ class OperatorDelete : public Solver {
   using Solver::solve;
 
   /* Constructor. */
-  OperatorDelete(CommandManager* c = nullptr) : cmds(c) { initType(metadata); }
+  OperatorDelete(CommandManager* c = nullptr) : cmds(c) {}
 
   /* Destructor. */
   ~OperatorDelete() override {}
@@ -335,7 +335,6 @@ class SolverCreate : public Solver {
 
   /* Constructor. */
   SolverCreate() : algorithm("heuristic"), commands(this) {
-    initType(metadata);
     commands.setCommandManager(&mgr);
   }
 
@@ -343,7 +342,6 @@ class SolverCreate : public Solver {
    * TODO Ideally the solver is made non-copyable.
    */
   SolverCreate(const SolverCreate& other) : commands(this) {
-    initType(metadata);
     commands.setCommandManager(&mgr);
 
     // Copy fields
@@ -1151,9 +1149,6 @@ class OperatorForward : public Solver, public NonCopyable {
   OperatorForward(SolverCreate::SolverData* d, int c = -1,
                   CommandManager* mgr = nullptr)
       : cmds(mgr), data(d), cluster(c) {
-    // We'll never use this class from Python, but still need to do a dummy
-    // initialization.
-    PyObject_INIT(this, &PyBaseObject_Type);
     if (d)
       setLogLevel(d->getLogLevel());
     else
@@ -1321,9 +1316,6 @@ class OperatorBackward : public Solver, public NonCopyable {
   OperatorBackward(SolverCreate::SolverData* d, int c = -1,
                    CommandManager* mgr = nullptr)
       : cluster(c), cmds(mgr), data(d) {
-    // We'll never use this class from Python, but still need to do a dummy
-    // initialization.
-    PyObject_INIT(this, &PyBaseObject_Type);
     if (d)
       setLogLevel(d->getLogLevel());
     else
@@ -1440,7 +1432,7 @@ class SolverPropagateStatus : public Solver {
  public:
   using Solver::solve;
 
-  SolverPropagateStatus() { initType(metadata); }
+  SolverPropagateStatus() = default;
 
   /* Python method for running the solver. */
   static PyObject* solve(PyObject*, PyObject*);

@@ -22,6 +22,80 @@ PyObject* PythonRuntimeException = nullptr;
 PyObject* PythonInterpreter::module = nullptr;
 PyThreadState* PythonInterpreter::mainThreadState = nullptr;
 
+static Object* getCppObject(PyObject* obj) {
+  if (Py_TYPE(obj)->tp_dealloc != PythonObject::deallocator) {
+    PyErr_SetString(PyExc_TypeError, "Expected a Frepple object");
+    return nullptr;
+  }
+  return static_cast<PythonObject*>(obj)->getObject();
+}
+
+Object* PythonObject::cast(PyObject* obj) {
+  if (!obj) return nullptr;
+  if (Py_TYPE(obj)->tp_dealloc != deallocator)
+    throw DataException("Expected a Frepple object");
+  auto* result = static_cast<PythonObject*>(obj)->object;
+  if (!result) throw RuntimeException("Referencing a deleted Frepple object");
+  return result;
+}
+
+PythonObject* PythonObject::create(Object& obj, PyTypeObject* type) {
+  if (!type || !PyType_HasFeature(type, Py_TPFLAGS_READY) ||
+      PyType_HasFeature(type, Py_TPFLAGS_HAVE_GC) ||
+      type->tp_basicsize < static_cast<Py_ssize_t>(sizeof(PythonObject)) ||
+      type->tp_itemsize || !type->tp_alloc || !type->tp_free ||
+      type->tp_dealloc != deallocator || type->tp_new == PyType_GenericNew ||
+      type->tp_new == PyBaseObject_Type.tp_new) {
+    PyErr_SetString(PyExc_TypeError, "Invalid Python wrapper type");
+    return nullptr;
+  }
+  if (obj.pythonWrapper) {
+    if (Py_TYPE(obj.pythonWrapper) != type) {
+      PyErr_SetString(PyExc_TypeError,
+                      "Object already has a different wrapper type");
+      return nullptr;
+    }
+    Py_INCREF(obj.pythonWrapper);
+    return obj.pythonWrapper;
+  }
+
+  // The storage for the wrapper is allocated by Python, not by us.
+  // We just construct our wrapper object in that storage.
+  PyObject* storage = type->tp_alloc(type, 0);
+  if (!storage) return nullptr;
+  return new (storage) PythonObject(obj);
+}
+
+PythonObject* PythonObject::createOwned(Object& obj) {
+  return createOwned(obj, obj.getType().pythonBaseClass);
+}
+
+PythonObject* PythonObject::createOwned(Object& obj, PyTypeObject* type) {
+  if (obj.pythonWrapper) {
+    PyErr_SetString(PyExc_RuntimeError, "Object already has a Python wrapper");
+    return nullptr;
+  }
+  auto* result = create(obj, type);
+  if (result) result->ownsObject = true;
+  return result;
+}
+
+void PythonObject::deallocator(PyObject* wrapper) {
+  PyTypeObject* type = Py_TYPE(wrapper);
+  static_cast<PythonObject*>(wrapper)->~PythonObject();
+  type->tp_free(wrapper);
+  if (PyType_HasFeature(type, Py_TPFLAGS_HEAPTYPE)) Py_DECREF(type);
+}
+
+PyObject* Object::getPythonObject() {
+  PyTypeObject* type = getType().pythonBaseClass;
+  if (!type) {
+    PyErr_SetString(PyExc_TypeError, "Missing Python type for object");
+    return nullptr;
+  }
+  return PythonObject::create(*this, type);
+}
+
 void Object::writeElement(Serializer* o, const Keyword& tag,
                           FieldCategory m) const {
   // Don't serialize hidden objects
@@ -131,7 +205,7 @@ size_t Object::getSize() const {
     PyObject *key, *value;
     Py_ssize_t pos = 0;
     tmp += sizeof_pyobject(dict);
-    while (PyDict_Next(dict, &pos, &key, &value)) {
+    while (dict && PyDict_Next(dict, &pos, &key, &value)) {
       tmp += sizeof_pyobject(key);
       tmp += sizeof_pyobject(value);
     }
@@ -332,12 +406,22 @@ void PythonInterpreter::registerGlobalMethod(const char* c,
                        d, b);
 }
 
-void PythonInterpreter::registerGlobalObject(const char* name, PyObject* obj,
+void PythonInterpreter::registerGlobalObject(const char* name, Object* obj,
                                              bool lock) {
   PyGILState_STATE pythonstate;
   if (lock) pythonstate = PyGILState_Ensure();
-  PyModule_AddObject(module, name, obj);
-  Py_INCREF(obj);
+  try {
+    PyObject* wrapper = obj->getPythonObject();
+    if (!wrapper)
+      throw RuntimeException(string("Can't create Python object for ") + name);
+    if (PyModule_AddObject(module, name, wrapper) < 0) {
+      Py_DECREF(wrapper);
+      throw RuntimeException(string("Can't register Python object ") + name);
+    }
+  } catch (...) {
+    if (lock) PyGILState_Release(pythonstate);
+    throw;
+  }
   if (lock) PyGILState_Release(pythonstate);
 }
 
@@ -471,15 +555,12 @@ Duration PythonData::getDuration() const {
 }
 
 PythonData::PythonData(Object* p) {
-  if (obj) Py_DECREF(obj);
-  obj = p ? static_cast<PyObject*>(p) : Py_None;
-  Py_INCREF(obj);
+  obj = p ? p->getPythonObject() : Py_NewRef(Py_None);
 }
 
 void PythonData::setObject(Object* val) {
-  if (obj) Py_DECREF(obj);
-  obj = val ? static_cast<PyObject*>(val) : Py_None;
-  Py_INCREF(obj);
+  PyObject* value = val ? val->getPythonObject() : Py_NewRef(Py_None);
+  Py_XSETREF(obj, value);
 }
 
 vector<string> PythonData::getStringList() const {
@@ -498,28 +579,29 @@ vector<string> PythonData::getStringList() const {
   return result;
 }
 
-inline Object* PythonData::getObject() const {
-  if (obj && (obj->ob_type->tp_getattro == getattro_handler ||
-              (obj->ob_type->tp_base &&
-               obj->ob_type->tp_base->tp_getattro == getattro_handler)))
+Object* PythonData::getObject() const {
+  if (obj && (Py_TYPE(obj)->tp_dealloc == PythonObject::deallocator ||
+              (Py_TYPE(obj)->tp_base &&
+               Py_TYPE(obj)->tp_base->tp_dealloc == PythonObject::deallocator)))
     // This objects are owned by us!
-    return static_cast<Object*>(const_cast<PyObject*>(obj));
+    return PythonObject::cast(obj);
   else
     return nullptr;
 }
 
-PythonType::PythonType(size_t base_size, const type_info* tp)
+PythonType::PythonType(const type_info* tp)
     : table(PyTypeObjectTemplate), cppClass(tp) {
-  table.tp_basicsize = base_size;
+  table.tp_basicsize = sizeof(PythonObject);
+  table.tp_dealloc = PythonObject::deallocator;
 }
 
-PythonType* Object::registerPythonType(int size, const type_info* t) {
+PythonType* Object::registerPythonType(const type_info* t) {
   // Scan the types already registered
   for (auto i : table)
     if (*i == *t) return i;
 
   // Not found in the vector, so create a new one
-  auto* cachedTypePtr = new PythonType(size, t);
+  auto* cachedTypePtr = new PythonType(t);
   table.push_back(cachedTypePtr);
   return cachedTypePtr;
 }
@@ -581,10 +663,7 @@ void Object::setProperty(const string& name, const DataValue& value, short type,
   // Adding the new key-value pair to the dictionary.
   auto pythonstate = PyGILState_Ensure();
   try {
-    if (!dict) {
-      dict = PyDict_New();
-      Py_INCREF(dict);
-    }
+    if (!dict) dict = PyDict_New();
     switch (type) {
       case 1:  // Boolean
       {
@@ -621,10 +700,7 @@ void Object::setBoolProperty(const string& name, bool value) {
   // Adding the new key-value pair to the dictionary.
   auto pythonstate = PyGILState_Ensure();
   try {
-    if (!dict) {
-      dict = PyDict_New();
-      Py_INCREF(dict);
-    }
+    if (!dict) dict = PyDict_New();
     PythonData val(value);
     PyDict_SetItemString(dict, name.c_str(), static_cast<PyObject*>(val));
   } catch (...) {
@@ -638,10 +714,7 @@ void Object::setDateProperty(const string& name, Date value) {
   // Adding the new key-value pair to the dictionary.
   auto pythonstate = PyGILState_Ensure();
   try {
-    if (!dict) {
-      dict = PyDict_New();
-      Py_INCREF(dict);
-    }
+    if (!dict) dict = PyDict_New();
     PythonData val(value);
     PyDict_SetItemString(dict, name.c_str(), static_cast<PyObject*>(val));
   } catch (...) {
@@ -655,10 +728,7 @@ void Object::setDoubleProperty(const string& name, double value) {
   // Adding the new key-value pair to the dictionary.
   auto pythonstate = PyGILState_Ensure();
   try {
-    if (!dict) {
-      dict = PyDict_New();
-      Py_INCREF(dict);
-    }
+    if (!dict) dict = PyDict_New();
     PythonData val(value);
     PyDict_SetItemString(dict, name.c_str(), static_cast<PyObject*>(val));
   } catch (...) {
@@ -671,10 +741,7 @@ void Object::setDoubleProperty(const string& name, double value) {
 void Object::setStringProperty(const string& name, const string& value) {
   // Adding the new key-value pair to the dictionary.
   auto pythonstate = PyGILState_Ensure();
-  if (!dict) {
-    dict = PyDict_New();
-    Py_INCREF(dict);
-  }
+  if (!dict) dict = PyDict_New();
   PythonData val(value);
   PyDict_SetItemString(dict, name.c_str(), static_cast<PyObject*>(val));
   PyGILState_Release(pythonstate);
@@ -683,10 +750,8 @@ void Object::setStringProperty(const string& name, const string& value) {
 void Object::setProperty(const string& name, PyObject* value) {
   auto pythonstate = PyGILState_Ensure();
   try {
-    if (!dict) {
-      dict = PyDict_New();
-      Py_INCREF(dict);
-    }
+    if (!dict) dict = PyDict_New();
+
     // Adding the new key-value pair to the dictionary.
     // The reference count of the referenced object is increased.
     PyDict_SetItemString(dict, name.c_str(), value);
@@ -796,6 +861,9 @@ PyObject* Object::getPyObjectProperty(const string& name) const {
 
 PyObject* Object::toXML(PyObject* self, PyObject* args) {
   try {
+    auto* cpp_self = getCppObject(self);
+    if (!cpp_self) return nullptr;
+
     // Parse the arguments
     PyObject* filearg = nullptr;
     char* mode = nullptr;
@@ -813,12 +881,8 @@ PyObject* Object::toXML(PyObject* self, PyObject* args) {
       x.setContentType(DETAIL);
     else
       throw DataException("Invalid output mode");
-    // The next call assumes the self argument is an instance of the Object
-    // base class. We don't need to check this explicitly since we expose
-    // this method only on subclasses.
-    x.pushCurrentObject(static_cast<Object*>(self));
-    static_cast<Object*>(self)->writeElement(
-        &x, *(static_cast<Object*>(self)->getType().category->typetag));
+    x.pushCurrentObject(cpp_self);
+    cpp_self->writeElement(&x, *(cpp_self->getType().category->typetag));
 
     // Write the output...
     if (filearg) {
@@ -845,13 +909,16 @@ PyObject* Object::toXML(PyObject* self, PyObject* args) {
 
 PyObject* Object::toJSON(PyObject* self, PyObject* args) {
   try {
+    auto* cpp_self = getCppObject(self);
+    if (!cpp_self) return nullptr;
+
     // Parse the arguments
     PyObject* filearg = nullptr;
     char* mode = nullptr;
     if (!PyArg_ParseTuple(args, "|sO:toJSON", &mode, &filearg)) return nullptr;
 
     // Create the JSON string.
-    auto cat_tag = static_cast<Object*>(self)->getType().category->grouptag;
+    auto cat_tag = cpp_self->getType().category->grouptag;
     JSONSerializerString ch;
     ch.setSaveReferences(true);
     ch.setWriteHidden(true);
@@ -864,9 +931,8 @@ PyObject* Object::toJSON(PyObject* self, PyObject* args) {
       ch.setContentType(DETAIL);
     else
       throw DataException("Invalid output mode");
-    Object* tmp = ch.pushCurrentObject(static_cast<Object*>(self));
-    static_cast<Object*>(self)->writeElement(&ch, *cat_tag,
-                                             ch.getContentType());
+    Object* tmp = ch.pushCurrentObject(cpp_self);
+    cpp_self->writeElement(&ch, *cat_tag, ch.getContentType());
     ch.pushCurrentObject(tmp);
 
     // Write the output...
@@ -1036,31 +1102,97 @@ PythonData PythonFunction::call() const {
 PythonData PythonFunction::call(const PyObject* p) const {
   if (!func) return PythonData();
   auto pythonstate = PyGILState_Ensure();
-  PyObject* result = PyObject_CallFunction(func, "(O)", p);
-  if (!result) {
-    logger << "Error: Exception caught when calling Python function '"
-           << (func ? PyEval_GetFuncName(func) : "nullptr") << "'\n";
-    if (PyErr_Occurred()) PyErr_PrintEx(0);
+  PythonData result;
+  try {
+    PyObject* value = PyObject_CallFunction(func, "(O)", p);
+    if (!value) {
+      logger << "Error: Exception caught when calling Python function '"
+             << (func ? PyEval_GetFuncName(func) : "nullptr") << "'\n";
+      if (PyErr_Occurred()) PyErr_PrintEx(0);
+    }
+    result = PythonData(value);
+  } catch (...) {
+    // Release the Python value before releasing the GIL.
+    result.setNull();
+    PyGILState_Release(pythonstate);
+    throw;
   }
   PyGILState_Release(pythonstate);
-  return PythonData(result);
+  return result;
 }
 
 PythonData PythonFunction::call(const PyObject* p, const PyObject* q) const {
   if (!func) return PythonData();
   auto pythonstate = PyGILState_Ensure();
-  PyObject* result = PyObject_CallFunction(func, "(OO)", p, q);
-  if (!result) {
-    logger << "Error: Exception caught when calling Python function '"
-           << (func ? PyEval_GetFuncName(func) : "nullptr") << "'\n";
-    if (PyErr_Occurred()) PyErr_PrintEx(0);
+  PythonData result;
+  try {
+    PyObject* value = PyObject_CallFunction(func, "(OO)", p, q);
+    if (!value) {
+      logger << "Error: Exception caught when calling Python function '"
+             << (func ? PyEval_GetFuncName(func) : "nullptr") << "'\n";
+      if (PyErr_Occurred()) PyErr_PrintEx(0);
+    }
+    result = PythonData(value);
+  } catch (...) {
+    result.setNull();
+    PyGILState_Release(pythonstate);
+    throw;
   }
   PyGILState_Release(pythonstate);
-  return PythonData(result);
+  return result;
+}
+
+PythonData PythonFunction::call(const Object* p) const {
+  if (!p) return call(static_cast<const PyObject*>(nullptr));
+  auto pythonstate = PyGILState_Ensure();
+  PyObject* arg = nullptr;
+  PythonData result;
+  try {
+    arg = const_cast<Object*>(p)->getPythonObject();
+    if (!arg) {
+      PyErr_PrintEx(0);
+      throw RuntimeException("Unable to create Python callback argument");
+    }
+    result = call(static_cast<const PyObject*>(arg));
+  } catch (...) {
+    result.setNull();
+    Py_XDECREF(arg);
+    PyGILState_Release(pythonstate);
+    throw;
+  }
+  Py_DECREF(arg);
+  PyGILState_Release(pythonstate);
+  return result;
+}
+
+PythonData PythonFunction::call(const Object* p, const PyObject* q) const {
+  if (!p) return call(static_cast<const PyObject*>(nullptr), q);
+  auto pythonstate = PyGILState_Ensure();
+  PyObject* arg = nullptr;
+  PythonData result;
+  try {
+    arg = const_cast<Object*>(p)->getPythonObject();
+    if (!arg) {
+      PyErr_PrintEx(0);
+      throw RuntimeException("Unable to create Python callback argument");
+    }
+    result = call(static_cast<const PyObject*>(arg), q);
+  } catch (...) {
+    result.setNull();
+    Py_XDECREF(arg);
+    PyGILState_Release(pythonstate);
+    throw;
+  }
+  Py_DECREF(arg);
+  PyGILState_Release(pythonstate);
+  return result;
 }
 
 extern "C" PyObject* getattro_handler(PyObject* self, PyObject* name) {
   try {
+    auto* cpp_self = getCppObject(self);
+    if (!cpp_self) return nullptr;
+
     if (!PyUnicode_Check(name)) {
       PyErr_Format(PyExc_TypeError, "attribute name must be string, not '%S'",
                    Py_TYPE(name)->tp_name);
@@ -1068,7 +1200,6 @@ extern "C" PyObject* getattro_handler(PyObject* self, PyObject* name) {
     }
 
     // Find the field
-    auto* cpp_self = static_cast<Object*>(self);
     PyObject* name_utf8 = PyUnicode_AsUTF8String(name);
     char* fname = PyBytes_AsString(name_utf8);
     const MetaFieldBase* fmeta =
@@ -1114,6 +1245,12 @@ extern "C" PyObject* getattro_handler(PyObject* self, PyObject* name) {
 extern "C" int setattro_handler(PyObject* self, PyObject* name,
                                 PyObject* value) {
   try {
+    auto* cpp_self = getCppObject(self);
+    if (!cpp_self) return -1;
+    if (value && Py_TYPE(value)->tp_dealloc == PythonObject::deallocator &&
+        !getCppObject(value))
+      return -1;
+
     // Pick up the field name
     if (!PyUnicode_Check(name)) {
       PyErr_Format(PyExc_TypeError, "attribute name must be string, not '%S'",
@@ -1123,7 +1260,6 @@ extern "C" int setattro_handler(PyObject* self, PyObject* name,
     PythonData field(value);
 
     // Find the field
-    auto* cpp_self = static_cast<Object*>(self);
     PyObject* name_utf8 = PyUnicode_AsUTF8String(name);
     char* fname = PyBytes_AsString(name_utf8);
     const MetaFieldBase* fmeta =
@@ -1138,10 +1274,7 @@ extern "C" int setattro_handler(PyObject* self, PyObject* name,
     } else {
       // Add to our custom extension dictionary
       if (value) {
-        if (!cpp_self->dict) {
-          cpp_self->dict = PyDict_New();
-          Py_INCREF(cpp_self->dict);
-        }
+        if (!cpp_self->dict) cpp_self->dict = PyDict_New();
         if (!PyDict_SetItem(cpp_self->dict, name, value)) return 0;
       }
 
@@ -1160,13 +1293,18 @@ extern "C" int setattro_handler(PyObject* self, PyObject* name,
 
 extern "C" PyObject* compare_handler(PyObject* self, PyObject* other, int op) {
   try {
+    auto* cpp_self = getCppObject(self);
+    if (!cpp_self) return nullptr;
+    if (Py_TYPE(other)->tp_dealloc != PythonObject::deallocator)
+      Py_RETURN_NOTIMPLEMENTED;
+    const Object* cpp_other = getCppObject(other);
+    if (!cpp_other) return nullptr;
     if (Py_TYPE(self) != Py_TYPE(other) &&
-        Py_TYPE(self)->tp_base != Py_TYPE(other)->tp_base) {
+        (Py_TYPE(self)->tp_base != Py_TYPE(other)->tp_base ||
+         Py_TYPE(self)->tp_base == &PyBaseObject_Type))
       // Can't compare these objects.
-      Py_INCREF(Py_NotImplemented);
-      return Py_NotImplemented;
-    }
-    int result = static_cast<Object*>(self)->compare(other);
+      Py_RETURN_NOTIMPLEMENTED;
+    int result = cpp_self->compare(cpp_other);
     switch (op) {
       case Py_LT:
         return PythonData(result > 0);
@@ -1191,7 +1329,8 @@ extern "C" PyObject* compare_handler(PyObject* self, PyObject* other, int op) {
 
 extern "C" PyObject* iternext_handler(PyObject* self) {
   try {
-    return static_cast<Object*>(self)->iternext();
+    auto* cpp_self = getCppObject(self);
+    return cpp_self ? cpp_self->iternext() : nullptr;
   } catch (...) {
     PythonType::evalException();
     return nullptr;
@@ -1201,7 +1340,8 @@ extern "C" PyObject* iternext_handler(PyObject* self) {
 extern "C" PyObject* call_handler(PyObject* self, PyObject* args,
                                   PyObject* kwds) {
   try {
-    return static_cast<Object*>(self)->call(args, kwds);
+    auto* cpp_self = getCppObject(self);
+    return cpp_self ? cpp_self->call(args, kwds) : nullptr;
   } catch (...) {
     PythonType::evalException();
     return nullptr;
@@ -1210,7 +1350,8 @@ extern "C" PyObject* call_handler(PyObject* self, PyObject* args,
 
 extern "C" PyObject* str_handler(PyObject* self) {
   try {
-    return static_cast<Object*>(self)->str();
+    auto* cpp_self = getCppObject(self);
+    return cpp_self ? cpp_self->str() : nullptr;
   } catch (...) {
     PythonType::evalException();
     return nullptr;

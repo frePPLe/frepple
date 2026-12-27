@@ -45,8 +45,6 @@ ItemSupplier::~ItemSupplier() {
 }
 
 ItemSupplier::ItemSupplier() {
-  initType(metadata);
-
   // Trigger level and cluster recomputation
   HasLevel::triggerLazyRecomputation();
 }
@@ -55,8 +53,6 @@ ItemSupplier::ItemSupplier(Supplier* s, Item* r, int u) {
   setSupplier(s);
   setItem(r);
   setPriority(u);
-  initType(metadata);
-
   // Trigger level and cluster recomputation
   HasLevel::triggerLazyRecomputation();
 }
@@ -66,8 +62,6 @@ ItemSupplier::ItemSupplier(Supplier* s, Item* r, int u, const DateRange& e) {
   setItem(r);
   setPriority(u);
   setEffective(e);
-  initType(metadata);
-
   // Trigger level and cluster recomputation
   HasLevel::triggerLazyRecomputation();
 }
@@ -75,15 +69,15 @@ ItemSupplier::ItemSupplier(Supplier* s, Item* r, int u, const DateRange& e) {
 PyObject* ItemSupplier::create(PyTypeObject*, PyObject*, PyObject* kwds) {
   try {
     // Pick up the supplier
-    PyObject* sup = PyDict_GetItemString(kwds, "supplier");
+    PyObject* sup = kwds ? PyDict_GetItemString(kwds, "supplier") : nullptr;
     if (!sup) throw DataException("missing supplier on ItemSupplier");
-    if (!PyObject_TypeCheck(sup, Supplier::metadata->pythonClass))
+    if (!PythonObject::checkType(sup, Supplier::metadata->pythonClass))
       throw DataException("ItemSupplier supplier must be of type supplier");
 
     // Pick up the item
     PyObject* it = PyDict_GetItemString(kwds, "item");
     if (!it) throw DataException("missing item on ItemSupplier");
-    if (!PyObject_TypeCheck(it, Item::metadata->pythonClass))
+    if (!PythonObject::checkType(it, Item::metadata->pythonClass))
       throw DataException("ItemSupplier item must be of type item");
 
     // Pick up the priority
@@ -104,14 +98,14 @@ PyObject* ItemSupplier::create(PyTypeObject*, PyObject*, PyObject* kwds) {
     }
 
     // Create the ItemSupplier
-    auto* l = new ItemSupplier(static_cast<Supplier*>(sup),
-                               static_cast<Item*>(it), q2, eff);
+    auto* l = new ItemSupplier(PythonObject::cast<Supplier>(sup),
+                               PythonObject::cast<Item>(it), q2, eff);
 
     // Iterate over extra keywords, and set attributes.   @todo move this
     // responsibility to the readers...
     PyObject *key, *value;
     Py_ssize_t pos = 0;
-    while (PyDict_Next(kwds, &pos, &key, &value)) {
+    while (kwds && PyDict_Next(kwds, &pos, &key, &value)) {
       PythonData field(value);
       const char* key_utf8 = PyUnicode_AsUTF8(key);
       if (!key_utf8) {
@@ -135,8 +129,9 @@ PyObject* ItemSupplier::create(PyTypeObject*, PyObject*, PyObject* kwds) {
     };
 
     // Return the object
-    Py_INCREF(l);
-    return static_cast<PyObject*>(l);
+    PyObject* result = l->getPythonObject();
+    if (!result) delete l;
+    return result;
   } catch (...) {
     PythonType::evalException();
     return nullptr;
@@ -214,7 +209,6 @@ OperationItemSupplier::OperationItemSupplier(ItemSupplier* i, Buffer* b)
   setHidden(true);
   auto fl = new FlowEnd(this, b, 1);
   fl->setOffset(i->getHardSafetyLeadTime());
-  initType(metadata);
 
   // Optionally, link with a supplier location and related availability
   // calendar. A location must exist with the same name as the supplier.

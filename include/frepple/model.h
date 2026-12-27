@@ -129,7 +129,7 @@ class CalendarBucket : public Object,
 
  public:
   /* Default constructor. */
-  CalendarBucket() { initType(metadata); }
+  CalendarBucket() = default;
 
   /* Destructor. */
   ~CalendarBucket() override;
@@ -508,7 +508,7 @@ class Calendar : public HasName<Calendar>, public HasSource<Calendar> {
 class CalendarDefault : public Calendar {
  public:
   /* Default constructor. */
-  explicit CalendarDefault() { initType(metadata); }
+  CalendarDefault() = default;
 
   const MetaClass& getType() const override { return *metadata; }
   static const MetaClass* metadata;
@@ -547,7 +547,7 @@ class Problem : public NonCopyable, public Object {
    * Note that this method can't manipulate the problem container, since
    * the problem objects aren't fully constructed yet.
    */
-  explicit Problem(HasProblems* p = nullptr) : owner(p) { initType(metadata); }
+  explicit Problem(HasProblems* p = nullptr) : owner(p) {}
 
   /* Initialize the class. */
   static int initialize();
@@ -786,13 +786,11 @@ class Problem::List {
     if (first == p) {
       first = p->nextProblem;
       p->owner = nullptr;
-      p->resetReferenceCount();
     } else {
       for (auto* l = first; l; l = l->nextProblem) {
         if (l->nextProblem == p) {
           l->nextProblem = p->nextProblem;
           p->owner = nullptr;
-          p->resetReferenceCount();
           break;
         }
       }
@@ -1249,7 +1247,7 @@ class Location : public HasHierarchy<Location> {
   typedef Association<Location, Item, ItemDistribution>::ListA distributionlist;
 
   /* Default constructor. */
-  explicit Location() { initType(metadata); }
+  explicit Location() = default;
 
   /* Destructor. */
   ~Location() override;
@@ -1301,7 +1299,7 @@ class Location : public HasHierarchy<Location> {
 /* This class implements the abstract Location class. */
 class LocationDefault : public Location {
  public:
-  explicit LocationDefault() { initType(metadata); }
+  explicit LocationDefault() = default;
 
   const MetaClass& getType() const override { return *metadata; }
   static const MetaClass* metadata;
@@ -1348,7 +1346,7 @@ class Customer : public HasHierarchy<Customer> {
 class CustomerDefault : public Customer {
  public:
   /* Default constructor. */
-  explicit CustomerDefault() { initType(metadata); }
+  CustomerDefault() = default;
 
   const MetaClass& getType() const override { return *metadata; }
   static const MetaClass* metadata;
@@ -1399,7 +1397,7 @@ class Supplier : public HasName<Supplier>, public HasDescription<Supplier> {
 /* This class implements the abstract Supplier class. */
 class SupplierDefault : public Supplier {
  public:
-  explicit SupplierDefault() { initType(metadata); }
+  explicit SupplierDefault() = default;
 
   const MetaClass& getType() const override { return *metadata; }
   static const MetaClass* metadata;
@@ -1430,7 +1428,7 @@ class SubOperation : public Object, public HasSource<SubOperation> {
   typedef list<SubOperation*> suboperationlist;
 
   /* Default constructor. */
-  explicit SubOperation() { initType(metadata); }
+  explicit SubOperation() = default;
 
   /* Destructor. */
   ~SubOperation() override;
@@ -1520,7 +1518,7 @@ class OperationDependency : public Object,
  public:
   typedef forward_list<OperationDependency*> operationdependencylist;
 
-  explicit OperationDependency() { initType(metadata); }
+  explicit OperationDependency() = default;
 
   ~OperationDependency() override;
 
@@ -1610,18 +1608,16 @@ class SetupEvent final : public TimeLine<LoadPlan>::Event {
   TimeLine<LoadPlan>* getTimeLine() const override { return tmline; }
 
   /* Default constructor. */
-  SetupEvent() : TimeLine<LoadPlan>::Event(5) { initType(metadata); }
+  SetupEvent() : TimeLine<LoadPlan>::Event(5) {}
 
   /* Copy constructor. */
   SetupEvent(const SetupEvent& x)
       : TimeLine<LoadPlan>::Event(5), setup(x.setup), rule(x.rule) {
-    initType(metadata);
     dt = x.getDate();
   }
 
   /* Constructor. */
   SetupEvent(const SetupEvent* x) : TimeLine<LoadPlan>::Event(5) {
-    initType(metadata);
     if (x) {
       setup = x->setup;
       rule = x->rule;
@@ -1664,7 +1660,6 @@ class SetupEvent final : public TimeLine<LoadPlan>::Event {
              SetupMatrixRule* r = nullptr, OperationPlan* o = nullptr,
              bool state = false)
       : setup(s), tmline(t), opplan(o), stateinfo(state) {
-    initType(metadata);
     dt = d;
     rule = r;
     if (opplan && tmline && !stateinfo) tmline->insert(this);
@@ -2771,9 +2766,9 @@ class OperationPlan final : public Object,
    * Subclasses of the Operation class may use this constructor in their
    * own override of the createOperationPlan method.
    */
-  OperationPlan() { initType(metadata); }
+  OperationPlan() = default;
 
-  OperationPlan(Operation* o) : oper(o) { initType(metadata); }
+  OperationPlan(Operation* o) : oper(o) {}
 
   static const unsigned short STATUS_APPROVED = 1;
   static const unsigned short STATUS_CONFIRMED = 2;
@@ -3890,7 +3885,7 @@ inline OperationPlanState OperationPlan::setOperationPlanParameters(
 class OperationFixedTime : public Operation {
  public:
   /* Default constructor. */
-  explicit OperationFixedTime() { initType(metadata); }
+  explicit OperationFixedTime() = default;
 
   /* Returns the length of the operation. */
   Duration getDuration() const { return duration; }
@@ -3952,7 +3947,7 @@ class OperationFixedTime : public Operation {
 class OperationTimePer : public Operation {
  public:
   /* Default constructor. */
-  explicit OperationTimePer() : duration_per(0.0) { initType(metadata); }
+  explicit OperationTimePer() : duration_per(0.0) {}
 
   /* Returns the constant part of the operation time. */
   Duration getDuration() const { return duration; }
@@ -4034,7 +4029,7 @@ class OperationTimePer : public Operation {
 class OperationRouting : public Operation {
  public:
   /* Default constructor. */
-  explicit OperationRouting() { initType(metadata); }
+  explicit OperationRouting() = default;
 
   /* Destructor. */
   ~OperationRouting() override;
@@ -4138,7 +4133,7 @@ class OperationRouting : public Operation {
 class OperationSplit : public Operation {
  public:
   /* Default constructor. */
-  explicit OperationSplit() { initType(metadata); }
+  explicit OperationSplit() = default;
 
   /* Destructor. */
   ~OperationSplit() override;
@@ -4215,7 +4210,7 @@ class OperationSplit : public Operation {
 class OperationAlternate : public Operation {
  public:
   /* Default constructor. */
-  explicit OperationAlternate() { initType(metadata); }
+  explicit OperationAlternate() = default;
 
   /* Destructor. */
   ~OperationAlternate() override;
@@ -4755,7 +4750,7 @@ class Item : public HasHierarchy<Item> {
 class ItemMTS : public Item {
  public:
   /* Default constructor. */
-  explicit ItemMTS() { initType(metadata); }
+  explicit ItemMTS() = default;
 
   const MetaClass& getType() const override { return *metadata; }
   static const MetaClass* metadata;
@@ -4767,7 +4762,7 @@ class ItemMTS : public Item {
 class ItemMTO : public Item {
  public:
   /* Default constructor. */
-  explicit ItemMTO() { initType(metadata); }
+  explicit ItemMTO() = default;
 
   const MetaClass& getType() const override { return *metadata; }
   static const MetaClass* metadata;
@@ -5196,6 +5191,8 @@ class Buffer : public HasHierarchy<Buffer>, public HasLevel, public Plannable {
       const_cast<Buffer*>(this)->buildProducingOperation();
     return producing_operation;
   }
+
+  Operation* getProducingOperationRaw() const { return producing_operation; }
 
   /* Updates the operation that is used to supply extra supply into this
    * buffer. */
@@ -5632,7 +5629,7 @@ inline int Item::getCluster() const {
  * class. */
 class BufferDefault : public Buffer {
  public:
-  explicit BufferDefault() { initType(metadata); }
+  explicit BufferDefault() = default;
 
   const MetaClass& getType() const override { return *metadata; }
   static const MetaClass* metadata;
@@ -5650,7 +5647,6 @@ class BufferInfinite : public Buffer {
   explicit BufferInfinite() {
     setDetectProblems(false);
     setProducingOperation(nullptr);
-    initType(metadata);
   }
 
   void solve(Solver& s, void* v = nullptr) const override { s.solve(this, v); }
@@ -5676,7 +5672,6 @@ class Flow : public Object,
       : quantity(q) {
     setBuffer(b);
     setOperation(o);
-    initType(metadata);
     if (recomputeLevels) HasLevel::triggerLazyRecomputation();
   }
 
@@ -5687,7 +5682,6 @@ class Flow : public Object,
     setBuffer(b);
     setOperation(o);
     setEffective(e);
-    initType(metadata);
     if (recomputeLevels) HasLevel::triggerLazyRecomputation();
   }
 
@@ -5884,7 +5878,6 @@ class Flow : public Object,
  protected:
   /* Default constructor. */
   explicit Flow() {
-    initType(metadata);
     HasLevel::triggerLazyRecomputation();
   }
 
@@ -6337,14 +6330,12 @@ class SetupMatrixRule : public Object, public HasSource<SetupMatrixRule> {
 class SetupMatrixRuleDefault : public SetupMatrixRule {
  public:
   /* Default constructor. */
-  explicit SetupMatrixRuleDefault() { initType(metadata); }
+  explicit SetupMatrixRuleDefault() = default;
 
   /* Constructor. */
   SetupMatrixRuleDefault(SetupMatrix* m, const PooledString& f,
                          const PooledString& t, Duration d, double c, int p)
-      : SetupMatrixRule(m, f, t, d, c, p) {
-    initType(metadata);
-  }
+      : SetupMatrixRule(m, f, t, d, c, p) {}
 
   const MetaClass& getType() const override { return *metadata; }
   static const MetaClass* metadata;
@@ -6436,7 +6427,7 @@ class SetupMatrix : public HasName<SetupMatrix>, public HasSource<SetupMatrix> {
  */
 class SetupMatrixDefault : public SetupMatrix {
  public:
-  explicit SetupMatrixDefault() { initType(metadata); }
+  explicit SetupMatrixDefault() = default;
 
   const MetaClass& getType() const override { return *metadata; }
   static const MetaClass* metadata;
@@ -6449,7 +6440,7 @@ class Skill : public HasName<Skill>, public HasSource<Skill> {
 
  public:
   /* Default constructor. */
-  explicit Skill() { initType(metadata); }
+  Skill() = default;
 
   /* Destructor. */
   ~Skill() override;
@@ -6487,7 +6478,7 @@ class Skill : public HasName<Skill>, public HasSource<Skill> {
  */
 class SkillDefault : public Skill {
  public:
-  explicit SkillDefault() { initType(metadata); }
+  SkillDefault() = default;
 
   const MetaClass& getType() const override { return *metadata; }
   static const MetaClass* metadata;
@@ -6898,7 +6889,7 @@ inline void OperationPlan::setSetupEvent(Resource* r, Date d,
  * For resources of type buckets, the time buckets are defined on the
  * resource and the argument is ignored.
  */
-class Resource::PlanIterator : public PythonExtension<Resource::PlanIterator> {
+class Resource::PlanIterator : public Object {
  public:
   static int initialize();
 
@@ -6957,7 +6948,7 @@ class Resource::PlanIterator : public PythonExtension<Resource::PlanIterator> {
  */
 class ResourceDefault : public Resource {
  public:
-  explicit ResourceDefault() { initType(metadata); }
+  explicit ResourceDefault() = default;
 
   const MetaClass& getType() const override { return *metadata; }
   static const MetaClass* metadata;
@@ -6973,7 +6964,6 @@ class ResourceInfinite : public Resource {
   explicit ResourceInfinite() {
     setDetectProblems(false);
     setConstrained(false);
-    initType(metadata);
   }
 
   void solve(Solver& s, void* v = nullptr) const override { s.solve(this, v); }
@@ -6989,7 +6979,7 @@ class ResourceInfinite : public Resource {
 class ResourceBuckets : public Resource {
  public:
   /* Default constructor. */
-  explicit ResourceBuckets() { initType(metadata); }
+  explicit ResourceBuckets() = default;
 
   void solve(Solver& s, void* v = nullptr) const override { s.solve(this, v); }
   const MetaClass& getType() const override { return *metadata; }
@@ -7026,7 +7016,7 @@ class ResourceSkill : public Object,
                       public HasSource<ResourceSkill> {
  public:
   /* Default constructor. */
-  explicit ResourceSkill() { initType(metadata); }
+  ResourceSkill() = default;
 
   /* Constructor. */
   explicit ResourceSkill(Skill*, Resource*, int);
@@ -7088,6 +7078,10 @@ class ResourceSkillDefault : public ResourceSkill {
   /* This constructor is called from the plan begin_element function. */
   explicit ResourceSkillDefault() {}
 
+  explicit ResourceSkillDefault(Skill* s, Resource* r, int u,
+                                const DateRange& e)
+      : ResourceSkill(s, r, u, e) {}
+
   const MetaClass& getType() const override { return *metadata; }
   static const MetaClass* metadata;
 };
@@ -7106,7 +7100,6 @@ class Load : public Object,
     setOperation(o);
     Load::setResource(r);
     setQuantity(u);
-    initType(metadata);
     HasLevel::triggerLazyRecomputation();
   }
 
@@ -7116,7 +7109,6 @@ class Load : public Object,
     Load::setResource(r);
     setQuantity(u);
     setEffective(e);
-    initType(metadata);
     HasLevel::triggerLazyRecomputation();
   }
 
@@ -7237,7 +7229,6 @@ class Load : public Object,
 
   /* Default constructor. */
   Load() {
-    initType(metadata);
     HasLevel::triggerLazyRecomputation();
   }
 
@@ -8056,7 +8047,7 @@ inline Item::demandIterator Item::getDemandIterator() const { return this; }
  * Demand class. */
 class DemandDefault : public Demand {
  public:
-  explicit DemandDefault() { initType(metadata); }
+  explicit DemandDefault() = default;
 
   const MetaClass& getType() const override { return *metadata; }
   static const MetaClass* metadata;
@@ -8072,7 +8063,7 @@ class DemandDefault : public Demand {
 
 class DemandGroup : public Demand {
  public:
-  explicit DemandGroup() { initType(metadata); }
+  explicit DemandGroup() = default;
 
   const MetaClass& getType() const override { return *metadata; }
   static const MetaClass* metadata;
@@ -8660,7 +8651,7 @@ class Plan : public Plannable, public Object {
   /* The only constructor of this class is made private. An object of this
    * class is created by the instance() member function.
    */
-  Plan() : cur_Date(Date::now()) { initType(metadata); }
+  Plan() : cur_Date(Date::now()) {}
 
   static PyObject* setBaseClass(PyObject*, PyObject*);
 
@@ -9487,7 +9478,7 @@ class CommandDeleteOperationPlan : public Command {
     if (opplan) {
       opplan->createFlowLoads();
       opplan->insertInOperationplanList();
-      if (opplan->getDemand()) opplan->getDemand()->addDelivery(opplan);
+      if (demand) demand->addDelivery(opplan);
       OperationPlan::iterator x(opplan);
       while (OperationPlan* i = x.next()) {
         // TODO the recreation of the flows and loads can recreate them on a
@@ -9512,6 +9503,7 @@ class CommandDeleteOperationPlan : public Command {
    * operationplan, but only remove all pointers to it from various places.
    */
   OperationPlan* opplan;
+  Demand* demand;
 };
 
 /* This class represents the command of moving an operationplan to a
@@ -9676,8 +9668,7 @@ class PeggingIterator : public NonCopyable, public Object {
 
   PyObject* iternext() override {
     auto tmp = next();
-    if (tmp) Py_IncRef(this);
-    return tmp;
+    return tmp ? getPythonObject() : nullptr;
   }
 
   /* Add an entry on the stack. */
@@ -9777,8 +9768,7 @@ class PeggingDemandIterator : public NonCopyable, public Object {
 
   PyObject* iternext() override {
     auto tmp = next();
-    if (tmp) Py_IncRef(this);
-    return tmp;
+    return tmp ? getPythonObject() : nullptr;
   }
 
   /* Initialize the class. */
@@ -9978,7 +9968,6 @@ class OperationPlan::InterruptionIterator : public Object {
         cals, opplan->getStart(), opplan);
     curdate = opplan->getStart();
     start = curdate;
-    initType(metadata);
   }
 
   InterruptionIterator* next();
@@ -10006,7 +9995,7 @@ inline OperationPlan::InterruptionIterator OperationPlan::getInterruptions()
   return OperationPlan::InterruptionIterator(this);
 }
 
-class CalendarEventIterator : public PythonExtension<CalendarEventIterator> {
+class CalendarEventIterator : public Object {
  public:
   static int initialize();
 
@@ -10019,7 +10008,7 @@ class CalendarEventIterator : public PythonExtension<CalendarEventIterator> {
   PyObject* iternext() override;
 };
 
-class FlowPlanIterator : public PythonExtension<FlowPlanIterator> {
+class FlowPlanIterator : public Object {
  public:
   /* Registration of the Python class and its metadata. */
   static int initialize();
@@ -10065,7 +10054,7 @@ class FlowPlanIterator : public PythonExtension<FlowPlanIterator> {
   PyObject* iternext() override;
 };
 
-class LoadPlanIterator : public PythonExtension<LoadPlanIterator> {
+class LoadPlanIterator : public Object {
  public:
   static int initialize();
 

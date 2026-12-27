@@ -29,6 +29,7 @@ int Load::initialize() {
   x.supportcreate(create);
   x.addMethod("toXML", toXML, METH_VARARGS, "return a XML representation");
   Load::metadata->setPythonClass(x);
+  LoadDefault::metadata->setPythonClass(x);
   return x.typeReady();
 }
 
@@ -38,6 +39,7 @@ int LoadBucketizedPercentage::initialize() {
       "load", "load_bucketized_percentage",
       Object::create<LoadBucketizedPercentage>);
   registerFields<LoadBucketizedPercentage>(const_cast<MetaClass*>(metadata));
+  metadata->setPythonClass(FreppleCategory<Load>::getPythonType());
   return metadata ? 0 : 1;
 }
 
@@ -47,6 +49,7 @@ int LoadBucketizedFromStart::initialize() {
       "load", "load_bucketized_from_start",
       Object::create<LoadBucketizedFromStart>);
   registerFields<LoadBucketizedFromStart>(const_cast<MetaClass*>(metadata));
+  metadata->setPythonClass(FreppleCategory<Load>::getPythonType());
   return metadata ? 0 : 1;
 }
 
@@ -56,6 +59,7 @@ int LoadBucketizedFromEnd::initialize() {
       "load", "load_bucketized_from_end",
       Object::create<LoadBucketizedFromEnd>);
   registerFields<LoadBucketizedFromEnd>(const_cast<MetaClass*>(metadata));
+  metadata->setPythonClass(FreppleCategory<Load>::getPythonType());
   return metadata ? 0 : 1;
 }
 
@@ -120,15 +124,15 @@ void Load::setSetupString(const string& n) {
 PyObject* Load::create(PyTypeObject*, PyObject*, PyObject* kwds) {
   try {
     // Pick up the operation
-    PyObject* oper = PyDict_GetItemString(kwds, "operation");
+    PyObject* oper = kwds ? PyDict_GetItemString(kwds, "operation") : nullptr;
     if (!oper) throw DataException("missing operation on Load");
-    if (!PyObject_TypeCheck(oper, Operation::metadata->pythonClass))
+    if (!PythonObject::checkType(oper, Operation::metadata->pythonClass))
       throw DataException("load operation must be of type operation");
 
     // Pick up the resource
     PyObject* res = PyDict_GetItemString(kwds, "resource");
     if (!res) throw DataException("missing resource on Load");
-    if (!PyObject_TypeCheck(res, Resource::metadata->pythonClass))
+    if (!PythonObject::checkType(res, Resource::metadata->pythonClass))
       throw DataException("load resource must be of type resource");
 
     // Pick up the quantity
@@ -149,14 +153,14 @@ PyObject* Load::create(PyTypeObject*, PyObject*, PyObject* kwds) {
     }
 
     // Create the load
-    Load* l = new LoadDefault(static_cast<Operation*>(oper),
-                              static_cast<Resource*>(res), q2, eff);
+    Load* l = new LoadDefault(PythonObject::cast<Operation>(oper),
+                              PythonObject::cast<Resource>(res), q2, eff);
 
     // Iterate over extra keywords, and set attributes.   @todo move this
     // responsibility to the readers...
     PyObject *key, *value;
     Py_ssize_t pos = 0;
-    while (PyDict_Next(kwds, &pos, &key, &value)) {
+    while (kwds && PyDict_Next(kwds, &pos, &key, &value)) {
       PythonData field(value);
       const char* key_utf8 = PyUnicode_AsUTF8(key);
       if (!key_utf8) {
@@ -181,8 +185,9 @@ PyObject* Load::create(PyTypeObject*, PyObject*, PyObject* kwds) {
     };
 
     // Return the object
-    Py_INCREF(l);
-    return static_cast<PyObject*>(l);
+    PyObject* result = l->getPythonObject();
+    if (!result) delete l;
+    return result;
   } catch (...) {
     PythonType::evalException();
     return nullptr;

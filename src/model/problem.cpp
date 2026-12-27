@@ -65,6 +65,17 @@ int Problem::initialize() {
   x.supportstr();
   x.addMethod("toXML", toXML, METH_VARARGS, "return a XML representation");
   metadata->setPythonClass(x);
+  ProblemMaterialShortage::metadata->setPythonClass(x);
+  ProblemInvalidData::metadata->setPythonClass(x);
+  ProblemPrecedence::metadata->setPythonClass(x);
+  ProblemBeforeCurrent::metadata->setPythonClass(x);
+  ProblemAwaitSupply::metadata->setPythonClass(x);
+  ProblemSyncDemand::metadata->setPythonClass(x);
+  ProblemCapacityOverload::metadata->setPythonClass(x);
+  ConstraintOverdueDemand::metadata->setPythonClass(x);
+  ConstraintPurchasingLeadTime::metadata->setPythonClass(x);
+  ConstraintDistributionLeadTime::metadata->setPythonClass(x);
+  ConstraintManufacturingLeadTime::metadata->setPythonClass(x);
   return x.typeReady();
 }
 
@@ -483,7 +494,6 @@ void Problem::List::clear(Problem* c) {
     Problem* del = cur;
     cur = cur->nextProblem;
     del->owner = nullptr;
-    del->resetReferenceCount();
     delete del;
   }
 
@@ -578,7 +588,6 @@ Problem* Problem::List::push(const MetaClass* m, const Object* o, Date st,
       cur->nextProblem = p;
     else
       first = p;
-    Py_INCREF(p);
   }
   return p;
 }
@@ -606,7 +615,6 @@ void Problem::List::pop(Problem* p) {
       tail = del;
     } else {
       del->owner = nullptr;
-      del->resetReferenceCount();
       delete del;
     }
   }
@@ -632,7 +640,6 @@ void Problem::List::push(Problem* p) {
   else
     // Link at the end of the list
     cur->nextProblem = p;
-  Py_INCREF(p);
 }
 
 void Problem::List::clean(Demand* d) const {

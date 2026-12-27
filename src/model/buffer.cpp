@@ -98,7 +98,6 @@ OperationDelivery::OperationDelivery() {
   // delivery operations, they will be constrained by the minimum shipment
   // size specified on the demand.
   setSizeMinimum(0.0);
-  initType(metadata);
   setDuration(Demand::getDefaultDeliveryDuration());
 }
 
@@ -163,7 +162,7 @@ PyObject* Buffer::inspectPython(PyObject* self, PyObject* args) {
     Buffer* buf = nullptr;
     PythonData c(self);
     if (c.check(Buffer::metadata))
-      buf = static_cast<Buffer*>(self);
+      buf = PythonObject::cast<Buffer>(self);
     else
       throw LogicException("Invalid buffer type");
 
@@ -255,7 +254,6 @@ OperationInventory::OperationInventory(Buffer* buf) {
   setHidden(true);
   setDetectProblems(false);
   setSizeMinimum(0);
-  initType(metadata);
 }
 
 Buffer* OperationInventory::getBuffer() const {
@@ -1305,8 +1303,8 @@ PyObject* Buffer::getDecoupledLeadTimePython(PyObject* self, PyObject* args) {
   if (py_startdate) startdate = PythonData(py_startdate).getDate();
 
   try {
-    auto lt =
-        static_cast<Buffer*>(self)->getDecoupledLeadTime(qty, startdate, true);
+    auto lt = PythonObject::cast<Buffer>(self)->getDecoupledLeadTime(
+        qty, startdate, true);
     return PythonData(lt.first);
   } catch (...) {
     PythonType::evalException();
@@ -1325,7 +1323,7 @@ PyObject* Buffer::availableOnhandPython(PyObject* self, PyObject* args) {
       refdate = tmp.getDate();
     } else
       refdate = Plan::instance().getCurrent();
-    auto available = static_cast<Buffer*>(self)->getOnHand(
+    auto available = PythonObject::cast<Buffer>(self)->getOnHand(
         refdate, Date::infiniteFuture, true);
     return PythonData(available);
   } catch (...) {

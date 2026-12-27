@@ -76,7 +76,7 @@ PyObject* OperationPlan::calculateOperationTimePython(PyObject* self,
     return nullptr;
 
   try {
-    auto opplan = static_cast<OperationPlan*>(self);
+    auto opplan = PythonObject::cast<OperationPlan>(self);
     Date dt = PythonData(datepy).getDate();
     Duration dur = PythonData(durationpy).getDuration();
     if (!opplan->getOperation())
@@ -1583,10 +1583,8 @@ void OperationPlan::deleteOperationPlans(Operation* o, bool deleteLockedOpplans,
     if (del) {
       if (cmd)
         cmd->add(new CommandDeleteOperationPlan(tmp));
-      else {
-        logger << "DIRECT DELETE OPERATION PLAN J" << endl;
+      else
         delete tmp;
-      }
     }
   }
 }
@@ -2076,20 +2074,15 @@ PyObject* OperationPlan::create(PyTypeObject*, PyObject*, PyObject* kwds) {
       Py_INCREF(Py_None);
       return Py_None;
     }
-    Py_INCREF(x);
-
     // Iterate over extra keywords, and set attributes.   @todo move this
     // responsibility to the readers...
     if (x) {
       PyObject *key, *value;
       Py_ssize_t pos = 0;
-      while (PyDict_Next(kwds, &pos, &key, &value)) {
+      while (kwds && PyDict_Next(kwds, &pos, &key, &value)) {
         PythonData field(value);
         const char* key_utf8 = PyUnicode_AsUTF8(key);
-        if (!key_utf8) {
-          Py_DECREF(x);
-          return nullptr;
-        }
+        if (!key_utf8) return nullptr;
         DataKeyword attr(key_utf8);
         if (!attr.isA(Tags::operation) && !attr.isA(Tags::id) &&
             !attr.isA(Tags::reference) && !attr.isA(Tags::action) &&
@@ -2112,7 +2105,7 @@ PyObject* OperationPlan::create(PyTypeObject*, PyObject*, PyObject* kwds) {
         }
       };
     }
-    return x;
+    return x->getPythonObject();
   } catch (...) {
     PythonType::evalException();
     return nullptr;
@@ -2404,19 +2397,25 @@ PyObject* OperationPlan::createIterator(PyObject*, PyObject* args) {
   // Check arguments
   PyObject* pyoper = nullptr;
   if (!PyArg_ParseTuple(args, "|O:operationplans", &pyoper)) return nullptr;
-  if (!pyoper)
-    // First case: Iterate over all operationplans
-    return new PythonIterator<OperationPlan::iterator, OperationPlan>();
+  try {
+    using PyIterator = PythonIterator<OperationPlan::iterator, OperationPlan>;
+    if (!pyoper)
+      // First case: Iterate over all operationplans
+      return PyIterator::wrap(new PyIterator());
 
-  // Second case: Iterate over the operationplans of a single operation
-  PythonData oper(pyoper);
-  if (!oper.check(Operation::metadata)) {
-    PyErr_SetString(PythonDataException,
-                    "optional argument must be of type operation");
+    // Second case: Iterate over the operationplans of a single operation
+    PythonData oper(pyoper);
+    if (!oper.check(Operation::metadata)) {
+      PyErr_SetString(PythonDataException,
+                      "optional argument must be of type operation");
+      return nullptr;
+    }
+    return PyIterator::wrap(
+        new PyIterator(PythonObject::cast<Operation>(pyoper)));
+  } catch (...) {
+    PythonType::evalException();
     return nullptr;
   }
-  return new PythonIterator<OperationPlan::iterator, OperationPlan>(
-      static_cast<Operation*>(pyoper));
 }
 
 PeggingIterator OperationPlan::getPeggingDownstream() const {
@@ -2663,7 +2662,13 @@ double OperationPlan::getSetupCost() const {
 }
 
 PyObject* OperationPlan::getColorPython(PyObject* self, PyObject*) {
-  auto* opplan = static_cast<OperationPlan*>(self);
+  OperationPlan* opplan;
+  try {
+    opplan = PythonObject::cast<OperationPlan>(self);
+  } catch (...) {
+    PythonType::evalException();
+    return nullptr;
+  }
   // No color for delivery, stock or alternate operationplans
   if (opplan->getOrderType() == "DLVR")
     return Py_BuildValue("(dO)", 999999.0, Py_None);
@@ -2760,7 +2765,6 @@ PyObject* OperationPlan::getColorPython(PyObject* self, PyObject*) {
 
 SetupEvent::SetupEvent(OperationPlan* x)
     : TimeLine<LoadPlan>::Event(5), opplan(x) {
-  initType(metadata);
   if (opplan) dt = x->getStart();
 }
 

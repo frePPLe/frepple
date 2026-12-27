@@ -7,8 +7,6 @@
 
 #include <cmath>
 
-extern PythonType* EventPythonType;
-
 /* This class implements a "sorted list" data structure, sorting
  * "events" based on a date.
  *
@@ -180,7 +178,6 @@ class TimeLine {
    public:
     EventSetOnhand(Date d, double q = 0.0) : new_oh(q) {
       this->dt = d;
-      this->initType(EventPythonType->type_object());
     }
 
     OperationPlan* getOperationPlan() const override { return nullptr; }
@@ -206,7 +203,6 @@ class TimeLine {
     EventMinQuantity(Date d, TimeLine<type>* t, double f = 0.0)
         : newMin(f), tmline(t) {
       this->dt = d;
-      this->initType(EventPythonType->type_object());
     }
 
     void setMin(double f) { newMin = f; }
@@ -241,7 +237,6 @@ class TimeLine {
     EventMaxQuantity(Date d, TimeLine<type>* t, double f = 0.0)
         : newMax(f), tmline(t) {
       this->dt = d;
-      this->initType(EventPythonType->type_object());
     }
 
     void setMax(double f) { newMax = f; }

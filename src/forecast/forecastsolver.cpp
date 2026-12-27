@@ -102,15 +102,16 @@ int ForecastSolver::initialize() {
 }
 
 PyObject* ForecastSolver::create(PyTypeObject*, PyObject*, PyObject* kwds) {
+  ForecastSolver* s = nullptr;
   try {
     // Create the solver
-    auto* s = new ForecastSolver();
+    s = new ForecastSolver();
 
     // Iterate over extra keywords, and set attributes.   @todo move this
     // responsibility to the readers...
     PyObject *key, *value;
     Py_ssize_t pos = 0;
-    while (PyDict_Next(kwds, &pos, &key, &value)) {
+    while (kwds && PyDict_Next(kwds, &pos, &key, &value)) {
       PythonData field(value);
       const char* key_utf8 = PyUnicode_AsUTF8(key);
       if (!key_utf8) {
@@ -125,13 +126,17 @@ PyObject* ForecastSolver::create(PyTypeObject*, PyObject*, PyObject* kwds) {
         fmeta->setField(s, field);
       else
         s->setProperty(attr.getName(), value);
+      if (PyErr_Occurred()) {
+        delete s;
+        return nullptr;
+      }
     };
 
-    // Return the object. The reference count doesn't need to be increased
-    // as we do with other objects, because we want this object to be available
-    // for the garbage collector of Python.
-    return static_cast<PyObject*>(s);
+    auto* result = PythonObject::createOwned(*s);
+    if (!result) delete s;
+    return result;
   } catch (...) {
+    delete s;
     PythonType::evalException();
     return nullptr;
   }
@@ -173,21 +178,31 @@ PyObject* ForecastSolver::solve(PyObject* self, PyObject* args,
   int run_netting = 1;
   int cluster = -1;
   PyObject* dem = nullptr;
+  Demand* demand = nullptr;
+  ForecastSolver* sol;
   if (!PyArg_ParseTupleAndKeywords(args, kwargs, "|pipO:solve",
                                    const_cast<char**>(kwlist), &run_fcst,
                                    &cluster, &run_netting, &dem))
     return nullptr;
-  if (dem && !PyObject_TypeCheck(dem, Demand::metadata->pythonClass) &&
-      !PyObject_TypeCheck(dem, Forecast::metadata->pythonClass)) {
-    PyErr_SetString(PythonDataException,
-                    "demand argument must be a demand or forecast");
+  try {
+    sol = PythonObject::cast<ForecastSolver>(self);
+    if (dem) {
+      if (!PythonObject::checkType(dem, Demand::metadata->pythonClass) &&
+          !PythonObject::checkType(dem, Forecast::metadata->pythonClass)) {
+        PyErr_SetString(PythonDataException,
+                        "demand argument must be a demand or forecast");
+        return nullptr;
+      }
+      demand = PythonObject::cast<Demand>(dem);
+    }
+  } catch (...) {
+    PythonType::evalException();
     return nullptr;
   }
 
   // Free Python interpreter for other threads
   Py_BEGIN_ALLOW_THREADS;
   try {
-    auto sol = static_cast<ForecastSolver*>(self);
     if (!dem) {
       // Run for all or a single cluster
       sol->setAutocommit(true);
@@ -195,7 +210,7 @@ PyObject* ForecastSolver::solve(PyObject* self, PyObject* args,
     } else {
       // Run for a single forecast or run netting for a sales order
       sol->setAutocommit(false);
-      sol->solve(static_cast<Demand*>(dem));
+      sol->solve(demand);
     }
   } catch (...) {
     Py_BLOCK_THREADS;
@@ -541,10 +556,17 @@ void ForecastSolver::netDemandFromForecast(const Demand* dmd, Forecast* fcst) {
 }
 
 PyObject* ForecastSolver::commit(PyObject* self, PyObject*) {
+  ForecastSolver* solver;
+  try {
+    solver = PythonObject::cast<ForecastSolver>(self);
+  } catch (...) {
+    PythonType::evalException();
+    return nullptr;
+  }
   // Free Python interpreter for other threads
   Py_BEGIN_ALLOW_THREADS;
   try {
-    static_cast<ForecastSolver*>(self)->commands->commit();
+    solver->commands->commit();
   } catch (...) {
     Py_BLOCK_THREADS;
     PythonType::evalException();
@@ -556,10 +578,17 @@ PyObject* ForecastSolver::commit(PyObject* self, PyObject*) {
 }
 
 PyObject* ForecastSolver::rollback(PyObject* self, PyObject*) {
+  ForecastSolver* solver;
+  try {
+    solver = PythonObject::cast<ForecastSolver>(self);
+  } catch (...) {
+    PythonType::evalException();
+    return nullptr;
+  }
   // Free Python interpreter for other threads
   Py_BEGIN_ALLOW_THREADS;
   try {
-    static_cast<ForecastSolver*>(self)->commands->rollback();
+    solver->commands->rollback();
   } catch (...) {
     Py_BLOCK_THREADS;
     PythonType::evalException();

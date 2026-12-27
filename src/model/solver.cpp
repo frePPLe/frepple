@@ -29,9 +29,16 @@ int Solver::initialize() {
 }
 
 PyObject* Solver::solve(PyObject* self, PyObject*) {
+  Solver* solver;
+  try {
+    solver = PythonObject::cast<Solver>(self);
+  } catch (...) {
+    PythonType::evalException();
+    return nullptr;
+  }
   Py_BEGIN_ALLOW_THREADS;
   try {
-    static_cast<Solver*>(self)->solve();
+    solver->solve();
   } catch (...) {
     Py_BLOCK_THREADS;
     PythonType::evalException();

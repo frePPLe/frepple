@@ -153,7 +153,7 @@ Operation::~Operation() {
 
   // Remove the reference to this operation from all buffers
   for (auto& m : Buffer::all())
-    if (m.getProducingOperation() == this) m.setProducingOperation(nullptr);
+    if (m.getProducingOperationRaw() == this) m.setProducingOperation(nullptr);
 
   // Remove the operation from its super-operations and sub-operations
   if (getOwner()) {
@@ -242,7 +242,7 @@ PyObject* Operation::setFencePython(PyObject* self, PyObject* args) {
 
   try {
     PythonData dt(pydate);
-    static_cast<Operation*>(self)->setFence(dt.getDate());
+    PythonObject::cast<Operation>(self)->setFence(dt.getDate());
     return Py_BuildValue("");
   } catch (...) {
     PythonType::evalException();
@@ -252,7 +252,7 @@ PyObject* Operation::setFencePython(PyObject* self, PyObject* args) {
 
 PyObject* Operation::getFencePython(PyObject* self, PyObject*) {
   try {
-    auto oper = static_cast<Operation*>(self);
+    auto oper = PythonObject::cast<Operation>(self);
     auto result = oper->getFence()
                       ? oper->calculateOperationTime(
                                 nullptr, Plan::instance().getCurrent(),
@@ -2522,8 +2522,8 @@ PyObject* Operation::getDecoupledLeadTimePython(PyObject* self,
   if (py_startdate) startdate = PythonData(py_startdate).getDate();
 
   try {
-    auto lt =
-        static_cast<Operation*>(self)->getDecoupledLeadTime(qty, startdate);
+    auto lt = PythonObject::cast<Operation>(self)->getDecoupledLeadTime(
+        qty, startdate);
     return PythonData(lt.first);
   } catch (...) {
     PythonType::evalException();

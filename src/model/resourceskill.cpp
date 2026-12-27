@@ -30,6 +30,7 @@ int ResourceSkill::initialize() {
   x.supportcreate(create);
   x.addMethod("toXML", toXML, METH_VARARGS, "return a XML representation");
   metadata->setPythonClass(x);
+  ResourceSkillDefault::metadata->setPythonClass(x);
   return x.typeReady();
 }
 
@@ -37,7 +38,6 @@ ResourceSkill::ResourceSkill(Skill* s, Resource* r, int u) {
   setSkill(s);
   setResource(r);
   setPriority(u);
-  initType(metadata);
 }
 
 ResourceSkill::ResourceSkill(Skill* s, Resource* r, int u, const DateRange& e) {
@@ -45,7 +45,6 @@ ResourceSkill::ResourceSkill(Skill* s, Resource* r, int u, const DateRange& e) {
   setResource(r);
   setPriority(u);
   setEffective(e);
-  initType(metadata);
 }
 
 ResourceSkill::~ResourceSkill() {
@@ -59,15 +58,15 @@ ResourceSkill::~ResourceSkill() {
 PyObject* ResourceSkill::create(PyTypeObject*, PyObject*, PyObject* kwds) {
   try {
     // Pick up the skill
-    PyObject* skill = PyDict_GetItemString(kwds, "skill");
+    PyObject* skill = kwds ? PyDict_GetItemString(kwds, "skill") : nullptr;
     if (!skill) throw DataException("Missing skill on ResourceSkill");
-    if (!PyObject_TypeCheck(skill, Skill::metadata->pythonClass))
+    if (!PythonObject::checkType(skill, Skill::metadata->pythonClass))
       throw DataException("resourceskill skill must be of type skill");
 
     // Pick up the resource
     PyObject* res = PyDict_GetItemString(kwds, "resource");
-    if (!skill) throw DataException("Missing resource on ResourceSkill");
-    if (!PyObject_TypeCheck(res, Resource::metadata->pythonClass))
+    if (!res) throw DataException("Missing resource on ResourceSkill");
+    if (!PythonObject::checkType(res, Resource::metadata->pythonClass))
       throw DataException("resourceskill resource must be of type resource");
 
     // Pick up the priority
@@ -88,14 +87,15 @@ PyObject* ResourceSkill::create(PyTypeObject*, PyObject*, PyObject* kwds) {
     }
 
     // Create the resourceskill
-    auto* l = new ResourceSkill(static_cast<Skill*>(skill),
-                                static_cast<Resource*>(res), q2, eff);
+    auto* l =
+        new ResourceSkillDefault(PythonObject::cast<Skill>(skill),
+                                 PythonObject::cast<Resource>(res), q2, eff);
 
     // Iterate over extra keywords, and set attributes.   @todo move this
     // responsibility to the readers...
     PyObject *key, *value;
     Py_ssize_t pos = 0;
-    while (PyDict_Next(kwds, &pos, &key, &value)) {
+    while (kwds && PyDict_Next(kwds, &pos, &key, &value)) {
       PythonData field(value);
       const char* key_utf8 = PyUnicode_AsUTF8(key);
       if (!key_utf8) {
@@ -119,8 +119,9 @@ PyObject* ResourceSkill::create(PyTypeObject*, PyObject*, PyObject* kwds) {
     };
 
     // Return the object
-    Py_INCREF(l);
-    return static_cast<PyObject*>(l);
+    PyObject* result = l->getPythonObject();
+    if (!result) delete l;
+    return result;
   } catch (...) {
     PythonType::evalException();
     return nullptr;

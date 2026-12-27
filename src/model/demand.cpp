@@ -241,8 +241,7 @@ PyObject* Demand::addConstraint(PyObject* self, PyObject* args,
                                 PyObject* kwds) {
   try {
     // Pick up the demand
-    auto* dmd = static_cast<Demand*>(self);
-    if (!dmd) throw LogicException("Can't add a contraint to a null demand");
+    auto* dmd = PythonObject::cast<Demand>(self);
 
     // Parse the arguments
     char* pytype = nullptr;
@@ -326,8 +325,8 @@ PyObject* Demand::addConstraint(PyObject* self, PyObject* args,
                                      obj, cnstrnt_start, cnstrnt_end);
     } else
       throw DataException("Invalid constraint type '" + cnstrnt_type + "'");
-    Py_IncRef(cnstrnt);
-    return cnstrnt;
+    if (!cnstrnt) throw DataException("Unable to create constraint");
+    return cnstrnt->getPythonObject();
   } catch (...) {
     PythonType::evalException();
     return nullptr;

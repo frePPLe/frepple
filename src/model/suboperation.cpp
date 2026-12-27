@@ -97,30 +97,32 @@ void SubOperation::setPriority(int pr) {
 PyObject* SubOperation::create(PyTypeObject*, PyObject*, PyObject* kwds) {
   try {
     // Pick up the operation
-    PyObject* oper = PyDict_GetItemString(kwds, "operation");
+    PyObject* oper = kwds ? PyDict_GetItemString(kwds, "operation") : nullptr;
     if (!oper) throw DataException("Missing operation on SubOperation");
-    if (!PyObject_TypeCheck(oper, Operation::metadata->pythonClass))
+    if (!PythonObject::checkType(oper, Operation::metadata->pythonClass))
       throw DataException(
           "field 'operation' of suboperation must be of type operation");
+    auto* cpp_oper = PythonObject::cast<Operation>(oper);
 
     // Pick up the owner
     PyObject* owner = PyDict_GetItemString(kwds, "owner");
     if (!owner) throw DataException("Missing owner on SubOperation");
-    if (!PyObject_TypeCheck(owner, Operation::metadata->pythonClass))
+    if (!PythonObject::checkType(owner, Operation::metadata->pythonClass))
       throw DataException(
           "field 'operation' of suboperation must be of type operation");
+    auto* cpp_owner = PythonObject::cast<Operation>(owner);
 
     // Pick up the type and create the suboperation
     auto* l = new SubOperation();
-    if (oper) l->setOperation(static_cast<Operation*>(oper));
-    if (owner) l->setOwner(static_cast<Operation*>(owner));
+    l->setOperation(cpp_oper);
+    l->setOwner(cpp_owner);
 
     // Iterate over extra keywords, and set attributes.   @todo move this
     // responsibility to the readers...
     if (l) {
       PyObject *key, *value;
       Py_ssize_t pos = 0;
-      while (PyDict_Next(kwds, &pos, &key, &value)) {
+      while (kwds && PyDict_Next(kwds, &pos, &key, &value)) {
         PythonData field(value);
         const char* key_utf8 = PyUnicode_AsUTF8(key);
         if (!key_utf8) {
@@ -142,8 +144,9 @@ PyObject* SubOperation::create(PyTypeObject*, PyObject*, PyObject* kwds) {
     }
 
     // Return the object
-    Py_INCREF(l);
-    return static_cast<PyObject*>(l);
+    PyObject* result = l->getPythonObject();
+    if (!result) delete l;
+    return result;
   } catch (...) {
     PythonType::evalException();
     return nullptr;

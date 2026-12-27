@@ -109,7 +109,6 @@ class Cache : public Object {
  public:
   // Constructor
   Cache() {
-    initType(metadata);
     for (auto c = threads; c > 0; --c)
       workers.emplace(workerthread, this, static_cast<int>(workers.size()));
   };

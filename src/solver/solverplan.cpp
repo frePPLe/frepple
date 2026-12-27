@@ -70,16 +70,17 @@ int SolverCreate::initialize() {
 }
 
 PyObject* SolverCreate::create(PyTypeObject*, PyObject*, PyObject* kwds) {
+  SolverCreate* s = nullptr;
   try {
     // Create the solver
-    auto* s = new SolverCreate();
+    s = new SolverCreate();
 
     // Iterate over extra keywords, and set attributes.   @todo move this
     // responsibility to the readers...
     if (kwds) {
       PyObject *key, *value;
       Py_ssize_t pos = 0;
-      while (PyDict_Next(kwds, &pos, &key, &value)) {
+      while (kwds && PyDict_Next(kwds, &pos, &key, &value)) {
         PythonData field(value);
         const char* key_utf8 = PyUnicode_AsUTF8(key);
         if (!key_utf8) {
@@ -95,14 +96,18 @@ PyObject* SolverCreate::create(PyTypeObject*, PyObject*, PyObject* kwds) {
           fmeta->setField(s, field);
         else
           s->setProperty(attr.getName(), value);
+        if (PyErr_Occurred()) {
+          delete s;
+          return nullptr;
+        }
       };
     }
 
-    // Return the object. The reference count doesn't need to be increased
-    // as we do with other objects, because we want this object to be available
-    // for the garbage collector of Python.
-    return static_cast<PyObject*>(s);
+    auto* result = PythonObject::createOwned(*s);
+    if (!result) delete s;
+    return result;
   } catch (...) {
+    delete s;
     PythonType::evalException();
     return nullptr;
   }
@@ -410,7 +415,7 @@ void SolverCreate::SolverData::commit() {
         if (solver->userexit_nextdemand) {
           auto obj =
               solver->userexit_nextdemand.call(PythonData(cluster)).getObject();
-          if (!obj || obj == Py_None)
+          if (!obj)
             break;
           else if (obj->getType().category == Demand::metadata ||
                    obj->getType().type == "demand_forecastbucket")
@@ -866,15 +871,28 @@ PyObject* SolverCreate::solve(PyObject* self, PyObject* args,
   if (!PyArg_ParseTupleAndKeywords(args, kwargs, "|Oi:solve",
                                    const_cast<char**>(kwlist), &dem, &cluster))
     return nullptr;
-  if (dem && !PyObject_TypeCheck(dem, Demand::metadata->pythonClass) &&
-      !PyObject_TypeCheck(dem, Buffer::metadata->pythonClass)) {
-    PyErr_SetString(PythonDataException,
-                    "object argument must be a demand or a buffer");
+  Demand* cpp_demand = nullptr;
+  Buffer* cpp_buffer = nullptr;
+  SolverCreate* sol;
+  try {
+    sol = PythonObject::cast<SolverCreate>(self);
+    if (dem) {
+      if (PythonObject::checkType(dem, Demand::metadata->pythonClass))
+        cpp_demand = PythonObject::cast<Demand>(dem);
+      else if (PythonObject::checkType(dem, Buffer::metadata->pythonClass))
+        cpp_buffer = PythonObject::cast<Buffer>(dem);
+      else {
+        PyErr_SetString(PythonDataException,
+                        "object argument must be a demand or a buffer");
+        return nullptr;
+      }
+    }
+  } catch (...) {
+    PythonType::evalException();
     return nullptr;
   }
 
   // Free Python interpreter for other threads
-  auto* sol = static_cast<SolverCreate*>(self);
   auto prev_cluster = sol->getCluster();
   Py_BEGIN_ALLOW_THREADS;
   try {
@@ -888,14 +906,13 @@ PyObject* SolverCreate::solve(PyObject* self, PyObject* args,
       sol->setCluster(-1);
       sol->setAutocommit(false);
       sol->update_user_exits();
-      if (PyObject_TypeCheck(dem, Demand::metadata->pythonClass)) {
-        auto* d = static_cast<Demand*>(dem);
-        d->solve(*sol, &(sol->getCommands()));
-        d->getConstraints().clean(d);
-      } else if (PyObject_TypeCheck(dem, Buffer::metadata->pythonClass)) {
+      if (cpp_demand) {
+        cpp_demand->solve(*sol, &(sol->getCommands()));
+        cpp_demand->getConstraints().clean(cpp_demand);
+      } else if (cpp_buffer) {
         auto state = sol->getCommands().state;
         state->q_qty = -1.0;
-        state->curBuffer = static_cast<Buffer*>(dem);
+        state->curBuffer = cpp_buffer;
         state->q_date = Date::infinitePast;
         state->a_cost = 0.0;
         state->a_penalty = 0.0;
@@ -920,10 +937,16 @@ PyObject* SolverCreate::solve(PyObject* self, PyObject* args,
 }
 
 PyObject* SolverCreate::commit(PyObject* self, PyObject*) {
+  SolverCreate* me;
+  try {
+    me = PythonObject::cast<SolverCreate>(self);
+  } catch (...) {
+    PythonType::evalException();
+    return nullptr;
+  }
   // Free Python interpreter for other threads
   Py_BEGIN_ALLOW_THREADS;
   try {
-    auto* me = static_cast<SolverCreate*>(self);
     assert(me->commands.getCommandManager());
     me->scanExcess(me->commands.getCommandManager());
     me->commands.getCommandManager()->commit();
@@ -938,10 +961,16 @@ PyObject* SolverCreate::commit(PyObject* self, PyObject*) {
 }
 
 PyObject* SolverCreate::rollback(PyObject* self, PyObject*) {
+  SolverCreate* me;
+  try {
+    me = PythonObject::cast<SolverCreate>(self);
+  } catch (...) {
+    PythonType::evalException();
+    return nullptr;
+  }
   // Free Python interpreter for other threads
   Py_BEGIN_ALLOW_THREADS;
   try {
-    auto* me = static_cast<SolverCreate*>(self);
     assert(me->commands.getCommandManager());
     me->commands.getCommandManager()->rollback();
   } catch (...) {
@@ -955,10 +984,16 @@ PyObject* SolverCreate::rollback(PyObject* self, PyObject*) {
 }
 
 PyObject* SolverCreate::markAutofence(PyObject* self, PyObject*) {
+  SolverCreate* me;
+  try {
+    me = PythonObject::cast<SolverCreate>(self);
+  } catch (...) {
+    PythonType::evalException();
+    return nullptr;
+  }
   // Free Python interpreter for other threads
   Py_BEGIN_ALLOW_THREADS;
   try {
-    auto* me = static_cast<SolverCreate*>(self);
     for (auto& buf : Buffer::all()) {
       // A buffer should have autofence active if it doesn't have proposed
       // replenishments
@@ -991,18 +1026,28 @@ void SolverCreate::OperationPlanDeletionCallback(OperationPlan* opplan,
 }
 
 PyObject* SolverCreate::registerCallback(PyObject* self, PyObject*) {
-  logger << "Registering callback" << endl;
-  OperationPlan::registerDeleteCallback(
-      OperationPlanDeletionCallback,
-      static_cast<SolverCreate*>(self)->getCommandManager());
+  try {
+    auto* me = PythonObject::cast<SolverCreate>(self);
+    logger << "Registering callback" << endl;
+    OperationPlan::registerDeleteCallback(OperationPlanDeletionCallback,
+                                          me->getCommandManager());
+  } catch (...) {
+    PythonType::evalException();
+    return nullptr;
+  }
   return Py_BuildValue("");
 }
 
 PyObject* SolverCreate::unregisterCallback(PyObject* self, PyObject*) {
-  logger << "Unregistering callback" << endl;
-  OperationPlan::unregisterDeleteCallback(
-      OperationPlanDeletionCallback,
-      static_cast<SolverCreate*>(self)->getCommandManager());
+  try {
+    auto* me = PythonObject::cast<SolverCreate>(self);
+    logger << "Unregistering callback" << endl;
+    OperationPlan::unregisterDeleteCallback(OperationPlanDeletionCallback,
+                                            me->getCommandManager());
+  } catch (...) {
+    PythonType::evalException();
+    return nullptr;
+  }
   return Py_BuildValue("");
 }
 
@@ -1061,16 +1106,17 @@ int SolverPropagateStatus::initialize() {
 
 PyObject* SolverPropagateStatus::create(PyTypeObject*, PyObject*,
                                         PyObject* kwds) {
+  SolverPropagateStatus* s = nullptr;
   try {
     // Create the solver
-    auto* s = new SolverPropagateStatus();
+    s = new SolverPropagateStatus();
 
     // Iterate over extra keywords, and set attributes.   @todo move this
     // responsibility to the readers...
     if (kwds) {
       PyObject *key, *value;
       Py_ssize_t pos = 0;
-      while (PyDict_Next(kwds, &pos, &key, &value)) {
+      while (kwds && PyDict_Next(kwds, &pos, &key, &value)) {
         PythonData field(value);
         const char* key_utf8 = PyUnicode_AsUTF8(key);
         if (!key_utf8) {
@@ -1086,24 +1132,35 @@ PyObject* SolverPropagateStatus::create(PyTypeObject*, PyObject*,
           fmeta->setField(s, field);
         else
           s->setProperty(attr.getName(), value);
+        if (PyErr_Occurred()) {
+          delete s;
+          return nullptr;
+        }
       };
     }
 
-    // Return the object. The reference count doesn't need to be increased
-    // as we do with other objects, because we want this object to be available
-    // for the garbage collector of Python.
-    return static_cast<PyObject*>(s);
+    auto* result = PythonObject::createOwned(*s);
+    if (!result) delete s;
+    return result;
   } catch (...) {
+    delete s;
     PythonType::evalException();
     return nullptr;
   }
 }
 
 PyObject* SolverPropagateStatus::solve(PyObject* self, PyObject*) {
+  SolverPropagateStatus* solver;
+  try {
+    solver = PythonObject::cast<SolverPropagateStatus>(self);
+  } catch (...) {
+    PythonType::evalException();
+    return nullptr;
+  }
   // Free Python interpreter for other threads
   Py_BEGIN_ALLOW_THREADS;
   try {
-    static_cast<SolverPropagateStatus*>(self)->solve();
+    solver->solve();
   } catch (...) {
     Py_BLOCK_THREADS;
     PythonType::evalException();

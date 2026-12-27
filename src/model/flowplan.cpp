@@ -31,9 +31,6 @@ FlowPlan::FlowPlan(OperationPlan* opplan, const Flow* f)
     : fl(const_cast<Flow*>(f)), oper(opplan) {
   assert(opplan && f);
 
-  // Initialize the Python type
-  initType(metadata);
-
   // Link the flowplan to the operationplan
   if (opplan->firstflowplan) {
     // Append to the end
@@ -67,9 +64,6 @@ FlowPlan::FlowPlan(OperationPlan* opplan, const Flow* f)
 FlowPlan::FlowPlan(OperationPlan* opplan, const Flow* f, Date d, double q)
     : fl(const_cast<Flow*>(f)), oper(opplan) {
   assert(opplan && f);
-
-  // Initialize the Python type
-  initType(metadata);
 
   // Link the flowplan to the operationplan
   if (opplan->firstflowplan) {
@@ -319,24 +313,23 @@ int FlowPlanIterator::initialize() {
 }
 
 PyObject* FlowPlanIterator::iternext() {
-  FlowPlan* fl;
+  Object* fl;
   if (buffer_or_opplan) {
     // Skip uninteresting entries
     while (*bufiter != buf->getFlowPlans().end() &&
            (*bufiter)->getQuantity() == 0.0)
       ++(*bufiter);
     if (*bufiter == buf->getFlowPlans().end()) return nullptr;
-    fl = const_cast<FlowPlan*>(static_cast<const FlowPlan*>(&*((*bufiter)++)));
+    fl = const_cast<Buffer::flowplanlist::Event*>(&*((*bufiter)++));
   } else {
     // Skip uninteresting entries
     while (*opplaniter != opplan->endFlowPlans() &&
            (*opplaniter)->getQuantity() == 0.0)
       ++(*opplaniter);
     if (*opplaniter == opplan->endFlowPlans()) return nullptr;
-    fl = static_cast<FlowPlan*>(&*((*opplaniter)++));
+    fl = &*((*opplaniter)++);
   }
-  Py_INCREF(fl);
-  return const_cast<FlowPlan*>(fl);
+  return fl->getPythonObject();
 }
 
 Object* FlowPlan::reader(const MetaClass*, const DataValueDict& in,
@@ -420,19 +413,14 @@ PyObject* FlowPlan::create(PyTypeObject*, PyObject*, PyObject* kwds) {
       Py_INCREF(Py_None);
       return Py_None;
     }
-    Py_INCREF(x);
-
     // Iterate over extra keywords, and set attributes.
     if (x) {
       PyObject *key, *value;
       Py_ssize_t pos = 0;
-      while (PyDict_Next(kwds, &pos, &key, &value)) {
+      while (kwds && PyDict_Next(kwds, &pos, &key, &value)) {
         PythonData field(value);
         const char* key_utf8 = PyUnicode_AsUTF8(key);
-        if (!key_utf8) {
-          Py_DECREF(x);
-          return nullptr;
-        }
+        if (!key_utf8) return nullptr;
         DataKeyword attr(key_utf8);
         if (!attr.isA(Tags::operationplan) && !attr.isA(Tags::item)) {
           const MetaFieldBase* fmeta = x->getType().findField(attr.getHash());
@@ -446,7 +434,7 @@ PyObject* FlowPlan::create(PyTypeObject*, PyObject*, PyObject* kwds) {
         }
       };
     }
-    return x;
+    return x->getPythonObject();
   } catch (...) {
     PythonType::evalException();
     return nullptr;

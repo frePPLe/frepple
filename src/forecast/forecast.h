@@ -205,7 +205,7 @@ inline ostream& operator<<(ostream& os, const ForecastMeasure& o) {
 
 class ForecastMeasureAggregated : public ForecastMeasure {
  public:
-  explicit ForecastMeasureAggregated() { initType(metadata); }
+  explicit ForecastMeasureAggregated() = default;
 
   const MetaClass& getType() const override { return *metadata; }
   static const MetaClass* metadata;
@@ -214,7 +214,6 @@ class ForecastMeasureAggregated : public ForecastMeasure {
   ForecastMeasureAggregated(const char* n, double d = 0.0, bool cmptd = false,
                             const ForecastMeasure* o = nullptr)
       : ForecastMeasure(n, d, cmptd, true) {
-    initType(metadata);
     if (o) setOverrides(const_cast<ForecastMeasure*>(o));
   }
 
@@ -222,7 +221,6 @@ class ForecastMeasureAggregated : public ForecastMeasure {
                             bool cmptd = false,
                             const ForecastMeasure* o = nullptr)
       : ForecastMeasure(n, d, cmptd, true) {
-    initType(metadata);
     if (o) setOverrides(const_cast<ForecastMeasure*>(o));
   }
 
@@ -285,7 +283,7 @@ class ForecastMeasureAggregated : public ForecastMeasure {
  */
 class ForecastMeasureAggregatedPlanned : public ForecastMeasureAggregated {
  public:
-  explicit ForecastMeasureAggregatedPlanned() { initType(metadata); }
+  explicit ForecastMeasureAggregatedPlanned() = default;
 
   const MetaClass& getType() const override { return *metadata; }
   static const MetaClass* metadata;
@@ -293,37 +291,29 @@ class ForecastMeasureAggregatedPlanned : public ForecastMeasureAggregated {
 
   ForecastMeasureAggregatedPlanned(const char* n, double d = 0.0,
                                    bool cmptd = false)
-      : ForecastMeasureAggregated(n, d, cmptd) {
-    initType(metadata);
-  }
+      : ForecastMeasureAggregated(n, d, cmptd) {}
 
   ForecastMeasureAggregatedPlanned(const PooledString& n, double d = 0.0,
                                    bool cmptd = false)
-      : ForecastMeasureAggregated(n, d, cmptd) {
-    initType(metadata);
-  }
+      : ForecastMeasureAggregated(n, d, cmptd) {}
 
   bool isLeaf(const ForecastBase* f) const override;
 };
 
 class ForecastMeasureLocal : public ForecastMeasure {
  public:
-  explicit ForecastMeasureLocal() { initType(metadata); }
+  explicit ForecastMeasureLocal() = default;
 
   const MetaClass& getType() const override { return *metadata; }
   static const MetaClass* metadata;
   static int initialize();
 
   ForecastMeasureLocal(const char* n, double d = 0.0, bool cmptd = false)
-      : ForecastMeasure(n, d, cmptd, false) {
-    initType(metadata);
-  }
+      : ForecastMeasure(n, d, cmptd, false) {}
 
   ForecastMeasureLocal(const PooledString& n, double d = 0.0,
                        bool cmptd = false)
-      : ForecastMeasure(n, d, cmptd, false) {
-    initType(metadata);
-  }
+      : ForecastMeasure(n, d, cmptd, false) {}
 
   double disaggregate(ForecastBase* fcst, Date startdate, Date enddate,
                       double val, bool multiply = false, double remainder = 0.0,
@@ -342,13 +332,12 @@ class ForecastMeasureComputed : public ForecastMeasureAggregated {
  public:
   using ForecastMeasure::update;
 
-  explicit ForecastMeasureComputed() { initType(metadata); }
+  explicit ForecastMeasureComputed() = default;
 
   explicit ForecastMeasureComputed(const char* n, const string& expr,
                                    double d = 0.0)
       : ForecastMeasureAggregated(n, d, true) {
     setComputeExpression(expr);
-    initType(metadata);
   }
   const MetaClass& getType() const override { return *metadata; }
   static const MetaClass* metadata;
@@ -424,7 +413,7 @@ class ForecastMeasureComputed : public ForecastMeasureAggregated {
  */
 class ForecastMeasureComputedPlanned : public ForecastMeasureComputed {
  public:
-  explicit ForecastMeasureComputedPlanned() { initType(metadata); }
+  explicit ForecastMeasureComputedPlanned() = default;
 
   const MetaClass& getType() const override { return *metadata; }
   static const MetaClass* metadata;
@@ -432,16 +421,14 @@ class ForecastMeasureComputedPlanned : public ForecastMeasureComputed {
 
   ForecastMeasureComputedPlanned(const char* n, const string& expr,
                                  double d = 0.0)
-      : ForecastMeasureComputed(n, expr, d) {
-    initType(metadata);
-  }
+      : ForecastMeasureComputed(n, expr, d) {}
 
   bool isLeaf(const ForecastBase* f) const override;
 };
 
 class ForecastMeasureTemp : public ForecastMeasure {
  public:
-  explicit ForecastMeasureTemp() { initType(metadata); }
+  explicit ForecastMeasureTemp() = default;
 
   const MetaClass& getType() const override { return *metadata; }
   static const MetaClass* metadata;
@@ -449,9 +436,7 @@ class ForecastMeasureTemp : public ForecastMeasure {
 
   ForecastMeasureTemp(ForecastMeasure& base)
       : ForecastMeasure(string("temp") + base.getName(), base.getDefault(),
-                        false, base.isAggregate(), true, false) {
-    initType(metadata);
-  }
+                        false, base.isAggregate(), true, false) {}
 
   double disaggregate(ForecastBase*, Date, Date, double, bool = false,
                       double = 0.0, CommandManager* = nullptr) const override {
@@ -1423,7 +1408,7 @@ class Forecast : public Demand, public ForecastBase {
   static void parse(Object* o, const DataValueDict& in, CommandManager* cmdmgr);
 
   /* Default constructor. */
-  explicit Forecast() { initType(metadata); }
+  explicit Forecast() = default;
 
   /* Destructor. */
   ~Forecast() override;
@@ -2501,7 +2486,6 @@ class ForecastSolver : public Solver {
 
   /* Default constructor. */
   explicit ForecastSolver() {
-    initType(metadata);
     commands = &default_commands;
   }
 

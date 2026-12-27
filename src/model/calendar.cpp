@@ -643,8 +643,7 @@ void Calendar::buildEventList(Date includedate) {
 PyObject* Calendar::setPythonValue(PyObject* self, PyObject* args, PyObject*) {
   try {
     // Pick up the calendar
-    auto* cal = static_cast<CalendarDefault*>(self);
-    if (!cal) throw LogicException("Can't set value of a nullptr calendar");
+    auto* cal = PythonObject::cast<CalendarDefault>(self);
 
     // Parse the arguments
     PyObject *pystart, *pyend, *pyval;
@@ -662,14 +661,13 @@ PyObject* Calendar::setPythonValue(PyObject* self, PyObject* args, PyObject*) {
 }
 
 PyObject* Calendar::getEvents(PyObject* self, PyObject* args) {
+  CalendarEventIterator* iterator = nullptr;
   try {
     // Pick up the calendar
-    Calendar* cal = nullptr;
     PythonData c(self);
-    if (c.check(CalendarDefault::metadata))
-      cal = static_cast<CalendarDefault*>(self);
-    else
+    if (!c.check(CalendarDefault::metadata))
       throw LogicException("Invalid calendar type");
+    auto* cal = PythonObject::cast<CalendarDefault>(self);
 
     // Parse the arguments
     PyObject* pystart = nullptr;
@@ -681,8 +679,14 @@ PyObject* Calendar::getEvents(PyObject* self, PyObject* args) {
     bool forward = pydirection ? PythonData(pydirection).getBool() : true;
 
     // Return the iterator
-    return new CalendarEventIterator(cal, startdate, forward);
+    iterator = new CalendarEventIterator(cal, startdate, forward);
+    auto* wrapper = PythonObject::createOwned(
+        *iterator,
+        PythonExtension<CalendarEventIterator>::getPythonType().type_object());
+    if (!wrapper) delete iterator;
+    return wrapper;
   } catch (...) {
+    delete iterator;
     PythonType::evalException();
     return nullptr;
   }

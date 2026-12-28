@@ -7,7 +7,7 @@ import unittest
 from selenium import webdriver
 
 from django.conf import settings
-from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+from channels.testing import ChannelsLiveServerTestCase
 from django.test import tag
 
 from freppledb.common.models import User
@@ -19,7 +19,7 @@ noSelenium = FRONTEND_TESTS is None
 
 
 @tag("selenium")
-class SeleniumTest(StaticLiveServerTestCase):
+class SeleniumTest(ChannelsLiveServerTestCase):
     def setUp(self):
         # Login
         if not User.objects.filter(username="admin").count():

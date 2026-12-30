@@ -16,6 +16,7 @@ from django.contrib.auth.decorators import login_required
 from django.db import connections, transaction
 from django.http import (
     HttpResponse,
+    HttpResponseForbidden,
     HttpResponseServerError,
     HttpResponseNotAllowed,
     JsonResponse,
@@ -43,9 +44,7 @@ logger = logging.getLogger(__name__)
 def Context(request):
     from .spa import context_for_database
 
-    return JsonResponse(
-        {db: context_for_database(db) for db in request.user.databases}
-    )
+    return JsonResponse({db: context_for_database(db) for db in request.user.databases})
 
 
 @login_required
@@ -596,10 +595,13 @@ def Upload(request):
 @csrf_exempt
 def SubmittedFromOdoo(request):
     try:
-        # Note that the middleware assures authentication with JWT or bearer
-        # authorization header additional to the check below.
         if request.method != "POST":
             return HttpResponseNotAllowed("Only POST requests are allowed")
+
+        if not getattr(request, "api", False) or request.user.is_anonymous:
+            return HttpResponse("Authentication required", status=401)
+        if not request.user.has_perm("auth.auth.generate_plan"):
+            return HttpResponseForbidden("Missing execution privileges")
 
         # Create output folder
         outputfolder = os.path.join(

@@ -272,7 +272,7 @@ class MultiDBMiddleware:
                             allow_scenario_switch = True
                             respect_scenario_preference = decoded.get("navbar", False)
                         except User.DoesNotExist:
-                            if getattr(settings, "SOCIALACCOUNT_AUTO_SIGNUP", True):
+                            if getattr(settings, "SOCIALACCOUNT_AUTO_SIGNUP", False):
                                 # Autocreate new user
                                 user_args = {}
                                 if "user" in decoded:
@@ -282,6 +282,10 @@ class MultiDBMiddleware:
                                     user_args["email"] = decoded["email"]
                                 user = User.objects.create_user(**user_args)
                                 user.save(using=DEFAULT_DB_ALIAS)
+                            elif auth_header:
+                                # API clients would follow a redirect to the
+                                # login page and mistake it for success
+                                return HttpResponseForbidden("Unknown user")
                             else:
                                 logger.error("Invalid user in webtoken")
                                 messages.add_message(

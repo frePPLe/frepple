@@ -466,15 +466,15 @@ Calendar::EventIterator& Calendar::EventIterator::operator--() {
     curDate = Date::infinitePast;
   } else {
     curDate = cacheiter->first;
-    --cacheiter;
-    if (cacheiter == theCalendar->eventlist.end()) {
-      auto firstDate = theCalendar->eventlist.begin()->first;
-      if (!theCalendar->eventlist.empty() && firstDate != Date::infinitePast) {
-        // Extend the event list
-        theCalendar->buildEventList(firstDate);
-        cacheiter = theCalendar->eventlist.find(firstDate);
-      }
-    }
+    if (cacheiter != theCalendar->eventlist.begin())
+      --cacheiter;
+    else if (curDate != Date::infinitePast) {
+      // Extend the event list
+      theCalendar->buildEventList(curDate);
+      cacheiter = theCalendar->eventlist.find(curDate);
+    } else
+      // No earlier events. Stepping back from begin() is undefined behavior.
+      cacheiter = theCalendar->eventlist.end();
     if (cacheiter == theCalendar->eventlist.end())
       curValue = theCalendar->getDefault();
     else

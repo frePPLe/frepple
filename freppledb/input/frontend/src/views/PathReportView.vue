@@ -36,6 +36,7 @@ import { clearScopedSvgs } from '@spa/d3/scoped.js';
 import { escapeHtml } from '@common/utils.js';
 
 function createPathRenderer({ prefix = '', d3: injectedD3 = null } = {}) {
+  const d3 = injectedD3;
   let nodes = [];
   let links = [];
   let operations = {};
@@ -48,6 +49,7 @@ function createPathRenderer({ prefix = '', d3: injectedD3 = null } = {}) {
   let svgRoot = null;
   let graphGroup = null;
   let shapes = null;
+  let routing_label_overlay = null;
   let path = null;
   let level_controls = null;
   let force = null;
@@ -81,6 +83,22 @@ function createPathRenderer({ prefix = '', d3: injectedD3 = null } = {}) {
 }
 #svggraph svg {
   cursor: move;
+}
+#svggraph text.id {
+  pointer-events: none;
+  text-anchor: middle;
+  fill: #fff;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+#svggraph g.node-routing text.id,
+#svggraph g.node-alternate text.id,
+#svggraph g.node-split text.id {
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: rgba(15, 23, 42, 0.55);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
 }
 .collapse-control {
   cursor: pointer;
@@ -152,9 +170,9 @@ g.path-node-highlight {
   function nodeColor(type) {
     switch (type) {
       case 'buffer':
-        return 'var(--frepple-color-inventory, #8BBA00)';
+        return 'var(--frepple-color-buffer, #059669)';
       case 'resource':
-        return 'var(--frepple-color-capacity-load, #AFD8F8)';
+        return 'var(--frepple-color-resource, #f97316)';
       case 'operation':
         return 'var(--frepple-color-operation, #2563eb)';
       case 'operation_alternate':
@@ -192,10 +210,18 @@ g.path-node-highlight {
     return result;
   }
 
-  function detailType(d) {
-    if (d.type === 'resource') return 'resource';
-    if (d.type === 'buffer') return 'buffer';
-    return 'operation';
+  function isNonClickableOperationType(type) {
+    return [
+      'purchase',
+      'itemsupplier',
+      'itemdistribution',
+      'itemdistribution_alternate',
+    ].includes(type);
+  }
+
+  function clickedShaped(d) {
+    if (isNonClickableOperationType(d.type)) return;
+    window.location.href = `${prefix}/detail/input/${d.type.replace('_alternate', '').replace('routing', 'operation')}/${window.admin_escape(d.name)}/`;
   }
 
   // ---- hover feedback: tooltip, grid row highlight, pan and shake ----
@@ -396,63 +422,62 @@ g.path-node-highlight {
       : 0;
     return {
       el: target,
-      width: Math.max(200, (target.clientWidth || 800) - padX),
-      height: Math.max(150, (target.clientHeight || 400) - padY),
+      width: (target.clientWidth || 800) - padX,
+      height: (target.clientHeight || 400) - padY,
     };
-  }
-
-  function nodeHalfBox(n) {
-    let halfW = n.halfW || 52;
-    let halfH = n.halfH || 14;
-    if (
-      (n.type === 'routing' || n.type === 'alternate' || n.type === 'split') &&
-      n.numsuboperations > 0
-    ) {
-      if (n.type === 'alternate' || n.type === 'split')
-        halfH = 13 * (2 + n.numsuboperations);
-      else halfH = 13 * 1.4;
-    }
-    return [halfW, halfH];
   }
 
   function fitGraphToHost() {
     if (!svgRoot) return;
     const metrics = hostMetrics();
     if (!metrics) return;
-    let minX = Infinity;
-    let maxX = -Infinity;
-    let minY = Infinity;
-    let maxY = -Infinity;
-    for (const n of nodes) {
-      if (!visible_nodes[n.id]) continue;
-      const [halfW, halfH] = nodeHalfBox(n);
-      if (n.x - halfW < minX) minX = n.x - halfW;
-      if (n.x + halfW > maxX) maxX = n.x + halfW;
-      if (n.y - halfH < minY) minY = n.y - halfH;
-      if (n.y + halfH > maxY) maxY = n.y + halfH;
+    let bbox_min_x = Infinity,
+      bbox_max_x = -Infinity;
+    let bbox_min_y = Infinity,
+      bbox_max_y = -Infinity;
+    for (let fi = 0; fi < nodes.length; fi++) {
+      const nd = nodes[fi];
+      if (!visible_nodes[nd.id]) continue;
+      const hw = nd.halfW || 52;
+      let hh = nd.halfH || 14;
+      if (
+        (nd.type === 'routing' ||
+          nd.type === 'alternate' ||
+          nd.type === 'split') &&
+        nd.numsuboperations > 0
+      ) {
+        if (nd.type === 'alternate' || nd.type === 'split')
+          hh = 13 * (2 + nd.numsuboperations);
+        else hh = 13 * 1.4;
+      }
+      if (nd.x - hw < bbox_min_x) bbox_min_x = nd.x - hw;
+      if (nd.x + hw > bbox_max_x) bbox_max_x = nd.x + hw;
+      if (nd.y - hh < bbox_min_y) bbox_min_y = nd.y - hh;
+      if (nd.y + hh > bbox_max_y) bbox_max_y = nd.y + hh;
     }
-    if (!isFinite(minX) || !isFinite(minY)) return;
-    // Leave room for the level controls, drawn 40px above the topmost node.
-    minY -= 50;
-    const pad = 40;
-    let vbX = minX - pad;
-    let vbY = minY - pad;
-    let vbW = maxX - minX + 2 * pad;
-    let vbH = maxY - minY + 2 * pad;
-    const aspect = metrics.width / metrics.height;
-    if (vbW / vbH < aspect) {
-      const newW = vbH * aspect;
-      vbX -= (newW - vbW) / 2;
-      vbW = newW;
+    if (!isFinite(bbox_min_x) || !isFinite(bbox_min_y)) return;
+    const fitPad = 40;
+    let vb_x = bbox_min_x - fitPad;
+    let vb_y = bbox_min_y - fitPad;
+    let vb_w = bbox_max_x - bbox_min_x + 2 * fitPad;
+    let vb_h = bbox_max_y - bbox_min_y + 2 * fitPad;
+    const graphW = metrics.width;
+    const graphH = metrics.height;
+    const viewportAspect = graphW / graphH;
+    const contentAspect = vb_w / vb_h;
+    if (contentAspect < viewportAspect) {
+      const newW = vb_h * viewportAspect;
+      vb_x -= (newW - vb_w) / 2;
+      vb_w = newW;
     } else {
-      const newH = vbW / aspect;
-      vbY -= (newH - vbH) / 2;
-      vbH = newH;
+      const newH = vb_w / viewportAspect;
+      vb_y -= (newH - vb_h) / 2;
+      vb_h = newH;
     }
     svgRoot
-      .attr('width', metrics.width)
-      .attr('height', metrics.height)
-      .attr('viewBox', vbX + ' ' + vbY + ' ' + vbW + ' ' + vbH);
+      .attr('width', graphW)
+      .attr('height', graphH)
+      .attr('viewBox', vb_x + ' ' + vb_y + ' ' + vb_w + ' ' + vb_h);
     metrics.el.scrollTop = 0;
     metrics.el.scrollLeft = 0;
   }
@@ -461,8 +486,7 @@ g.path-node-highlight {
     if (!svgRoot) return;
     const metrics = hostMetrics();
     if (!metrics) return;
-    svgRoot.attr('width', metrics.width);
-    fitGraphToHost();
+    svgRoot.attr('width', metrics.width).attr('height', metrics.height);
   }
 
   function disconnectHostObserver() {
@@ -810,50 +834,117 @@ g.path-node-highlight {
 
   function nodeTransform(d) {
     if (d.parent >= 0 && d.suboperindex >= 0) {
-      const parentnode = nodes[d.parent];
-      const parentw =
-        parentnode && parentnode.halfW ? 2 * parentnode.halfW : 105;
-      const subops =
+      // Suboperation of a routing — compute desired width (no scale transform)
+      var parentnode = nodes[d.parent];
+      var parentw = parentnode && parentnode.halfW ? 2 * parentnode.halfW : 105;
+      var subops =
         parentnode && parentnode.numsuboperations > 0
           ? parentnode.numsuboperations
           : 1;
-      const subop_margin = 8;
-      const pill_margin = 4;
-      const slot_w = (parentw - 2 * subop_margin) / subops;
+      var subop_margin = 8;
+      var pill_margin = 4;
+      var slot_w = (parentw - 2 * subop_margin) / subops;
       d._subopW = slot_w - 2 * pill_margin;
     }
     return 'translate(' + d.x + ' ' + d.y + ')';
   }
 
+  function resizeSubopRects() {
+    if (!shapes) return;
+    shapes.each(function (d) {
+      if (d.parent >= 0 && d.suboperindex >= 0 && d._subopW) {
+        var rect = d3.select(this).select('rect.bg-rect');
+        if (!rect.empty()) {
+          rect
+            .attr('width', d._subopW)
+            .attr('x', -d._subopW / 2)
+            .attr('rx', 13)
+            .attr('ry', 13);
+          d.halfW = d._subopW / 2;
+        }
+      }
+    });
+  }
+
+  function updateGraphGeometry() {
+    if (shapes) shapes.attr('transform', nodeTransform);
+    resizeSubopRects();
+    drawPaths();
+    updateLevelControlPositions();
+    if (routing_label_overlay)
+      routing_label_overlay
+        .selectAll('text.id')
+        .attr('x', function (d) {
+          return d.x;
+        })
+        .attr('y', function (d) {
+          return d.y + 4;
+        });
+  }
+
+  function updateLevelControlPositions() {
+    if (!level_controls) return;
+
+    // Find the absolute topmost y of any node or its children (regardless of visibility)
+    var top_y = Infinity;
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      var ny = node.y;
+      // For resources, account for their ellipse height
+      if (node.type === 'resource') {
+        ny = node.y - (node.halfH || 14);
+      }
+      // For routing/alternate/split parents, account for children above center
+      else if (
+        (node.type === 'routing' ||
+          node.type === 'alternate' ||
+          node.type === 'split') &&
+        node.numsuboperations
+      ) {
+        if (node.type === 'alternate' || node.type === 'split')
+          ny = node.y - 13; // badge is above center
+        else ny = node.y - 40; // routing box top
+      }
+      if (ny < top_y) top_y = ny;
+    }
+
+    if (!isFinite(top_y)) top_y = 60;
+
+    var controls_y = top_y - 40;
+    level_controls.attr('transform', function (d) {
+      return 'translate(' + d.x + ' ' + controls_y + ')';
+    });
+  }
+
+  // Update force layout (called automatically each iteration)
   function tick(e) {
-    const k = (2 * e.alpha) / 10;
-    shapes.attr('transform', (d) => {
+    var k = 2 * e.alpha;
+    // Bring operations vertically closer to the center and
+    // horizontally close to the position linked to their level.
+    shapes.attr('transform', function (d) {
       if (
-        [
-          'operation',
-          'operation_alternate',
-          'routing',
-          'split',
-          'alternate',
-          'buffer',
-          'itemsupplier',
-          'itemdistribution',
-          'itemdistribution_alternate',
-        ].includes(d.type)
+        d.type == 'operation' ||
+        d.type == 'operation_alternate' ||
+        d.type == 'routing' ||
+        d.type == 'split' ||
+        d.type == 'alternate' ||
+        d.type == 'buffer'
       ) {
         if (d.parent >= 0) {
           if (d.suboperindex < 0) {
+            // Suboperation of an alternate or split operation
             d.x = nodes[d.parent].x;
             d.y =
               nodes[d.parent].y +
               (d.suboperindex + nodes[d.parent].numsuboperations + 1) * 30 -
               5;
           } else {
-            const parentnode = nodes[d.parent];
-            const parentw =
+            // Suboperation of a routing
+            var parentnode = nodes[d.parent];
+            var parentw =
               parentnode && parentnode.halfW ? 2 * parentnode.halfW : 105;
-            const halfparentw = parentw / 2;
-            const subop_margin = 8;
+            var halfparentw = parentw / 2;
+            var subop_margin = 8;
             d.y = nodes[d.parent].y;
             d.x =
               nodes[d.parent].x -
@@ -863,53 +954,223 @@ g.path-node-highlight {
                 nodes[d.parent].numsuboperations;
           }
         } else {
-          d.x = width_level * (0.5 + maxlevel - d.level);
-          if (d.type !== 'buffer') d.y += (1000 - d.y) * k;
+          var target_x = width_level * (0.5 + maxlevel - d.level);
+          // Hard-pin all top-level nodes to their exact level column
+          d.x = target_x;
+          if (d.type != 'buffer') d.y += ((1000 - d.y) * k) / 10;
         }
       } else if (d.parent < 0) {
+        // Hard-pin all top-level nodes to their exact level column (except resources)
         if (d.type !== 'resource')
           d.x = width_level * (0.5 + maxlevel - d.level);
-        d.y += (1000 - d.y) * k;
+        d.y += ((1000 - d.y) * k) / 10;
       }
-      return nodeTransform(d);
+      if (d.parent >= 0 && d.suboperindex >= 0) {
+        // Suboperation of a routing — compute desired width (no scale transform)
+        var parentnode2 = nodes[d.parent];
+        var parentw2 =
+          parentnode2 && parentnode2.halfW ? 2 * parentnode2.halfW : 105;
+        var subops2 =
+          parentnode2 && parentnode2.numsuboperations > 0
+            ? parentnode2.numsuboperations
+            : 1;
+        var subop_margin2 = 8;
+        var pill_margin2 = 4;
+        var slot_w2 = (parentw2 - 2 * subop_margin2) / subops2;
+        d._subopW = slot_w2 - 2 * pill_margin2;
+      }
+      return 'translate(' + d.x + ' ' + d.y + ')';
     });
+
+    resizeSubopRects();
+
+    // Gradually increase the repulsive charges between objects to "-2000 * object size"
+    for (var i in e.charges)
+      if (e.charges[i])
+        e.charges[i] -=
+          (2000 * (nodes[i].numsuboperations + 1) + e.charges[i]) * 0.3;
+
+    // Draw paths
     drawPaths();
   }
 
   function drawPaths() {
     if (!path) return;
-    const d = injectedD3;
-    path.attr('d', function (l) {
-      const s = l.source;
-      const t = l.target;
-      const mx = (s.x + t.x) / 2;
-      return `M${s.x},${s.y} C${mx},${s.y} ${mx},${t.y} ${t.x},${t.y}`;
-    });
-    void d;
-  }
 
-  function updateLevelControlPositions() {
-    if (!level_controls) return;
-    let top_y = Infinity;
-    for (const node of nodes) {
-      let ny = node.y;
-      if (node.type === 'resource') ny = node.y - (node.halfH || 14);
-      else if (
-        (node.type === 'routing' ||
-          node.type === 'alternate' ||
-          node.type === 'split') &&
-        node.numsuboperations
-      ) {
-        ny = node.type === 'routing' ? node.y - 40 : node.y - 13;
+    // Pre-compute per-operation load link indices so we can spread dashed lines.
+    // Group by source operation id: each load link gets an index and a count.
+    var loadByOp = {};
+    path.each(function (d) {
+      if (d.type !== 'load') return;
+      var opId = d.source.id;
+      if (!loadByOp[opId]) loadByOp[opId] = [];
+      loadByOp[opId].push(d);
+    });
+    for (var opId in loadByOp) {
+      var grp = loadByOp[opId];
+      // Sort by target resource y so the spread order is stable
+      grp.sort(function (a, b) {
+        return a.target.y - b.target.y;
+      });
+      for (var gi = 0; gi < grp.length; gi++) {
+        grp[gi]._loadIndex = gi;
+        grp[gi]._loadCount = grp.length;
       }
-      if (ny < top_y) top_y = ny;
     }
-    if (!isFinite(top_y)) top_y = 60;
-    const controls_y = top_y - 40;
-    level_controls.attr(
-      'transform',
-      (d) => 'translate(' + d.x + ' ' + controls_y + ')',
-    );
+
+    path.attr('d', function (d) {
+      var sx = d.source.x;
+      var sy = d.source.y;
+      var tx = d.target.x;
+      var ty = d.target.y;
+
+      if (d.source.type == 'itemsupplier') {
+        var sdx = tx - sx;
+        var sdy = ty - sy;
+        var shw = d.source.halfW || 52;
+        var sscale = Math.max(Math.abs(sdx) / shw, Math.abs(sdy) / 13);
+        if (sscale > 0) {
+          sx += sdx / sscale;
+          sy += sdy / sscale;
+        }
+      }
+      if (d.target.type == 'itemsupplier') {
+        var tdx = sx - tx;
+        var tdy = sy - ty;
+        var thw = d.target.halfW || 52;
+        var tscale2 = Math.max(Math.abs(tdx) / thw, Math.abs(tdy) / 13);
+        if (tscale2 > 0) {
+          tx += tdx / tscale2;
+          ty += tdy / tscale2;
+        }
+      }
+      if (
+        d.source.type == 'itemdistribution' ||
+        d.source.type == 'itemdistribution_alternate'
+      ) {
+        var dsx = tx - sx;
+        var dsy = ty - sy;
+        var dshw = d.source.halfW || 52;
+        var dscale = Math.max(Math.abs(dsx) / dshw, Math.abs(dsy) / 13);
+        if (dscale > 0) {
+          sx += dsx / dscale;
+          sy += dsy / dscale;
+        }
+      }
+      if (
+        d.target.type == 'itemdistribution' ||
+        d.target.type == 'itemdistribution_alternate'
+      ) {
+        var dtx = sx - tx;
+        var dty = sy - ty;
+        var dthw = d.target.halfW || 52;
+        var tscale = Math.max(Math.abs(dtx) / dthw, Math.abs(dty) / 13);
+        if (tscale > 0) {
+          tx += dtx / tscale;
+          ty += dty / tscale;
+        }
+      }
+      // Also handle operations and routings with dynamic width
+      var pillTypesPath = [
+        'operation',
+        'operation_alternate',
+        'routing',
+        'alternate',
+        'split',
+      ];
+      if (pillTypesPath.indexOf(d.source.type) >= 0 && d.source.halfW) {
+        var osdx = tx - sx,
+          osdy = ty - sy;
+        var oscale = Math.max(
+          Math.abs(osdx) / d.source.halfW,
+          Math.abs(osdy) / 13,
+        );
+        if (oscale > 0) {
+          sx += osdx / oscale;
+          sy += osdy / oscale;
+        }
+      }
+      if (pillTypesPath.indexOf(d.target.type) >= 0 && d.target.halfW) {
+        var otdx = sx - tx,
+          otdy = sy - ty;
+        var otscale = Math.max(
+          Math.abs(otdx) / d.target.halfW,
+          Math.abs(otdy) / 13,
+        );
+        if (otscale > 0) {
+          tx += otdx / otscale;
+          ty += otdy / otscale;
+        }
+      }
+      if (d.source.type == 'resource') {
+        var rsdx = tx - sx;
+        var rsdy = ty - sy;
+        var rshw = d.source.halfW || 22;
+        var rshh = d.source.halfH || 14;
+        var rsscale = Math.max(Math.abs(rsdx) / rshw, Math.abs(rsdy) / rshh);
+        if (rsscale > 0) {
+          sx += rsdx / rsscale;
+          sy += rsdy / rsscale;
+        }
+      }
+      if (d.target.type == 'resource') {
+        var rtdx = sx - tx;
+        var rtdy = sy - ty;
+        var rthw = d.target.halfW || 22;
+        var rthh = d.target.halfH || 14;
+        var rtscale = Math.max(Math.abs(rtdx) / rthw, Math.abs(rtdy) / rthh);
+        if (rtscale > 0) {
+          tx += rtdx / rtscale;
+          ty += rtdy / rtscale;
+        }
+      }
+
+      var mx = (sx + tx) / 2;
+      var my = (sy + ty) / 2;
+
+      // For load links sharing a source operation, spread control points vertically
+      // so the dashed lines fan out and don't overlap each other.
+      if (d.type === 'load' && d._loadCount > 1) {
+        var spreadTotal = 12 * (d._loadCount - 1);
+        var offset = -spreadTotal / 2 + d._loadIndex * 12;
+        my += offset;
+      }
+
+      var cp1x = (sx + mx) / 2;
+      var cp1y = my;
+      var cp2x = (mx + tx) / 2;
+      var cp2y = my;
+      return (
+        'M' +
+        sx +
+        ',' +
+        sy +
+        'C' +
+        cp1x +
+        ',' +
+        cp1y +
+        ' ' +
+        cp1x +
+        ',' +
+        cp1y +
+        ' ' +
+        mx +
+        ',' +
+        my +
+        'C' +
+        cp2x +
+        ',' +
+        cp2y +
+        ' ' +
+        cp2x +
+        ',' +
+        cp2y +
+        ' ' +
+        tx +
+        ',' +
+        ty
+      );
+    });
   }
 
   // ---- graph build + render ----
@@ -918,6 +1179,7 @@ g.path-node-highlight {
     const d = injectedD3;
     const host = el();
     if (!d || !host) return;
+    if (force) force.stop();
     nodes = [];
     links = [];
     operations = {};
@@ -926,8 +1188,7 @@ g.path-node-highlight {
     realdepth_levels = {};
     minlevel = 0;
     maxlevel = 0;
-    for (const k in collapsed_upstream) delete collapsed_upstream[k];
-    for (const k in collapsed_downstream) delete collapsed_downstream[k];
+    for (const k in visible_nodes) delete visible_nodes[k];
 
     const rows = (jsondata && jsondata.rows) || [];
     let count = -1;
@@ -964,14 +1225,18 @@ g.path-node-highlight {
           ? Math.abs(parseInt(row.numsuboperations))
           : 0;
 
+      let supplier_buffer_key = null;
       let operindex = -1;
       if (nodetype === 'itemsupplier' && Array.isArray(row.buffers)) {
-        const key = row.buffers
+        supplier_buffer_key = row.buffers
           .map((b) => b[0])
           .sort()
           .join('|');
-        if (key && key in itemsuppliers_by_buffer)
-          operindex = itemsuppliers_by_buffer[key];
+        if (
+          supplier_buffer_key &&
+          supplier_buffer_key in itemsuppliers_by_buffer
+        )
+          operindex = itemsuppliers_by_buffer[supplier_buffer_key];
       }
       if (operindex < 0) {
         count += 1;
@@ -1002,6 +1267,8 @@ g.path-node-highlight {
             y: 1000 + count,
             charge: parentoper > -1 ? 0 : -200,
           }) - 1;
+        if (supplier_buffer_key)
+          itemsuppliers_by_buffer[supplier_buffer_key] = operindex;
       } else if (nodetype === 'itemsupplier') {
         const parts = opName.split(' from ');
         const merged =
@@ -1048,12 +1315,10 @@ g.path-node-highlight {
                 name: rname,
                 weight: 1,
                 type: 'resource',
-                parent: -1,
-                suboperindex: 0,
                 numsuboperations: 0,
                 halfW: 34,
                 halfH: 14,
-                y: 900 + count,
+                y: 950 + count,
                 charge: -200,
               }) - 1;
           }
@@ -1100,11 +1365,7 @@ g.path-node-highlight {
                 weight: 1,
                 type: 'buffer',
                 infinite: isInfinite,
-                parent: -1,
-                suboperindex: 0,
                 numsuboperations: 0,
-                halfW: 30,
-                halfH: 10,
                 y: 1050,
                 charge: -200,
               }) - 1;
@@ -1124,7 +1385,20 @@ g.path-node-highlight {
         }
     }
 
-    if (!nodes.length) return;
+    if (!nodes.length) {
+      disconnectHostObserver();
+      onRowLeave();
+      hideNodeTooltip();
+      host.innerHTML = '';
+      svgRoot = null;
+      graphGroup = null;
+      shapes = null;
+      routing_label_overlay = null;
+      path = null;
+      level_controls = null;
+      controlsGroup = null;
+      return;
+    }
 
     // Ensure all arrows point left-to-right (source.level > target.level).
     let levelChanged = true;
@@ -1177,6 +1451,10 @@ g.path-node-highlight {
         remapped_realdepth[levelMap[orig]] = true;
     }
     realdepth_levels = remapped_realdepth;
+    for (const level in collapsed_upstream)
+      if (!(level in realdepth_levels)) delete collapsed_upstream[level];
+    for (const level in collapsed_downstream)
+      if (!(level in realdepth_levels)) delete collapsed_downstream[level];
     minlevel = sortedLevels.length > 0 ? 0 : minlevel;
     maxlevel =
       sortedLevels.length > 0 ? (sortedLevels.length - 1) * 0.5 : maxlevel;
@@ -1193,12 +1471,14 @@ g.path-node-highlight {
 
     force = d.layout
       .force()
-      .charge((n) => n.charge || -200)
-      .linkDistance(70)
+      .gravity(0)
+      .charge((n) => n.charge)
+      .linkStrength((link) => (link.type === 'load' ? 0.5 : 1))
       .size([width, height])
       .nodes(nodes)
       .links(links)
-      .start();
+      .on('tick', tick)
+      .stop();
 
     svgRoot = d
       .select(host)
@@ -1209,20 +1489,47 @@ g.path-node-highlight {
     graphGroup = svgRoot.append('g');
 
     const defs = svgRoot.append('defs');
-    const mkArrow = (id, color) => {
-      const m = defs
+    defs.html(`
+      <filter id="dropshadow" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#00000028"/>
+      </filter>
+      <filter id="glowfilter" x="-30%" y="-30%" width="160%" height="160%">
+        <feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#ff8c3a55"/>
+      </filter>
+      <g id="icon-itemsupplier" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M-44,-5 h2 l2.5,7 h7 l2,-5 h-9.5" stroke-width="1.5"/>
+        <path d="M-40,-3 v5 M-36.5,-3 v5 M-43,3.5 h11" stroke-width="1.1"/>
+        <circle cx="-40.5" cy="6.5" r="1.8" fill="#fff" stroke="none"/>
+        <circle cx="-34" cy="6.5" r="1.8" fill="#fff" stroke="none"/>
+      </g>
+      <g id="icon-itemdistribution" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M-47,-2.5 h12 v-3.5 h5.5 l4,4 v6 h-2.5 M-47,-2.5 v7 M-47,4.5 h2.5 M-36.5,4.5 h3 M-27.5,4.5 h3" stroke-width="1.4"/>
+        <path d="M-30.5,-5.5 l3,3" stroke-width="1.1"/>
+        <circle cx="-40.5" cy="5" r="2.1" fill="#fff" stroke="none"/>
+        <circle cx="-30.5" cy="5" r="2.1" fill="#fff" stroke="none"/>
+      </g>
+      <g id="icon-itemdistribution_alternate" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M-47,-2.5 h12 v-3.5 h5.5 l4,4 v6 h-2.5 M-47,-2.5 v7 M-47,4.5 h2.5 M-36.5,4.5 h3 M-27.5,4.5 h3" stroke-width="1.4"/>
+        <path d="M-30.5,-5.5 l3,3" stroke-width="1.1"/>
+        <circle cx="-40.5" cy="5" r="2.1" fill="#fff" stroke="none"/>
+        <circle cx="-30.5" cy="5" r="2.1" fill="#fff" stroke="none"/>
+      </g>
+    `);
+    for (const [id, points] of [
+      ['arrow', '0,-4 10,0 0,4'],
+      ['dependsmarker', '0,-4 10,0 0,4 5,0'],
+    ])
+      defs
         .append('marker')
         .attr('id', id)
         .attr('viewBox', '0 -5 10 10')
-        .attr('refX', 10)
-        .attr('refY', 0)
-        .attr('markerWidth', 6)
-        .attr('markerHeight', 6)
-        .attr('orient', 'auto');
-      m.append('path').attr('d', 'M0,-5L10,0L0,5').attr('fill', color);
-    };
-    mkArrow('path-arrow', '#475569');
-    mkArrow('path-arrow-load', '#94a3b8');
+        .attr('refX', 6)
+        .attr('markerWidth', 5)
+        .attr('markerHeight', 5)
+        .attr('orient', 'auto')
+        .append('polygon')
+        .attr('points', points)
+        .style('fill', 'var(--frepple-color-flow, #475569)');
 
     path = graphGroup
       .selectAll('path.graphlink')
@@ -1238,20 +1545,59 @@ g.path-node-highlight {
       )
       .attr('stroke-width', (l) => (l.type === 'load' ? 1.2 : 1.5))
       .attr('stroke-dasharray', (l) => (l.type === 'load' ? '5,4' : null))
-      .attr('marker-end', (l) =>
-        l.type === 'load' ? 'url(#path-arrow-load)' : 'url(#path-arrow)',
+      .attr('marker-mid', (l) =>
+        l.type === 'load'
+          ? null
+          : l.type === 'depends'
+            ? 'url(#dependsmarker)'
+            : 'url(#arrow)',
       );
+
+    const nodeDrag = d3.behavior
+      .drag()
+      .on('dragstart', function (d) {
+        if (d.parent >= 0) return;
+        d3.event.sourceEvent.stopPropagation();
+      })
+      .on('drag', function (d) {
+        if (d.parent >= 0) return;
+        d.x += d3.event.dx;
+        d.y += d3.event.dy;
+        const parentw = d.halfW ? 2 * d.halfW : 105;
+        const halfparentw = parentw / 2;
+        for (let ci = 0; ci < nodes.length; ci++) {
+          const child = nodes[ci];
+          if (child.parent !== d.id) continue;
+          if (child.suboperindex >= 0) {
+            const subop_margin = 8;
+            child.y = d.y;
+            child.x =
+              d.x -
+              halfparentw +
+              subop_margin +
+              ((child.suboperindex - 0.5) * (parentw - 2 * subop_margin)) /
+                d.numsuboperations;
+          } else {
+            child.x = d.x;
+            child.y =
+              d.y + (child.suboperindex + d.numsuboperations + 1) * 30 - 5;
+          }
+        }
+        updateGraphGeometry();
+      });
 
     shapes = graphGroup
       .selectAll('g.path-node')
       .data(nodes)
       .enter()
       .append('g')
-      .attr('class', 'path-node')
-      .style('cursor', 'pointer')
+      .attr('class', (n) => 'path-node node-' + n.type)
+      .style('cursor', (n) =>
+        isNonClickableOperationType(n.type) ? 'default' : 'pointer',
+      )
       .on('click', function (n) {
         if (d.event && d.event.defaultPrevented) return;
-        window.location.href = `${prefix}/detail/input/${detailType(n)}/${window.admin_escape(n.name)}/`;
+        clickedShaped(n);
       })
       .on('mouseover', function (n) {
         showNodeTooltip(n);
@@ -1264,53 +1610,157 @@ g.path-node-highlight {
         if (ev && ev.relatedTarget && this.contains(ev.relatedTarget)) return;
         hideNodeTooltip();
       })
-      .call(force.drag);
+      .call(nodeDrag);
 
     shapes
       .filter((n) => n.type === 'resource')
       .append('ellipse')
       .attr('class', 'bg-ellipse resource')
-      .attr('rx', 34)
+      .attr('rx', 22)
       .attr('ry', 14)
-      .style('fill', (n) => nodeColor(n.type));
+      .style('fill', (n) => nodeColor(n.type))
+      .style('filter', 'url(#glowfilter)');
     shapes
       .filter((n) => n.type === 'buffer')
-      .append('rect')
-      .attr('class', 'bg-rect')
-      .attr('x', -30)
-      .attr('y', -10)
-      .attr('width', 60)
-      .attr('height', 20)
-      .attr('rx', 3)
-      .style('fill', (n) => nodeColor(n.type));
+      .append('polygon')
+      .attr('points', '0,-14 16,0 0,14 -16,0')
+      .style('fill', (n) => nodeColor(n.type))
+      .style('filter', 'url(#dropshadow)');
+    const infiniteBuffers = shapes.filter(
+      (n) => n.type === 'buffer' && n.infinite,
+    );
+    for (const cx of [-4, 4])
+      infiniteBuffers
+        .append('circle')
+        .attr('cx', cx)
+        .attr('cy', 0)
+        .attr('r', 4)
+        .attr('fill', 'none')
+        .attr('stroke', '#fff')
+        .attr('stroke-width', 1.5)
+        .style('pointer-events', 'none');
     shapes
       .filter((n) => n.type !== 'resource' && n.type !== 'buffer')
       .append('rect')
-      .attr('class', 'bg-rect')
+      .attr('class', (n) => 'bg-rect ' + n.type)
       .attr('x', -52)
       .attr('y', -13)
       .attr('width', 104)
       .attr('height', 26)
       .attr('rx', 13)
-      .style('fill', (n) => nodeColor(n.type));
+      .attr('ry', 13)
+      .attr('transform', (n) =>
+        n.numsuboperations && ['routing', 'alternate', 'split'].includes(n.type)
+          ? `scale(1,${n.type === 'routing' ? 1.4 : 2 + n.numsuboperations})`
+          : null,
+      )
+      .style('fill', (n) => nodeColor(n.type))
+      .style('stroke', (n) =>
+        n.type === 'routing'
+          ? 'var(--frepple-color-routing-stroke, #64748b)'
+          : ['alternate', 'split'].includes(n.type)
+            ? 'var(--frepple-color-alternate-stroke, #475569)'
+            : 'none',
+      )
+      .style('stroke-width', (n) =>
+        ['routing', 'alternate', 'split'].includes(n.type) ? 1.5 : 0,
+      )
+      .style('filter', 'url(#dropshadow)')
+      .style('opacity', (n) => (n.suboperindex > 0 ? 0.75 : 1));
     shapes
+      .filter((n) =>
+        [
+          'itemsupplier',
+          'itemdistribution',
+          'itemdistribution_alternate',
+        ].includes(n.type),
+      )
+      .append('use')
+      .attr('xlink:href', (n) => '#icon-' + n.type)
+      .style('pointer-events', 'none');
+    shapes
+      .filter(
+        (n) =>
+          n.type !== 'buffer' &&
+          (!['operation', 'operation_alternate'].includes(n.type) ||
+            n.suboperindex <= 0),
+      )
       .append('text')
       .attr('class', 'id')
-      .attr('text-anchor', 'middle')
-      .attr('dy', '.35em')
-      .style('fill', '#fff')
-      .style('font-size', '11px')
+      .attr('x', 0)
+      .attr('y', 4)
       .text((n) =>
-        n.name && n.name.length > 16 ? n.name.slice(0, 15) + '…' : n.name,
+        [
+          'itemsupplier',
+          'itemdistribution',
+          'itemdistribution_alternate',
+        ].includes(n.type)
+          ? n.item
+          : n.name,
       );
 
-    force.on('tick', tick);
+    shapes.each(function (n) {
+      const group = d.select(this);
+      const text = group.select('text.id');
+      if (text.empty()) return;
+      const textWidth = text.node().getBBox().width;
+      if (n.type === 'resource') {
+        n.halfW = Math.max(22, textWidth / 2 + 18);
+        group.select('ellipse.bg-ellipse').attr('rx', n.halfW);
+      } else {
+        const hasIcon = [
+          'itemsupplier',
+          'itemdistribution',
+          'itemdistribution_alternate',
+        ].includes(n.type);
+        const leftPad = hasIcon ? 40 : 16;
+        n.halfW = Math.max(60, leftPad + textWidth + 16) / 2;
+        group
+          .select('rect.bg-rect')
+          .attr('width', 2 * n.halfW)
+          .attr('x', -n.halfW);
+        if (hasIcon) {
+          group
+            .select('use')
+            .attr('transform', `translate(${-n.halfW + 52} 0)`);
+          text.attr('x', -n.halfW + leftPad + textWidth / 2);
+        }
+      }
+    });
+
+    let maxHalfWidth = 0;
+    for (const n of nodes) maxHalfWidth = Math.max(maxHalfWidth, n.halfW || 0);
+    const neededWidthLevel = (maxHalfWidth + 20) * 2;
+    if (neededWidthLevel > width_level) {
+      width_level = neededWidthLevel;
+      for (const n of nodes) n.x = width_level * (0.5 + maxlevel - n.level);
+    }
+
+    shapes
+      .filter((n) => ['routing', 'alternate', 'split'].includes(n.type))
+      .select('text.id')
+      .remove();
+    routing_label_overlay = graphGroup
+      .append('g')
+      .attr('class', 'routing-label-overlay');
+    routing_label_overlay
+      .selectAll('text')
+      .data(
+        nodes.filter((n) => ['routing', 'alternate', 'split'].includes(n.type)),
+      )
+      .enter()
+      .append('text')
+      .attr('class', 'id routing-label')
+      .attr('x', (n) => n.x)
+      .attr('y', (n) => n.y + 4)
+      .text((n) => n.name);
 
     buildLevelControls(width);
 
     zoomBehavior = d.behavior
       .zoom()
-      .scaleExtent([0.2, 4])
+      .translate(zoomState.translate)
+      .scale(zoomState.scale)
       .on('zoom', () => {
         zoomState = {
           translate: [d.event.translate[0], d.event.translate[1]],
@@ -1326,11 +1776,899 @@ g.path-node-highlight {
         if (controlsGroup) controlsGroup.attr('transform', transform);
       });
     svgRoot.call(zoomBehavior).on('dblclick.zoom', null);
+    const transform =
+      'translate(' + zoomState.translate + ') scale(' + zoomState.scale + ')';
+    graphGroup.attr('transform', transform);
+    if (controlsGroup) controlsGroup.attr('transform', transform);
 
+    layoutGraph();
     applyVisibilityFilters();
     bindRowHover();
     observeHost();
     fitGraphToHost();
+  }
+
+  function layoutGraph() {
+    // Compute layout silently — run all ticks without animation then stop
+    force.start();
+    for (var t = 0; t < 300; ++t) force.tick();
+    force.stop();
+
+    var minSpacing = 42;
+    var pinnedTypes = [
+      'itemsupplier',
+      'itemdistribution',
+      'itemdistribution_alternate',
+      'buffer',
+    ];
+
+    // Step 1: assign each buffer's y based ONLY on its consuming operations
+    // (the operations it feeds into). For sub-operations use the parent's y.
+    // Fall back to producer operations if there are no consumers.
+    var bufConsumerSum = {},
+      bufConsumerCount = {};
+    var bufProducerSum = {},
+      bufProducerCount = {};
+    for (var li2 = 0; li2 < links.length; li2++) {
+      var lnk = links[li2];
+      if (lnk.type !== 'flow') continue;
+      if (lnk.source.type === 'buffer') {
+        // buffer -> operation (consumer)
+        var consOp = lnk.target;
+        var consY = consOp.y;
+        if (consOp.parent >= 0 && nodes[consOp.parent])
+          consY = nodes[consOp.parent].y;
+        if (bufConsumerSum[lnk.source.id] === undefined) {
+          bufConsumerSum[lnk.source.id] = 0;
+          bufConsumerCount[lnk.source.id] = 0;
+        }
+        bufConsumerSum[lnk.source.id] += consY;
+        bufConsumerCount[lnk.source.id]++;
+      }
+      if (lnk.target.type === 'buffer') {
+        // operation -> buffer (producer)
+        var prodOp = lnk.source;
+        var prodY = prodOp.y;
+        if (prodOp.parent >= 0 && nodes[prodOp.parent])
+          prodY = nodes[prodOp.parent].y;
+        if (bufProducerSum[lnk.target.id] === undefined) {
+          bufProducerSum[lnk.target.id] = 0;
+          bufProducerCount[lnk.target.id] = 0;
+        }
+        bufProducerSum[lnk.target.id] += prodY;
+        bufProducerCount[lnk.target.id]++;
+      }
+    }
+    for (var ni = 0; ni < nodes.length; ni++) {
+      var n = nodes[ni];
+      if (n.type !== 'buffer') continue;
+      if (bufConsumerCount[n.id] > 0)
+        n.y = bufConsumerSum[n.id] / bufConsumerCount[n.id];
+      else if (bufProducerCount[n.id] > 0)
+        n.y = bufProducerSum[n.id] / bufProducerCount[n.id];
+    }
+
+    // Step 1b: assign itemsupplier/itemdistribution y from their connected buffer
+    var supplierNeighbourSum = {},
+      supplierNeighbourCount = {};
+    for (var li3 = 0; li3 < links.length; li3++) {
+      var lnk3 = links[li3];
+      if (lnk3.type !== 'flow') continue;
+      var src3 = lnk3.source,
+        tgt3 = lnk3.target;
+      if (
+        pinnedTypes.indexOf(src3.type) >= 0 &&
+        src3.type !== 'buffer' &&
+        tgt3.type === 'buffer'
+      ) {
+        if (supplierNeighbourSum[src3.id] === undefined) {
+          supplierNeighbourSum[src3.id] = 0;
+          supplierNeighbourCount[src3.id] = 0;
+        }
+        supplierNeighbourSum[src3.id] += tgt3.y;
+        supplierNeighbourCount[src3.id]++;
+      }
+      if (
+        pinnedTypes.indexOf(tgt3.type) >= 0 &&
+        tgt3.type !== 'buffer' &&
+        src3.type === 'buffer'
+      ) {
+        if (supplierNeighbourSum[tgt3.id] === undefined) {
+          supplierNeighbourSum[tgt3.id] = 0;
+          supplierNeighbourCount[tgt3.id] = 0;
+        }
+        supplierNeighbourSum[tgt3.id] += src3.y;
+        supplierNeighbourCount[tgt3.id]++;
+      }
+    }
+    for (var sni = 0; sni < nodes.length; sni++) {
+      var sn = nodes[sni];
+      if (sn.type === 'buffer') continue;
+      if (pinnedTypes.indexOf(sn.type) < 0) continue;
+      if (supplierNeighbourCount[sn.id] > 0)
+        sn.y = supplierNeighbourSum[sn.id] / supplierNeighbourCount[sn.id];
+    }
+
+    // Step 2: group consumed buffers per consuming operation and center each
+    // group symmetrically around that operation's y position.
+    // For sub-operations, use the parent operation as the anchor.
+    var bufsByConsumerOp = {};
+    var bufAssigned = {};
+    for (var lc = 0; lc < links.length; lc++) {
+      var lcnk = links[lc];
+      if (lcnk.type !== 'flow') continue;
+      if (lcnk.source.type !== 'buffer') continue;
+      var cOp = lcnk.target;
+      var anchorOp = cOp;
+      if (cOp.parent >= 0 && nodes[cOp.parent]) anchorOp = nodes[cOp.parent];
+      var anchorId = anchorOp.id;
+      if (!bufsByConsumerOp[anchorId]) bufsByConsumerOp[anchorId] = [];
+      // Avoid adding the same buffer to the same consumer group twice
+      var alreadyIn = false;
+      for (var chk = 0; chk < bufsByConsumerOp[anchorId].length; chk++)
+        if (bufsByConsumerOp[anchorId][chk].id === lcnk.source.id) {
+          alreadyIn = true;
+          break;
+        }
+      if (!alreadyIn) bufsByConsumerOp[anchorId].push(lcnk.source);
+    }
+    for (var consId in bufsByConsumerOp) {
+      var bufs = bufsByConsumerOp[consId];
+      var anchorNode = nodes[parseInt(consId)];
+      var anchorY = anchorNode.y;
+      bufs.sort(function (a, b) {
+        return a.y - b.y;
+      });
+      var totalH = (bufs.length - 1) * minSpacing;
+      var startBufY = anchorY - totalH / 2;
+      for (var bi = 0; bi < bufs.length; bi++) {
+        bufs[bi].y = startBufY + bi * minSpacing;
+        bufAssigned[bufs[bi].id] = true;
+      }
+    }
+
+    // For buffers with no consumer (produced only), group by level and space evenly
+    var producedOnlyByLevel = {};
+    for (var ni2 = 0; ni2 < nodes.length; ni2++) {
+      var n2 = nodes[ni2];
+      if (n2.type !== 'buffer') continue;
+      if (bufAssigned[n2.id]) continue;
+      var lk = n2.level;
+      if (!producedOnlyByLevel[lk]) producedOnlyByLevel[lk] = [];
+      producedOnlyByLevel[lk].push(n2);
+    }
+    for (var lk2 in producedOnlyByLevel) {
+      var grp = producedOnlyByLevel[lk2];
+      grp.sort(function (a, b) {
+        return a.y - b.y;
+      });
+      var totalH2 = (grp.length - 1) * minSpacing;
+      var meanY2 =
+        grp.reduce(function (s, nd) {
+          return s + nd.y;
+        }, 0) / grp.length;
+      var startY2 = meanY2 - totalH2 / 2;
+      for (var gi2 = 0; gi2 < grp.length; gi2++)
+        grp[gi2].y = startY2 + gi2 * minSpacing;
+    }
+
+    // Per-level spacing for buffers — deterministic scan
+    var bufsByLevel = {};
+    for (var ni3 = 0; ni3 < nodes.length; ni3++) {
+      var n3 = nodes[ni3];
+      if (n3.type !== 'buffer') continue;
+      var bk = n3.level;
+      if (!bufsByLevel[bk]) bufsByLevel[bk] = [];
+      bufsByLevel[bk].push(n3);
+    }
+    for (var bk2 in bufsByLevel) {
+      var bgrp = bufsByLevel[bk2];
+      if (bgrp.length < 2) continue;
+      bgrp.sort(function (a, b) {
+        return a.y - b.y;
+      });
+      var bOrigMean = 0;
+      for (var bm = 0; bm < bgrp.length; bm++) bOrigMean += bgrp[bm].y;
+      bOrigMean /= bgrp.length;
+      for (var bj = 1; bj < bgrp.length; bj++) {
+        var bMinY = bgrp[bj - 1].y + minSpacing;
+        if (bgrp[bj].y < bMinY) bgrp[bj].y = bMinY;
+      }
+      var bNewMean = 0;
+      for (var bm2 = 0; bm2 < bgrp.length; bm2++) bNewMean += bgrp[bm2].y;
+      bNewMean /= bgrp.length;
+      var bDrift = bOrigMean - bNewMean;
+      for (var bm3 = 0; bm3 < bgrp.length; bm3++) bgrp[bm3].y += bDrift;
+    }
+
+    // Step 2 for producers feeding into buffers (itemsuppliers, operations, routings):
+    // Derive each producer's y from the final y of its produced buffer(s)
+    // so the vertical order matches the buffer order and arrows don't cross.
+    // Collect all top-level nodes that produce into at least one buffer.
+    var producerBufY = {};
+    var producerNodes = {};
+    for (var sl = 0; sl < links.length; sl++) {
+      var slnk = links[sl];
+      if (slnk.type !== 'flow') continue;
+      // producer -> buffer
+      if (slnk.target.type === 'buffer' && isOperationNode(slnk.source)) {
+        var prodNode = slnk.source;
+        // For sub-operations, use the parent as the producer
+        if (prodNode.parent >= 0 && nodes[prodNode.parent])
+          prodNode = nodes[prodNode.parent];
+        if (!producerBufY[prodNode.id]) producerBufY[prodNode.id] = [];
+        producerBufY[prodNode.id].push(slnk.target.y);
+        producerNodes[prodNode.id] = prodNode;
+      }
+      if (
+        slnk.target.type === 'buffer' &&
+        pinnedTypes.indexOf(slnk.source.type) >= 0 &&
+        slnk.source.type !== 'buffer'
+      ) {
+        if (!producerBufY[slnk.source.id]) producerBufY[slnk.source.id] = [];
+        producerBufY[slnk.source.id].push(slnk.target.y);
+        producerNodes[slnk.source.id] = slnk.source;
+      }
+    }
+
+    // Group producers by level, set y from their buffer average, then sort together
+    var producerByLevel = {};
+    for (var pid in producerNodes) {
+      var pn = producerNodes[pid];
+      if (pn.parent >= 0) continue; // skip sub-operations
+      var bys = producerBufY[pn.id];
+      if (bys && bys.length > 0)
+        pn.y =
+          bys.reduce(function (a, b) {
+            return a + b;
+          }, 0) / bys.length;
+      var plk = pn.level;
+      if (!producerByLevel[plk]) producerByLevel[plk] = [];
+      producerByLevel[plk].push(pn);
+    }
+    // Per-level spacing for producers — deterministic scan
+    for (var plk2 in producerByLevel) {
+      var pgrp = producerByLevel[plk2];
+      if (pgrp.length < 2) continue;
+      pgrp.sort(function (a, b) {
+        return a.y - b.y;
+      });
+      var pOrigMean = 0;
+      for (var pm = 0; pm < pgrp.length; pm++) pOrigMean += pgrp[pm].y;
+      pOrigMean /= pgrp.length;
+      for (var pj = 1; pj < pgrp.length; pj++) {
+        var pMinY = pgrp[pj - 1].y + minSpacing;
+        if (pgrp[pj].y < pMinY) pgrp[pj].y = pMinY;
+      }
+      var pNewMean = 0;
+      for (var pm2 = 0; pm2 < pgrp.length; pm2++) pNewMean += pgrp[pm2].y;
+      pNewMean /= pgrp.length;
+      var pDrift = pOrigMean - pNewMean;
+      for (var pm3 = 0; pm3 < pgrp.length; pm3++) pgrp[pm3].y += pDrift;
+    }
+
+    // Step 3: 2D bounding-box collision resolution — push apart any overlapping nodes vertically
+    function nodeHalfW(n) {
+      if (n.halfW) return n.halfW;
+      if (n.type === 'operation' || n.type === 'operation_alternate') return 52;
+      if (n.type === 'itemsupplier') return 52;
+      if (
+        n.type === 'itemdistribution' ||
+        n.type === 'itemdistribution_alternate'
+      )
+        return 52;
+      if (n.type === 'routing' || n.type === 'alternate' || n.type === 'split')
+        return 57;
+      if (n.type === 'buffer') return 16;
+      if (n.type === 'resource') return 22;
+      return 52;
+    }
+
+    function nodeHalfH(n) {
+      if (n.halfH) return n.halfH;
+      if (n.type === 'resource') return 14;
+      if (n.type === 'buffer') return 14;
+      return 13;
+    }
+
+    // Step 2b: place resources near their operation(s).
+    // Single-op resource: prefer directly above, then above-right.
+    // Multi-op resource: prefer center of gravity of connected ops.
+    // Never overlap another element.
+    var padding = 6;
+    var resourceSpacingPadding = 18;
+    var resourceMinXGapExtra = 72;
+    var resourceMinYGapExtra = 32;
+    var resourceOps = {};
+    for (var rl = 0; rl < links.length; rl++) {
+      var rlink = links[rl];
+      if (rlink.type !== 'load') continue;
+      if (rlink.target.type !== 'resource') continue;
+      if (!resourceOps[rlink.target.id]) resourceOps[rlink.target.id] = [];
+      resourceOps[rlink.target.id].push(rlink.source);
+    }
+
+    var placedResources = {};
+
+    // Compute the collapse-controls y-boundary so resources aren't placed on top of them.
+    var controlsTopY = Infinity;
+    for (var cti = 0; cti < nodes.length; cti++) {
+      var ctn = nodes[cti];
+      if (ctn.type === 'resource') continue;
+      if (ctn.parent >= 0) continue;
+      if (visible_nodes[ctn.id] === false) continue;
+      var cny = ctn.y;
+      if (
+        (ctn.type === 'routing' ||
+          ctn.type === 'alternate' ||
+          ctn.type === 'split') &&
+        ctn.numsuboperations
+      ) {
+        if (ctn.type === 'alternate' || ctn.type === 'split') cny = ctn.y - 13;
+        else cny = ctn.y - 40;
+      }
+      if (cny < controlsTopY) controlsTopY = cny;
+    }
+    // Keep resources clear of collapse controls, but leave enough headroom
+    // for legitimate above-operation placement.
+    var resourceMinY = isFinite(controlsTopY) ? controlsTopY - 260 : -Infinity;
+
+    function resourceOverlaps(resNode, xPos, yPos) {
+      // Returns true if the resource at (xPos, yPos) overlaps any placed node
+      var resHW = nodeHalfW(resNode);
+      var resHH = nodeHalfH(resNode);
+      for (var si = 0; si < nodes.length; si++) {
+        var other = nodes[si];
+        if (other.id === resNode.id || other.parent >= 0) continue;
+        if (other.type === 'resource' && !placedResources[other.id]) continue;
+        var hw = resHW + nodeHalfW(other) + padding;
+        var hh = resHH + nodeHalfH(other) + padding;
+        if (
+          hw - Math.abs(xPos - other.x) > 0 &&
+          hh - Math.abs(yPos - other.y) > 0
+        )
+          return true;
+        // Keep resources further apart than mere overlap avoidance.
+        if (other.type === 'resource' && placedResources[other.id]) {
+          var minXSep = resHW + nodeHalfW(other) + resourceMinXGapExtra;
+          var minYSep = resHH + nodeHalfH(other) + resourceMinYGapExtra;
+          if (
+            Math.abs(xPos - other.x) < minXSep &&
+            Math.abs(yPos - other.y) < minYSep
+          )
+            return true;
+        }
+      }
+      // Check collapse controls boundary
+      if (isFinite(resourceMinY) && yPos - resHH < resourceMinY) return true;
+      return false;
+    }
+
+    var operationAnchorYs = [];
+    for (var on = 0; on < nodes.length; on++) {
+      var opNode = nodes[on];
+      if (opNode.parent >= 0) continue;
+      if (!isOperationNode(opNode)) continue;
+      operationAnchorYs.push(opNode.y);
+    }
+    operationAnchorYs.sort(function (a, b) {
+      return a - b;
+    });
+    var operationYMedian = 1000;
+    if (operationAnchorYs.length) {
+      operationYMedian =
+        operationAnchorYs[Math.floor(operationAnchorYs.length / 2)];
+    }
+
+    var resourcePlacementIndex = 0;
+    var desiredResourceSide = {}; // -1 = above, +1 = below
+    for (var rn = 0; rn < nodes.length; rn++) {
+      var resNode = nodes[rn];
+      if (resNode.type !== 'resource') continue;
+      var ops = resourceOps[resNode.id] || [];
+      if (!ops.length) continue;
+
+      // Compute center of gravity of connected operations
+      let anchorY = 0;
+      var anchorX = 0;
+      for (var oi = 0; oi < ops.length; oi++) {
+        var effOp = ops[oi];
+        if (effOp.parent >= 0 && nodes[effOp.parent])
+          effOp = nodes[effOp.parent];
+        anchorY += effOp.y;
+        anchorX += effOp.x;
+      }
+      anchorY /= ops.length;
+      anchorX /= ops.length;
+
+      // Build candidate positions, ordered by preference.
+      // Resources connected to lower operations prefer below; resources connected
+      // to upper operations prefer above; only the middle band alternates.
+      var candidates = [];
+      var aboveYSteps = [152, 192, 232, 272, 320, 376, 440, 512, 600];
+      var belowYSteps = [220, 280, 360, 460, 580, 720, 880];
+      var xOffsets = [0];
+      // Add small x offsets toward the right (toward buffer column)
+      for (var xo = 1; xo <= 4; xo++) {
+        xOffsets.push(-xo * width_level * 0.1); // right on screen (lower x = right)
+        xOffsets.push(xo * width_level * 0.1); // left on screen
+      }
+
+      var isSingleOp = ops.length === 1;
+      var preferBelowFirst;
+      // Strict logical rule: lower-half anchors (larger y) go below,
+      // upper-half anchors go above.
+      if (anchorY > operationYMedian) preferBelowFirst = true;
+      else if (anchorY < operationYMedian) preferBelowFirst = false;
+      else preferBelowFirst = resourcePlacementIndex % 2 === 1;
+      desiredResourceSide[resNode.id] = preferBelowFirst ? 1 : -1;
+      if (isSingleOp) {
+        // Single-op resources: when below-first is selected, exhaust below
+        // candidates first so some resources are decisively placed well below.
+        if (preferBelowFirst) {
+          for (var xi = 0; xi < xOffsets.length; xi++) {
+            var cx = anchorX + xOffsets[xi];
+            for (var yi = 0; yi < belowYSteps.length; yi++)
+              candidates.push({ x: cx, y: anchorY + belowYSteps[yi] });
+          }
+          for (var xi2 = 0; xi2 < xOffsets.length; xi2++) {
+            var cx2 = anchorX + xOffsets[xi2];
+            for (var yi2 = 0; yi2 < aboveYSteps.length; yi2++)
+              candidates.push({ x: cx2, y: anchorY - aboveYSteps[yi2] });
+          }
+        } else {
+          for (var xi3 = 0; xi3 < xOffsets.length; xi3++) {
+            var cx3 = anchorX + xOffsets[xi3];
+            for (var yi3 = 0; yi3 < aboveYSteps.length; yi3++)
+              candidates.push({ x: cx3, y: anchorY - aboveYSteps[yi3] });
+          }
+          for (var xi4 = 0; xi4 < xOffsets.length; xi4++) {
+            var cx4 = anchorX + xOffsets[xi4];
+            for (var yi4 = 0; yi4 < belowYSteps.length; yi4++)
+              candidates.push({ x: cx4, y: anchorY + belowYSteps[yi4] });
+          }
+        }
+      } else {
+        // Multi-op: same directional exhaustion strategy.
+        if (preferBelowFirst) {
+          for (var xi5 = 0; xi5 < xOffsets.length; xi5++) {
+            var cx5 = anchorX + xOffsets[xi5];
+            for (var yi5 = 0; yi5 < belowYSteps.length; yi5++)
+              candidates.push({ x: cx5, y: anchorY + belowYSteps[yi5] });
+          }
+          for (var xi6 = 0; xi6 < xOffsets.length; xi6++) {
+            var cx6 = anchorX + xOffsets[xi6];
+            for (var yi6 = 0; yi6 < aboveYSteps.length; yi6++)
+              candidates.push({ x: cx6, y: anchorY - aboveYSteps[yi6] });
+          }
+        } else {
+          for (var xi7 = 0; xi7 < xOffsets.length; xi7++) {
+            var cx7 = anchorX + xOffsets[xi7];
+            for (var yi7 = 0; yi7 < aboveYSteps.length; yi7++)
+              candidates.push({ x: cx7, y: anchorY - aboveYSteps[yi7] });
+          }
+          for (var xi8 = 0; xi8 < xOffsets.length; xi8++) {
+            var cx8 = anchorX + xOffsets[xi8];
+            for (var yi8 = 0; yi8 < belowYSteps.length; yi8++)
+              candidates.push({ x: cx8, y: anchorY + belowYSteps[yi8] });
+          }
+        }
+      }
+
+      // Pick the first candidate that doesn't overlap anything
+      var placed = false;
+      for (var ci = 0; ci < candidates.length; ci++) {
+        if (!resourceOverlaps(resNode, candidates[ci].x, candidates[ci].y)) {
+          resNode.x = candidates[ci].x;
+          resNode.y = candidates[ci].y;
+          placed = true;
+          break;
+        }
+      }
+      // Fallback: if all candidates overlap, pick the one with least overlap area
+      if (!placed) {
+        var bestScore = Number.POSITIVE_INFINITY;
+        var bestX = anchorX,
+          bestY = anchorY + (preferBelowFirst ? 28 : -28);
+        var resHW = nodeHalfW(resNode);
+        var resHH = nodeHalfH(resNode);
+        for (var ci2 = 0; ci2 < candidates.length; ci2++) {
+          var score = 0;
+          let cx2 = candidates[ci2].x,
+            cy2 = candidates[ci2].y;
+          for (var si2 = 0; si2 < nodes.length; si2++) {
+            var other2 = nodes[si2];
+            if (other2.id === resNode.id || other2.parent >= 0) continue;
+            if (other2.type === 'resource' && !placedResources[other2.id])
+              continue;
+            var hw2 = resHW + nodeHalfW(other2) + padding;
+            var hh2 = resHH + nodeHalfH(other2) + padding;
+            var ovx2 = hw2 - Math.abs(cx2 - other2.x);
+            var ovy2 = hh2 - Math.abs(cy2 - other2.y);
+            if (ovx2 > 0 && ovy2 > 0) score += ovx2 * ovy2;
+            if (other2.type === 'resource' && placedResources[other2.id]) {
+              // Penalize candidates that are still close to already placed resources,
+              // so fallback picks a visibly more separated spot.
+              var dxr = Math.abs(cx2 - other2.x);
+              var dyr = Math.abs(cy2 - other2.y);
+              var wantX = resHW + nodeHalfW(other2) + resourceMinXGapExtra;
+              var wantY = resHH + nodeHalfH(other2) + resourceMinYGapExtra;
+              if (dxr < wantX) score += (wantX - dxr) * resourceSpacingPadding;
+              if (dyr < wantY) score += (wantY - dyr) * resourceSpacingPadding;
+            }
+          }
+          // Add distance penalty to keep resources close
+          var dist = Math.abs(cx2 - anchorX) + Math.abs(cy2 - anchorY);
+          score += dist * 0.01;
+          if (score < bestScore) {
+            bestScore = score;
+            bestX = cx2;
+            bestY = cy2;
+          }
+        }
+        resNode.x = bestX;
+        resNode.y = bestY;
+      }
+      placedResources[resNode.id] = true;
+      resourcePlacementIndex++;
+    }
+
+    var topNodes = [];
+    for (var ti = 0; ti < nodes.length; ti++)
+      if (nodes[ti].parent < 0) topNodes.push(nodes[ti]);
+
+    for (var pass2 = 0; pass2 < 100; pass2++) {
+      var anyOverlap = false;
+      for (var ai = 0; ai < topNodes.length; ai++) {
+        for (var bi2 = ai + 1; bi2 < topNodes.length; bi2++) {
+          var na = topNodes[ai];
+          var nb = topNodes[bi2];
+          var overlapX =
+            nodeHalfW(na) + nodeHalfW(nb) + padding - Math.abs(na.x - nb.x);
+          var overlapY =
+            nodeHalfH(na) + nodeHalfH(nb) + padding - Math.abs(na.y - nb.y);
+          if (overlapX > 0 && overlapY > 0) {
+            if (na.type === 'resource' && nb.type !== 'resource') {
+              na.y += na.y <= nb.y ? -overlapY : overlapY;
+            } else if (nb.type === 'resource' && na.type !== 'resource') {
+              nb.y += nb.y <= na.y ? -overlapY : overlapY;
+            } else if (na.y <= nb.y) {
+              na.y -= overlapY / 2;
+              nb.y += overlapY / 2;
+            } else {
+              na.y += overlapY / 2;
+              nb.y -= overlapY / 2;
+            }
+            anyOverlap = true;
+          }
+        }
+      }
+      if (!anyOverlap) break;
+    }
+
+    // Post-pass: nudge resources that ended up on top of arrow paths
+    for (var rp = 0; rp < 50; rp++) {
+      var anyArrowHit = false;
+      for (var rni = 0; rni < topNodes.length; rni++) {
+        var rn2 = topNodes[rni];
+        if (rn2.type !== 'resource') continue;
+        var rHH = nodeHalfH(rn2);
+        var rHW = nodeHalfW(rn2);
+        var arrowClr = rHH + 8;
+        for (var ali2 = 0; ali2 < links.length; ali2++) {
+          var al2 = links[ali2];
+          if (al2.type !== 'flow' && al2.type !== 'depends') continue;
+          if (al2.source.id === rn2.id || al2.target.id === rn2.id) continue;
+          var asx2 = al2.source.x,
+            asy2 = al2.source.y;
+          var atx2 = al2.target.x,
+            aty2 = al2.target.y;
+          var aMinX2 = Math.min(asx2, atx2);
+          var aMaxX2 = Math.max(asx2, atx2);
+          if (rn2.x + rHW < aMinX2 - padding || rn2.x - rHW > aMaxX2 + padding)
+            continue;
+          var adx2 = atx2 - asx2;
+          if (Math.abs(adx2) < 1) adx2 = adx2 >= 0 ? 1 : -1;
+          var at2 = Math.max(0, Math.min(1, (rn2.x - asx2) / adx2));
+          var arrowY2 = asy2 + (aty2 - asy2) * at2;
+          var vd2 = arrowY2 - rn2.y;
+          if (Math.abs(vd2) < arrowClr) {
+            rn2.y +=
+              vd2 >= 0 ? -(arrowClr - Math.abs(vd2)) : arrowClr - Math.abs(vd2);
+            anyArrowHit = true;
+          }
+        }
+      }
+      if (!anyArrowHit) break;
+    }
+
+    // Recompute child suboperation positions after parent adjustments
+    for (let ci = 0; ci < nodes.length; ci++) {
+      var child = nodes[ci];
+      if (child.parent < 0) continue;
+      var pnode = nodes[child.parent];
+      if (!pnode) continue;
+      if (child.suboperindex >= 0) {
+        var pw = pnode.halfW ? 2 * pnode.halfW : 105;
+        var hpw = pw / 2;
+        var sm = 8;
+        child.y = pnode.y;
+        child.x =
+          pnode.x -
+          hpw +
+          sm +
+          ((child.suboperindex - 0.5) * (pw - 2 * sm)) / pnode.numsuboperations;
+      } else {
+        child.x = pnode.x;
+        child.y =
+          pnode.y + (child.suboperindex + pnode.numsuboperations + 1) * 30 - 5;
+      }
+    }
+
+    // Final pass: re-anchor each buffer to the average y of all its connected
+    // operations (consumers + producers), then propagate that position upstream
+    // to the producers feeding into the buffer.
+
+    // 1) Collect all connected operation y-values per buffer
+    var bufConnY = {}; // bufId -> array of operation y values
+    for (var fli = 0; fli < links.length; fli++) {
+      var flnk = links[fli];
+      if (flnk.type !== 'flow') continue;
+      let bufNode, opNode;
+      if (flnk.source.type === 'buffer') {
+        bufNode = flnk.source;
+        opNode = flnk.target;
+      } else if (flnk.target.type === 'buffer') {
+        bufNode = flnk.target;
+        opNode = flnk.source;
+      } else continue;
+      var opY = opNode.y;
+      if (opNode.parent >= 0 && nodes[opNode.parent])
+        opY = nodes[opNode.parent].y;
+      if (!bufConnY[bufNode.id]) bufConnY[bufNode.id] = [];
+      bufConnY[bufNode.id].push(opY);
+    }
+
+    // 2) Move each buffer to the average y of its connected operations
+    for (var bti = 0; bti < nodes.length; bti++) {
+      var btn = nodes[bti];
+      if (btn.type !== 'buffer') continue;
+      if (bufConnY[btn.id] && bufConnY[btn.id].length > 0) {
+        var yArr = bufConnY[btn.id];
+        btn.y =
+          yArr.reduce(function (a, b) {
+            return a + b;
+          }, 0) / yArr.length;
+      }
+    }
+
+    // 3) Enforce minimum spacing between ALL top-level non-resource elements
+    //    on the same level. Uses deterministic placement: sort by y, then scan
+    //    and push each element down if it's too close to the previous one.
+    //    The group is then re-centered around its original mean y.
+    function enforcePerLevelSpacing() {
+      var elsByLevel = {};
+      for (var ei = 0; ei < nodes.length; ei++) {
+        var en = nodes[ei];
+        if (en.parent >= 0) continue;
+        if (en.type === 'resource') continue;
+        var elk = en.level;
+        if (!elsByLevel[elk]) elsByLevel[elk] = [];
+        elsByLevel[elk].push(en);
+      }
+      for (var elk2 in elsByLevel) {
+        var egrp = elsByLevel[elk2];
+        if (egrp.length < 2) continue;
+        egrp.sort(function (a, b) {
+          return a.y - b.y;
+        });
+        // Remember original center
+        var origMean = 0;
+        for (var em = 0; em < egrp.length; em++) origMean += egrp[em].y;
+        origMean /= egrp.length;
+        // Deterministic scan: ensure each element is at least minSpacing from previous
+        for (var ej = 1; ej < egrp.length; ej++) {
+          var minY = egrp[ej - 1].y + minSpacing;
+          if (egrp[ej].y < minY) egrp[ej].y = minY;
+        }
+        // Re-center the group around the original mean
+        var newMean = 0;
+        for (var em2 = 0; em2 < egrp.length; em2++) newMean += egrp[em2].y;
+        newMean /= egrp.length;
+        var drift = origMean - newMean;
+        for (var em3 = 0; em3 < egrp.length; em3++) egrp[em3].y += drift;
+      }
+    }
+    enforcePerLevelSpacing();
+
+    // 4) Propagate buffer positions upstream: move each producer to match the
+    //    average y of the buffer(s) it produces into.
+    //    This covers itemsuppliers, itemdistributions, and operations/routings.
+    var prodBufYFinal = {}; // producerId -> [buffer y values]
+    var prodNodeFinal = {}; // producerId -> node reference
+    for (var pli = 0; pli < links.length; pli++) {
+      var plnk = links[pli];
+      if (plnk.type !== 'flow') continue;
+      if (plnk.target.type !== 'buffer') continue;
+      let prodOp = plnk.source;
+      // For sub-operations, adjust the parent
+      if (prodOp.parent >= 0 && nodes[prodOp.parent])
+        prodOp = nodes[prodOp.parent];
+      if (!prodBufYFinal[prodOp.id]) prodBufYFinal[prodOp.id] = [];
+      prodBufYFinal[prodOp.id].push(plnk.target.y);
+      prodNodeFinal[prodOp.id] = prodOp;
+    }
+    for (var ppid in prodNodeFinal) {
+      var ppn = prodNodeFinal[ppid];
+      if (ppn.parent >= 0) continue; // skip sub-operations
+      var pbys = prodBufYFinal[ppn.id];
+      if (pbys && pbys.length > 0)
+        ppn.y =
+          pbys.reduce(function (a, b) {
+            return a + b;
+          }, 0) / pbys.length;
+    }
+
+    // 5) Enforce minimum spacing among ALL top-level non-resource nodes per level
+    //    after producers have been repositioned.
+    enforcePerLevelSpacing();
+
+    // 6) Recompute child suboperation positions for any moved parent
+    for (let ci2 = 0; ci2 < nodes.length; ci2++) {
+      var child2 = nodes[ci2];
+      if (child2.parent < 0) continue;
+      var pnode2 = nodes[child2.parent];
+      if (!pnode2) continue;
+      if (child2.suboperindex >= 0) {
+        var pw2 = pnode2.halfW ? 2 * pnode2.halfW : 105;
+        var hpw2 = pw2 / 2;
+        var sm2 = 8;
+        child2.y = pnode2.y;
+        child2.x =
+          pnode2.x -
+          hpw2 +
+          sm2 +
+          ((child2.suboperindex - 0.5) * (pw2 - 2 * sm2)) /
+            pnode2.numsuboperations;
+      } else {
+        child2.x = pnode2.x;
+        child2.y =
+          pnode2.y +
+          (child2.suboperindex + pnode2.numsuboperations + 1) * 30 -
+          5;
+      }
+    }
+
+    // 7) Full 2D bounding-box collision resolution to restore vertical margins
+    //    between all top-level elements after repositioning.
+    //    Use minSpacing/2 as the vertical half-gap so that the total distance
+    //    between node centers is at least minSpacing.
+    var halfGap = minSpacing / 2;
+    for (var pass3 = 0; pass3 < 100; pass3++) {
+      var anyOvlp3 = false;
+      for (var ai3 = 0; ai3 < topNodes.length; ai3++) {
+        for (var bi3 = ai3 + 1; bi3 < topNodes.length; bi3++) {
+          var na3 = topNodes[ai3];
+          var nb3 = topNodes[bi3];
+          var ovX3 =
+            nodeHalfW(na3) + nodeHalfW(nb3) + padding - Math.abs(na3.x - nb3.x);
+          var ovY3 =
+            nodeHalfH(na3) + nodeHalfH(nb3) + halfGap - Math.abs(na3.y - nb3.y);
+          if (ovX3 > 0 && ovY3 > 0) {
+            if (na3.type === 'resource' && nb3.type !== 'resource') {
+              na3.y += na3.y <= nb3.y ? -ovY3 : ovY3;
+            } else if (nb3.type === 'resource' && na3.type !== 'resource') {
+              nb3.y += nb3.y <= na3.y ? -ovY3 : ovY3;
+            } else if (na3.y <= nb3.y) {
+              na3.y -= ovY3 / 2;
+              nb3.y += ovY3 / 2;
+            } else {
+              na3.y += ovY3 / 2;
+              nb3.y -= ovY3 / 2;
+            }
+            anyOvlp3 = true;
+          }
+        }
+      }
+      if (!anyOvlp3) break;
+    }
+
+    // 8) Recompute child suboperation positions once more after collision fixes
+    for (var ci3 = 0; ci3 < nodes.length; ci3++) {
+      var child3 = nodes[ci3];
+      if (child3.parent < 0) continue;
+      var pnode3 = nodes[child3.parent];
+      if (!pnode3) continue;
+      if (child3.suboperindex >= 0) {
+        var pw3 = pnode3.halfW ? 2 * pnode3.halfW : 105;
+        var hpw3 = pw3 / 2;
+        var sm3 = 8;
+        child3.y = pnode3.y;
+        child3.x =
+          pnode3.x -
+          hpw3 +
+          sm3 +
+          ((child3.suboperindex - 0.5) * (pw3 - 2 * sm3)) /
+            pnode3.numsuboperations;
+      } else {
+        child3.x = pnode3.x;
+        child3.y =
+          pnode3.y +
+          (child3.suboperindex + pnode3.numsuboperations + 1) * 30 -
+          5;
+      }
+    }
+
+    // 9) Final resource stabilization: keep resources sufficiently away from
+    //    connected operation(s) while preserving a balanced target side mix.
+    for (var rfn = 0; rfn < nodes.length; rfn++) {
+      var rfRes = nodes[rfn];
+      if (rfRes.type !== 'resource') continue;
+      var rfOps = resourceOps[rfRes.id] || [];
+      if (!rfOps.length) continue;
+      // Compute anchor from connected operations
+      var rfAnchorY = 0,
+        rfAnchorX = 0;
+      for (var rfoi = 0; rfoi < rfOps.length; rfoi++) {
+        var rfEff = rfOps[rfoi];
+        if (rfEff.parent >= 0 && nodes[rfEff.parent])
+          rfEff = nodes[rfEff.parent];
+        rfAnchorY += rfEff.y;
+        rfAnchorX += rfEff.x;
+      }
+      rfAnchorY /= rfOps.length;
+      rfAnchorX /= rfOps.length;
+      var desiredSide = desiredResourceSide[rfRes.id] || -1;
+      var tooCloseToBand = Math.abs(rfRes.y - rfAnchorY) < 80;
+      var onWrongSide =
+        (desiredSide < 0 && rfRes.y >= rfAnchorY - 10) ||
+        (desiredSide > 0 && rfRes.y <= rfAnchorY + 10);
+      // If resource is too close or on the wrong side, re-place it.
+      if (tooCloseToBand || onWrongSide) {
+        var rfAboveSteps = [152, 192, 232, 272, 320, 376, 440, 512, 600];
+        var rfBelowSteps = [220, 280, 360, 460, 580, 720, 880];
+        var rfXOffsets = [0];
+        for (var rfxo = 1; rfxo <= 4; rfxo++) {
+          rfXOffsets.push(-rfxo * width_level * 0.1);
+          rfXOffsets.push(rfxo * width_level * 0.1);
+        }
+        var rfPreferBelow = desiredSide > 0;
+        var rfPlaced = false;
+        for (var rfxi = 0; rfxi < rfXOffsets.length; rfxi++) {
+          var rfCx = rfAnchorX + rfXOffsets[rfxi];
+          var rfPrimarySteps = rfPreferBelow ? rfBelowSteps : rfAboveSteps;
+          var rfPrimaryDir = rfPreferBelow ? 1 : -1;
+          for (var rfyi = 0; rfyi < rfPrimarySteps.length; rfyi++) {
+            var rfTryY = rfAnchorY + rfPrimaryDir * rfPrimarySteps[rfyi];
+            if (!resourceOverlaps(rfRes, rfCx, rfTryY)) {
+              rfRes.x = rfCx;
+              rfRes.y = rfTryY;
+              rfPlaced = true;
+              break;
+            }
+          }
+          if (rfPlaced) break;
+          var rfSecondarySteps = rfPreferBelow ? rfAboveSteps : rfBelowSteps;
+          var rfSecondaryDir = rfPreferBelow ? -1 : 1;
+          for (var rfyi2 = 0; rfyi2 < rfSecondarySteps.length; rfyi2++) {
+            var rfTryY2 = rfAnchorY + rfSecondaryDir * rfSecondarySteps[rfyi2];
+            if (!resourceOverlaps(rfRes, rfCx, rfTryY2)) {
+              rfRes.x = rfCx;
+              rfRes.y = rfTryY2;
+              rfPlaced = true;
+              break;
+            }
+          }
+          if (rfPlaced) break;
+        }
+        // If still can't place without overlap, keep desired side while pushing away.
+        if (!rfPlaced) rfRes.y = rfAnchorY + (rfPreferBelow ? 152 : -152);
+      }
+    }
+
+    // Re-apply transforms now that y positions are corrected
+    // Must use nodeTransform to preserve routing sub-operation scale transforms
+    updateGraphGeometry();
   }
 
   function buildLevelControls(width) {
@@ -1483,12 +2821,16 @@ g.path-node-highlight {
         /* ignore */
       }
       shapes = null;
+      routing_label_overlay = null;
       path = null;
       level_controls = null;
       controlsGroup = null;
       svgRoot = null;
       graphGroup = null;
+      zoomBehavior = null;
       zoomState = { translate: [0, 0], scale: 1 };
+      for (const k in collapsed_upstream) delete collapsed_upstream[k];
+      for (const k in collapsed_downstream) delete collapsed_downstream[k];
       if (!hostEl || hostEl === mountRoot) mountRoot = null;
     },
   };

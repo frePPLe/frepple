@@ -42,7 +42,7 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { FreppleGrid } from '@spa';
 
 defineProps({
@@ -58,16 +58,11 @@ const graphHost = ref(null);
 
 // The classic page opens the graph at 345px, shrunk for short windows, and
 // lets the user drag the bottom handle (path.html graph resizing).
-const MIN_HEIGHT = 150;
+const MIN_HEIGHT = 100;
 
 function defaultHeight() {
   if (typeof window === 'undefined') return 345;
   return Math.max(MIN_HEIGHT, Math.min(345, window.innerHeight - 340));
-}
-
-function maxHeight() {
-  if (typeof window === 'undefined') return Infinity;
-  return Math.max(MIN_HEIGHT, window.innerHeight - 150);
 }
 
 const graphHeight = ref(defaultHeight());
@@ -90,7 +85,13 @@ function startResize(e) {
 function handleResizeMove(e) {
   if (!resizing) return;
   const next = resizeStartHeight + (e.clientY - resizeStartY);
-  graphHeight.value = Math.max(MIN_HEIGHT, Math.min(maxHeight(), next));
+  graphHeight.value = Math.max(MIN_HEIGHT, next);
+  nextTick(() => {
+    const $ = window.jQuery;
+    let gridheight = $(window).height() - $('#content-main').offset().top - 40;
+    if (gridheight < 200) gridheight = 200;
+    $('#grid').setGridHeight(gridheight);
+  });
 }
 
 function handleResizeEnd() {
@@ -98,7 +99,8 @@ function handleResizeEnd() {
 }
 
 function clampToViewport() {
-  if (graphHeight.value > maxHeight()) graphHeight.value = maxHeight();
+  if (graphHeight.value > window.innerHeight - 350)
+    graphHeight.value = Math.max(MIN_HEIGHT, window.innerHeight - 350);
 }
 
 onMounted(() => {

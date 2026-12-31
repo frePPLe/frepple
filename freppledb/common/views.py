@@ -422,7 +422,7 @@ def preferences(request):
         return payload
 
     if request.method == "GET":
-        if request.headers.get("X-Requested-With", None) != "XMLHttpRequest":
+        if request.headers.get("X-Requested-With") != "XMLHttpRequest":
             # The SPA renders this screen natively at the same URL.
             return shell_view(request)
         else:

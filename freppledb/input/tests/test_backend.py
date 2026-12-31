@@ -371,7 +371,7 @@ class ExcelTest(TransactionTestCase):
         self.run_workbook("pt-br")
 
     def test_workbook_chinese(self):
-        self.run_workbook("zh-cn")
+        self.run_workbook("zh-hans")
 
     def test_workbook_dutch(self):
         self.run_workbook("nl")
@@ -407,7 +407,7 @@ class ExcelTest(TransactionTestCase):
         self.run_workbook("es")
 
     def test_workbook_taiwanese(self):
-        self.run_workbook("zh-tw")
+        self.run_workbook("zh-hant")
 
 
 class freppleREST(APITestCase):

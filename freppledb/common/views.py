@@ -422,7 +422,7 @@ def preferences(request):
         return payload
 
     if request.method == "GET":
-        if request.headers.get("X-Requested-With") != "XMLHttpRequest":
+        if request.headers.get("X-Requested-With", None) != "XMLHttpRequest":
             # The SPA renders this screen natively at the same URL.
             return shell_view(request)
         else:
@@ -431,8 +431,7 @@ def preferences(request):
     if request.method != "POST":
         return HttpResponseNotAllowed(["GET", "POST"])
 
-    is_multipart = bool(getattr(request, "FILES", None))
-    if is_multipart:
+    if request.content_type == "multipart/form-data":
         data = dict(request.POST)
         # Flatten single-value lists for convenience.
         data = {

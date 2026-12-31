@@ -158,11 +158,12 @@ class TokenMiddleware(BaseMiddleware):
                                 .decode("iso-8859-1")
                                 .split(":", 1)
                             )
-                            scope["user"] = await get_user(
-                                username=args[0],
-                                password=args[1],
-                                database=scope["database"],
-                            )
+                            if args[1]:
+                                scope["user"] = await get_user(
+                                    username=args[0],
+                                    password=args[1],
+                                    database=scope["database"],
+                                )
         except Exception:
             pass
         return await super().__call__(scope, receive, send)

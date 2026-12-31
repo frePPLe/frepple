@@ -25,13 +25,9 @@
                 idx === breadcrumbs.length - 1 ? 'page' : undefined
               "
             >
-              <a
-                v-if="idx < breadcrumbs.length - 1"
-                :href="crumb.url"
-                @click.prevent="go(crumb.url)"
-                >{{ crumb.title }}</a
-              >
-              <template v-else>{{ crumb.title }}</template>
+              <a :href="crumb.url" @click.prevent="go(crumb.url)">{{
+                crumb.title
+              }}</a>
             </li>
           </ol>
         </div>
@@ -120,6 +116,10 @@ function go(shellPath) {
     if (p && url !== p && !url.startsWith(p + '/')) {
       url = routeUrl(url, store.prefix);
     }
+  }
+  if (router.currentRoute.value.fullPath === url) {
+    window.location.reload();
+    return;
   }
   router.push(url);
 }

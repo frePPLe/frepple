@@ -7,15 +7,15 @@
     "build": "vite build"
   },
   "dependencies": {
-    "pinia": "^3.0.2",
-    "vue": "^3.5.43",
-    "vue-i18n": "^11.4.27",
-    "vue-router": "^4.5.0"
+    "pinia": "catalog:",
+    "vue": "catalog:",
+    "vue-i18n": "catalog:",
+    "vue-router": "catalog:"
   },
   "devDependencies": {
-    "@intlify/unplugin-vue-i18n": "^11.2.5",
-    "@vitejs/plugin-vue": "^5.2.4",
-    "prettier": "^3.9.9",
-    "vite": "^6.4.5"
+    "@intlify/unplugin-vue-i18n": "catalog:",
+    "@vitejs/plugin-vue": "catalog:",
+    "prettier": "catalog:",
+    "vite": "catalog:"
   }
 }

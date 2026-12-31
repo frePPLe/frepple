@@ -13,24 +13,24 @@
     "format": "prettier --write src/"
   },
   "dependencies": {
-    "d3": "3.5.17",
-    "dev": "^0.1.5",
-    "pinia": "^3.0.4",
-    "vue": "^3.5.43",
-    "vue-i18n": "^11.4.27"
+    "d3": "catalog:",
+    "dev": "catalog:",
+    "pinia": "catalog:",
+    "vue": "catalog:",
+    "vue-i18n": "catalog:"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
-    "@intlify/unplugin-vue-i18n": "^11.2.5",
-    "@vitejs/plugin-vue": "^5.2.4",
+    "@intlify/unplugin-vue-i18n": "catalog:",
+    "@vitejs/plugin-vue": "catalog:",
     "@vue/eslint-config-prettier": "^10.2.0",
     "eslint": "^9.39.5",
     "eslint-plugin-vue": "~10.0.1",
     "globals": "^16.5.0",
     "grunt-shell": "^4.0.0",
     "po2json": "^0.4.5",
-    "prettier": "^3.9.9",
-    "vite": "^6.4.5",
+    "prettier": "catalog:",
+    "vite": "catalog:",
     "vite-plugin-vue-devtools": "^7.7.10"
   }
 }

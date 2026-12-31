@@ -22,7 +22,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
-    "@intlify/unplugin-vue-i18n": "^11.2.8",
+    "@intlify/unplugin-vue-i18n": "catalog:",
     "bootstrap": "^5.3.8",
     "easygettext": "^2.17.0",
     "eslint": "^9.39.5",
@@ -42,12 +42,12 @@
     "grunt-sass": "^3.1.0",
     "grunt-shell": "^4.0.0",
     "po2json": "^0.4.5",
-    "prettier": "^3.9.9",
+    "prettier": "catalog:",
     "sass": "1.77.6",
-    "vite": "^6.4.5",
+    "vite": "catalog:",
     "vite-plugin-vue-devtools": "^7.7.10",
     "vue-eslint-parser": "~10.0.0",
-    "vue-i18n": "^11.4.27",
+    "vue-i18n": "catalog:",
     "vue-i18n-extract": "^2.0.7"
   },
   "repository": {

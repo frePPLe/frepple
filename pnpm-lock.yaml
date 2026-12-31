@@ -4,6 +4,42 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+catalogs:
+  default:
+    '@intlify/unplugin-vue-i18n':
+      specifier: ^11.2.8
+      version: 11.2.8
+    '@vitejs/plugin-vue':
+      specifier: ^5.2.4
+      version: 5.2.4
+    axios:
+      specifier: ^1.23.0
+      version: 1.23.0
+    d3:
+      specifier: 3.5.17
+      version: 3.5.17
+    dev:
+      specifier: ^0.1.5
+      version: 0.1.5
+    pinia:
+      specifier: ^3.0.4
+      version: 3.0.4
+    prettier:
+      specifier: ^3.9.9
+      version: 3.9.9
+    vite:
+      specifier: ^6.4.5
+      version: 6.4.5
+    vue:
+      specifier: ^3.5.43
+      version: 3.5.43
+    vue-i18n:
+      specifier: ^11.4.27
+      version: 11.4.27
+    vue-router:
+      specifier: ^4.5.0
+      version: 4.6.4
+
 overrides:
   follow-redirects@<1.16.2: '>=1.16.2'
   minimatch@<3.1.4: '>=3.1.5 <4.0.0'
@@ -27,7 +63,7 @@ importers:
         specifier: ^9.39.5
         version: 9.39.5
       '@intlify/unplugin-vue-i18n':
-        specifier: ^11.2.8
+        specifier: 'catalog:'
         version: 11.2.8(@vue/compiler-dom@3.5.43)(rollup@4.64.2)(typescript@5.9.3)(vite@6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1))(vue-i18n@11.4.27(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))
       bootstrap:
         specifier: ^5.3.8
@@ -87,13 +123,13 @@ importers:
         specifier: ^0.4.5
         version: 0.4.5
       prettier:
-        specifier: ^3.9.9
+        specifier: 'catalog:'
         version: 3.9.9
       sass:
         specifier: 1.77.6
         version: 1.77.6
       vite:
-        specifier: ^6.4.5
+        specifier: 'catalog:'
         version: 6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1)
       vite-plugin-vue-devtools:
         specifier: ^7.7.10
@@ -102,7 +138,7 @@ importers:
         specifier: ~10.0.0
         version: 10.0.0(eslint@9.39.5(jiti@2.6.1))
       vue-i18n:
-        specifier: ^11.4.27
+        specifier: 'catalog:'
         version: 11.4.27(vue@3.5.43(typescript@5.9.3))
       vue-i18n-extract:
         specifier: ^2.0.7
@@ -111,150 +147,150 @@ importers:
   freppledb/common/frontend:
     dependencies:
       axios:
-        specifier: ^1.23.0
+        specifier: 'catalog:'
         version: 1.23.0
       d3:
-        specifier: 3.5.17
+        specifier: 'catalog:'
         version: 3.5.17
       pinia:
-        specifier: ^3.0.2
+        specifier: 'catalog:'
         version: 3.0.4(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3))
       vue:
-        specifier: ^3.5.43
+        specifier: 'catalog:'
         version: 3.5.43(typescript@5.9.3)
       vue-i18n:
-        specifier: ^11.4.27
+        specifier: 'catalog:'
         version: 11.4.27(vue@3.5.43(typescript@5.9.3))
       vue-router:
-        specifier: ^4.5.0
+        specifier: 'catalog:'
         version: 4.6.4(vue@3.5.43(typescript@5.9.3))
     devDependencies:
       '@intlify/unplugin-vue-i18n':
-        specifier: ^11.2.5
+        specifier: 'catalog:'
         version: 11.2.8(@vue/compiler-dom@3.5.43)(rollup@4.64.2)(typescript@5.9.3)(vite@6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1))(vue-i18n@11.4.27(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))
       '@vitejs/plugin-vue':
-        specifier: ^5.2.4
+        specifier: 'catalog:'
         version: 5.2.4(vite@6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))
       prettier:
-        specifier: ^3.9.9
+        specifier: 'catalog:'
         version: 3.9.9
       vite:
-        specifier: ^6.4.5
+        specifier: 'catalog:'
         version: 6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1)
 
   freppledb/common/frontend/shared:
     dependencies:
       d3:
-        specifier: 3.5.17
+        specifier: 'catalog:'
         version: 3.5.17
       pinia:
-        specifier: ^3.0.2
+        specifier: 'catalog:'
         version: 3.0.4(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3))
       vue:
-        specifier: ^3.5.43
+        specifier: 'catalog:'
         version: 3.5.43(typescript@5.9.3)
       vue-i18n:
-        specifier: ^11.4.27
+        specifier: 'catalog:'
         version: 11.4.27(vue@3.5.43(typescript@5.9.3))
       vue-router:
-        specifier: ^4.5.0
+        specifier: 'catalog:'
         version: 4.6.4(vue@3.5.43(typescript@5.9.3))
     devDependencies:
       '@intlify/unplugin-vue-i18n':
-        specifier: ^11.2.5
+        specifier: 'catalog:'
         version: 11.2.8(@vue/compiler-dom@3.5.43)(rollup@4.64.2)(typescript@5.9.3)(vite@6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1))(vue-i18n@11.4.27(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))
       '@vitejs/plugin-vue':
-        specifier: ^5.2.4
+        specifier: 'catalog:'
         version: 5.2.4(vite@6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))
       prettier:
-        specifier: ^3.9.9
+        specifier: 'catalog:'
         version: 3.9.9
       vite:
-        specifier: ^6.4.5
+        specifier: 'catalog:'
         version: 6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1)
 
   freppledb/execute/frontend:
     dependencies:
       pinia:
-        specifier: ^3.0.2
+        specifier: 'catalog:'
         version: 3.0.4(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3))
       vue:
-        specifier: ^3.5.43
+        specifier: 'catalog:'
         version: 3.5.43(typescript@5.9.3)
       vue-i18n:
-        specifier: ^11.4.27
+        specifier: 'catalog:'
         version: 11.4.27(vue@3.5.43(typescript@5.9.3))
       vue-router:
-        specifier: ^4.5.0
+        specifier: 'catalog:'
         version: 4.6.4(vue@3.5.43(typescript@5.9.3))
     devDependencies:
       '@intlify/unplugin-vue-i18n':
-        specifier: ^11.2.5
+        specifier: 'catalog:'
         version: 11.2.8(@vue/compiler-dom@3.5.43)(rollup@4.64.2)(typescript@5.9.3)(vite@6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1))(vue-i18n@11.4.27(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))
       '@vitejs/plugin-vue':
-        specifier: ^5.2.4
+        specifier: 'catalog:'
         version: 5.2.4(vite@6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))
       prettier:
-        specifier: ^3.9.9
+        specifier: 'catalog:'
         version: 3.9.9
       vite:
-        specifier: ^6.4.5
+        specifier: 'catalog:'
         version: 6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1)
 
   freppledb/executesql/frontend:
     dependencies:
       pinia:
-        specifier: ^3.0.2
+        specifier: 'catalog:'
         version: 3.0.4(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3))
       vue:
-        specifier: ^3.5.43
+        specifier: 'catalog:'
         version: 3.5.43(typescript@5.9.3)
       vue-i18n:
-        specifier: ^11.4.27
+        specifier: 'catalog:'
         version: 11.4.27(vue@3.5.43(typescript@5.9.3))
       vue-router:
-        specifier: ^4.5.0
+        specifier: 'catalog:'
         version: 4.6.4(vue@3.5.43(typescript@5.9.3))
     devDependencies:
       '@intlify/unplugin-vue-i18n':
-        specifier: ^11.2.5
+        specifier: 'catalog:'
         version: 11.2.8(@vue/compiler-dom@3.5.43)(rollup@4.64.2)(typescript@5.9.3)(vite@6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1))(vue-i18n@11.4.27(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))
       '@vitejs/plugin-vue':
-        specifier: ^5.2.4
+        specifier: 'catalog:'
         version: 5.2.4(vite@6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))
       prettier:
-        specifier: ^3.9.9
+        specifier: 'catalog:'
         version: 3.9.9
       vite:
-        specifier: ^6.4.5
+        specifier: 'catalog:'
         version: 6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1)
 
   freppledb/forecast/frontend:
     dependencies:
       d3:
-        specifier: 3.5.17
+        specifier: 'catalog:'
         version: 3.5.17
       dev:
-        specifier: ^0.1.5
+        specifier: 'catalog:'
         version: 0.1.5
       pinia:
-        specifier: ^3.0.4
+        specifier: 'catalog:'
         version: 3.0.4(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3))
       vue:
-        specifier: ^3.5.43
+        specifier: 'catalog:'
         version: 3.5.43(typescript@5.9.3)
       vue-i18n:
-        specifier: ^11.4.27
+        specifier: 'catalog:'
         version: 11.4.27(vue@3.5.43(typescript@5.9.3))
     devDependencies:
       '@eslint/js':
         specifier: ^9.39.5
         version: 9.39.5
       '@intlify/unplugin-vue-i18n':
-        specifier: ^11.2.5
-        version: 11.2.5(@vue/compiler-dom@3.5.43)(eslint@9.39.5(jiti@2.6.1))(rollup@4.64.2)(typescript@5.9.3)(vite@6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1))(vue-i18n@11.4.27(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))
+        specifier: 'catalog:'
+        version: 11.2.8(@vue/compiler-dom@3.5.43)(rollup@4.64.2)(typescript@5.9.3)(vite@6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1))(vue-i18n@11.4.27(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))
       '@vitejs/plugin-vue':
-        specifier: ^5.2.4
+        specifier: 'catalog:'
         version: 5.2.4(vite@6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))
       '@vue/eslint-config-prettier':
         specifier: ^10.2.0
@@ -275,10 +311,10 @@ importers:
         specifier: ^0.4.5
         version: 0.4.5
       prettier:
-        specifier: ^3.9.9
+        specifier: 'catalog:'
         version: 3.9.9
       vite:
-        specifier: ^6.4.5
+        specifier: 'catalog:'
         version: 6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1)
       vite-plugin-vue-devtools:
         specifier: ^7.7.10
@@ -290,29 +326,29 @@ importers:
   freppledb/input/frontend:
     dependencies:
       d3:
-        specifier: 3.5.17
+        specifier: 'catalog:'
         version: 3.5.17
       dev:
-        specifier: ^0.1.5
+        specifier: 'catalog:'
         version: 0.1.5
       pinia:
-        specifier: ^3.0.4
+        specifier: 'catalog:'
         version: 3.0.4(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3))
       vue:
-        specifier: ^3.5.43
+        specifier: 'catalog:'
         version: 3.5.43(typescript@5.9.3)
       vue-i18n:
-        specifier: ^11.4.27
+        specifier: 'catalog:'
         version: 11.4.27(vue@3.5.43(typescript@5.9.3))
     devDependencies:
       '@eslint/js':
         specifier: ^9.39.5
         version: 9.39.5
       '@intlify/unplugin-vue-i18n':
-        specifier: ^11.2.5
-        version: 11.2.5(@vue/compiler-dom@3.5.43)(eslint@9.39.5(jiti@2.6.1))(rollup@4.64.2)(typescript@5.9.3)(vite@6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1))(vue-i18n@11.4.27(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))
+        specifier: 'catalog:'
+        version: 11.2.8(@vue/compiler-dom@3.5.43)(rollup@4.64.2)(typescript@5.9.3)(vite@6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1))(vue-i18n@11.4.27(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))
       '@vitejs/plugin-vue':
-        specifier: ^5.2.4
+        specifier: 'catalog:'
         version: 5.2.4(vite@6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))
       '@vue/eslint-config-prettier':
         specifier: ^10.2.0
@@ -333,10 +369,10 @@ importers:
         specifier: ^0.4.5
         version: 0.4.5
       prettier:
-        specifier: ^3.9.9
+        specifier: 'catalog:'
         version: 3.9.9
       vite:
-        specifier: ^6.4.5
+        specifier: 'catalog:'
         version: 6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1)
       vite-plugin-vue-devtools:
         specifier: ^7.7.10
@@ -345,113 +381,113 @@ importers:
   freppledb/odoo/frontend:
     dependencies:
       pinia:
-        specifier: ^3.0.2
+        specifier: 'catalog:'
         version: 3.0.4(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3))
       vue:
-        specifier: ^3.5.43
+        specifier: 'catalog:'
         version: 3.5.43(typescript@5.9.3)
       vue-i18n:
-        specifier: ^11.4.27
+        specifier: 'catalog:'
         version: 11.4.27(vue@3.5.43(typescript@5.9.3))
       vue-router:
-        specifier: ^4.5.0
+        specifier: 'catalog:'
         version: 4.6.4(vue@3.5.43(typescript@5.9.3))
     devDependencies:
       '@intlify/unplugin-vue-i18n':
-        specifier: ^11.2.5
+        specifier: 'catalog:'
         version: 11.2.8(@vue/compiler-dom@3.5.43)(rollup@4.64.2)(typescript@5.9.3)(vite@6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1))(vue-i18n@11.4.27(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))
       '@vitejs/plugin-vue':
-        specifier: ^5.2.4
+        specifier: 'catalog:'
         version: 5.2.4(vite@6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))
       prettier:
-        specifier: ^3.9.9
+        specifier: 'catalog:'
         version: 3.9.9
       vite:
-        specifier: ^6.4.5
+        specifier: 'catalog:'
         version: 6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1)
 
   freppledb/output/frontend:
     dependencies:
       pinia:
-        specifier: ^3.0.2
+        specifier: 'catalog:'
         version: 3.0.4(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3))
       vue:
-        specifier: ^3.5.43
+        specifier: 'catalog:'
         version: 3.5.43(typescript@5.9.3)
       vue-i18n:
-        specifier: ^11.4.27
+        specifier: 'catalog:'
         version: 11.4.27(vue@3.5.43(typescript@5.9.3))
       vue-router:
-        specifier: ^4.5.0
+        specifier: 'catalog:'
         version: 4.6.4(vue@3.5.43(typescript@5.9.3))
     devDependencies:
       '@intlify/unplugin-vue-i18n':
-        specifier: ^11.2.5
+        specifier: 'catalog:'
         version: 11.2.8(@vue/compiler-dom@3.5.43)(rollup@4.64.2)(typescript@5.9.3)(vite@6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1))(vue-i18n@11.4.27(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))
       '@vitejs/plugin-vue':
-        specifier: ^5.2.4
+        specifier: 'catalog:'
         version: 5.2.4(vite@6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))
       prettier:
-        specifier: ^3.9.9
+        specifier: 'catalog:'
         version: 3.9.9
       vite:
-        specifier: ^6.4.5
+        specifier: 'catalog:'
         version: 6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1)
 
   freppledb/reportmanager/frontend:
     dependencies:
       pinia:
-        specifier: ^3.0.2
+        specifier: 'catalog:'
         version: 3.0.4(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3))
       vue:
-        specifier: ^3.5.43
+        specifier: 'catalog:'
         version: 3.5.43(typescript@5.9.3)
       vue-i18n:
-        specifier: ^11.4.27
+        specifier: 'catalog:'
         version: 11.4.27(vue@3.5.43(typescript@5.9.3))
       vue-router:
-        specifier: ^4.5.0
+        specifier: 'catalog:'
         version: 4.6.4(vue@3.5.43(typescript@5.9.3))
     devDependencies:
       '@intlify/unplugin-vue-i18n':
-        specifier: ^11.2.5
+        specifier: 'catalog:'
         version: 11.2.8(@vue/compiler-dom@3.5.43)(rollup@4.64.2)(typescript@5.9.3)(vite@6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1))(vue-i18n@11.4.27(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))
       '@vitejs/plugin-vue':
-        specifier: ^5.2.4
+        specifier: 'catalog:'
         version: 5.2.4(vite@6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))
       prettier:
-        specifier: ^3.9.9
+        specifier: 'catalog:'
         version: 3.9.9
       vite:
-        specifier: ^6.4.5
+        specifier: 'catalog:'
         version: 6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1)
 
   freppledb/wizard/frontend:
     dependencies:
       pinia:
-        specifier: ^3.0.2
+        specifier: 'catalog:'
         version: 3.0.4(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3))
       vue:
-        specifier: ^3.5.43
+        specifier: 'catalog:'
         version: 3.5.43(typescript@5.9.3)
       vue-i18n:
-        specifier: ^11.4.27
+        specifier: 'catalog:'
         version: 11.4.27(vue@3.5.43(typescript@5.9.3))
       vue-router:
-        specifier: ^4.5.0
+        specifier: 'catalog:'
         version: 4.6.4(vue@3.5.43(typescript@5.9.3))
     devDependencies:
       '@intlify/unplugin-vue-i18n':
-        specifier: ^11.2.5
+        specifier: 'catalog:'
         version: 11.2.8(@vue/compiler-dom@3.5.43)(rollup@4.64.2)(typescript@5.9.3)(vite@6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1))(vue-i18n@11.4.27(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))
       '@vitejs/plugin-vue':
-        specifier: ^5.2.4
+        specifier: 'catalog:'
         version: 5.2.4(vite@6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))
       prettier:
-        specifier: ^3.9.9
+        specifier: 'catalog:'
         version: 3.9.9
       vite:
-        specifier: ^6.4.5
+        specifier: 'catalog:'
         version: 6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1)
 
 packages:
@@ -813,18 +849,6 @@ packages:
     resolution: {integrity: sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ==}
     engines: {node: '>=18.18'}
 
-  '@intlify/bundle-utils@11.2.5':
-    resolution: {integrity: sha512-gl7CGygRALtuT4H8n/PNC0hubg4rnctPoT04//GZNsTemvJw0Q7i6jSaq0PZHxnH0cdGqyowNXmW4FYILbahzg==}
-    engines: {node: '>= 22.13'}
-    peerDependencies:
-      petite-vue-i18n: '*'
-      vue-i18n: '*'
-    peerDependenciesMeta:
-      petite-vue-i18n:
-        optional: true
-      vue-i18n:
-        optional: true
-
   '@intlify/bundle-utils@11.2.8':
     resolution: {integrity: sha512-8p7MeoNlcVISGcwAT8rLqQdli78bQXK3dRRcbZhheD0YkWchRnH70B5mA5Rt1xrK1+ApZ0o7V2lDxjUV1zQbDw==}
     engines: {node: '>= 22.13'}
@@ -845,14 +869,6 @@ packages:
     resolution: {integrity: sha512-6am+17wo4jpCghwSw8xty6odT3sCMBwHEK2PtCTepdvOn4Ge+f6LEXD0tTaeHehppRzsCEqSwWG0mGKcdyaWDw==}
     engines: {node: '>= 22'}
 
-  '@intlify/message-compiler@11.4.13':
-    resolution: {integrity: sha512-cjKsDeWUD/i3mj0QtC8hydLCFP5mgZtTU1xZZaN9/O3FG94EXc0rTbecYpifglp26rpoJoIjSlW137VejLKsZw==}
-    engines: {node: '>= 22'}
-
-  '@intlify/message-compiler@11.4.17':
-    resolution: {integrity: sha512-DFFSqirBN54QctjiZibXuS1X5LFtkT/4TNzBKG4lc2sMvPI/LflPWin1u6Sgbz/bB8rlcdcXTbiddNJV64rJYg==}
-    engines: {node: '>= 22'}
-
   '@intlify/message-compiler@11.4.27':
     resolution: {integrity: sha512-dXPsbRbhcVRtM7TZ7DWOTEfH7K1JqPYu71pRflDyYeSuwk8NBUGBmx0TJyLJ7cfP6stHcv8d9QkfzMQS96Msbg==}
     engines: {node: '>= 22'}
@@ -860,22 +876,6 @@ packages:
   '@intlify/shared@11.4.27':
     resolution: {integrity: sha512-LkE3y48/xicwZXLCOjxrARo4gvsaZWMf96WFfKpI9Uw2SujWN45kojyZjnXcuZ65t/taWc9k7dsRIVmG8/Us0Q==}
     engines: {node: '>= 22'}
-
-  '@intlify/unplugin-vue-i18n@11.2.5':
-    resolution: {integrity: sha512-wLpS0cZTNAzaNL/STjjwSFhLunuoARKzEJh7jM/G00A40cVH+GEPhdo/WsvnesPvQVoN6JfjI/mGXwDNnTbvhg==}
-    engines: {node: '>= 22.13'}
-    peerDependencies:
-      petite-vue-i18n: '*'
-      vite: ^6.0.0 || ^7.0.0 || ^8.0.0
-      vue: ^3.2.25
-      vue-i18n: '>=11.4.22'
-    peerDependenciesMeta:
-      petite-vue-i18n:
-        optional: true
-      vite:
-        optional: true
-      vue-i18n:
-        optional: true
 
   '@intlify/unplugin-vue-i18n@11.2.8':
     resolution: {integrity: sha512-5jZnxlx9kLziDfORa2ESMdWohl4T24hf7KvgktsoTfYXvdLknbCIwMjQQch9XCMTOSnPeepmH5PCEW8ivM5OoQ==}
@@ -889,24 +889,6 @@ packages:
       petite-vue-i18n:
         optional: true
       vite:
-        optional: true
-      vue-i18n:
-        optional: true
-
-  '@intlify/vue-i18n-extensions@8.0.0':
-    resolution: {integrity: sha512-w0+70CvTmuqbskWfzeYhn0IXxllr6mU+IeM2MU0M+j9OW64jkrvqY+pYFWrUnIIC9bEdij3NICruicwd5EgUuQ==}
-    engines: {node: '>= 18'}
-    peerDependencies:
-      '@intlify/shared': '>=11.4.22'
-      '@vue/compiler-dom': ^3.0.0
-      vue: ^3.0.0
-      vue-i18n: '>=11.4.22'
-    peerDependenciesMeta:
-      '@intlify/shared':
-        optional: true
-      '@vue/compiler-dom':
-        optional: true
-      vue:
         optional: true
       vue-i18n:
         optional: true
@@ -953,18 +935,6 @@ packages:
     engines: {node: ^22.20 || ^24.12 || >=25}
     cpu: [x64]
     os: [linux]
-
-  '@nodelib/fs.scandir@2.1.5':
-    resolution: {integrity: sha512-vq24Bq3ym5HEQm2NKCr3yXDwjc7vTsEThRDnkp2DK9p1uqLR+DHurm/NOTo0KG7HYHU7eppKZj3MyqYuMBf62g==}
-    engines: {node: '>= 8'}
-
-  '@nodelib/fs.stat@2.0.5':
-    resolution: {integrity: sha512-RkhPPp2zrqDAQA/2jNhnztcPAlv64XdhIp7a7454A5ovI7Bukxgt7MX7udwAu3zg1DcpPU0rz3VV1SeaqvY4+A==}
-    engines: {node: '>= 8'}
-
-  '@nodelib/fs.walk@1.2.8':
-    resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
-    engines: {node: '>= 8'}
 
   '@pkgr/core@0.3.6':
     resolution: {integrity: sha512-SEeaJLb3qBNF/OaXnaR1NmmBbFYk1zC0ZH/52fATcRPLFg/p791YrcyFFy44Bo9sLaGuSuLp5Q6axbb/O+v/RA==}
@@ -1727,11 +1697,6 @@ packages:
     resolution: {integrity: sha512-TtpcNJ3XAzx3Gq8sWRzJaVajRs0uVxA2YAkdb1jm2YkPz4G6egUFAyA3n5vtEIZefPk5Wa4UXbKuS5fKkJWdgA==}
     engines: {node: '>=10'}
 
-  escodegen@2.1.0:
-    resolution: {integrity: sha512-2NlIDTwUWJN0mRPQOdtQBzbUHvdGY2P1VXSyU83Q3xKxM7WHX2Ql8dKq782Q9TgQUNOLEzEYu9bzLNj1q88I5w==}
-    engines: {node: '>=6.0'}
-    hasBin: true
-
   eslint-config-prettier@10.1.8:
     resolution: {integrity: sha512-82GZUjRS0p/jganf6q1rEO25VSoHH0hKPCTrgillPjdI/3bgBhAE1QzHrHTizjpRvy6pGAvKjDJtk2pF9NDq8w==}
     hasBin: true
@@ -1860,18 +1825,11 @@ packages:
   fast-diff@1.3.0:
     resolution: {integrity: sha512-VxPP4NqbUjj6MaAOafWeUn2cXWLcCtljklUtZf0Ind4XQ+QPtmA0b18zZy0jIQx+ExRVCR/ZQpBmik5lXshNsw==}
 
-  fast-glob@3.3.3:
-    resolution: {integrity: sha512-7MptL8U0cqcFdzIzwOTHoilX9x5BrNqye7Z/LuC7kCMRio1EMSyqRK3BEAUD7sXRq4iT4AzTVuZdhgQ2TCvYLg==}
-    engines: {node: '>=8.6.0'}
-
   fast-json-stable-stringify@2.1.0:
     resolution: {integrity: sha512-lhd/wF+Lk98HZoTCtlVraHtfh5XYijIjalXck7saUtuanSDyLMxnHhSXEDJqHxD7msR8D0uCmqlkwjCV8xvwHw==}
 
   fast-levenshtein@2.0.6:
     resolution: {integrity: sha512-DCXu6Ifhqcks7TZKY3Hxp3y6qphY5SJZmrWMDrKcERSOXWQdMhU9Ig/PYrzyw/ul9jOIyh0N4M0tbC5hodg8dw==}
-
-  fastq@1.20.3:
-    resolution: {integrity: sha512-XKv5nnLs6nLF71NgiKJLIZFLkPyIEuOselLG7ujZnGrRfQK8HpvY+WqKhAJUAdLomwVHErVS4LfxFlPq0/FTAw==}
 
   faye-websocket@0.10.0:
     resolution: {integrity: sha512-Xhj93RXbMSq8urNCUq4p9l0P6hnySJ/7YNRhYNug0bLOuii7pKO7xQFb5mx9xZXWCar88pLPb805PvUkwrLZpQ==}
@@ -2474,10 +2432,6 @@ packages:
     resolution: {integrity: sha512-TNdwZs0skRlpPpCUK25StC4VH+tP5GgeY1HQOOGP+lQ2xtdkN2VtT/5tiX9k3IWpkBPV9b3LsAWXn4GGi/PrSA==}
     engines: {node: '>=0.10.0'}
 
-  merge2@1.4.1:
-    resolution: {integrity: sha512-8q7VEgMJW4J8tcfVPy8g09NcQwZdbwFEqhe/WZkoIzjn/3TGDwtOCYtXGxA3O8tPzpczCCDgv+P2P5y00ZJOOg==}
-    engines: {node: '>= 8'}
-
   micromatch@4.0.8:
     resolution: {integrity: sha512-PXwfBhYu0hBCPw8Dn0E+WDYb7af3dSLVWKi3HGv84IdF4TyFoC0ysxFd0Goxw7nSv4T/PzEJQxsYsEiFCKo2BA==}
     engines: {node: '>=8.6'}
@@ -2851,9 +2805,6 @@ packages:
     resolution: {integrity: sha512-jd3COkaKVgGUW+ZHyEHCG9bH7RoaaiWuMgzsIBjUMVjLAaWGWpoUAVwljVvBHxRu/2qEHnadLGZrkutYUBPQJA==}
     engines: {node: '>=0.6'}
 
-  queue-microtask@1.2.3:
-    resolution: {integrity: sha512-NuaNSa6flKT5JaSYQzJok04JzTL1CA6aGhv5rfLW3PgqA+M2ChpZQnAC8h8i4ZFkBS8X5RqkDBHA7r4hej3K9A==}
-
   raw-body@1.1.7:
     resolution: {integrity: sha512-WmJJU2e9Y6M5UzTOkHaM7xJGAPQD8PNzx3bAd2+uhZAim6wDk6dAZxPVYLF67XhbR4hmKGh33Lpmh4XWrCH5Mg==}
     engines: {node: '>= 0.8.0'}
@@ -2903,10 +2854,6 @@ packages:
     engines: {node: '>= 0.4'}
     hasBin: true
 
-  reusify@1.1.0:
-    resolution: {integrity: sha512-g6QUff04oZpHs0eG5p83rFLhHeV00ug/Yf9nZM6fLeUrPguBTkTQOdpAWWspMh55TZfVQDPaN3NQJfbVRAxdIw==}
-    engines: {iojs: '>=1.0.0', node: '>=0.10.0'}
-
   rfdc@1.4.1:
     resolution: {integrity: sha512-q1b3N5QkRUWUl7iyylaaj3kOpIT0N2i9MqIEQXP73GVsN9cw3fdx8X63cEmWhJGi2PPCF23Ijp7ktmd39rawIA==}
 
@@ -2923,9 +2870,6 @@ packages:
   run-applescript@7.1.0:
     resolution: {integrity: sha512-DPe5pVFaAsinSaV6QjQ6gdiedWDcRCbUuiQfQa2wmWV7+xC9bGulGI8+TdRmoFkAPaBXk8CrAbnlY2ISniJ47Q==}
     engines: {node: '>=18'}
-
-  run-parallel@1.2.0:
-    resolution: {integrity: sha512-5l4VyZR86LZ/lDxZTR6jqL8AFE2S0IFLMP26AbjsLVADxHdhB/c0GUsH+y39UfCi3dzz8OlQuPmnaJOMoDHQBA==}
 
   safe-buffer@5.1.2:
     resolution: {integrity: sha512-Gd2UZBJDkXlY7GbJxfsE8/nvKkUEU1G38c1siN6QP6a9PT9MmHB8GnpscSmMJSoF8LOIrt8ud/wPtojys4G6+g==}
@@ -3698,23 +3642,9 @@ snapshots:
 
   '@humanwhocodes/retry@0.4.3': {}
 
-  '@intlify/bundle-utils@11.2.5(vue-i18n@11.4.27(vue@3.5.43(typescript@5.9.3)))':
-    dependencies:
-      '@intlify/message-compiler': 11.4.13
-      '@intlify/shared': 11.4.27
-      acorn: 8.19.0
-      esbuild: 0.25.12
-      escodegen: 2.1.0
-      estree-walker: 2.0.2
-      jsonc-eslint-parser: 2.4.2
-      source-map-js: 1.2.2
-      yaml-eslint-parser: 1.3.2
-    optionalDependencies:
-      vue-i18n: 11.4.27(vue@3.5.43(typescript@5.9.3))
-
   '@intlify/bundle-utils@11.2.8(vue-i18n@11.4.27(vue@3.5.43(typescript@5.9.3)))':
     dependencies:
-      '@intlify/message-compiler': 11.4.17
+      '@intlify/message-compiler': 11.4.27
       '@intlify/shared': 11.4.27
       acorn: 8.19.0
       esbuild: 0.25.12
@@ -3735,47 +3665,12 @@ snapshots:
       '@intlify/core-base': 11.4.27
       '@intlify/shared': 11.4.27
 
-  '@intlify/message-compiler@11.4.13':
-    dependencies:
-      '@intlify/shared': 11.4.27
-      source-map-js: 1.2.2
-
-  '@intlify/message-compiler@11.4.17':
-    dependencies:
-      '@intlify/shared': 11.4.27
-      source-map-js: 1.2.2
-
   '@intlify/message-compiler@11.4.27':
     dependencies:
       '@intlify/shared': 11.4.27
       source-map-js: 1.2.2
 
   '@intlify/shared@11.4.27': {}
-
-  '@intlify/unplugin-vue-i18n@11.2.5(@vue/compiler-dom@3.5.43)(eslint@9.39.5(jiti@2.6.1))(rollup@4.64.2)(typescript@5.9.3)(vite@6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1))(vue-i18n@11.4.27(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))':
-    dependencies:
-      '@eslint-community/eslint-utils': 4.10.1(eslint@9.39.5(jiti@2.6.1))
-      '@intlify/bundle-utils': 11.2.5(vue-i18n@11.4.27(vue@3.5.43(typescript@5.9.3)))
-      '@intlify/shared': 11.4.27
-      '@intlify/vue-i18n-extensions': 8.0.0(@intlify/shared@11.4.27)(@vue/compiler-dom@3.5.43)(vue-i18n@11.4.27(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))
-      '@rollup/pluginutils': 5.4.0(rollup@4.64.2)
-      '@typescript-eslint/scope-manager': 8.71.1
-      '@typescript-eslint/typescript-estree': 8.71.1(typescript@5.9.3)
-      debug: 4.4.3
-      fast-glob: 3.3.3
-      pathe: 2.0.3
-      picocolors: 1.1.1
-      unplugin: 2.3.11
-      vue: 3.5.43(typescript@5.9.3)
-    optionalDependencies:
-      vite: 6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1)
-      vue-i18n: 11.4.27(vue@3.5.43(typescript@5.9.3))
-    transitivePeerDependencies:
-      - '@vue/compiler-dom'
-      - eslint
-      - rollup
-      - supports-color
-      - typescript
 
   '@intlify/unplugin-vue-i18n@11.2.8(@vue/compiler-dom@3.5.43)(rollup@4.64.2)(typescript@5.9.3)(vite@6.4.5(@types/node@26.6.4)(jiti@2.6.1)(less@4.9.1)(sass@1.77.6)(yaml@2.9.1))(vue-i18n@11.4.27(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))':
     dependencies:
@@ -3799,15 +3694,6 @@ snapshots:
       - rollup
       - supports-color
       - typescript
-
-  '@intlify/vue-i18n-extensions@8.0.0(@intlify/shared@11.4.27)(@vue/compiler-dom@3.5.43)(vue-i18n@11.4.27(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))':
-    dependencies:
-      '@babel/parser': 7.29.9
-    optionalDependencies:
-      '@intlify/shared': 11.4.27
-      '@vue/compiler-dom': 3.5.43
-      vue: 3.5.43(typescript@5.9.3)
-      vue-i18n: 11.4.27(vue@3.5.43(typescript@5.9.3))
 
   '@intlify/vue-i18n-extensions@9.0.0(@intlify/shared@11.4.27)(@vue/compiler-dom@3.5.43)(vue-i18n@11.4.27(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))':
     dependencies:
@@ -3841,18 +3727,6 @@ snapshots:
 
   '@napi-rs/lzma-linux-x64-gnu@1.5.1':
     optional: true
-
-  '@nodelib/fs.scandir@2.1.5':
-    dependencies:
-      '@nodelib/fs.stat': 2.0.5
-      run-parallel: 1.2.0
-
-  '@nodelib/fs.stat@2.0.5': {}
-
-  '@nodelib/fs.walk@1.2.8':
-    dependencies:
-      '@nodelib/fs.scandir': 2.1.5
-      fastq: 1.20.3
 
   '@pkgr/core@0.3.6': {}
 
@@ -4642,14 +4516,6 @@ snapshots:
 
   escape-string-regexp@4.0.0: {}
 
-  escodegen@2.1.0:
-    dependencies:
-      esprima: 4.0.1
-      estraverse: 5.3.0
-      esutils: 2.0.3
-    optionalDependencies:
-      source-map: 0.6.1
-
   eslint-config-prettier@10.1.8(eslint@9.39.5(jiti@2.6.1)):
     dependencies:
       eslint: 9.39.5(jiti@2.6.1)
@@ -4802,21 +4668,9 @@ snapshots:
 
   fast-diff@1.3.0: {}
 
-  fast-glob@3.3.3:
-    dependencies:
-      '@nodelib/fs.stat': 2.0.5
-      '@nodelib/fs.walk': 1.2.8
-      glob-parent: 5.1.2
-      merge2: 1.4.1
-      micromatch: 4.0.8
-
   fast-json-stable-stringify@2.1.0: {}
 
   fast-levenshtein@2.0.6: {}
-
-  fastq@1.20.3:
-    dependencies:
-      reusify: 1.1.0
 
   faye-websocket@0.10.0:
     dependencies:
@@ -5471,8 +5325,6 @@ snapshots:
       redent: 1.0.0
       trim-newlines: 3.0.1
 
-  merge2@1.4.1: {}
-
   micromatch@4.0.8:
     dependencies:
       braces: 3.0.3
@@ -5862,8 +5714,6 @@ snapshots:
       es-define-property: 1.0.1
       side-channel: 1.1.1
 
-  queue-microtask@1.2.3: {}
-
   raw-body@1.1.7:
     dependencies:
       bytes: 1.0.0
@@ -5929,8 +5779,6 @@ snapshots:
       path-parse: 1.0.7
       supports-preserve-symlinks-flag: 1.0.0
 
-  reusify@1.1.0: {}
-
   rfdc@1.4.1: {}
 
   rimraf@2.7.1:
@@ -5970,10 +5818,6 @@ snapshots:
       fsevents: 2.3.3
 
   run-applescript@7.1.0: {}
-
-  run-parallel@1.2.0:
-    dependencies:
-      queue-microtask: 1.2.3
 
   safe-buffer@5.1.2: {}
 

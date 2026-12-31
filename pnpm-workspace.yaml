@@ -13,6 +13,21 @@ packages:
 onlyBuiltDependencies:
   - esbuild
 
+catalog:
+  # Runtime dependencies
+  axios: ^1.23.0
+  d3: 3.5.17
+  dev: ^0.1.5
+  pinia: ^3.0.4
+  vue: ^3.5.43
+  vue-i18n: ^11.4.27
+  vue-router: ^4.5.0
+  # Development dependencies
+  "@intlify/unplugin-vue-i18n": ^11.2.8
+  "@vitejs/plugin-vue": ^5.2.4
+  prettier: ^3.9.9
+  vite: ^6.4.5
+
 overrides:
   follow-redirects@<1.16.2: '>=1.16.2'
   minimatch@<3.1.4: '>=3.1.5 <4.0.0'

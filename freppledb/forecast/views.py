@@ -1002,8 +1002,6 @@ class OverviewReport(GridPivot):
                         backlogforecast = float(backlogforecast)
                         backlogordervalue = float(backlogordervalue)
                         backlogforecastvalue = float(backlogforecastvalue)
-                        backlog = backlogorder + backlogforecast
-                        backlogvalue = backlogordervalue + backlogforecastvalue
                     res = {
                         "forecast": row[0],
                         "item": row[1],

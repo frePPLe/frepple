@@ -44,6 +44,8 @@ class ResetPasswordRequestView(FormView):
         form = self.form_class(request.POST)
         if form.is_valid():
             data = form.cleaned_data["email_or_username"]
+        else:
+            return self.form_invalid(form)
         if self.validate_email_address(data):
             associated_users = User.objects.filter(
                 Q(email__iexact=data) | Q(username__iexact=data)

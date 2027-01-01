@@ -161,7 +161,6 @@ class execute_multidb(TransactionTestCaseWithReportDatabases):
         self.assertEqual(count1, count2)
         # Run the plan on db1.
         # The count changes in db1 and not in db2.
-        count1 = input.models.OperationPlanMaterial.objects.all().using(db1).count()
         management.call_command(
             "runplan",
             plantype=1,
@@ -174,7 +173,6 @@ class execute_multidb(TransactionTestCaseWithReportDatabases):
         # Run a plan on db2.
         # The count changes in db1 and not in db2.
         # The count in both databases is expected to be different since we run a different plan
-        count1new = input.models.OperationPlanMaterial.objects.all().using(db1).count()
         management.call_command(
             "runplan", plantype=1, constraint=0, env="supply", database=db2
         )

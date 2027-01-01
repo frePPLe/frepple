@@ -86,8 +86,8 @@ class Command(BaseCommand):
         )
 
         task = None
+        database_token = _db_ctxvar.set(self.database)
         try:
-            database_token = _db_ctxvar.set(self.database)
             # Initialize the task
             if options["task"]:
                 try:

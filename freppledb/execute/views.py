@@ -532,7 +532,6 @@ def wrapTask(request, action):
             task.save(using=request.database)
     # E
     elif action == "scenario_copy":
-        worker_database = DEFAULT_DB_ALIAS
         if "copy" in args:
             if not request.user.has_perm("common.copy_scenario"):
                 raise Exception("Missing execution privileges")

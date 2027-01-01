@@ -74,9 +74,9 @@ class Command(BaseCommand):
 
         now = datetime.now()
         task = None
+        database_token = _db_ctxvar.set(self.database)
         try:
             # Initialize the task
-            database_token = _db_ctxvar.set(self.database)
             if "task" in options and options["task"]:
                 try:
                     task = (

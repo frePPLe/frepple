@@ -26,7 +26,7 @@ catalog:
   "@intlify/unplugin-vue-i18n": ^11.2.8
   "@vitejs/plugin-vue": ^5.2.4
   prettier: ^3.9.9
-  vite: ^6.4.6
+  vite: ^6.4.5
 
 overrides:
   follow-redirects@<1.16.2: '>=1.16.2'

@@ -292,8 +292,8 @@ def bootstrap_view(request):
                     settings, "DATETIME_FORMAT_JS", "yy-mm-dd HH:MM:SS"
                 ),
                 "pagesize": getattr(request, "pagesize", settings.DEFAULT_PAGESIZE),
-                "debug": bool(settings.DEBUG),
-                "debug_js": bool(getattr(request, "debug_js", False)),
+                "debug": settings.DEBUG,
+                "debug_js": settings.DEBUG_JS,
             },
             "menu": [],
             "menu_version": get_menu_version(db),
@@ -349,8 +349,8 @@ def bootstrap_view(request):
                 settings, "DATETIME_FORMAT_JS", "yy-mm-dd HH:MM:SS"
             ),
             "pagesize": getattr(request, "pagesize", settings.DEFAULT_PAGESIZE),
-            "debug": bool(settings.DEBUG),
-            "debug_js": bool(getattr(request, "debug_js", False)),
+            "debug": settings.DEBUG,
+            "debug_js": settings.DEBUG_JS,
         },
         "menu": current["menu"] if "menu" in current else build_menu_data(request),
         "menu_version": (

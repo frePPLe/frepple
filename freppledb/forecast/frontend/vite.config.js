@@ -11,7 +11,7 @@ import { mitLicenseBanner } from '../../common/frontend/licenseBanner.js';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base: '/static/forecast/spa/',
   // The i18n runtime references process.env.NODE_ENV, which does not exist
   // in browsers and would throw at import time, unloadable the whole entry.
@@ -22,20 +22,22 @@ export default defineConfig({
   },
   build: {
     outDir: '../static/forecast/spa',
-    emptyOutDir: true,
+    emptyOutDir: false,
+    minify: mode !== 'debug',
+    sourcemap: mode === 'debug',
     lib: {
       entry: resolve(__dirname, 'src/main.js'),
       formats: ['es'],
-      fileName: () => 'main.js',
+      fileName: () => `main${mode === 'debug' ? '.debug' : ''}.js`,
     },
     rollupOptions: {
       external: ['vue', 'vue-router', 'pinia', '@spa'],
       output: {
         banner: mitLicenseBanner,
-        entryFileNames: 'main.js',
-        chunkFileNames: '[name].js',
+        entryFileNames: `main${mode === 'debug' ? '.debug' : ''}.js`,
+        chunkFileNames: `[name]${mode === 'debug' ? '.debug' : ''}.js`,
         // Stable per-app stylesheet name: the shell injects
-        // <static>/<app>/spa/style.css next to each loaded main.js.
+        // <static>/<app>/spa/style.css next to each loaded app bundle.
         assetFileNames: 'style.css',
       },
     },
@@ -63,4 +65,4 @@ export default defineConfig({
       '@forecast': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-});
+}));

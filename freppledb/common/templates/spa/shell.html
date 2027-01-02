@@ -48,10 +48,14 @@
         "vue": "{% static 'spa/vendor/vue.js' %}",
         "vue-router": "{% static 'spa/vendor/vue-router.js' %}",
         "pinia": "{% static 'spa/vendor/pinia.js' %}",
-        "@spa": "{% static 'spa/shared.js' %}"
+        "@spa": "{% if debug_js %}{% static 'spa/shared.debug.js' %}{% else %}{% static 'spa/shared.js' %}{% endif %}"
       }
     }
     </script>
+    {% if debug_js %}
+    <script type="module" src="{% static 'spa/main.debug.js' %}"></script>
+    {% else %}
     <script type="module" src="{% static 'spa/main.js' %}"></script>
+    {% endif %}
 </body>
 </html>

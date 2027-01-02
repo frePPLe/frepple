@@ -13,6 +13,8 @@ node_modules/
 # Unminified vue bundles, generated when the DEBUG_JS setting is enabled
 /freppledb/forecast/static/forecast/*.debug.js*
 /freppledb/input/static/input/*.debug.js*
+/freppledb/*/static/spa/*.debug.js*
+/freppledb/*/static/*/spa/*.debug.js*
 
 .*Zone.Identifier
 

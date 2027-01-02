@@ -165,7 +165,9 @@ module.exports = function (grunt) {
     // In debug mode we build the unminified vue bundles.
     shell: {
       viteBuild: {
-        command: debugjs ? 'pnpm -r run build:debug' : 'pnpm -r run build',
+        command: debugjs
+          ? 'pnpm -r run build --mode debug'
+          : 'pnpm -r run build',
       },
     },
   });

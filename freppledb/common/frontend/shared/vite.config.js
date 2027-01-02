@@ -11,7 +11,7 @@ import { mitLicenseBanner } from '../licenseBanner.js';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   define: {
     'process.env.NODE_ENV': JSON.stringify(
       process.env.NODE_ENV || 'production',
@@ -20,6 +20,8 @@ export default defineConfig({
   build: {
     outDir: '../../../common/static/spa',
     emptyOutDir: false,
+    minify: mode !== 'debug',
+    sourcemap: mode === 'debug',
     lib: {
       entry: resolve(__dirname, '../src/shared/index.js'),
       formats: ['es'],
@@ -28,8 +30,8 @@ export default defineConfig({
       external: ['vue', 'vue-router', 'pinia'],
       output: {
         banner: mitLicenseBanner,
-        entryFileNames: 'shared.js',
-        chunkFileNames: '[name].js',
+        entryFileNames: `shared${mode === 'debug' ? '.debug' : ''}.js`,
+        chunkFileNames: `[name]${mode === 'debug' ? '.debug' : ''}.js`,
       },
     },
   },
@@ -54,4 +56,4 @@ export default defineConfig({
       ),
     },
   },
-});
+}));

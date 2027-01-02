@@ -10,7 +10,7 @@ import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base: '/static/executesql/spa/',
   define: {
     'process.env.NODE_ENV': JSON.stringify(
@@ -19,18 +19,20 @@ export default defineConfig({
   },
   build: {
     outDir: '../static/executesql/spa',
-    emptyOutDir: true,
+    emptyOutDir: false,
+    minify: mode !== 'debug',
+    sourcemap: mode === 'debug',
     lib: {
       entry: resolve(__dirname, 'src/main.js'),
       formats: ['es'],
-      fileName: () => 'main.js',
+      fileName: () => `main${mode === 'debug' ? '.debug' : ''}.js`,
     },
     rollupOptions: {
       external: ['vue', 'vue-router', 'pinia', '@spa'],
       output: {
         banner: mitLicenseBanner,
-        entryFileNames: 'main.js',
-        chunkFileNames: '[name].js',
+        entryFileNames: `main${mode === 'debug' ? '.debug' : ''}.js`,
+        chunkFileNames: `[name]${mode === 'debug' ? '.debug' : ''}.js`,
       },
     },
   },
@@ -56,4 +58,4 @@ export default defineConfig({
       '@executesql': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-});
+}));

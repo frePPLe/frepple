@@ -14,7 +14,7 @@ import { resolve, dirname } from 'path';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base: '/static/spa/',
   define: {
     'process.env.NODE_ENV': JSON.stringify(
@@ -24,6 +24,8 @@ export default defineConfig({
   build: {
     outDir: '../../common/static/spa',
     emptyOutDir: false,
+    minify: mode !== 'debug',
+    sourcemap: mode === 'debug',
     rollupOptions: {
       external: ['vue', 'vue-router', 'pinia', '@spa'],
       input: {
@@ -31,8 +33,8 @@ export default defineConfig({
       },
       output: {
         banner: mitLicenseBanner,
-        entryFileNames: '[name].js',
-        chunkFileNames: '[name].js',
+        entryFileNames: `[name]${mode === 'debug' ? '.debug' : ''}.js`,
+        chunkFileNames: `[name]${mode === 'debug' ? '.debug' : ''}.js`,
         assetFileNames: '[name].[ext]',
       },
     },
@@ -58,4 +60,4 @@ export default defineConfig({
       ),
     },
   },
-});
+}));

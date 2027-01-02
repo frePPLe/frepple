@@ -6,7 +6,6 @@ import logging
 
 from django.conf import settings
 
-
 logger = logging.getLogger(__name__)
 
 
@@ -46,10 +45,11 @@ def get_spa_apps(request=None):
     """Advertised SPA apps, derived from built frontend entries.
 
     New apps are discovered automatically: install the Django app and
-    ship ``static/<label>/spa/main.js``. Order and visibility live in
-    the frontend (``main.js`` exports ``order``; the shell hides
-    superuser-only routes); the only server-side gate kept here is
-    executesql, which is never advertised to non-superusers.
+    ship ``static/<label>/spa/main.js``. With DEBUG_JS enabled, the app
+    entry points to the matching ``main.debug.js`` bundle. Order and
+    visibility live in the frontend (the entry exports ``order``; the
+    shell hides superuser-only routes); the only server-side gate kept
+    here is executesql, which is never advertised to non-superusers.
     """
     installed = set(getattr(settings, "INSTALLED_APPS", []))
     static_url = _static_url()
@@ -69,7 +69,8 @@ def get_spa_apps(request=None):
             {
                 "label": label,
                 "django_app": django_app,
-                "entry": "%s%s/spa/main.js" % (static_url, label)
+                "entry": "%s%s/spa/main%s.js"
+                % (static_url, label, ".debug" if settings.DEBUG_JS else ""),
             }
         )
     if request is not None:
@@ -107,7 +108,8 @@ def get_app_context(request):
             continue
         except Exception:
             logger.warning(
-                "get_app_context: failed to import %s.spa", django_app,
+                "get_app_context: failed to import %s.spa",
+                django_app,
                 exc_info=True,
             )
             continue
@@ -118,7 +120,8 @@ def get_app_context(request):
             ctx = get_context(request)
         except Exception:
             logger.warning(
-                "get_app_context: %s.spa.get_context failed", django_app,
+                "get_app_context: %s.spa.get_context failed",
+                django_app,
                 exc_info=True,
             )
             continue
